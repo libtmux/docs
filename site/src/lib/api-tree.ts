@@ -393,8 +393,13 @@ export function validateNavigationDependency(consumer: ApiModel, dependency: Api
   else console.warn(`warning: ${message}`)
 }
 
-/** Compose navigation without adding dependency declarations to a port's API model. */
+const navigations = new Map<string, ReferenceNavigation | undefined>()
+/** Compose navigation without adding dependency declarations to a port's API model. Every page of a port shares one. */
 export function referenceNavigation(port: string): ReferenceNavigation | undefined {
+  if (!navigations.has(port)) navigations.set(port, composeNavigation(port))
+  return navigations.get(port)
+}
+function composeNavigation(port: string): ReferenceNavigation | undefined {
   const model = API_MODELS[port]
   if (!model) return undefined
   const tree = navTree(port)
@@ -464,11 +469,16 @@ export function referenceColumn(port: string): { inventory: ApiTreeJson; tree: T
   return { inventory: referenceTree(port), tree, hrefs: dependency?.hrefs, version: apiTreeVersion(model, tree, dependency?.hrefs) }
 }
 
-/** The port-scoped inventory served to lazy branches and symbol search. */
+const inventories = new Map<string, ApiTreeJson>()
+/** The port-scoped inventory served to lazy branches and symbol search. The sidebar's catalog is kept with this object, so every page must get the same one. */
 export function referenceTree(port: string): ApiTreeJson {
+  const known = inventories.get(port)
+  if (known) return known
   const navigation = referenceNavigation(port)
-  if (!navigation) return { port, buckets: [], members: {} }
-  return referenceTreeFor(port, navigation.model, navigation.tree, { excludeProducts: true, members: navigation.members, hrefs: navigation.hrefs })
+  const inventory = navigation ? referenceTreeFor(port, navigation.model, navigation.tree, { excludeProducts: true, members: navigation.members, hrefs: navigation.hrefs })
+    : { port, buckets: [], members: {} }
+  inventories.set(port, inventory)
+  return inventory
 }
 
 /** Protocol and command catalogs use their published sections as owners. */

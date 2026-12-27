@@ -154,7 +154,8 @@ function navigationFor(model: TmuxSourceModel) {
   const order = ['server', 'session', 'window', 'pane', 'client', 'commands', 'options', 'screen', 'layout', 'compat', 'support']
   buckets.sort((left, right) => order.indexOf(left.id) - order.indexOf(right.id))
   const nav = navSidecarFor('tmux', model, { buckets }) as ReturnType<typeof navSidecarFor> & PortNavData
-  return { nav, tree: navTreeFor(model, nav) }
+  const tree = navTreeFor(model, nav)
+  return { nav, tree, inventory: referenceTreeFor('tmux', model, tree) }
 }
 function navigation(model: TmuxSourceModel) {
   let value = navigationCache.get(model)
@@ -173,8 +174,7 @@ export function tmuxReferenceIndex(version = 'latest'): SymbolIndex {
   return index
 }
 export function tmuxReferenceTree(version = 'latest') {
-  const model = tmuxSourceModel(version)
-  return referenceTreeFor('tmux', model, navigation(model).tree)
+  return navigation(tmuxSourceModel(version)).inventory
 }
 const scopeFunctions = new Map<string, ApiSymbol | undefined>()
 const modelIndicesCache = new WeakMap<TmuxSourceModel, {

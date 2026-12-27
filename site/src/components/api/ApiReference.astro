@@ -54,7 +54,8 @@ import { sidebarHeadAt } from '../../lib/sidebar-head'
 import { apiPageEnd } from '../../lib/page-end'
 import PageEnd from '../docs/PageEnd.astro'
 import type { PortNavData } from '../../lib/api-models'
-import { apiTreeVersion, bucketAncestors, bucketForSymbol, navTree, referenceTree, referenceTreeFor, referenceNavigation, referenceIndexSections, referenceIndexSectionsFor, scalaFacade, treeRowSymbol, type TreeBucket } from '../../lib/api-tree'
+import type { ApiTreeJson } from '../../lib/api-search'
+import { apiTreeVersion, bucketAncestors, bucketForSymbol, navTree, referenceTree, referenceNavigation, referenceIndexSections, referenceIndexSectionsFor, scalaFacade, treeRowSymbol, type TreeBucket } from '../../lib/api-tree'
 import { sidebarSelection } from '../../lib/api-sidebar'
 import type { BreadcrumbItem } from '../../lib/sidebar'
 import SymbolName from '../../components/api/SymbolName.astro'
@@ -76,6 +77,7 @@ export interface SourceReferenceContext {
   breadcrumbs: BreadcrumbItem[]
   nav: PortNavData
   tree: TreeBucket[]
+  inventory: ApiTreeJson
   index: SymbolIndex
   pagePorts: PagePortLink[]
   manualLinks?: { name: string; href: string }[]
@@ -161,7 +163,7 @@ const dependencyNavigation = port && PORT_BY_SLUG[port]?.apiDependencyNavigation
 const tree = source?.tree ?? dependencyNavigation?.tree ?? (port ? navTree(port) : [])
 
 /** What the sidebar navigates: this port's inventory, or the source project's. */
-const sidebarInventory = model ? (port ? referenceTree(port) : referenceTreeFor('tmux', model, tree)) : undefined
+const sidebarInventory = source?.inventory ?? (port ? referenceTree(port) : undefined)
 
 /** Nav ids of the types that own members, which open into them in the tree. */
 const withMembers = new Set([...pageOwners.map((s) => s.publicId ?? s.id), ...(dependencyNavigation?.members.keys() ?? [])])
