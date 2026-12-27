@@ -2,8 +2,8 @@
  * What a port's header offers: the repository and package host as direct
  * links, and an index of every other published destination to search.
  *
- * Every URL is external and unversioned, so it is the same from any locale,
- * preview or documentation version. The direct links come from the same
+ * Every URL is external and unversioned, so it is the same from any
+ * preview. The direct links come from the same
  * resolver as the homepage's links row; the index comes from the inventory,
  * where an unpublished entry yields nothing.
  */

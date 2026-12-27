@@ -39,13 +39,13 @@ function mentionsFile(mentions: unknown[]): string {
 
 describe('prose mention index', () => {
   it('follows the authored owner instead of guessing from a linked label', () => {
-    const guide = '/julia/latest/mcp/source-guide/'
+    const guide = '/julia/mcp/source-guide/'
     for (const symbol of ['LibTmux.capture_pane', 'LibTmux.send_keys']) {
       expect(mentionIndex.mentions.some((row) => row.port === 'julia' && row.symbol === symbol && row.page === guide)).toBe(false)
     }
     expect(mentionIndex.mentions.some((row) => row.port === 'csharp'
       && row.symbol === 'LibTmux.Workspace.WorkspaceActionKind.CaptureResult'
-      && row.page === '/powershell/latest/workspace/source-guide/')).toBe(true)
+      && row.page === '/powershell/workspace/source-guide/')).toBe(true)
     // Perl's guides name a CPAN changelog file, a wire-format identifier and a filter criterion path in code spans; none is API.
     // Elixir's README lists `ProcessIdentity` among the Linux-only runtime; the module is `@moduledoc false`, so it has no page.
     // Lean's getting-started guide names a standard library type that the 4.37.0 manual has no entry for.
@@ -58,9 +58,9 @@ describe('prose mention index', () => {
       && !notApi[row.port]?.has(row.text))).toEqual([])
     expect(mentionIndex.mentions.some((row) => row.port === 'perl'
       && row.symbol === 'LibTmux::Filter'
-      && row.page === '/perl/latest/guides/filtering/')).toBe(true)
+      && row.page === '/perl/guides/filtering/')).toBe(true)
     // A bare name takes the owner an earlier link on the same page gave it, so it is neither unresolved nor a second backlink.
-    const input = '/powershell/latest/guides/input/'
+    const input = '/powershell/guides/input/'
     expect(mentionIndex.mentions.filter((row) => row.page === input && row.symbol === 'LibTmux.PaneWaitOutcome.PaneExited')).toHaveLength(1)
     expect(mentionIndex.dangling.some((row) => row.page === input && row.text === 'PaneExited')).toBe(false)
   })
@@ -68,7 +68,7 @@ describe('prose mention index', () => {
   it('sends readers from each Lean operation back to its runnable example', () => {
     // Each recipe names the operations its program demonstrates: a snapshot, a plan, a query and a control stream.
     const calls = mentionIndex.mentions.filter((row) => row.port === 'lean'
-      && row.page === '/lean/latest/guides/getting-started/').map((row) => row.symbol)
+      && row.page === '/lean/guides/getting-started/').map((row) => row.symbol)
     expect(calls).toEqual(expect.arrayContaining([
       'Tmux.withPrivateServer', 'Tmux.Snapshot', 'Tmux.Plan', 'Tmux.Query.panes', 'Tmux.Connection.supports', 'Tmux.Control.Delivery.bytes',
     ]))
@@ -77,7 +77,7 @@ describe('prose mention index', () => {
   it('connects the Lean proof guide to the theorem about command arguments', () => {
     expect(mentionIndex.mentions.some((row) => row.port === 'lean'
       && row.symbol === 'Tmux.Command.argv_roundTrip'
-      && row.page === '/lean/latest/guides/proofs/')).toBe(true)
+      && row.page === '/lean/guides/proofs/')).toBe(true)
   })
 
   it('does not turn language types into unrelated API backlinks', () => {

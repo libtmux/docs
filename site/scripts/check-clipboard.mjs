@@ -58,7 +58,7 @@ export async function checkCompleteApiExamples(browser, base) {
   const page = await newCheckPage(browser, base)
   try {
     for (const example of examples) {
-      const path = example.page.replace(`ports/${example.port}/`, `${example.port}/latest/`)
+      const path = example.page.replace(`ports/${example.port}/`, `${example.port}/`)
       const response = await page.request.get(`${base}/${path}/`)
       assert(response.ok(), `${example.symbol}: HTTP ${response.status()}`)
       const rendered = await page.evaluate(readCompleteApiExample,
@@ -82,12 +82,10 @@ export async function checkCompleteApiExamples(browser, base) {
 export async function checkClipboard(page, base, { sabotage } = {}) {
   if (sabotage) await page.addInitScript(sabotage)
   const widgets = [
-    // `ts/` (bare, no version) is now a noindex redirect to `latest`
-    // (site/src/pages/[port]/index.astro), so the per-port install
-    // widget it used to carry is gone from the root build; the quickstart
-    // widget on the site root (`''`) uses the same markup.
+    // The root build has no port home, so the quickstart on the site root
+    // (`''`) stands in for the per-port install widget, which has the same markup.
     ['', '.lm-pkg-install__copy', 'code', 'icon'],
-    ['ts/latest/mcp/', '.lm-mcp-install__copy', 'code', 'icon'],
+    ['ts/mcp/', '.lm-mcp-install__copy', 'code', 'icon'],
     ['prompts/', '.lm-agent-prompt__copy', '[data-prompt-text]', 'word'],
   ]
   for (const [path, selector, textSelector, kind] of widgets) {
@@ -217,7 +215,7 @@ export async function checkClipboard(page, base, { sabotage } = {}) {
   const examples = JSON.parse(readFileSync(new URL('../test/fixtures/product-examples.json', import.meta.url), 'utf8')).examples
   const example = examples.find((entry) => entry.page === 'ports/go/workspace/internals/examples')
   assert(example, 'The Go workspace example has a native execution receipt')
-  const response = await page.goto(`${base}/go/latest/workspace/internals/examples/`, { waitUntil: 'load' })
+  const response = await page.goto(`${base}/go/workspace/internals/examples/`, { waitUntil: 'load' })
   assert(response?.ok(), `Go workspace: HTTP ${response?.status()}`)
   const digest = (text) => createHash('sha256').update(text).digest('hex')
   for (const file of example.files) {
@@ -247,7 +245,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { chromium } = await import('playwright')
   const browser = await chromium.launch()
   try {
-    const base = (process.argv[2] ?? 'http://localhost:8080/en').replace(/\/$/, '')
+    const base = (process.argv[2] ?? 'http://localhost:8080').replace(/\/$/, '')
     const page = await newCheckPage(browser, base)
     page.setDefaultTimeout(1000)
     await checkClipboard(page, base, { sabotage: process.env.LIBTMUX_CHECK_SABOTAGE })

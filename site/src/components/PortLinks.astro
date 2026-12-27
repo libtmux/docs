@@ -1,6 +1,7 @@
 ---
 import RegistryIcon from './icons/RegistryIcon.astro'
-import { portDestinations, type DocProduct, type Port, type ProjectLinks } from '../lib/ports'
+import { portDestinations, releaseTagsUrl, type DocProduct, type Port, type ProjectLinks } from '../lib/ports'
+import { registryFor } from '../lib/registry'
 
 interface Props {
   port?: Port
@@ -13,6 +14,8 @@ interface Props {
 
 const { port, project, product, version = 'latest', revision, class: className = '' } = Astro.props as Props
 const { source, registry, ecosystem } = portDestinations({ port, project, product, version, revision })
+// A page describes the default branch, so the port's home also leads to what each release contained.
+const tags = port && !product ? releaseTagsUrl(port, registryFor(port)) : undefined
 ---
 
 <nav class:list={['port-links', className]} aria-label={project ? `${project.name} website and source` : `${port!.name} package and source`}>
@@ -33,6 +36,13 @@ const { source, registry, ecosystem } = portDestinations({ port, project, produc
     ecosystem && (
       <a class="port-link" href={ecosystem.url} rel="noopener" data-external-link={new URL(ecosystem.url).hostname}>
         <span>{ecosystem.name}</span>
+      </a>
+    )
+  }
+  {
+    tags && (
+      <a class="port-link" href={tags} rel="noopener" data-external-link={new URL(tags).hostname}>
+        <span>Release tags</span>
       </a>
     )
   }

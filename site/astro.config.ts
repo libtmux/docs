@@ -1,14 +1,12 @@
+import { SITE_ROOT } from './src/lib/site-root.ts'
 import { rehypeHeadingIds, unified } from '@astrojs/markdown-remark'
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
-import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { createReadStream, existsSync, statSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, fontProviders } from 'astro/config'
-import { DEFAULT_LOCALE, LOCALES, buildLocale, localeRoot } from './src/i18n/locales.ts'
-import { sansFallbacks } from './src/lib/sans-fallbacks.ts'
 import { HEADING_LINK_AUTOLINK } from './src/lib/heading-link.ts'
 import expressiveCode from 'astro-expressive-code'
 import rehypeAutolinkHeadings from 'rehype-autolink-headings'
@@ -27,10 +25,8 @@ import { rehypeApiLinks } from './src/plugins/rehype-api-links'
 import { rehypeRowAnchors } from './src/plugins/rehype-row-anchors'
 import { rehypeTmuxKeys } from './src/plugins/rehype-tmux-keys'
 import { remarkDocumenterHeadings } from './src/plugins/remark-documenter-headings'
-import { PORT_BY_SLUG, PORTS } from './src/lib/ports.ts'
-import { MOVED_PAGES, tmuxProsePath, workspaceRedirectPath } from './src/lib/docs-paths.ts'
-import { SOURCE_GUIDE_PORTS, sourceGuidesFor, sourceGuideRedirectsFor } from './src/lib/port-documentation.ts'
-import { KNOWN_PORTS } from './src/lib/workspace-shared-slots.ts'
+import { PORTS, portTree } from './src/lib/ports.ts'
+import { MOVED_PAGES } from './src/lib/docs-paths.ts'
 import { isLegacyTmuxManualPath } from './src/lib/tmux-manual-data.ts'
 
 /**
@@ -38,120 +34,40 @@ import { isLegacyTmuxManualPath } from './src/lib/tmux-manual-data.ts'
  * falls back to a root-mounted trunk build so the site is browsable with no
  * environment set at all.
  *
- *   LIBTMUX_DOCS_VERSION       'latest' | 'next' | 'v0.46.2' | 'v0.x' | 'pr-123'
- *   LIBTMUX_DOCS_VERSION_KIND  'trunk' | 'tag' | 'branch' | 'pr' | 'alias'
- *   LIBTMUX_DOCS_IS_DEFAULT    'true' on the one build that may be indexed
+ *   LIBTMUX_DOCS_VERSION       'latest' | 'pr-123'
+ *   LIBTMUX_DOCS_VERSION_KIND  'trunk' | 'pr'
  *   LIBTMUX_DOCS_BASE          override the URL base; defaults to '/'
  *   LIBTMUX_DOCS_SITE          origin, for canonical/sitemap absolute URLs
  */
 const env = process.env
 const base = env.LIBTMUX_DOCS_BASE ?? '/'
 const site = env.LIBTMUX_DOCS_SITE ?? 'https://libtmux.org'
-const isDefaultBuild = env.LIBTMUX_DOCS_IS_DEFAULT === 'true'
 const versionKind = env.LIBTMUX_DOCS_VERSION_KIND ?? 'trunk'
-
-// Only the root shell build contributes a sitemap.
-//
-// IS_DEFAULT alone is not enough: it is true for each port's default version
-// too, so every port emitted a sitemap advertising its own copy of the shared
-// prose — the very URLs Seo.astro marks noindex and canonicalises back to the
-// root. A sitemap that lists pages we tell crawlers to ignore is worse than
-// no sitemap, so require the root mount as well.
-// Not `base === '/'`: the root build's own base gains a locale prefix.
-/**
- * Whether a URL is a placeholder standing in for a translation.
- *
- * Every page answers in every locale, but a placeholder carries no content of
- * its own — it is `noindex` and canonical to the English page, so listing it
- * would be a sitemap contradicting the robots tag on what it lists, the exact
- * bug the root-build condition below already fixed once.
- *
- * Decided from the content tree rather than from the render: a translation is
- * a file under `src/content/docs/<locale>/`, so its absence is the whole
- * definition of a placeholder and needs no second source.
- */
-const contentRoot = fileURLToPath(new URL('./src/content/docs/', import.meta.url))
-const translated = new Set<string>()
-for (const locale of LOCALES.filter((l) => l !== DEFAULT_LOCALE)) {
-  const dir = join(contentRoot, locale)
-  if (!existsSync(dir)) continue
-  const walk = (base: string, prefix: string) => {
-    for (const name of readdirSync(base)) {
-      const child = join(base, name)
-      if (statSync(child).isDirectory()) walk(child, `${prefix}${name}/`)
-      else {
-        const sourcePath = `${prefix}${name}`.replace(/\.mdx?$/, '').replace(/(^|\/)index$/, '')
-        translated.add([locale, tmuxProsePath(sourcePath)].filter(Boolean).join('/'))
-      }
-    }
-  }
-  walk(dir, '')
-}
-
-const isPlaceholder = (page: string): boolean => {
-  const path = new URL(page).pathname.replace(/^\/+|\/+$/g, '')
-  const [first] = path.split('/')
-  if (!LOCALES.includes(first as never) || first === DEFAULT_LOCALE) return false
-  return !translated.has(path)
-}
-
-const sharedWorkspaceFiles = readdirSync(join(contentRoot, '../_workspace-shared'), { recursive: true })
-const workspacePages = new Map(PORTS.map((port) => [port.slug, new Set(
-  [
-    ...readdirSync(join(contentRoot, 'ports', port.slug), { recursive: true }),
-    // Include the same synthetic pages and ports as workspaceDocsLoader.
-    ...(KNOWN_PORTS.has(port.slug) ? sharedWorkspaceFiles : []),
-  ]
-    .filter((path): path is string => typeof path === 'string' && /\.mdx?$/.test(path))
-    .map((path) => path.replaceAll('\\', '/').replace(/\.mdx?$/, '').replace(/\/index$/, '')),
-)]))
-
-const isWorkspaceRedirect = (page: string): boolean => {
-  const match = new URL(page).pathname.match(/\/([^/]+)\/[^/]+\/(workspace\/.*)$/)
-  const published = match && workspacePages.get(match[1])
-  return Boolean(published && workspaceRedirectPath(match![2], published))
-}
-
-const sourceGuideAliases = new Map(SOURCE_GUIDE_PORTS.map((port) => [port, new Set([
-  ...sourceGuidesFor(port).flatMap((guide) => guide.aliases),
-  ...sourceGuideRedirectsFor(port).map((redirect) => redirect.path),
-])]))
-
-const isSourceGuideRedirect = (page: string): boolean => {
-  const [, port, , ...route] = new URL(page).pathname.split('/').filter(Boolean)
-  return sourceGuideAliases.get(port)?.has(route.join('/')) ?? false
-}
 
 /** A retired URL that now only redirects to the page's new home. */
 const isMovedPage = (page: string): boolean => {
-  const segments = new URL(page).pathname.split('/').filter(Boolean)
-  const path = (LOCALES.includes(segments[0] as never) ? segments.slice(1) : segments).join('/')
+  const path = new URL(page).pathname.replace(/^\/+|\/+$/g, '')
   return MOVED_PAGES.some((moved) => moved.path === path)
 }
 
-/** `/<locale>/<port>/` itself: a `noindex` redirect, not the tree beneath it. */
-const isPortRoot = (page: string): boolean => {
-  const segments = new URL(page).pathname.replace(/^\/+|\/+$/g, '').split('/')
-  return segments.length === 2 && Boolean(PORT_BY_SLUG[segments[1]])
-}
+/** `/home-landing/<port>/`: a block of the front page that its script fetches, not a page. */
+const isHomeLandingBlock = (page: string): boolean => new URL(page).pathname.split('/').filter(Boolean)[0] === 'home-landing'
 
-/** `/<locale>/home-landing/<port>/`: a block of the front page that its script fetches, not a page. */
-const isHomeLandingBlock = (page: string): boolean => new URL(page).pathname.split('/').filter(Boolean)[1] === 'home-landing'
-
+// Only the root shell build contributes a sitemap.
+//
+// A port's build renders a copy of the shared pages, which Seo.astro marks
+// noindex, so its own sitemap is written from the finished tree instead.
+// Not `base === '/'`: a preview's root build is mounted at `/pr-N/`.
 const isRootBuild = !env.LIBTMUX_DOCS_PORT
-const wantSitemap = isDefaultBuild && isRootBuild && versionKind !== 'pr'
+const wantSitemap = isRootBuild && versionKind !== 'pr'
 
 /*
  * The shell renders only some of a port's pages, and a port's publisher owns
- * the rest of its tree, so each default port tree carries a sitemap of its own
- * (scripts/gen-port-sitemap.mjs) and the English index names it. Port trees are
- * English only, so no other locale's index does.
+ * the rest of its tree, so each port tree carries a sitemap of its own
+ * (scripts/gen-port-sitemap.mjs) and the root's index names it.
  */
-let portDefaults: Record<string, string> = {}
-try { portDefaults = JSON.parse(env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') } catch { /* Unconfigured builds use each port's latest tree. */ }
-const portSitemaps = buildLocale() === DEFAULT_LOCALE
-  ? PORTS.map((port) => new URL(`${localeRoot(DEFAULT_LOCALE)}${port.slug}/${portDefaults[port.slug] ?? 'latest'}/sitemap-0.xml`, site).href)
-  : []
+const portSitemaps = [...PORTS.map((port) => portTree(port.slug, 'latest')), ...(env.LIBTMUX_DOCS_PART === 'root' ? ['tmux/latest/'] : [])]
+  .map((tree) => new URL(`${SITE_ROOT}/${tree}sitemap-0.xml`, site).href)
 // A page's own head says whether it belongs in a sitemap; see src/lib/sitemap-heads.ts.
 const heads = pageHeads(site, base)
 
@@ -171,6 +87,8 @@ export default defineConfig({
   trailingSlash: 'always',
   build: {
     format: 'directory',
+    // tmux's tree is published apart from the root's, so its assets are inside it.
+    ...(env.LIBTMUX_DOCS_PART === 'tmux' ? { assets: 'tmux/_astro' } : {}),
     concurrency: Number(env.LIBTMUX_DOCS_BUILD_CONCURRENCY) || 4,
   },
   experimental: {
@@ -191,8 +109,8 @@ export default defineConfig({
           sitemap({
             customSitemaps: portSitemaps,
             filter: (page) =>
-              heads.listed(page) && !page.includes('/pr-') && !page.includes('/demo') && !isPlaceholder(page) &&
-              !isWorkspaceRedirect(page) && !isSourceGuideRedirect(page) && !isMovedPage(page) && !isPortRoot(page) && !isHomeLandingBlock(page) &&
+              heads.listed(page) && !page.includes('/pr-') && !page.includes('/demo')  &&
+              !isMovedPage(page) && !isHomeLandingBlock(page) &&
               !isLegacyTmuxManualPath(new URL(page).pathname) &&
               !/\/tmux\/(?!latest\/)[^/]+\/(?:manual|reference|catalog)\//.test(new URL(page).pathname),
           }),
@@ -209,7 +127,7 @@ export default defineConfig({
       name: 'IBM Plex Sans',
       cssVariable: '--font-ibm-plex-sans',
       provider: fontProviders.local(),
-      fallbacks: sansFallbacks(buildLocale()),
+      fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif', 'Apple Color Emoji', 'Segoe UI Emoji'],
       optimizedFallbacks: true,
       options: {
         // The same twenty faces gp-sphinx serves: five weights of each family,
@@ -409,7 +327,7 @@ export default defineConfig({
       apply: 'serve',
       configureServer(server) {
         // Port builds use a nested base, while their shell assets belong to
-        // the locale root. Serve the same public files at that root in dev.
+        // the published root. Serve the same public files at that root in dev.
         const root = (env.LIBTMUX_DOCS_ROOT ?? '/').replace(/\/+$/, '')
         if (base.replace(/\/+$/, '') === root) return
         server.middlewares.use((request, response, next) => {

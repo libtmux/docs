@@ -1,59 +1,49 @@
 ---
-import { ALL_TRANSLATED } from '../i18n/resolve'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import PageToolbar from '../components/PageToolbar.astro'
-import { PORTS } from '../lib/ports'
+import { PORTS, PORT_TREE, portHomeUrl, referenceUrl, releaseTagsUrl } from '../lib/ports'
+import { registryFor } from '../lib/registry'
+import { linkedVersionFor } from '../lib/versions'
 import { withRoot } from '../lib/site-root'
 
 /**
- * Not found, on a site where "not found in this version" and "not found at
+ * Not found, on a site where "not found in this port" and "not found at
  * all" are different problems. A page can be missing because it never
- * existed, or because it exists under a different version prefix than the
- * one in the URL — the version switcher's own fallback comment names this
- * exact case ("the 404 handler sends them to the version root"). This is
- * the handler, and it offers that link rather than redirecting blind: a
- * silent jump to the version root would throw away the path the reader
- * was actually trying to reach.
+ * existed, or because its port moved or dropped it. This offers the port's
+ * home, its reference and the source of its releases rather than redirecting
+ * blind: a silent jump would throw away the path the reader was actually
+ * trying to reach.
  *
  * The build has no way to know, ahead of time, which port (if any) a 404'd
- * URL belongs to — this page is static and version-less. So the port list
- * ships as data and a small script reads it back out of the URL at request
- * time.
+ * URL belongs to: this page is static. So the port list and the pattern of a
+ * port's address ship as data, and a small script applies them to the URL at
+ * request time.
  */
-const portSlugs = PORTS.map((p) => p.slug)
-// process.env, not import.meta.env: import.meta.env.LIBTMUX_DOCS_* goes
-// stale across repeated astro builds in one tree (see BaseLayout.astro).
-//
-// A map, not one value. The hint below is built for whichever port the reader
-// hit, so a single default sent readers of seven ports at a release tree
-// nothing builds.
-const portDefaults: Record<string, string> = (() => {
-  try {
-    return JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')
-  } catch {
-    return {}
-  }
-})()
+const portPath = `^(?:/pr-\\d+)?/${PORT_TREE}(?:/|$)`
+const ports = Object.fromEntries(PORTS.map((port) => {
+  const version = linkedVersionFor(port.slug)
+  return [port.slug, { name: port.name, home: portHomeUrl(port, version), reference: referenceUrl(port, version), tags: releaseTagsUrl(port, registryFor(port)) }]
+}))
 ---
 
 <BaseLayout title="Page not found" noindex={true}
   canonicalOverride={withRoot('/404.html')}
-  localeStatuses={ALL_TRANSLATED}
 >
   <main class="mx-auto max-w-2xl px-4 py-16" id="content" tabindex="-1">
     <PageToolbar breadcrumbs={[{ name: 'libtmux', url: withRoot('/') }, { name: 'Page not found', url: Astro.url.pathname }]} />
     <h1 class="page-title">Page not found</h1>
     <p class="mt-3 max-w-[var(--measure-prose,72ch)] leading-7">
-      This URL has no page. Try the search or choose another documentation version.
+      This URL has no page. Try the search.
     </p>
 
-    <div id="port-hint" class="mt-6 hidden rounded border border-edge bg-surface p-4 text-sm">
+    <div id="port-hint" data-ports={JSON.stringify(ports)} data-port-path={portPath} class="mt-6 hidden rounded border border-edge bg-surface p-4 text-sm">
       <p>
         This looks like a <strong><span id="port-hint-name"></span></strong> URL. Try:
       </p>
       <ul class="mt-2 list-disc pl-5">
-        <li><a class="hover:underline" id="port-hint-root" href="#">The port's own landing page</a></li>
-        <li><a class="hover:underline" id="port-hint-version" href="#">Its default version</a></li>
+        <li><a class="hover:underline" id="port-hint-home" href="#">Its documentation home</a></li>
+        <li><a class="hover:underline" id="port-hint-reference" href="#">Its API reference</a></li>
+        <li><a class="hover:underline" id="port-hint-tags" href="#">Its release tags</a>, for the source of each release</li>
       </ul>
     </div>
 
@@ -61,30 +51,21 @@ const portDefaults: Record<string, string> = (() => {
       <li><a class="hover:underline" href={withRoot('/')}>libtmux.org home</a></li>
       <li><a class="hover:underline" href={withRoot('/search/')}>Search the documentation</a></li>
     </ul>
-
-    <script is:inline type="application/json" id="port-slugs" set:html={JSON.stringify(portSlugs)} />
-    <script is:inline type="application/json" id="port-defaults" set:html={JSON.stringify(portDefaults)} />
   </main>
   <script>
-    const slugsEl = document.getElementById('port-slugs')
-    const versionEl = document.getElementById('port-defaults')
-    if (slugsEl?.textContent && versionEl?.textContent) {
-      const slugs: string[] = JSON.parse(slugsEl.textContent)
-      const portDefaults: Record<string, string> = JSON.parse(versionEl.textContent)
-
-      const [firstSegment] = location.pathname.replace(/^\/+/, '').split('/')
-      if (firstSegment && slugs.includes(firstSegment)) {
-        const hint = document.getElementById('port-hint')
-        const nameEl = document.getElementById('port-hint-name')
-        const rootLink = document.getElementById('port-hint-root') as HTMLAnchorElement | null
-        const versionLink = document.getElementById('port-hint-version') as HTMLAnchorElement | null
-        if (hint && nameEl && rootLink && versionLink) {
-          nameEl.textContent = firstSegment
-          rootLink.href = `/${firstSegment}/`
-          versionLink.href = `/${firstSegment}/${portDefaults[firstSegment] ?? 'latest'}/`
-          hint.classList.remove('hidden')
-        }
+    const hint = document.getElementById('port-hint')
+    const ports: Record<string, { name: string; home: string; reference: string; tags?: string }> = JSON.parse(hint?.dataset.ports || '{}')
+    const slug = new RegExp(hint?.dataset.portPath || '$^').exec(location.pathname)?.[1]
+    const name = document.getElementById('port-hint-name')
+    if (slug && hint && name) {
+      name.textContent = ports[slug].name
+      for (const page of ['home', 'reference', 'tags'] as const) {
+        const link = document.getElementById(`port-hint-${page}`) as HTMLAnchorElement
+        const href = ports[slug][page]
+        if (href) link.href = href
+        else link.parentElement!.remove()
       }
+      hint.classList.remove('hidden')
     }
   </script>
 </BaseLayout>

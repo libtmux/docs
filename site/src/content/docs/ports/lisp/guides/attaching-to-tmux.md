@@ -15,7 +15,7 @@ socket, acquire a snapshot, and find the `work` session. Closing that client
 leaves the borrowed server running. A missing server or session is an error.
 
 This controls tmux from Common Lisp. To open a terminal session, use
-`tmux attach-session`; the [shared guide](../../../../tmux/guides/attaching-to-tmux/)
+`tmux attach-session`; the [shared guide](../../../tmux/guides/attaching-to-tmux/)
 covers interactive attachment and detaching.
 
 ## Connect to an existing server

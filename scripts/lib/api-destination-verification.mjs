@@ -23,7 +23,7 @@
  * when it rests on either.
  *
  * A redirect is an answer too. A host that moves a page elsewhere has said the
- * URL is not the page's address, so anything beyond a locale, a trailing slash
+ * URL is not the page's address, so anything beyond a language, a trailing slash
  * or a documentation view is a failure that names the final URL.
  *
  * A host that cannot be read this way (it blocks the request, rate-limits it
@@ -46,7 +46,7 @@ import { USER_AGENT, futureRecords, staleRecords } from './destination-verificat
 export { compact, decode, headingAt, mentions, pageHeading, readPage, safeDecode, sectionAt, strip } from './api-html.mjs'
 import { compact, headingAt, mentions, normalizeHeading, pageHeading, readPage, safeDecode, sectionAt, strip } from './api-html.mjs'
 
-/** The documentation views and locales a host adds to an address without changing the page. */
+/** The documentation views and languages a host adds to an address without changing the page. */
 export function sameAddress(requested, final) {
   const norm = (url) => {
     const { hostname, pathname, search } = new URL(url)

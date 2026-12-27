@@ -28,7 +28,7 @@ describe('inline code references', () => {
       const expression = 'Selection<Pair<handles.Pane, Missing>, "Pane">[]'
       const index = new SymbolIndex([
         symbol('selection.Selection'), symbol('other.Selection'), symbol('selection.Pair'), symbol('pane.Pane'), symbol('other.Pane'),
-      ], (entry) => `/pr-42/en/${port}/v1/reference/${entry.id}/`, port)
+      ], (entry) => `/${port}/reference/${entry.id}/`, port)
       const context = { ...symbol('selection.WhereOf'), imports: { handles: 'pane' } }
       const [span] = index.linkText('`' + expression + '`', context)
       expect(span).toMatchObject({ kind: 'ref', label: expression, target: expression })
@@ -37,9 +37,9 @@ describe('inline code references', () => {
       const parts = index.linkType(span.label, context)
       expect(parts.map((part) => part.text).join('')).toBe(expression)
       expect(parts.filter((part) => part.link).map((part) => [part.text, part.link!.href])).toEqual([
-        ['Selection', `/pr-42/en/${port}/v1/reference/selection.Selection/`],
-        ['Pair', `/pr-42/en/${port}/v1/reference/selection.Pair/`],
-        ['handles.Pane', `/pr-42/en/${port}/v1/reference/pane.Pane/`],
+        ['Selection', `/${port}/reference/selection.Selection/`],
+        ['Pair', `/${port}/reference/selection.Pair/`],
+        ['handles.Pane', `/${port}/reference/pane.Pane/`],
       ])
       expect(index.linkType('Selection<Pane, Missing>', context).find((part) => part.text === 'Pane')?.link).toBeUndefined()
       expect(index.linkType('Selection<missing.Pane>', context).find((part) => part.text === 'missing.Pane')?.link).toBeUndefined()

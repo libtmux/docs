@@ -1,258 +1,20 @@
+import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import {
-  buildTarget,
+  canonicalUrl,
   comparePackageVersions,
   compareTags,
   isPackageVersion,
   newestPublishedTag,
   packageVersionIsPrerelease,
   parseTag,
-  registryVersion,
-  releaseRockForBuild,
   releaseTag,
-  selectBuildVersions,
-  sortVersions,
-  versionsFromGitRefs,
-  type VersionEntry,
-  type VersionManifest,
+  releaseTags,
 } from '../src/lib/versions'
 
-it('keeps the production fallback manifest in sync with the seed generator', () => {
-  const generated = execFileSync(process.execPath, [
-    new URL('../../scripts/gen-versions.mjs', import.meta.url).pathname, '--seed',
-  ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
-  const fallback = readFileSync(new URL('../public/versions.json', import.meta.url), 'utf8')
-  expect(JSON.parse(fallback)).toEqual(JSON.parse(generated))
-})
-
-it('derives refs from an explicit source checkout instead of a local docs worktree', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'libtmux-version-source-'))
-  try {
-    const date = '2025-01-02T03:04:05+05:30'
-    execFileSync('git', ['init', '-q', directory])
-    execFileSync('git', ['-C', directory, 'config', 'user.name', 'Version Test'])
-    execFileSync('git', ['-C', directory, 'config', 'user.email', 'version-test@example.invalid'])
-    writeFileSync(join(directory, 'README.md'), 'source-bound fixture\n')
-    execFileSync('git', ['-C', directory, 'add', 'README.md'])
-    execFileSync('git', ['-C', directory, 'commit', '-qm', 'fixture'], {
-      env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
-    })
-    execFileSync('git', ['-C', directory, 'branch', 'v9.x'])
-    execFileSync('git', ['-C', directory, 'branch', 'v9.8.7'])
-
-    const generated = execFileSync(process.execPath, [
-      new URL('../../scripts/gen-versions.mjs', import.meta.url).pathname,
-    ], {
-      encoding: 'utf8',
-      env: { ...process.env, LIBTMUX_DOCS_CHECKOUT_RUBY: directory },
-    })
-    const manifest = JSON.parse(generated) as VersionManifest
-    expect(manifest.defaultVersion.ruby).toBe('latest')
-    expect(manifest.ports.ruby).toEqual([
-      { slug: 'latest', label: 'latest', kind: 'trunk', supported: true, published: date },
-      { slug: 'v9.x', label: 'v9.x', kind: 'branch', supported: true, published: date },
-    ])
-    for (const entries of Object.values(manifest.ports)) {
-      for (const { slug } of entries) expect(slug).toMatch(/^(?:latest|next|(?:[A-Za-z][\w.-]*[@/])?v?\d[\w.-]*)$/)
-    }
-  } finally {
-    rmSync(directory, { recursive: true, force: true })
-  }
-})
-
-it('offers a Ruby release candidate without making it the default', () => {
-  const { entries, defaultVersion } = versionsFromGitRefs('refs/tags/v9.8.7.rc.1', { tagGrammar: 'rubygems' })
-  expect(defaultVersion).toBe('latest')
-  expect(entries).toContainEqual({ slug: 'v9.8.7.rc.1', label: 'v9.8.7.rc.1', kind: 'tag', supported: true })
-  expect(entries.find((entry) => entry.slug === 'next')?.resolvesTo).toBe('v9.8.7.rc.1')
-})
-
-it('defaults a port to its newest final release tag and emits no other alias than next', () => {
-  const { entries, defaultVersion } = versionsFromGitRefs(
-    ['refs/tags/v0.46.2\t2025-01-02T03:04:05+00:00', 'refs/tags/v0.47.0a1', 'refs/tags/v0.45.9'].join('\n'),
-    { tagGrammar: 'pep440' },
-  )
-  expect(defaultVersion).toBe('v0.46.2')
-  expect(entries.map((entry) => entry.slug)).toEqual(['latest', 'next', 'v0.47.0a1', 'v0.46.2', 'v0.45.9'])
-  expect(entries.find((entry) => entry.slug === 'next')?.resolvesTo).toBe('v0.47.0a1')
-  expect(entries.find((entry) => entry.slug === 'v0.46.2')?.published).toBe('2025-01-02T03:04:05+00:00')
-})
-
-it('keeps prefixed release tags when a branch has the same name', () => {
-  const date = '2025-01-02T03:04:05+00:00'
-  const { entries, defaultVersion } = versionsFromGitRefs([
-    'refs/heads/libtmux@v1.2.3\t2025-02-03T04:05:06+00:00',
-    `refs/tags/libtmux@v1.2.3\t${date}`,
-    'refs/tags/libtmux@v1.3.0-alpha.1',
-    'refs/tags/workspace@v2.0.0',
-    'refs/tags/v1.x',
-    `refs/heads/v2.x\t${date}`,
-  ].join('\n'), { tagGrammar: 'semver', tagPrefix: 'libtmux@' })
-  expect(defaultVersion).toBe('libtmux@v1.2.3')
-  expect(entries).toEqual([
-    { slug: 'latest', label: 'latest', kind: 'trunk', supported: true },
-    { slug: 'next', label: 'next', kind: 'alias', resolvesTo: 'libtmux@v1.3.0-alpha.1', supported: true },
-    { slug: 'libtmux@v1.3.0-alpha.1', label: 'libtmux@v1.3.0-alpha.1', kind: 'tag', supported: true },
-    { slug: 'libtmux@v1.2.3', label: 'libtmux@v1.2.3', kind: 'tag', supported: true, published: date },
-    { slug: 'v2.x', label: 'v2.x', kind: 'branch', supported: true, published: date },
-  ])
-})
-
-// The bookkeeping the build sources, driven here rather than reassembled from
-// the script's text.
-const bookkeeping = fileURLToPath(new URL('../../scripts/version-bookkeeping.sh', import.meta.url))
-
-describe('assembly version selection', () => {
-  const candidate: VersionManifest = {
-    schema: 1,
-    ports: {
-      py: [
-        { slug: 'next', label: 'next', kind: 'alias', resolvesTo: 'v0.63.0a1', supported: true },
-        { slug: 'latest', label: 'latest', kind: 'trunk', supported: true },
-        { slug: 'v0.62.0', label: 'v0.62.0', kind: 'tag', supported: true },
-      ],
-      go: [{ slug: 'latest', label: 'latest', kind: 'trunk', supported: true }],
-    },
-    defaultVersion: { py: 'v0.62.0', go: 'latest' },
-  }
-
-  it('keeps alias metadata without inventing versions or mutating the candidate', () => {
-    const original = structuredClone(candidate)
-    const selected = selectBuildVersions(candidate, ['next'])
-    expect(selected.ports).toEqual({ py: [candidate.ports.py[0]], go: [] })
-    expect(selected.defaultVersion).toEqual({ py: 'next' })
-    expect(candidate).toEqual(original)
-  })
-
-  it.each([
-    ['latest', 'latest'],
-    ['latest,v0.62.0', 'v0.62.0'],
-  ])('sets rendered defaults from --versions %s before building', (selected, pythonDefault) => {
-    const directory = mkdtempSync(join(tmpdir(), 'libtmux-build-versions-'))
-    try {
-      writeFileSync(join(directory, 'gen-versions.mjs'),
-        "import { writeFileSync } from 'node:fs'; writeFileSync(process.argv[3], process.env.TEST_VERSION_MANIFEST);\n")
-      const output = execFileSync('bash', ['-euc', `. ${bookkeeping}\nnode -e 'console.log(process.env.LIBTMUX_DOCS_PORT_DEFAULTS)'`], {
-        encoding: 'utf8',
-        env: {
-          ...process.env, scratch: directory, script_dir: directory,
-          repo_root: new URL('../../', import.meta.url).pathname,
-          site_dir: new URL('../', import.meta.url).pathname,
-          locale: 'en', versions_arg: selected,
-          TEST_VERSION_MANIFEST: JSON.stringify(candidate),
-          LIBTMUX_DOCS_PORT: 'py', LIBTMUX_DOCS_VERSION: 'v0.62.0', LIBTMUX_DOCS_VERSION_KIND: 'tag',
-          LIBTMUX_DOCS_SOURCE_SHA: 'a'.repeat(40),
-        },
-      })
-      expect(JSON.parse(output)).toEqual({ py: pythonDefault, go: 'latest' })
-      const manifest = JSON.parse(readFileSync(join(directory, 'versions.json'), 'utf8')) as VersionManifest
-      expect(manifest.ports.py.map((entry) => entry.slug)).toEqual(selected === 'latest' ? ['latest'] : ['latest', 'v0.62.0'])
-      expect(manifest.defaultVersion).toEqual({ py: pythonDefault, go: 'latest' })
-    } finally {
-      rmSync(directory, { recursive: true, force: true })
-    }
-  })
-
-  // Naming a slug the build never produced would mislabel which page is
-  // canonical, so the absent key has to stop the build rather than default.
-  it('refuses a default version for a port this build kept nothing of', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'libtmux-build-versions-'))
-    try {
-      writeFileSync(join(directory, 'gen-versions.mjs'),
-        "import { writeFileSync } from 'node:fs'; writeFileSync(process.argv[3], process.env.TEST_VERSION_MANIFEST);\n")
-      const result = spawnSync('bash', ['-euc', `. ${bookkeeping}\ndefault_version_for go`], {
-        encoding: 'utf8',
-        env: {
-          ...process.env, scratch: directory, script_dir: directory,
-          repo_root: new URL('../../', import.meta.url).pathname,
-          site_dir: new URL('../', import.meta.url).pathname,
-          locale: 'en', versions_arg: 'next',
-          TEST_VERSION_MANIFEST: JSON.stringify(candidate),
-          LIBTMUX_DOCS_PORT: 'py', LIBTMUX_DOCS_VERSION: 'next', LIBTMUX_DOCS_VERSION_KIND: 'alias',
-          LIBTMUX_DOCS_SOURCE_SHA: 'a'.repeat(40), LIBTMUX_DOCS_RESOLVES_TO: 'v0.63.0a1',
-        },
-      })
-      expect(result.status).toBe(1)
-      expect(result.stderr).toContain('kept none of its versions')
-    } finally {
-      rmSync(directory, { recursive: true, force: true })
-    }
-  })
-
-  it('binds an alias to the exact source artifact it resolves to', () => {
-    const directory = mkdtempSync(join(tmpdir(), 'libtmux-build-alias-'))
-    try {
-      writeFileSync(join(directory, 'gen-versions.mjs'),
-        "import { writeFileSync } from 'node:fs'; writeFileSync(process.argv[3], process.env.TEST_VERSION_MANIFEST);\n")
-      execFileSync('bash', ['-euc', `. ${bookkeeping}`], {
-        env: {
-          ...process.env,
-          scratch: directory,
-          script_dir: directory,
-          repo_root: new URL('../../', import.meta.url).pathname,
-          site_dir: new URL('../', import.meta.url).pathname,
-          locale: 'en',
-          versions_arg: 'next',
-          TEST_VERSION_MANIFEST: JSON.stringify(candidate),
-          LIBTMUX_DOCS_PORT: 'ruby',
-          LIBTMUX_DOCS_VERSION: 'next',
-          LIBTMUX_DOCS_VERSION_KIND: 'alias',
-          LIBTMUX_DOCS_SOURCE_SHA: 'a'.repeat(40),
-          LIBTMUX_DOCS_RESOLVES_TO: 'v0.1.0.alpha.1',
-        },
-      })
-      const manifest = JSON.parse(readFileSync(join(directory, 'versions.json'), 'utf8')) as VersionManifest
-      expect(manifest.ports.ruby).toEqual([expect.objectContaining({
-        slug: 'next',
-        kind: 'alias',
-        resolvesTo: 'v0.1.0.alpha.1',
-        source: 'a'.repeat(40),
-      })])
-    } finally {
-      rmSync(directory, { recursive: true, force: true })
-    }
-  })
-
-  // The settings reach Sphinx as `-D`, so what is checked is the one string
-  // that crosses the boundary: no legacy host, and the canonical agrees with
-  // `canonicalUrl` for an Astro page.
-  it.each([
-    ['latest', 'latest', 'latest', 'latest'],
-    ['v0.62.0', 'latest', 'latest', 'v0.62.0'],
-  ])('declares libtmux.org URLs for the Sphinx tree of %s with default %s', (version, defaultVersion, canonical, own) => {
-    const directory = mkdtempSync(join(tmpdir(), 'libtmux-sphinx-urls-'))
-    try {
-      writeFileSync(join(directory, 'gen-versions.mjs'),
-        "import { writeFileSync } from 'node:fs'; writeFileSync(process.argv[3], process.env.TEST_VERSION_MANIFEST);\n")
-      const output = execFileSync('bash', ['-euc', `. ${bookkeeping}\nsphinx_url_settings py ${version} ${defaultVersion}`], {
-        encoding: 'utf8',
-        env: {
-          ...process.env, scratch: directory, script_dir: directory,
-          repo_root: new URL('../../', import.meta.url).pathname,
-          site_dir: new URL('../', import.meta.url).pathname,
-          locale: 'en', versions_arg: 'latest', site_origin: 'https://libtmux.org',
-          TEST_VERSION_MANIFEST: JSON.stringify({ schema: 1, ports: { py: [] }, defaultVersion: { py: 'latest' } }),
-        },
-      })
-      expect(output.trim().split('\n')).toEqual([
-        `html_baseurl=https://libtmux.org/en/py/${canonical}/api/`,
-        `ogp_canonical_url=https://libtmux.org/en/py/${canonical}/api/`,
-        `site_url=https://libtmux.org/en/py/${own}/api/`,
-        `ogp_site_url=https://libtmux.org/en/py/${own}/api/`,
-      ])
-    } finally {
-      rmSync(directory, { recursive: true, force: true })
-    }
-  })
-})
-
 /**
- * Ordering the switcher and the generated manifest both depend on.
+ * The order a port's release tags are listed in.
  *
  * Every port but Python ships prereleases only, so prerelease precedence is
  * the common path here rather than an edge case.
@@ -284,44 +46,17 @@ describe('compareTags', () => {
   })
 })
 
-describe('sortVersions', () => {
-  const tags = (slugs: string[]): VersionEntry[] =>
-    slugs.map((slug) => ({ slug, label: slug, kind: 'tag', supported: true }))
-
-  it('orders crate-prefixed and bare tags without changing their source names', () => {
-    expect(sortVersions(tags(['libtmux@v1.0.0-alpha.10', 'libtmux@v1.0.0']), 'semver', 'libtmux@').map((e) => e.slug))
-      .toEqual(['libtmux@v1.0.0', 'libtmux@v1.0.0-alpha.10'])
-    expect(sortVersions(tags(['0.1.0-alpha.9', '0.1.0-alpha.10'])).map((e) => e.slug))
-      .toEqual(['0.1.0-alpha.10', '0.1.0-alpha.9'])
-  })
-
-  it('puts a release above its own prereleases', () => {
-    // Numeric collation on the raw slug read `v1.0.0-alpha.3` as later than
-    // `v1.0.0`: a longer string sharing a prefix. This function is what the
-    // switcher renders, so the ordering has to be right here, not only in
-    // compareTags.
-    expect(sortVersions(tags(['v1.0.0-alpha.3', 'v1.0.0', 'v1.0.0-alpha.10'])).map((e) => e.slug)).toEqual([
-      'v1.0.0',
-      'v1.0.0-alpha.10',
-      'v1.0.0-alpha.3',
-    ])
+describe('releaseTags', () => {
+  it('lists a port\'s own releases newest first, under the names its repository gives them', () => {
+    expect(releaseTags(['tmux-mcp@v0.2.0', 'libtmux@v1.0.0-alpha.10', 'v1.x', 'libtmux@v1.0.0', 'libtmux@v1.0.0-alpha.9'], { tagGrammar: 'semver', tagPrefix: 'libtmux@' }))
+      .toEqual(['libtmux@v1.0.0', 'libtmux@v1.0.0-alpha.10', 'libtmux@v1.0.0-alpha.9'])
+    expect(releaseTags(['0.1.0-alpha.9', '0.1.0-alpha.10'], { tagGrammar: 'semver' })).toEqual(['0.1.0-alpha.10', '0.1.0-alpha.9'])
   })
 
   it('orders PEP 440 suffixes under that grammar', () => {
-    // Python writes the suffix with no separator, and a post-release comes
-    // after the release it follows. Both shapes are real tags in that repo.
-    expect(
-      sortVersions(tags(['v0.15.0a1', 'v0.15.0', 'v0.15.0post0', 'v0.15.0b2']), 'pep440').map((e) => e.slug),
-    ).toEqual(['v0.15.0post0', 'v0.15.0', 'v0.15.0b2', 'v0.15.0a1'])
-  })
-
-  it('ranks aliases before trunk before tags', () => {
-    const entries: VersionEntry[] = [
-      { slug: 'v0.1.0', label: 'v0.1.0', kind: 'tag', supported: true },
-      { slug: 'latest', label: 'latest', kind: 'trunk', supported: true },
-      { slug: 'next', label: 'next', kind: 'alias', supported: true },
-    ]
-    expect(sortVersions(entries).map((e) => e.slug)).toEqual(['next', 'latest', 'v0.1.0'])
+    // Python writes the suffix with no separator, and a post-release comes after the release it follows. Both shapes are real tags in that repo.
+    expect(releaseTags(['v0.15.0a1', 'v0.15.0', 'v0.15.0post0', 'v0.15.0b2'], { tagGrammar: 'pep440' }))
+      .toEqual(['v0.15.0post0', 'v0.15.0', 'v0.15.0b2', 'v0.15.0a1'])
   })
 })
 
@@ -450,58 +185,16 @@ describe('package registry versions', () => {
   })
 })
 
-describe('registryVersion', () => {
-  const rust = { tagGrammar: 'semver' as const, tagPrefix: 'libtmux@' }
-  const tag = { version: 'v0.1.0-alpha.15', kind: 'tag' as const }
-  const next = { version: 'next', kind: 'alias' as const }
-
-  it('names the version a release build\'s own crate declares, not the tag: one repository\'s crates carry their own', () => {
-    expect(registryVersion(tag, '0.1.0-alpha.15', [], rust)).toBe('0.1.0-alpha.15')
-    expect(registryVersion(tag, '0.1.0-alpha.16', [], rust)).toBe('0.1.0-alpha.16')
-    expect(registryVersion({ version: 'v1.2.3', kind: 'tag' }, '1.2.4', [], rust)).toBe('1.2.4')
-  })
-
-  it('names the tag `next` resolves to when its version is published, and the newest otherwise', () => {
-    expect(registryVersion(next, '0.1.1-alpha.2', ['0.1.1-alpha.2', '0.1.0'], rust)).toBe('0.1.1-alpha.2')
-    expect(registryVersion(next, '0.1.1-alpha.3', ['0.1.1-alpha.2', '0.1.0'], rust)).toBe('latest')
-    // A registry that carries nothing is not one that carries this.
-    expect(registryVersion(next, '0.1.1-alpha.2', [], rust)).toBe('latest')
-  })
-
-  it.each([
-    ['latest', 'trunk'], ['v0.x', 'branch'], ['pr-12', 'pr'], ['main', 'branch'],
-  ] as const)('shows the registry\'s newest for the %s (%s) build, though its crate declares a version', (version, kind) => {
-    expect(registryVersion({ version, kind }, '0.1.1-alpha.2', ['0.1.1-alpha.2'], rust)).toBe('latest')
-  })
-
-  it('shows the registry\'s newest when the crate declares no version', () => {
-    expect(registryVersion(tag, undefined, ['0.1.0'], rust)).toBe('latest')
-    expect(registryVersion(next, undefined, ['0.1.0'], rust)).toBe('latest')
-  })
-})
-
-describe('releaseRockForBuild', () => {
-  it.each(['0.1.1', '0.1.0alpha4', '0.1.0beta2', '0.1.0rc1'])('keeps the matching rock revision for tag %s', (version) => {
-    const build = buildTarget({ LIBTMUX_DOCS_VERSION_KIND: 'tag', LIBTMUX_DOCS_VERSION: `v${version}` })
-    expect(releaseRockForBuild(build, `${version}-1`)).toEqual({ tag: `v${version}`, version: `${version}-1` })
-  })
-
-  it('uses the alias target when latest points to a tag', () => {
-    const build = buildTarget({
-      LIBTMUX_DOCS_VERSION_KIND: 'alias', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_RESOLVES_TO: 'v0.1.1',
-    })
-    expect(releaseRockForBuild(build, '0.1.1-1')).toEqual({ tag: 'v0.1.1', version: '0.1.1-1' })
-    expect(releaseRockForBuild({ ...build, resolvesTo: 'latest' }, '0.1.1-1')).toBeUndefined()
-  })
-
-  it.each(['trunk', 'branch', 'pr'] as const)('builds from source for %s even when the manifest declares a rock', (kind) => {
-    expect(releaseRockForBuild({ kind, version: 'v0.1.1' }, '0.1.1-1')).toBeUndefined()
-  })
-
-  it('rejects stale package metadata or an unnumbered rock on a release page', () => {
-    const build = { kind: 'tag' as const, version: 'v0.1.1' }
-    for (const rock of ['0.1.0-1', '0.1.1', 'scm-1']) {
-      expect(() => releaseRockForBuild(build, rock)).toThrow(/does not match release tag v0\.1\.1/)
-    }
+describe('the addresses the Sphinx tree of a port declares', () => {
+  // The settings reach Sphinx as `-D`, so what is checked is the one string that crosses the boundary: no legacy host,
+  // and the canonical agrees with `canonicalUrl` for an Astro page.
+  it.each(['latest', 'pr-42'])('are its own at %s', (version) => {
+    const build = readFileSync(new URL('../../scripts/build-site.sh', import.meta.url), 'utf8')
+    const functions = ['port_tree', 'sphinx_url_settings'].map((name) => new RegExp(`^${name}\\(\\) \\{\\n[\\s\\S]*?^\\}\\n`, 'm').exec(build)![0]).join('')
+    const output = execFileSync('bash', ['-euc', `${functions}sphinx_url_settings py`],
+      { encoding: 'utf8', env: { ...process.env, port_version: version, site_origin: 'https://libtmux.org/', site_root: '' } })
+    const own = canonicalUrl('https://libtmux.org', 'py', version, 'api')
+    expect(own).toBe(version === 'latest' ? 'https://libtmux.org/py/api/' : 'https://libtmux.org/pr-py-42/api/')
+    expect(output.trim().split('\n')).toEqual(['html_baseurl', 'ogp_canonical_url', 'site_url', 'ogp_site_url'].map((name) => `${name}=${own}`))
   })
 })

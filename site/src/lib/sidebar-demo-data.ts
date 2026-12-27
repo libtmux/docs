@@ -1,7 +1,7 @@
 import { API_MODELS } from './api-models'
 import { apiTreeVersion, navTree, referenceTree } from './api-tree'
 import { API_MODEL_PORTS, PORT_BY_SLUG, referenceUrl } from './ports'
-import { defaultVersionFor } from './versions'
+import { linkedVersionFor } from './versions'
 import { IS_ROOT_BUILD } from './site-root'
 import { tmuxManualUrl } from './tmux-manual-data'
 import { tmuxManualNavigation } from './tmux-manual-navigation'
@@ -22,7 +22,7 @@ export function sidebarDemoData(port: string) {
     const navigation = tmuxManualNavigation()
     return { inventory: navigation.json, label: 'tmux CLI', base: tmuxManualUrl('latest'), version: 'latest', key: navigation.version }
   }
-  const version = defaultVersionFor(port)
+  const version = linkedVersionFor(port)
   return { inventory: referenceTree(port), label: PORT_BY_SLUG[port]!.name, base: referenceUrl(PORT_BY_SLUG[port]!, version),
     version, key: apiTreeVersion(API_MODELS[port]!, navTree(port)) }
 }

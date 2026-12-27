@@ -1,29 +1,21 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
-import { DOC_PRODUCTS, PORTS as SUPPORTED_PORTS } from '../src/lib/ports'
-import { DEFAULT_LOCALE } from '../src/i18n/locales'
+import { PORTS as SUPPORTED_PORTS } from '../src/lib/ports'
+import { TMUX_VERSIONS } from '../src/lib/tmux-manual-data'
 import { CLOUDFRONT_LIMIT, expectLargeJsonGzipped, recordedCommands, recordingAws, uploads, writeSized } from './aws-uploads'
 
-// Retain coverage for a port whose native API migrates before its prose.
-const PORTS = [...SUPPORTED_PORTS, { slug: 'fixture', publishesOwnApi: true, publishesOwnTree: false }]
 // The publisher the deploy runs, not a copy of it: `deploy-shell.yml` and
 // `check-publish` invoke this same file.
 const script = fileURLToPath(new URL('../../scripts/publish-root.sh', import.meta.url))
 const metadataScript = fileURLToPath(new URL('../../scripts/publication-metadata.mjs', import.meta.url))
-// `api/` is the port's own tree where it publishes one, and this site's
-// redirect to the reference it renders everywhere else.
-const NATIVE_API = PORTS.filter((port) => port.publishesOwnApi).map((port) => port.slug)
-const PORT_TREES = PORTS.filter((port) => port.publishesOwnTree).map((port) => port.slug)
-// A port whose version tree the shell itself still publishes, for the cases
-// that need one on disk. A port that publishes only its own `api/` still
-// has the rest of its tree published here.
-const SHELL_PORT = PORTS.find((port) => !port.publishesOwnTree)!.slug
-const sectionsFor = (slug: string): string[] =>
-  [...Object.keys(DOC_PRODUCTS), 'guides', 'topics', '_astro', ...(NATIVE_API.includes(slug) ? [] : ['api'])]
+const PORTS = SUPPORTED_PORTS.map((port) => port.slug)
+const TMUX = ['_astro', 'latest', '3.7c', '3.2a']
+/** What the sync of tmux's guides leaves alone: any version, so an older commit cannot delete one it never knew. */
+const KEPT = ['_astro/*', 'latest/*', '[0-9]*']
 
 const scratch: string[] = []
 afterEach(() => scratch.splice(0).forEach((path) => rmSync(path, { recursive: true, force: true })))
@@ -33,280 +25,148 @@ function write(path: string, value = '<html>Documentation</html>'): void {
   writeFileSync(path, value)
 }
 
-function fixture(products = true): string {
+/** The shared pages as an artifact, or tmux's versions as theirs. */
+function fixture(part: 'root' | 'tmux' = 'root'): string {
   const directory = mkdtempSync(join(tmpdir(), 'libtmux-publish-prefixes-'))
   scratch.push(directory)
-  write(join(directory, 'reserved-prefixes.txt'), PORTS.map((port) => port.slug).join('\n') + '\n')
-  write(join(directory, 'reserved-products.txt'), Object.keys(DOC_PRODUCTS).join('\n') + '\n')
-  write(join(directory, 'dist/index.html'))
-  write(join(directory, 'dist/robots.txt'), 'User-agent: *\n')
-  write(join(directory, 'dist/_astro/shell.js'), 'export {}\n')
-  const directories: string[] = []
-  const files: string[] = []
-  for (const port of PORTS) {
-    write(join(directory, `dist/${port.slug}/index.html`))
-    write(join(directory, `dist/${port.slug}/index.md`), '# Port\n')
-    if (products && !PORT_TREES.includes(port.slug)) {
-      for (const name of ['index.html', 'docs.json']) {
-        const path = `${port.slug}/latest/${name}`
-        files.push(path)
-        write(join(directory, 'dist', path))
-      }
-      for (const name of sectionsFor(port.slug)) {
-        const path = `${port.slug}/latest/${name}`
-        directories.push(path)
-        write(join(directory, 'dist', path, name === '_astro' ? 'shell.js' : 'index.html'))
-      }
-    }
-  }
-  write(join(directory, 'shell-paths.json'), JSON.stringify({
-    schema: 1, locale: 'en', directories, files, nativeApi: NATIVE_API, portTrees: PORT_TREES,
-  }))
+  const files = part === 'tmux' ? TMUX.flatMap((name) => name === '_astro' ? [`tmux/${name}/page.js`] : [`tmux/${name}/index.html`, `tmux/${name}/build-provenance.json`])
+    : ['index.html', '404.html', 'robots.txt', 'trees.json', '_astro/shell.js', 'guides/index.html', 'tmux/guides/index.html']
+  for (const file of files) write(join(directory, 'dist', file))
+  write(join(directory, 'shell-paths.json'), JSON.stringify({ schema: 1, ports: PORTS, tmux: TMUX }))
   recordingAws(directory)
   return directory
 }
 
-function publish(directory: string, locale = 'en') {
-  const result = spawnSync('bash', [script], {
+function publish(directory: string, ...args: string[]) {
+  const result = spawnSync('bash', [script, ...args], {
     cwd: directory, encoding: 'utf8', timeout: 10000,
-    env: recordingAws(directory, { BUCKET: 'docs-test', LOCALE: locale, RUNNER_TEMP: directory }),
+    env: recordingAws(directory, { BUCKET: 'docs-test', RUNNER_TEMP: directory }),
   })
   expect(result.error, result.stderr).toBeUndefined()
   return { ...result, commands: recordedCommands(directory) }
 }
-
-function assemblyFixture(): string {
-  const directory = fixture()
-  mkdirSync(join(directory, '_site'))
-  renameSync(join(directory, 'dist'), join(directory, '_site', DEFAULT_LOCALE))
-  for (const port of PORTS) write(join(directory, '_site', DEFAULT_LOCALE, port.slug, 'latest/api/index.html'))
-  write(join(directory, 'site/src/lib/ports.ts'),
-    `export const PORTS = ${JSON.stringify(PORTS.map(({ slug, publishesOwnApi, publishesOwnTree }) => ({ slug, publishesOwnApi, publishesOwnTree })))}; export const DOC_PRODUCTS = ${JSON.stringify(DOC_PRODUCTS)};\n`)
-  write(join(directory, 'site/src/i18n/locales.ts'), `export const DEFAULT_LOCALE = ${JSON.stringify(DEFAULT_LOCALE)};\n`)
-  return directory
+const syncs = (commands: string[][]) => commands.filter((args) => args[1] === 'sync')
+const excludes = (args: string[]) => args.flatMap((arg, index) => args[index - 1] === '--exclude' ? [arg] : [])
+/** Nothing reached AWS, and the message says why. */
+function refused(result: ReturnType<typeof publish>, message: string) {
+  expect(result.stderr).toContain(message)
+  expect([result.status, result.commands]).toEqual([1, []])
 }
 
 // Each case shells out to the publisher, which is given 10s of its own, so
 // the default 5s per test could never cover one under load.
-describe('production shell publication boundaries', { timeout: 30_000 }, () => {
-  it('omits locally generated native APIs before declaring the assembled publication artifact', () => {
-    const directory = assemblyFixture()
-    const expected = JSON.parse(readFileSync(join(directory, 'shell-paths.json'), 'utf8')) as { directories: string[]; files: string[] }
-    const preserved = [...expected.files, ...expected.directories.map((path) => `${path}/${path.endsWith('/_astro') ? 'shell.js' : 'index.html'}`)]
-      .map((path) => [path, readFileSync(join(directory, '_site', DEFAULT_LOCALE, path), 'utf8')] as const)
-    for (const file of ['shell-paths.json', 'reserved-prefixes.txt', 'reserved-products.txt']) rmSync(join(directory, file))
-    const result = spawnSync(process.execPath, [metadataScript], { cwd: directory, encoding: 'utf8', timeout: 10000 })
-    expect(result.error).toBeUndefined()
+describe('publishing the shared pages', { timeout: 30_000 }, () => {
+  it('writes only its own folders and files, and no delete reaches a port or a tmux version', () => {
+    const result = publish(fixture())
     expect(result.status, result.stderr).toBe(0)
-    const paths = JSON.parse(readFileSync(join(directory, 'shell-paths.json'), 'utf8'))
-    expect(paths.locale).toBe(DEFAULT_LOCALE)
-    expect(paths.directories.sort()).toEqual(expected.directories.sort())
-    expect(paths.files.sort()).toEqual(expected.files.sort())
-    expect(paths.nativeApi).toEqual(NATIVE_API)
-    expect(paths.portTrees).toEqual(PORT_TREES)
-    for (const port of PORTS) {
-      expect(existsSync(join(directory, '_site', DEFAULT_LOCALE, port.slug, 'latest/api')), port.slug)
-        .toBe(!NATIVE_API.includes(port.slug) && !PORT_TREES.includes(port.slug))
-    }
-    for (const [path, content] of preserved) expect(readFileSync(join(directory, '_site', DEFAULT_LOCALE, path), 'utf8')).toBe(content)
-    expect(readFileSync(join(directory, 'reserved-prefixes.txt'), 'utf8')).toBe(PORTS.map(({ slug }) => slug).join('\n') + '\n')
-    expect(readFileSync(join(directory, 'reserved-products.txt'), 'utf8')).toBe(Object.keys(DOC_PRODUCTS).join('\n') + '\n')
-  })
-
-  it('rejects a native API symlink without removing it or its target', () => {
-    const directory = assemblyFixture()
-    const api = join(directory, '_site', DEFAULT_LOCALE, SHELL_PORT, 'latest/api')
-    rmSync(api, { recursive: true })
-    write(join(directory, 'outside/index.html'), 'Native publisher output\n')
-    symlinkSync(join(directory, 'outside'), api, 'dir')
-    const result = spawnSync(process.execPath, [metadataScript], { cwd: directory, encoding: 'utf8', timeout: 10000 })
-    expect(result.error).toBeUndefined()
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('symlink')
-    expect(existsSync(api)).toBe(true)
-    expect(readFileSync(join(directory, 'outside/index.html'), 'utf8')).toBe('Native publisher output\n')
-  })
-
-  it('protects the complete Python version tree through assembly and publication', () => {
-    const directory = assemblyFixture()
-    for (const path of ['index.html', 'guides/index.html', 'reference/index.html', 'mcp/index.html', '_astro/port.js']) {
-      write(join(directory, '_site', DEFAULT_LOCALE, 'py/latest', path), 'Port-owned output\n')
-    }
-    const result = spawnSync(process.execPath, [metadataScript], { cwd: directory, encoding: 'utf8', timeout: 10000 })
-    expect(result.error).toBeUndefined()
-    expect(result.status, result.stderr).toBe(0)
-    expect(existsSync(join(directory, '_site', DEFAULT_LOCALE, 'py/latest'))).toBe(false)
-    renameSync(join(directory, '_site', DEFAULT_LOCALE), join(directory, 'dist'))
-    const published = publish(directory)
-    expect(published.status, published.stderr).toBe(0)
-    const destinations = published.commands.filter((args) => args[0] === 's3').map((args) => args[3])
-    expect(destinations).toContain('s3://docs-test/en/py/index.html')
-    expect(destinations.some((path) => path.startsWith('s3://docs-test/en/py/latest/'))).toBe(false)
-  })
-
-  it.each(['en', 'ja'])('publishes %s products without replacing port, version, native API, or historical prefixes', (locale) => {
-    const result = publish(fixture(true), locale)
-    expect(result.status, result.stderr).toBe(0)
-    const syncs = result.commands.filter((args) => args[0] === 's3' && (args[1] === 'sync' || args.includes('--recursive')))
-    const destinations = syncs.map((args) => args[3])
-    expect(destinations).toContain(`s3://docs-test/${locale}/_astro/`)
-    for (const port of PORTS.filter((candidate) => !PORT_TREES.includes(candidate.slug))) {
-      for (const section of sectionsFor(port.slug)) {
-        expect(destinations).toContain(`s3://docs-test/${locale}/${port.slug}/latest/${section}/`)
-      }
-    }
-    const productPrefixes = new Set(PORTS.flatMap((port) => sectionsFor(port.slug)
-      .filter(() => !PORT_TREES.includes(port.slug))
-      .map((section) => `s3://docs-test/${locale}/${port.slug}/latest/${section}/`)))
-    for (const args of syncs) {
-      const destination = args[3]
-      if (destination.endsWith('/_astro/')) {
-        expect(args, destination).not.toContain('--delete')
-        expect(args).toContain('public, max-age=31536000, immutable')
-      }
-      else expect(args, destination).toContain('--delete')
-      expect(destination === `s3://docs-test/${locale}/_astro/` || productPrefixes.has(destination), destination).toBe(true)
-      for (const port of PORTS) {
-        const preserved = ['v0.46.2/api/index.html', 'v0.1.0/mcp/index.html',
-          ...(NATIVE_API.includes(port.slug) ? ['latest/api/index.html'] : [])]
-        for (const path of preserved) {
-          expect(`s3://docs-test/${locale}/${port.slug}/${path}`.startsWith(destination), `${destination} preserves ${path}`).toBe(false)
-        }
-      }
-    }
-    const firstHtml = result.commands.findIndex((args) => (args[1] === 'sync' && args.includes('--delete')) || args[3]?.endsWith('.html'))
-    expect(result.commands.slice(firstHtml).some((args) => args[3]?.endsWith('/_astro/'))).toBe(false)
+    expect(syncs(result.commands).map((args) => [args[3], args.includes('--delete'), excludes(args)])).toEqual([
+      ['s3://docs-test/_astro/', false, []],
+      ['s3://docs-test/guides/', true, []],
+      ['s3://docs-test/tmux/', true, KEPT],
+    ])
     const copies = result.commands.filter((args) => args[1] === 'cp')
-    expect(copies.some((args) => args.includes('--recursive'))).toBe(false)
-    expect(copies.map((args) => args[3]).sort()).toEqual([
-      ...PORTS.flatMap((port) => ['index.html', 'index.md'].map((file) => `s3://docs-test/${locale}/${port.slug}/${file}`)),
-      ...PORTS.filter((port) => !PORT_TREES.includes(port.slug))
-        .flatMap((port) => ['index.html', 'docs.json'].map((file) => `s3://docs-test/${locale}/${port.slug}/latest/${file}`)),
-      `s3://docs-test/${locale}/index.html`, `s3://docs-test/${locale}/robots.txt`, 's3://docs-test/robots.txt',
-    ].sort())
+    expect(copies.map((args) => args[3]).sort()).toEqual(['s3://docs-test/404.html', 's3://docs-test/index.html', 's3://docs-test/robots.txt', 's3://docs-test/trees.json'])
+    // The hourly run reads it as "the site already shows these".
+    expect(result.commands.at(-1)![3]).toBe('s3://docs-test/trees.json')
+    expect(result.commands.flat()).not.toContain('--recursive')
   })
 
-  it.each(['.hidden/index.html', '.hidden-file'])('rejects %s at the artifact root before any AWS operation', (path) => {
+  it('writes only the tmux versions when asked for them, each deleting within itself', () => {
+    const result = publish(fixture('tmux'), 'tmux')
+    expect(result.status, result.stderr).toBe(0)
+    expect(syncs(result.commands).map((args) => [args[3], args.includes('--delete')])).toEqual([
+      ['s3://docs-test/tmux/_astro/', false],
+      ...TMUX.slice(1).map((name) => [`s3://docs-test/tmux/${name}/`, true]),
+    ])
+    // The shared pages read a version once its record changes, so the records go up after every page.
+    expect(result.commands.slice(TMUX.length).map((args) => [args[1], args[3]])).toEqual(
+      TMUX.slice(1).map((name) => ['cp', `s3://docs-test/tmux/${name}/build-provenance.json`]))
+    for (const args of syncs(result.commands).slice(1)) expect(excludes(args)).toContain('build-provenance.json')
+  })
+
+  it.each([['root', '_astro/'], ['tmux', 'tmux/_astro/']] as const)('uploads the assets of %s before any page that names them, and keeps the old ones', (part, assets) => {
+    const [first] = publish(fixture(part), part).commands
+    expect(first[3]).toBe(`s3://docs-test/${assets}`)
+    expect(first).not.toContain('--delete')
+    expect(first).toContain('public, max-age=31536000, immutable')
+  })
+
+  it.each(['go', 'py'])('refuses an artifact that holds the tree of %s', (slug) => {
+    const directory = fixture()
+    write(join(directory, 'dist', slug, 'index.html'))
+    refused(publish(directory), `dist/${slug} is published by the ${slug} port itself`)
+  })
+
+  it.each(['manifest', 'pr-12', 'pr-go-12', 'en', 'ja'])('refuses a folder named %s', (name) => {
+    const directory = fixture()
+    write(join(directory, 'dist', name, 'index.html'))
+    refused(publish(directory), 'is not a folder of the shared pages')
+  })
+
+  it.each(['.hidden/index.html', '.hidden-file'])('refuses %s at the artifact root', (path) => {
     const directory = fixture()
     write(join(directory, 'dist', path))
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('hidden entry')
-    expect(result.commands).toEqual([])
+    refused(publish(directory), 'hidden entry')
   })
-
-  it.each(NATIVE_API)('refuses to publish %s/latest/api however the artifact declares it', (slug) => {
-    const directory = fixture()
-    const metadata = join(directory, 'shell-paths.json')
-    const paths = JSON.parse(readFileSync(metadata, 'utf8'))
-    paths.directories.push(`${slug}/latest/api`)
-    writeFileSync(metadata, JSON.stringify(paths))
-    write(join(directory, 'dist', slug, 'latest/api/index.html'))
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain(`${slug}/latest/api`)
-    expect(result.commands).toEqual([])
-  })
-
-  it('refuses an artifact that does not declare which ports publish their own API', () => {
-    const directory = fixture()
-    const metadata = join(directory, 'shell-paths.json')
-    const { nativeApi: _dropped, ...paths } = JSON.parse(readFileSync(metadata, 'utf8'))
-    writeFileSync(metadata, JSON.stringify(paths))
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('nativeApi')
-    expect(result.commands).toEqual([])
-  })
-
-  it('rejects a product-only build missing a version homepage before any AWS operation', () => {
-    const directory = fixture()
-    rmSync(join(directory, `dist/${SHELL_PORT}/latest/index.html`))
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain(`${SHELL_PORT}/latest/index.html`)
-    expect(result.commands).toEqual([])
-  })
-
-  it('rejects incomplete declared shell output before any AWS operation', () => {
-    const directory = fixture()
-    rmSync(join(directory, `dist/${SHELL_PORT}/latest/guides`), { recursive: true })
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain(`${SHELL_PORT}/latest/guides`)
-    expect(result.commands).toEqual([])
-  })
-
-  it('rejects missing shell ownership metadata before any AWS operation', () => {
-    const directory = fixture()
-    rmSync(join(directory, 'shell-paths.json'))
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('shell-paths.json')
-    expect(result.commands).toEqual([])
-  })
-
-  it.each(['go/v0.46.2/guides', 'unknown/latest/guides', 'go/latest/../api'])(
-    'rejects declared path %s outside latest shell ownership', (path) => {
-      const directory = fixture()
-      const metadata = join(directory, 'shell-paths.json')
-      const paths = JSON.parse(readFileSync(metadata, 'utf8'))
-      paths.directories.push(path)
-      writeFileSync(metadata, JSON.stringify(paths))
-      const result = publish(directory)
-      expect(result.status).toBe(1)
-      expect(result.stderr).toContain(path)
-      expect(result.commands).toEqual([])
-    },
-  )
 
   it.each([
-    'py/latest/api/index.html', 'go/v0.46.2/mcp/index.html', 'go/v0.1.0/mcp/index.html',
-    'go/unknown/index.html', 'go/.unknown/index.html', 'go/latest/unknown/index.html', 'go/latest/.unknown/index.html',
-  ])('rejects unexpected %s before any AWS operation', (path) => {
+    ['missing', undefined],
+    ['of another schema', { schema: 2, ports: PORTS, tmux: TMUX }],
+    ['without ports', { schema: 1, ports: [], tmux: TMUX }],
+    ['without tmux', { schema: 1, ports: PORTS }],
+    ['naming a path', { schema: 1, ports: ['../go'], tmux: TMUX }],
+  ])('refuses ownership metadata %s', (_, metadata) => {
     const directory = fixture()
-    write(join(directory, 'dist', path))
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('::error::')
-    expect(result.commands).toEqual([])
+    if (metadata) writeFileSync(join(directory, 'shell-paths.json'), JSON.stringify(metadata))
+    else rmSync(join(directory, 'shell-paths.json'))
+    refused(publish(directory), 'shell-paths.json')
   })
 
-  it('rejects the reserved manifest prefix before any AWS operation', () => {
+  it('refuses an incomplete artifact, or a part it does not have', () => {
+    const root = fixture()
+    rmSync(join(root, 'dist/index.html'))
+    refused(publish(root), 'no home page')
+    const tmux = fixture('tmux')
+    rmSync(join(tmux, 'dist/tmux/3.7c'), { recursive: true })
+    refused(publish(tmux, 'tmux'), 'missing tmux tree: tmux/3.7c')
+    refused(publish(fixture(), 'go'), "nothing to publish called 'go'")
+  })
+
+  it.each(['.outside', '_astro/outside', 'guides/outside'])('refuses symlink %s', (path) => {
     const directory = fixture()
-    write(join(directory, 'dist/manifest/index.html'))
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('::error::')
-    expect(result.commands).toEqual([])
-  })
-
-  it('rejects missing port metadata before any AWS operation', () => {
-    const directory = fixture(true)
-    rmSync(join(directory, 'reserved-prefixes.txt'))
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('reserved-prefixes.txt')
-    expect(result.commands).toEqual([])
-  })
-
-  it('rejects missing product metadata before any AWS operation', () => {
-    const directory = fixture(true)
-    rmSync(join(directory, 'reserved-products.txt'))
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('reserved-products.txt')
-    expect(result.commands).toEqual([])
-  })
-
-  it.each(['.outside', '_astro/outside', `${SHELL_PORT}/latest/mcp/outside`])('rejects symlink %s before any AWS operation', (path) => {
-    const directory = fixture(true)
     write(join(directory, 'outside/index.html'))
     symlinkSync(join(directory, 'outside'), join(directory, 'dist', path), 'dir')
-    const result = publish(directory)
-    expect(result.status).toBe(1)
-    expect(result.stderr).toContain('symlink')
-    expect(result.commands).toEqual([])
+    refused(publish(directory), 'symlink')
+  })
+})
+
+describe('publication metadata', { timeout: 30_000 }, () => {
+  /** An assembly that also rendered what other builds publish. */
+  function assembly(part = '') {
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-publication-metadata-'))
+    scratch.push(directory)
+    write(join(directory, 'site/src/lib/ports.ts'), `export const PORTS = ${JSON.stringify(PORTS.map((slug) => ({ slug })))}\n`)
+    write(join(directory, 'site/src/data/tmux/versions.json'), JSON.stringify({ versions: TMUX.slice(2).map((version) => ({ version })) }))
+    for (const path of ['', 'guides', 'tmux/guides', 'go', 'py/guides', 'tmux/latest', 'tmux/3.7c', 'tmux/_astro']) write(join(directory, '_site', path, 'index.html'))
+    const result = spawnSync(process.execPath, [metadataScript], { cwd: directory, encoding: 'utf8', timeout: 10000, env: { ...process.env, LIBTMUX_DOCS_PART: part } })
+    expect(result.status, result.stderr).toBe(0)
+    expect(JSON.parse(readFileSync(join(directory, 'shell-paths.json'), 'utf8'))).toEqual({ schema: 1, ports: PORTS, tmux: TMUX })
+    return (path: string) => existsSync(join(directory, '_site', path, 'index.html'))
+  }
+
+  it('drops the trees other builds publish and keeps the shared pages', () => {
+    const has = assembly()
+    expect(['', 'guides', 'tmux/guides'].map(has)).toEqual([true, true, true])
+    expect(['go', 'py/guides', 'tmux/latest', 'tmux/3.7c', 'tmux/_astro'].map(has)).toEqual(Array(5).fill(false))
+  })
+
+  it('keeps the tmux versions in the build that publishes them', () => {
+    expect(['tmux/latest', 'tmux/3.7c', 'tmux/_astro'].map(assembly('tmux'))).toEqual([true, true, true])
+  })
+
+  it('names every version the site offers', () => {
+    const listed = JSON.parse(readFileSync(new URL('../src/data/tmux/versions.json', import.meta.url), 'utf8')) as { versions: { version: string }[] }
+    expect(['latest', ...listed.versions.map(({ version }) => version)].sort()).toEqual([...TMUX_VERSIONS].sort())
   })
 })
 
@@ -316,10 +176,9 @@ describe('production shell publication boundaries', { timeout: 30_000 }, () => {
 // names, which is how a catalog slips out plain.
 describe('JSON files above the size CloudFront compresses', { timeout: 30_000 }, () => {
   const MUTABLE = 'public, max-age=0, s-maxage=300'
-  const GUIDES = `${SHELL_PORT}/latest/guides/ledger.json`
   const LARGE = [
-    'targets.json', 'targets.partial.json', 'tmux/targets.json', 'tmux/latest/targets.json',
-    'tmux/3.7c/targets.json', '_astro/index.json', `${SHELL_PORT}/latest/docs.json`, GUIDES,
+    'targets.json', 'targets.partial.json', 'tmux/targets.json',
+    'tmux/guides/targets.json', '_astro/index.json', 'guides/ledger.json',
   ]
 
   // Sizes either side of the limit; objects-full.inv is an inventory and stays as built.
@@ -328,9 +187,8 @@ describe('JSON files above the size CloudFront compresses', { timeout: 30_000 },
     const dist = join(directory, 'dist')
     for (const path of LARGE) writeSized(join(dist, path), CLOUDFRONT_LIMIT + 1)
     writeSized(join(dist, 'at-the-limit.json'), CLOUDFRONT_LIMIT)
-    writeSized(join(dist, 'tmux/3.2a/targets.json'), 1_000_000)
+    writeSized(join(dist, 'tmux/guides/small.json'), 1_000_000)
     writeSized(join(dist, 'objects-full.inv'), CLOUDFRONT_LIMIT + 355_982)
-    write(join(dist, 'tmux/index.html'))
     return directory
   }
 
@@ -338,16 +196,23 @@ describe('JSON files above the size CloudFront compresses', { timeout: 30_000 },
     const directory = withCatalogs()
     const result = publish(directory)
     expect(result.status, result.stderr).toBe(0)
-    expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en', MUTABLE)).toEqual([...LARGE].sort())
+    expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test', MUTABLE)).toEqual([...LARGE].sort())
   })
 
   it('keeps them out of the sync that deletes, by exact path', () => {
     const directory = withCatalogs()
     const result = publish(directory)
-    const sync = result.commands.find((args) => args[1] === 'sync' && args[3] === 's3://docs-test/en/tmux/')!
+    const sync = result.commands.find((args) => args[1] === 'sync' && args[3] === 's3://docs-test/tmux/')!
     expect(sync).toContain('--delete')
-    const excludes = sync.flatMap((arg, index) => sync[index - 1] === '--exclude' ? [arg] : [])
-    expect(excludes.sort()).toEqual(['3.7c/targets.json', 'latest/targets.json', 'targets.json'])
+    expect(excludes(sync)).toEqual([...KEPT, 'guides/targets.json', 'targets.json'])
+  })
+
+  it('refuses a root that holds the tree tmux publishes', () => {
+    const directory = withCatalogs()
+    write(join(directory, 'dist/tmux/latest/index.html'))
+    const result = publish(directory)
+    expect([result.status, result.commands]).toEqual([1, []])
+    expect(result.stderr).toContain('dist/tmux/latest is published by the tmux build')
   })
 
   it('writes them after every sync, so the encoded copy is the last write to its key', () => {
@@ -373,20 +238,20 @@ describe('JSON files above the size CloudFront compresses', { timeout: 30_000 },
       expect(publish(directory).status).toBe(0)
       return directory
     }
-    const check = (directory: string) => () => expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/en', MUTABLE)
+    const check = (directory: string) => () => expectLargeJsonGzipped(directory, 'dist', 's3://docs-test', MUTABLE)
 
     it('notices a sync that sends a catalog because nothing excludes it', () => {
       const directory = published()
       rewrite(directory, (commands) => commands.map((args) => args[1] === 'sync'
         ? args.filter((arg, index) => arg !== '--exclude' && args[index - 1] !== '--exclude') : args))
-      expect(uploads(recordedCommands(directory), directory).filter((upload) => upload.key === 's3://docs-test/en/tmux/3.7c/targets.json')).toHaveLength(2)
+      expect(uploads(recordedCommands(directory), directory).filter((upload) => upload.key === 's3://docs-test/tmux/guides/targets.json')).toHaveLength(2)
       expect(check(directory)).toThrow('is written once')
     })
 
     it('notices a catalog copied as it is', () => {
       const directory = published()
       rewrite(directory, (commands) => [...commands,
-        ['s3', 'cp', 'dist/targets.json', 's3://docs-test/en/targets.json', '--cache-control', MUTABLE]])
+        ['s3', 'cp', 'dist/targets.json', 's3://docs-test/targets.json', '--cache-control', MUTABLE]])
       expect(check(directory)).toThrow('is written once')
     })
 
@@ -395,22 +260,5 @@ describe('JSON files above the size CloudFront compresses', { timeout: 30_000 },
       rewrite(directory, (commands) => commands.map((args) => args.filter((arg, index) => arg !== '--content-encoding' && args[index - 1] !== '--content-encoding')))
       expect(check(directory)).toThrow('is gzip-encoded')
     })
-  })
-})
-
-// A library the shell still publishes shares its `latest` tree with the port
-// publisher, so a new port that omits the flag has two owners for one prefix.
-const unowned = (ports: readonly { slug: string; parentLibrary?: unknown; publishesOwnTree?: boolean }[]) =>
-  ports.filter((port) => !port.parentLibrary && !port.publishesOwnTree).map((port) => port.slug)
-
-describe('port tree ownership', () => {
-  it('has the port publisher own the tree of every library with its own repository', () => {
-    expect(unowned(SUPPORTED_PORTS)).toEqual([])
-  })
-
-  it('notices a library that omits the flag', () => {
-    const elixir = SUPPORTED_PORTS.find((port) => port.slug === 'elixir')!
-    const others = SUPPORTED_PORTS.filter((port) => port !== elixir)
-    expect(unowned([...others, { ...elixir, publishesOwnTree: undefined }])).toEqual(['elixir'])
   })
 })

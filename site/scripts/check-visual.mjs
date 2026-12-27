@@ -29,18 +29,18 @@ import pixelmatch from 'pixelmatch'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dir = join(root, 'test/baselines')
 const update = process.argv.includes('--update')
-// `scripts/serve.sh` serves the assembled site under the `en` locale.
-const base = process.argv.find((a) => a.startsWith('http')) ?? 'http://localhost:8080/en'
+// `scripts/serve.sh` serves the assembled site.
+const base = process.argv.find((a) => a.startsWith('http')) ?? 'http://localhost:8080'
 
 /** One page per rendering path, not one per port: the component is shared. */
 const PAGES = [
-  ['py-class', '/py/latest/reference/libtmux-server/'],
+  ['py-class', '/py/reference/libtmux-server/'],
   // Rust carries the other prose path: fenced examples and `# Errors`
   // rubrics, which no Python docstring in this estate uses.
-  ['rs-class', '/rs/latest/reference/libtmux-tokio-server/'],
-  ['cxx-class', '/cxx/latest/reference/libtmux-pane/'],
-  ['swift-class', '/swift/latest/reference/server/'],
-  ['port-index', '/go/latest/reference/'],
+  ['rs-class', '/rs/reference/libtmux-tokio-server/'],
+  ['cxx-class', '/cxx/reference/libtmux-pane/'],
+  ['swift-class', '/swift/reference/server/'],
+  ['port-index', '/go/reference/'],
   ['symbol-index', '/reference/symbols/p/'],
 ]
 

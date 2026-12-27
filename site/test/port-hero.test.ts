@@ -10,7 +10,7 @@ const stubs = { 'components/PortLinks.astro': '---\n---\n<nav class="port-links"
 async function hero(slug: string) {
   const template = await loadAstroTemplate('components/PortHero.astro', { real: ['components/DocumentationHero.astro'], stubs })
   const window = new Window()
-  window.document.body.innerHTML = await renderAstroTemplate(template, { url: `https://libtmux.org/${slug}/latest/`, props: { port: PORT_BY_SLUG[slug] } })
+  window.document.body.innerHTML = await renderAstroTemplate(template, { url: `https://libtmux.org/${slug}/`, props: { port: PORT_BY_SLUG[slug] } })
   return window.document as unknown as Document
 }
 

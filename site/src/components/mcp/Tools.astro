@@ -1,10 +1,9 @@
 ---
-import { ALL_TRANSLATED } from '../../i18n/resolve'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { PORTS, PORT_BY_SLUG, portPageUrl, productAvailable } from '../../lib/ports'
-import { buildTarget } from '../../lib/versions'
+import { buildTarget, linkedVersionFor } from '../../lib/versions'
 import mcpTools from '../../data/mcp-tools.json'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../i18n/contribute'
+import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../lib/edit-links'
 
 /**
  * The cross-port MCP tool surface.
@@ -31,13 +30,10 @@ const SLUGS = PORTS.filter((port) => productAvailable(port, 'mcp') && data.ports
 type Slug = (typeof SLUGS)[number]
 
 const buildPort = process.env.LIBTMUX_DOCS_PORT || undefined
-const version = buildTarget(process.env).version
-let defaults: Record<string, string> = {}
-try { defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') } catch { /* Local defaults are latest. */ }
-const toolUrl = (port: Slug, tool = '') => portPageUrl(PORT_BY_SLUG[port], port === buildPort ? version : (defaults[port] ?? 'latest'), `mcp/tools${tool ? `/${data.ports[port].wirePrefix}${tool}` : ''}`)
+const toolUrl = (port: Slug, tool = '') => portPageUrl(PORT_BY_SLUG[port], linkedVersionFor(port), `mcp/tools${tool ? `/${data.ports[port].wirePrefix}${tool}` : ''}`)
 // The reference implementation's install page, or the building port's own.
 const installPort = buildPort ?? 'py'
-const installUrl = portPageUrl(PORT_BY_SLUG[installPort], installPort === buildPort ? version : (defaults[installPort] ?? 'latest'), 'mcp')
+const installUrl = portPageUrl(PORT_BY_SLUG[installPort], linkedVersionFor(installPort), 'mcp')
 
 const counts = SLUGS.map((s) => ({ slug: s, n: data.ports[s].tools.length }))
 const ranked = [...counts].sort((a, b) => b.n - a.n)
@@ -63,7 +59,6 @@ const spread = Math.round((ranked[0].n / ranked[ranked.length - 1].n) * 10) / 10
   description={`MCP tool availability by language, including wire prefixes and platform limits.`}
   pagePath="mcp/tools"
   pageSource={{ repo: CONTRIBUTE_REPO, path: 'site/src/components/mcp/Tools.astro', ref: CONTRIBUTE_BRANCH }}
-  localeStatuses={ALL_TRANSLATED}
 >
   <main class="mx-auto max-w-5xl px-4 py-12" id="content" tabindex="-1">
     <h1 class="page-title">MCP tool surface</h1>

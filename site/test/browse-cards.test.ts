@@ -7,7 +7,7 @@ import { docsEntriesAvailable } from '../src/lib/page-port-links'
 import { destinationOf, rowDestinations } from '../src/lib/section-index'
 import type { SidebarItem } from '../src/lib/sidebar'
 import { buildDocumentationSurfaces } from '../src/lib/documentation-navigation'
-import { PORT_BY_SLUG, portPageUrl, type DocProduct } from '../src/lib/ports'
+import { PORT_BY_SLUG, portPageUrl, type DocProduct, portTree } from '../src/lib/ports'
 import { productRows } from '../src/lib/sidebar-head'
 
 interface Card {
@@ -47,11 +47,11 @@ describe('shared browse cards', () => {
           .map((card) => card.href)).toEqual(['batching-commands/', 'control-mode/'])
         expect(selected).toHaveLength(count + 2)
       } else expect(selected).toEqual(shared)
-      for (const version of ['latest', 'v0.46.2', 'v0.1']) {
-        const base = `https://libtmux.org/pr-42/en/${port}/${version}/${section}/`
+      for (const version of ['latest', 'pr-12', 'pr-12']) {
+        const base = `https://libtmux.org/pr-42/${portTree(port, version)}${section}/`
         for (const card of selected) {
           expect(new URL(card.href, base).pathname)
-            .toBe(`/pr-42/en/${port}/${version}/${section}/${card.href}`)
+            .toBe(`/pr-42/${portTree(port, version)}${section}/${card.href}`)
         }
       }
     }
@@ -63,11 +63,11 @@ describe('shared browse cards', () => {
     expect(selected.map((card) => card.label)).toEqual([
       'Server, session, window, pane', 'Native guides',
     ])
-    for (const version of ['latest', 'v0.46.2', 'v0.1']) {
-      const base = `https://libtmux.org/pr-42/en/${port}/${version}/concepts/`
+    for (const version of ['latest', 'pr-12', 'pr-12']) {
+      const base = `https://libtmux.org/pr-42/${portTree(port, version)}concepts/`
       expect(selected.map((card) => new URL(card.href, base).pathname)).toEqual([
-        `/pr-42/en/${port}/${version}/concepts/server-session-window-pane/`,
-        `/pr-42/en/${port}/${version}/guides/`,
+        `/pr-42/${portTree(port, version)}concepts/server-session-window-pane/`,
+        `/pr-42/${portTree(port, version)}guides/`,
       ])
     }
   })
@@ -111,21 +111,21 @@ describe('shared browse cards', () => {
 })
 
 describe('a product home\'s cards and its sidebar rows (record 0097)', () => {
-  const home = '/en/rs/latest/core/'
+  const home = '/rs/core/'
   // The rows `productRows` draws for a product home: its overview, the installer, one row per section.
   const rows: SidebarItem[] = [
     { type: 'link', label: 'Overview', href: home },
     { type: 'link', label: 'Install', href: `${home}#install`, install: true },
-    { type: 'link', label: 'Guides', href: '/en/rs/latest/guides/' },
-    { type: 'group', label: 'Topics', href: '/en/rs/latest/topics/', items: [{ type: 'link', label: 'Architecture', href: '/en/rs/latest/topics/architecture/' }] },
+    { type: 'link', label: 'Guides', href: '/rs/guides/' },
+    { type: 'group', label: 'Topics', href: '/rs/topics/', items: [{ type: 'link', label: 'Architecture', href: '/rs/topics/architecture/' }] },
     { type: 'link', label: 'Docs', href: 'https://docs.rs/libtmux/', external: true },
   ]
 
   it('compares links as the browser resolves them, whatever their spelling', () => {
-    expect(destinationOf('../guides/', home)).toBe('/en/rs/latest/guides')
-    expect(destinationOf('/en/rs/latest/guides', home)).toBe('/en/rs/latest/guides')
-    expect(destinationOf('#install', home)).toBe('/en/rs/latest/core#install')
-    expect(destinationOf('./tools/', '/en/rs/latest/mcp')).toBe('/en/rs/latest/mcp/tools')
+    expect(destinationOf('../guides/', home)).toBe('/rs/guides')
+    expect(destinationOf('/rs/guides', home)).toBe('/rs/guides')
+    expect(destinationOf('#install', home)).toBe('/rs/core#install')
+    expect(destinationOf('./tools/', '/rs/mcp')).toBe('/rs/mcp/tools')
     expect(destinationOf('https://docs.rs/libtmux/', home)).toBe('https://docs.rs/libtmux/')
   })
 
@@ -159,9 +159,9 @@ describe('a product home\'s cards and its sidebar rows (record 0097)', () => {
       return frontmatter.filter((card) => !rows.has(destinationOf(card.href, page))).map((card) => card.label)
     }
     const read = (file: string) => parseFrontmatter(readFileSync(new URL(file, import.meta.url), 'utf8'), { frontmatter: 'remove' }).frontmatter.cards as Card[]
-    expect(shown('core', '/rs/latest/core/', read('../src/content/docs/ports/rs/core/index.md'))).toEqual(['Quickstart', 'Testing'])
-    expect(shown('mcp', '/rs/latest/mcp/', read('../src/content/docs/ports/rs/mcp/index.md'))).toEqual([])
-    expect(shown('workspace', '/rs/latest/workspace/', read('../src/content/_workspace-shared/workspace/index.md')))
+    expect(shown('core', '/rs/core/', read('../src/content/docs/ports/rs/core/index.md'))).toEqual(['Quickstart', 'Testing'])
+    expect(shown('mcp', '/rs/mcp/', read('../src/content/docs/ports/rs/mcp/index.md'))).toEqual([])
+    expect(shown('workspace', '/rs/workspace/', read('../src/content/_workspace-shared/workspace/index.md')))
       .toEqual(['Install and load', 'Example gallery', 'Runtime support'])
   })
 

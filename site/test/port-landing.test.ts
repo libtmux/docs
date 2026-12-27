@@ -279,7 +279,7 @@ describe('panels of the landing page', () => {
   })
 
   it('links each product to its own documentation', () => {
-    expect(panels('go').map((panel) => panel.href)).toEqual([undefined, '/go/latest/mcp/', '/go/latest/workspace/'])
+    expect(panels('go').map((panel) => panel.href)).toEqual([undefined, '/go/mcp/', '/go/workspace/'])
   })
 
   it('gives PowerShell a Workspace Manager panel and no MCP panel', () => {

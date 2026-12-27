@@ -17,7 +17,7 @@ import { DOC_PRODUCTS, PORTS as SITE_PORTS, productConceptNotice, productDescrip
 import { renderToolDescription } from '../src/lib/mcp-reference'
 import { productApiHref, productApiIndex } from '../src/lib/product-api'
 import { symbolMarkdown } from '../src/lib/symbol-markdown'
-import { defaultVersionFor } from '../src/lib/versions'
+import { linkedVersionFor } from '../src/lib/versions'
 import { rehypeApiLinks } from '../src/plugins/rehype-api-links'
 import { rehypeTmuxKeys } from '../src/plugins/rehype-tmux-keys'
 import { apiComponents } from './api-components'
@@ -50,7 +50,7 @@ describe('the Markdown copy of a symbol', () => {
     const missing = new Map<string, string>()
     let linked = 0
     for (const [port, model] of Object.entries(API_MODELS)) {
-      const version = defaultVersionFor(port)
+      const version = linkedVersionFor(port)
       for (const symbol of model.symbols) {
         const markdown = symbolMarkdown({ model, symbol, version, hrefFor: (entry) => productApiHref(model, entry, version) })
         for (const href of markdownAddresses(markdown)) {
@@ -65,7 +65,7 @@ describe('the Markdown copy of a symbol', () => {
 
   it('does not send the TypeScript toString methods\' printed [object Object] to MDN', () => {
     const model = API_MODELS.ts
-    const version = defaultVersionFor('ts')
+    const version = linkedVersionFor('ts')
     const printed: string[] = []
     for (const id of ['client.Client.toString', 'pane.Pane.toString', 'server.Server.toString', 'session.Session.toString', 'window.Window.toString']) {
       const symbol = model.symbols.find((entry) => entry.id === id)!
@@ -160,7 +160,7 @@ describe('the pages, rendered for each port', () => {
   /** The Markdown copy of a page, as `llms-full.txt` and the page's `.md` twin carry it. */
   function twin(page: (typeof pages)[number], build: string): string {
     inBuild(build)
-    return llmsPage(page.entry, 'https://libtmux.org', '/en/').body
+    return llmsPage(page.entry, 'https://libtmux.org', '/').body
   }
 
   it('include the staged guides and the shared workspace pages: a page the oracle does not render is one it cannot hold', () => {
@@ -283,7 +283,7 @@ describe('the symbol pages, drawn by the components', () => {
     let drawn = 0
     let linked = 0
     for (const [port, model] of Object.entries(API_MODELS)) {
-      const index = productApiIndex(model, defaultVersionFor(port))
+      const index = productApiIndex(model, linkedVersionFor(port))
       for (const symbol of model.symbols) {
         for (const { text, form } of proseTexts(symbol)) {
           for (const run of proseRuns(text, form)) {
@@ -310,7 +310,7 @@ describe('the symbol pages, drawn by the components', () => {
     let drawn = 0
     let linked = 0
     for (const [port, model] of Object.entries(API_MODELS)) {
-      const index = productApiIndex(model, defaultVersionFor(port))
+      const index = productApiIndex(model, linkedVersionFor(port))
       for (const symbol of model.symbols) {
         // Containers retain rendered routes; keep that history within one symbol.
         let container: experimental_AstroContainer | undefined
@@ -336,7 +336,7 @@ describe('the symbol pages, drawn by the components', () => {
     components ??= await apiComponents()
     const container = await experimental_AstroContainer.create()
     const model = API_MODELS.powershell
-    const index = productApiIndex(model, defaultVersionFor('powershell'))
+    const index = productApiIndex(model, linkedVersionFor('powershell'))
     const stray = new Map<string, string>()
     const anchors = new Set<string>()
     let commands = 0

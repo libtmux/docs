@@ -82,14 +82,11 @@ export function equivalentMcpTool(sourcePort: string, wireName: string, targetPo
   return MCP_REFERENCE[targetPort]?.registrations.find((tool) => (TOOL_OPERATIONS[targetPort]?.[tool.name] ?? tool.name) === operation)
 }
 
-/** Shared route identity for rendered tools and downloadable protocol data. */
-export function mcpReferenceRoutes(buildPort: string | undefined, defaults: Record<string, string>, buildVersion: string) {
-  return Object.entries(MCP_REFERENCE).filter(([port]) => !buildPort || port === buildPort)
-    .flatMap(([port]) => (Object.keys(MCP_SECTIONS) as McpSection[]).flatMap((section) => [undefined, ...mcpObjects(port).filter((entry) => entry.section === section)].map((object) => {
-      const version = buildPort ? buildVersion : (defaults[port] ?? 'latest')
-      return { path: `${buildPort ? '' : `${port}/${version}/`}${object?.path ?? `mcp/${section}`}`,
-        port, section, itemSlug: object?.slug, toolName: object?.tool?.wireName, version }
-    })))
+/** Shared route identity for rendered tools and downloadable protocol data. The root build has none: each port writes its own. */
+export function mcpReferenceRoutes(port: string | undefined, version: string) {
+  if (!port || !MCP_REFERENCE[port]) return []
+  return (Object.keys(MCP_SECTIONS) as McpSection[]).flatMap((section) => [undefined, ...mcpObjects(port).filter((entry) => entry.section === section)].map((object) => (
+    { path: object?.path ?? `mcp/${section}`, port, section, itemSlug: object?.slug, toolName: object?.tool?.wireName, version })))
 }
 
 let markdown: ReturnType<typeof createMarkdownProcessor> | undefined

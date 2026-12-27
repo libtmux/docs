@@ -45,10 +45,10 @@ describe('product declaration trees', () => {
   it('resolves native PowerShell related help to local core and workspace APIs', () => {
     const model = API_MODELS.powershell
     const symbol = model.symbols.find((entry) => entry.id === 'LibTmux.Workspace\\ConvertTo-TmuxWorkspace')!
-    const related = apiCommandRelatedLinks(symbol, productApiIndex(model, 'v1.2.3'))
+    const related = apiCommandRelatedLinks(symbol, productApiIndex(model, 'pr-12'))
     expect(related.map((link) => link.text)).toEqual(['Get-TmuxSnapshot', 'Resolve-TmuxWorkspace', 'ConvertTo-TmuxWorkspaceYaml', 'ConvertTo-TmuxWorkspaceJson'])
-    expect(related[0].href).toBe('/powershell/v1.2.3/reference/libtmux-get-tmuxsnapshot/')
-    expect(related.slice(1).every((link) => link.href.startsWith('/powershell/v1.2.3/workspace/reference/'))).toBe(true)
+    expect(related[0].href).toBe('/pr-powershell-12/reference/libtmux-get-tmuxsnapshot/')
+    expect(related.slice(1).every((link) => link.href.startsWith('/pr-powershell-12/workspace/reference/'))).toBe(true)
     expect(related.every((link) => link.symbol?.command?.kind === 'cmdlet')).toBe(true)
     const external = { ...symbol, command: { ...symbol.command!, relatedLinks: [
       { text: 'External help', href: 'https://example.com/Get-TmuxSnapshot' },
@@ -60,16 +60,16 @@ describe('product declaration trees', () => {
   it('includes each public product declaration once, including deeply nested members', () => {
     let payloads = 0
     for (const model of Object.values(API_MODELS)) for (const product of ['workspace', 'mcp'] as const) {
-      const expected = symbolsForProduct(model, product).map((symbol) => productApiHref(model, symbol, 'v1.2.3')).sort()
-      const actual = navigationLinks(productApiNavigation(model, product, 'v1.2.3')).sort()
+      const expected = symbolsForProduct(model, product).map((symbol) => productApiHref(model, symbol, 'pr-12')).sort()
+      const actual = navigationLinks(productApiNavigation(model, product, 'pr-12')).sort()
       expect(actual, `${model.port} ${product}`).toEqual(expected)
       expect(new Set(actual).size).toBe(actual.length)
-      const inventory = productReferenceTree(model, product, 'v1.2.3')
+      const inventory = productReferenceTree(model, product, 'pr-12')
       const sidebar = searchApi(inventory, '').map((record) => apiTreeHref('/reference/', record, inventory.hrefs)).sort()
       // The sidebar leaves out a tuple variant's positional fields, which its page shows, and nothing else.
       const byId = new Map(model.symbols.map((symbol) => [symbol.id, symbol]))
       const payload = symbolsForProduct(model, product).filter((symbol) => isTuplePayload(byId.get(symbol.parent ?? ''), symbol))
-        .map((symbol) => productApiHref(model, symbol, 'v1.2.3')).sort()
+        .map((symbol) => productApiHref(model, symbol, 'pr-12')).sort()
       payloads += payload.length
       expect(expected.filter((href) => !sidebar.includes(href)), `${model.port} ${product} left out of the sidebar`).toEqual(payload)
       expect(sidebar, `${model.port} ${product} selectable sidebar`).toEqual(expected.filter((href) => !payload.includes(href)))
@@ -83,7 +83,7 @@ describe('product declaration trees', () => {
     if (module.type !== 'group') throw new Error('Workspace module must have children')
     expect(module.items).toHaveLength(9)
     expect(module.items).toContainEqual({ type: 'link', label: 'ConvertTo-TmuxWorkspace', kind: 'cmdlet',
-      href: '/powershell/latest/workspace/reference/libtmux-workspace-convertto-tmuxworkspace/' })
+      href: '/powershell/workspace/reference/libtmux-workspace-convertto-tmuxworkspace/' })
   })
 
   it('groups Julia extension functions by their declaring module without inventing module pages', () => {
@@ -98,7 +98,7 @@ describe('product declaration trees', () => {
       expect(group?.href).toBeUndefined()
       if (group?.type !== 'group') throw new Error(`Missing ${name} group`)
       expect(group.items.map((item) => item.label)).toEqual(functions)
-      expect(group.items.every((item) => item.href?.startsWith('/julia/latest/mcp/reference/libtmuxmcp-'))).toBe(true)
+      expect(group.items.every((item) => item.href?.startsWith('/julia/mcp/reference/libtmuxmcp-'))).toBe(true)
     }
   })
 
@@ -175,15 +175,15 @@ it('keeps the mention audit consistent with rendered prose links', () => {
 it('links parent APIs in native prose without replacing facade APIs', () => {
   const resolver = getResolver()
   for (const [port, name, suffix] of [
-    ['fsharp', 'QueryDocument', '/csharp/latest/reference/libtmux-query-querydocument/'],
-    ['fsharp', 'Session.Name', '/csharp/latest/reference/libtmux-session-name/'],
-    ['fsharp', 'PaneRunResult', '/csharp/latest/reference/libtmux-panerunresult/'],
-    ['fsharp', 'PaneWaitRequest', '/csharp/latest/reference/libtmux-panewaitrequest/'],
-    ['fsharp', 'PaneWaitResult', '/csharp/latest/reference/libtmux-panewaitresult/'],
-    ['fsharp', 'ServerMirror', '/csharp/latest/reference/libtmux-servermirror/'],
-    ['fsharp', 'ServerMirrorView', '/csharp/latest/reference/libtmux-servermirrorview/'],
-    ['fsharp', 'TmuxOptionKey', '/csharp/latest/reference/libtmux-tmuxoptionkey/'],
-    ['kotlin', 'ServerConfig', '/java/latest/reference/io-github-libtmux-serverconfig-serverconfig/'],
+    ['fsharp', 'QueryDocument', '/csharp/reference/libtmux-query-querydocument/'],
+    ['fsharp', 'Session.Name', '/csharp/reference/libtmux-session-name/'],
+    ['fsharp', 'PaneRunResult', '/csharp/reference/libtmux-panerunresult/'],
+    ['fsharp', 'PaneWaitRequest', '/csharp/reference/libtmux-panewaitrequest/'],
+    ['fsharp', 'PaneWaitResult', '/csharp/reference/libtmux-panewaitresult/'],
+    ['fsharp', 'ServerMirror', '/csharp/reference/libtmux-servermirror/'],
+    ['fsharp', 'ServerMirrorView', '/csharp/reference/libtmux-servermirrorview/'],
+    ['fsharp', 'TmuxOptionKey', '/csharp/reference/libtmux-tmuxoptionkey/'],
+    ['kotlin', 'ServerConfig', '/java/reference/io-github-libtmux-serverconfig-serverconfig/'],
   ]) {
     const hit = resolver.resolve(port, name)
     expect(hit.how).toBe('federated')
@@ -203,7 +203,7 @@ it('links .NET listings to current F# queries without retaining removed helper t
     const alternatives = referenceAlternatives('csharp', `LibTmux.Server.${member}`)
     const targets = alternatives.flatMap((group) => group.ports.filter((entry) => entry.port === 'fsharp'))
     expect(targets).toHaveLength(1)
-    expect(targets[0].href).toBe(`/fsharp/latest/reference/libtmux-fsharp-server-${member.toLowerCase()}/`)
+    expect(targets[0].href).toBe(`/fsharp/reference/libtmux-fsharp-server-${member.toLowerCase()}/`)
   }
 })
 
@@ -221,10 +221,10 @@ it('gives Kotlin, Scala and F# native references with parent type links', () => 
       const capture = model.symbols.find((symbol) => symbol.id === 'LibTmux.FSharp.Pane.capture')!
       expect(index.linkType(capture.signatures[0].raw!, capture)
         .find((span) => span.text === 'CapturePaneRequest')?.link?.href)
-        .toBe('/csharp/latest/reference/libtmux-capturepanerequest/')
+        .toBe('/csharp/reference/libtmux-capturepanerequest/')
     } else {
       const parent = index.resolve('io.github.libtmux.Server')
-      expect(parent?.href).toBe('/java/latest/reference/io-github-libtmux-server-server/')
+      expect(parent?.href).toBe('/java/reference/io-github-libtmux-server-server/')
       const generated = model.symbols.find((symbol) => symbol.source.file.includes('/build/generated/'))!
       expect(model.generatedSources?.[generated.source.file]).toContain('package io.github.libtmux')
     }
@@ -239,55 +239,51 @@ describe('product reference equivalents', () => {
     const build = { ...model.symbols[0], product: 'workspace' as const, id: 'tmux_workspace.WorkspaceBuilder.build',
       publicId: 'tmux_workspace.WorkspaceBuilder.build', slug: 'tmux_workspace-workspacebuilder-build' }
     const rs = { ...model, symbols: [sessions, build] }
-    const redirects = productApiRedirects({ rs }, 'rs', {}, 'latest')
+    const redirects = productApiRedirects({ rs }, 'rs', 'latest')
     expect(redirects).toHaveLength(2)
     expect(redirects).toContainEqual(expect.objectContaining({
       path: 'reference/server-server-sessions', target: 'reference/libtmux-tokio-server-sessions', symbol: sessions,
     }))
-    const workspace = productApiRedirects({ rs }, undefined, { rs: 'v0.2.0' }, 'latest')
-    expect(workspace).toHaveLength(1)
-    expect(workspace[0]).toMatchObject({ path: 'rs/v0.2.0/workspace/reference/src-workspacebuilder-build',
-      target: 'rs/v0.2.0/workspace/reference/tmux_workspace-workspacebuilder-build' })
-    expect(productApiRedirects({ rs }, 'ts', {}, 'latest')).toEqual([])
+    expect(productApiRedirects({ rs }, undefined, 'latest')).toEqual([])
+    expect(productApiRedirects({ rs }, 'ts', 'latest')).toEqual([])
     const live = { ...sessions, id: 'server.Server.sessions', publicId: 'server.Server.sessions', slug: 'server-server-sessions' }
-    expect(productApiRedirects({ rs: { ...rs, symbols: [live, sessions] } }, 'rs', {}, 'latest')).toEqual([])
+    expect(productApiRedirects({ rs: { ...rs, symbols: [live, sessions] } }, 'rs', 'latest')).toEqual([])
     const occupied = { ...live, id: 'other', publicId: 'other' }
-    expect(productApiRedirects({ rs: { ...rs, symbols: [occupied, sessions] } }, 'rs', {}, 'latest')).toEqual([])
+    expect(productApiRedirects({ rs: { ...rs, symbols: [occupied, sessions] } }, 'rs', 'latest')).toEqual([])
   })
 
   it('preserves a removed Swift operator URL without advertising a current operator', () => {
     const model = API_MODELS.swift
     expect(model.symbols.some((symbol) => symbol.id === 'WorkspaceBuilderError.!=(_:_:)')).toBe(false)
-    const routes = productApiRedirects({ swift: model }, 'swift', {}, 'latest')
+    const routes = productApiRedirects({ swift: model }, 'swift', 'latest')
     expect(routes).toHaveLength(1)
     expect(routes[0]).toMatchObject({ path: 'workspace/reference/workspacebuildererror-(_-_-)',
       target: 'workspace/reference/workspacebuildererror', symbol: { id: 'WorkspaceBuilderError' } })
-    expect(productApiRoutes({ swift: model }, 'swift', {}, 'latest')
+    expect(productApiRoutes({ swift: model }, 'swift', 'latest')
       .some((route) => route.path === routes[0].path)).toBe(false)
-    expect(productApiRedirects({ swift: model }, undefined, { swift: 'v0.46.2' }, 'latest')[0].path)
-      .toBe(`swift/v0.46.2/${routes[0].path}`)
-    expect(productApiRedirects({ swift: model }, 'go', {}, 'latest')).toEqual([])
-    expect(productApiRedirects({}, 'swift', {}, 'latest')).toEqual([])
+    expect(productApiRedirects({ swift: model }, undefined, 'latest')).toEqual([])
+    expect(productApiRedirects({ swift: model }, 'go', 'latest')).toEqual([])
+    expect(productApiRedirects({}, 'swift', 'latest')).toEqual([])
     const oldModel = { ...model, symbols: [...model.symbols, {
       ...routes[0].symbol, id: 'WorkspaceBuilderError.!=(_:_:)',
     }] }
-    expect(productApiRedirects({ swift: oldModel }, 'swift', {}, 'v0.1.0')).toEqual([])
+    expect(productApiRedirects({ swift: oldModel }, 'swift', 'pr-12')).toEqual([])
   })
 
   it('keeps body links in the product with the correct target version', () => {
     const model = API_MODELS.go
     const symbol = model.symbols.find((entry) => entry.id === 'workspace.Build')!
-    const group = productApiAlternatives(model, symbol, 'v1.2.3', { ts: 'v0.46.2' })[0]
-    expect(group.ports.find((entry) => entry.port === 'go')?.href).toBe('/go/v1.2.3/workspace/reference/workspace-build/')
-    expect(group.ports.find((entry) => entry.port === 'ts')?.href).toBe('/ts/v0.46.2/workspace/reference/builder-applyworkspace/')
+    const group = productApiAlternatives(model, symbol, 'pr-12')[0]
+    expect(group.ports.find((entry) => entry.port === 'go')?.href).toBe('/pr-go-12/workspace/reference/workspace-build/')
+    expect(group.ports.find((entry) => entry.port === 'ts')?.href).toBe('/ts/workspace/reference/builder-applyworkspace/')
     const build = API_MODELS.rs.symbols.find((item) => item.id.endsWith('WorkspaceBuilder.build') && item.product === 'workspace')!
-    expect(group.ports.find((entry) => entry.port === 'rs')?.href).toBe(`/rs/latest/workspace/reference/${build.slug}/`)
-    expect(referenceAlternatives('go', symbol.id)[0].ports.find((entry) => entry.port === 'ts')?.href).toBe('/ts/latest/workspace/reference/builder-applyworkspace/')
+    expect(group.ports.find((entry) => entry.port === 'rs')?.href).toBe(`/rs/workspace/reference/${build.slug}/`)
+    expect(referenceAlternatives('go', symbol.id)[0].ports.find((entry) => entry.port === 'ts')?.href).toBe('/ts/workspace/reference/builder-applyworkspace/')
   })
 
   it('publishes every product declaration in its own reference', () => {
     for (const [port, model] of Object.entries(API_MODELS)) {
-      const routes = productApiRoutes({ [port]: model }, port, {}, 'v0.46.2')
+      const routes = productApiRoutes({ [port]: model }, port, 'pr-12')
       for (const product of ['workspace', 'mcp']) {
         const declarations = routes.filter((route) => route.symbol.product === product)
         if (productAvailable(PORT_BY_SLUG[port], product as 'workspace' | 'mcp')) {
@@ -298,7 +294,7 @@ describe('product reference equivalents', () => {
         for (const route of declarations) {
           const section = `${product}/reference`
           expect(route.path).toBe(`${section}/${route.symbol.slug}`)
-          expect(route.version).toBe('v0.46.2')
+          expect(route.version).toBe('pr-12')
         }
       }
     }
@@ -307,7 +303,7 @@ describe('product reference equivalents', () => {
   it('preserves absent equivalents rather than inventing product links', () => {
     const model = API_MODELS.py
     const symbol = model.symbols.find((entry) => entry.publicId === 'tmuxp.workspace.freezer.freeze')!
-    const group = productApiAlternatives(model, symbol, 'latest', {})[0]
+    const group = productApiAlternatives(model, symbol, 'latest')[0]
     const typescript = group.ports.find((entry) => entry.port === 'ts')!
     expect(typescript.href).toBeUndefined()
     expect(typescript.absent).toContain('does not export live sessions')

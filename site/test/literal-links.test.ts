@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { proseTexts, SymbolIndex, type ApiSymbol } from '@libtmux/api-model/reference'
 import { TYPE_KINDS } from '../../packages/api-model/src/link'
 import { API_MODELS } from '../src/lib/api-models'
-import { defaultVersionFor } from '../src/lib/versions'
+import { linkedVersionFor } from '../src/lib/versions'
 import { productApiIndex } from '../src/lib/product-api'
 import { linkTmuxDoc } from '../src/lib/tmux-links'
 
@@ -19,7 +19,7 @@ import { linkTmuxDoc } from '../src/lib/tmux-links'
  * tmux linker before a page draws the parts of its literal, so most of those drops cost a reader nothing; the ones it
  * does not name are listed below, so that a new one is recorded here and not lost without notice.
  */
-const indexes: Record<string, SymbolIndex> = Object.fromEntries(Object.entries(API_MODELS).map(([port, model]) => [port, productApiIndex(model, defaultVersionFor(port))]))
+const indexes: Record<string, SymbolIndex> = Object.fromEntries(Object.entries(API_MODELS).map(([port, model]) => [port, productApiIndex(model, linkedVersionFor(port))]))
 const KEYWORD = /^[A-Za-z_]\w*[?!]?:(?:\s|$)/
 /** A tmux control-mode marker: a protocol line, whose words are no member's. */
 const MARKER = /^%[\w-]+$/

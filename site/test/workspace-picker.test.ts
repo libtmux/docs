@@ -31,7 +31,7 @@ afterEach(async () => {
 })
 
 /** The picker for a port, rendered by the real template and given its client code. */
-async function page(port: string, { url = 'https://libtmux.org/en/rs/latest/workspace/', storage, random, showcase = workspaceShowcase(port) }: { url?: string; storage?: Storage | 'throws'; random?: () => number; showcase?: ReturnType<typeof workspaceShowcase> } = {}) {
+async function page(port: string, { url = 'https://libtmux.org/rs/workspace/', storage, random, showcase = workspaceShowcase(port) }: { url?: string; storage?: Storage | 'throws'; random?: () => number; showcase?: ReturnType<typeof workspaceShowcase> } = {}) {
   const win = new Window({ url })
   windows.push(win)
   win.document.body.innerHTML = await renderAstroTemplate(await picker, { props: { showcase } })
@@ -90,8 +90,8 @@ describe('choosing a preset', () => {
   })
 
   it('keeps the other parts of the address when it records a choice', () => {
-    expect(withPreset('https://libtmux.org/en/rs/latest/workspace/?a=1#try-a-preset', 'tiled')).toBe('/en/rs/latest/workspace/?a=1&preset=tiled#try-a-preset')
-    expect(withPreset('https://libtmux.org/en/rs/latest/workspace/?preset=old', 'new')).toBe('/en/rs/latest/workspace/?preset=new')
+    expect(withPreset('https://libtmux.org/rs/workspace/?a=1#try-a-preset', 'tiled')).toBe('/rs/workspace/?a=1&preset=tiled#try-a-preset')
+    expect(withPreset('https://libtmux.org/rs/workspace/?preset=old', 'new')).toBe('/rs/workspace/?preset=new')
   })
 })
 
@@ -264,7 +264,7 @@ describe('the picker as rendered', () => {
   })
 
   it('keeps its drawings apart from the examples below, so no id repeats on the page', async () => {
-    const win = new Window({ url: 'https://libtmux.org/en/rs/latest/workspace/' })
+    const win = new Window({ url: 'https://libtmux.org/rs/workspace/' })
     windows.push(win)
     const showcase = workspaceShowcase('rs')
     win.document.body.innerHTML = await renderAstroTemplate(await picker, { props: { showcase } }) + await renderAstroTemplate(await examples, { props: { showcase } })
@@ -273,7 +273,7 @@ describe('the picker as rendered', () => {
   })
 
   it('draws every window of an example below the picker, with no script needed', async () => {
-    const win = new Window({ url: 'https://libtmux.org/en/rs/latest/workspace/' })
+    const win = new Window({ url: 'https://libtmux.org/rs/workspace/' })
     windows.push(win)
     win.document.body.innerHTML = await renderAstroTemplate(await examples, { props: { showcase: workspaceShowcase('rs') } })
     const article = [...win.document.querySelectorAll('.ws-example')].find((node) => node.querySelector('h3')?.id === 'example-start-directory')!
@@ -428,7 +428,7 @@ describe('the picker in a browser page', () => {
   })
 
   it('prefers the address\'s preset to the stored one', async () => {
-    const { active, checked } = await page('rs', { url: 'https://libtmux.org/en/rs/latest/workspace/?preset=start-directory', storage: memory({ [`${STORAGE_PREFIX}rs`]: 'environment' }) })
+    const { active, checked } = await page('rs', { url: 'https://libtmux.org/rs/workspace/?preset=start-directory', storage: memory({ [`${STORAGE_PREFIX}rs`]: 'environment' }) })
     expect(active()).toEqual(['start-directory'])
     expect(checked()).toEqual(['start-directory'])
   })
@@ -472,8 +472,8 @@ describe('the picker in a browser page', () => {
   })
 
   it('points every row at the page with its own preset, keeping the rest of the address', async () => {
-    const { chip } = await page('rs', { url: 'https://libtmux.org/en/rs/latest/workspace/?a=1#x', storage: memory() })
-    expect(chip('four-pane').getAttribute('href')).toBe('/en/rs/latest/workspace/?a=1&preset=four-pane#x')
+    const { chip } = await page('rs', { url: 'https://libtmux.org/rs/workspace/?a=1#x', storage: memory() })
+    expect(chip('four-pane').getAttribute('href')).toBe('/rs/workspace/?a=1&preset=four-pane#x')
   })
 
   it('rolls to another preset every time, whatever the roll returns', async () => {

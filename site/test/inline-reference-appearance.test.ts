@@ -17,7 +17,7 @@ const badgeCss = readFileSync(new URL('../src/styles/api-kinds.css', import.meta
 const astroRequire = createRequire(realpathSync(new URL('../node_modules/astro/package.json', import.meta.url)))
 let win: Window
 beforeEach(() => {
-  win = new Window({ url: 'https://libtmux.org/en/scala/latest/reference/io-github-libtmux-scaladsl-server/' })
+  win = new Window({ url: 'https://libtmux.org/scala/reference/io-github-libtmux-scaladsl-server/' })
   vi.stubGlobal('Element', win.Element)
   vi.stubGlobal('__apiDocSourceLinker', linkTmuxDoc)
   win.document.head.innerHTML = `<style>:root { --color-link: #6f1a24; --color-foreground-primary: #202830; --color-background-border: #d6dce3; --color-inline-code-background: #f3f5f7; }
@@ -42,7 +42,7 @@ it('assigns one dotted decoration to each real preview link, including nested an
     <code class="api-literal">Observation#<a id="bare" class="api-literal--link" href="../observation-close/">close</a></code>
     <a id="plain" href="../server/">Server</a>
     <a id="mixed" href="../server/">See <code class="api-literal api-literal--link">Server</code> now</a>
-    <a id="go" class="api-xref" href="/en/go/latest/reference/tmux-pane/"><code class="api-literal api-literal--link">Pane</code></a>
+    <a id="go" class="api-xref" href="/go/reference/tmux-pane/"><code class="api-literal api-literal--link">Pane</code></a>
     <a id="badge" class="api-badge api-badge--kind-class" href="../glossary/#class"><span class="api-badge__label">class</span></a>
     <a id="kind-chip" class="api-mention" href="../server/">${kindMark('C')}<span class="api-symbol-link__name"><code>Server</code></span></a>
     <a id="kind-name" href="../server/">${kindMark('S')}<span class="api-symbol-link__name">Server</span></a>
@@ -226,7 +226,7 @@ it('colors only marked reference separators from the active port palette', () =>
 it('renders the WhereOf generic as one code expression with independent native links', async () => {
   const model = API_MODELS.ts
   const context = model.symbols.find((symbol) => symbol.id === 'selection.WhereOf')!
-  const index = productApiIndex(model, 'next')
+  const index = productApiIndex(model, 'pr-12')
   const text = context.doc!.body!
   const container = await experimental_AstroContainer.create()
   win.document.body.innerHTML = await container.renderToString(await docComponent(), { props: { text, index, context } })
@@ -234,8 +234,8 @@ it('renders the WhereOf generic as one code expression with independent native l
   expect(code.textContent).toBe('Selection<Pane>')
   expect(win.document.body.textContent).toBe(text.replaceAll('`', ''))
   expect([...code.querySelectorAll('a')].map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-    ['Selection', '/ts/next/reference/selection-selection/'],
-    ['Pane', '/ts/next/reference/pane-pane/'],
+    ['Selection', '/pr-ts-12/reference/selection-selection/'],
+    ['Pane', '/pr-ts-12/reference/pane-pane/'],
   ])
   for (const link of code.querySelectorAll('a')) {
     expect(link.hasAttribute('tabindex')).toBe(false)

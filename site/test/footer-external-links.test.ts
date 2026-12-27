@@ -19,12 +19,12 @@ afterEach(() => disposals.splice(0).forEach((dispose) => dispose()))
 async function renderedFooter() {
   const template = await loadAstroTemplate('components/SiteFooter.astro')
   return withoutScope(await renderAstroTemplate(template, {
-    props: { locale: 'en', llmsRoot: '/en/scala/latest/', githubUrl: 'https://github.com/libtmux/libtmux-scala' },
+    props: { llmsRoot: '/scala/', githubUrl: 'https://github.com/libtmux/libtmux-scala' },
   }))
 }
 
 async function footer(extra = '') {
-  const win = new Window({ url: 'https://libtmux.org/en/scala/latest/' })
+  const win = new Window({ url: 'https://libtmux.org/scala/' })
   win.document.body.innerHTML = await renderedFooter() + extra
   disposals.push(installExternalLinks(win as unknown as typeof window), () => { void win.happyDOM.abort() })
   return win.document
@@ -55,7 +55,7 @@ describe('the footer external links', () => {
   })
 
   it('carries the icon-only marker in the built HTML, before any script runs', async () => {
-    const win = new Window({ url: 'https://libtmux.org/en/scala/latest/' })
+    const win = new Window({ url: 'https://libtmux.org/scala/' })
     win.document.write(markExternalLinks(`<!doctype html><html><head></head><body>${await renderedFooter()}</body></html>`))
     const links = [...win.document.querySelectorAll('footer a[data-external-link]')]
     expect(links.map((link) => link.getAttribute('data-external-link'))).toEqual(['github.com'])

@@ -87,9 +87,9 @@ describe('route branding', () => {
     expect(pageBrand('ruby', 'topics/sessions/').variant).toBe('library')
     expect(pageBrand(undefined, 'mcp/').variant).toBe('mcp')
   })
-  it('keeps preview and locale prefixes on all artwork URLs', () => {
-    expect(branding('rs', 'workspace/', '/pr-42/ja/').asset('logo.svg'))
-      .toBe('/pr-42/ja/brand/rust/workspace/logo.svg')
+  it('keeps the preview prefix on all artwork URLs', () => {
+    expect(branding('rs', 'workspace/', '/pr-42/').asset('logo.svg'))
+      .toBe('/pr-42/brand/rust/workspace/logo.svg')
   })
   it('ships raster and vector fallbacks for every palette and product', () => {
     for (const language of Object.keys(palettes)) for (const product of (PORTS.find((port) => port.logoLanguage === language)?.productAvailability?.mcp === 'excluded' ? ['library', 'workspace'] : ['library', 'mcp', 'workspace'])) {
@@ -152,7 +152,7 @@ describe('route branding', () => {
 describe('native metadata', () => {
   it('replaces the native Sphinx suffix with one project title', () => {
     const source = '<html><head><title>Servers - libtmux 0.62.0 documentation</title></head><body>Servers</body></html>'
-    const options = { port: 'py', pagePath: 'api/libtmux.server/', root: '/en' }
+    const options = { port: 'py', pagePath: 'api/libtmux.server/', root: '' }
     const html = nativeBrandHead(source, options)
     expect(html).toContain('<title>Servers | Python API reference | libtmux.org</title>')
     expect(html).toContain('<meta property="og:title" content="Servers | Python API reference">')
@@ -162,7 +162,7 @@ describe('native metadata', () => {
 
   it.each(PORTS)('normalizes $slug page and social titles without changing canonical policy', (port) => {
     const source = '<html><head><title>Server &amp; &quot;Clients&quot; | libtmux</title><meta property="og:title" content="Old"><meta property="og:site_name" content="libtmux"><meta name="twitter:title" content="Old"><link rel="canonical" href="https://libtmux.org/unchanged/"><meta name="robots" content="noindex, follow"></head><body>Server</body></html>'
-    const options = { port: port.slug, pagePath: 'reference/server/', root: '/en' }
+    const options = { port: port.slug, pagePath: 'reference/server/', root: '' }
     const html = nativeBrandHead(source, options)
     // The scheme measures the decoded title; the head keeps the generator's escaping.
     const social = `Server &amp; &quot;Clients&quot; | ${port.language} API reference`
@@ -179,38 +179,38 @@ describe('native metadata', () => {
   })
   it('uses current artwork for both native sidebar schemes without changing content images', () => {
     const source = '<html><head></head><body><img class="sidebar-logo only-light" src="old-light.svg"><img src="old-dark.svg" class="only-dark sidebar-logo" srcset="old-dark@2x.png 2x"/><img src="guide.png" alt="Example"></body></html>'
-    const options = { port: 'py', pagePath: 'api/server/', root: '/pr-42/en' }
+    const options = { port: 'py', pagePath: 'api/server/', root: '/pr-42' }
     const html = nativeBrandHead(source, options)
-    expect(html.match(/src="\/pr-42\/en\/brand\/python\/library\/logo.svg"/g)).toHaveLength(2)
+    expect(html.match(/src="\/pr-42\/brand\/python\/library\/logo.svg"/g)).toHaveLength(2)
     expect(html).not.toContain('old-')
     expect(html).toContain('<img src="guide.png" alt="Example">')
     expect(nativeBrandHead(html, options)).toBe(html)
   })
   it('replaces legacy image tags, preserves policy, and is idempotent', () => {
-    const source = '<html lang="en"><head><title>Server</title><link rel="canonical" href="https://libtmux.org/en/py/v0.46.2/api/server/"><meta name="robots" content="noindex, follow"><link rel="icon" href="old.ico"><meta property="og:image" content="old.png"></head><body>Server API</body></html>'
-    const options = { port: 'py', pagePath: 'api/server/', root: '/pr-42/en' }
+    const source = '<html lang="en"><head><title>Server</title><link rel="canonical" href="https://libtmux.org/pr-py-12/api/server/"><meta name="robots" content="noindex, follow"><link rel="icon" href="old.ico"><meta property="og:image" content="old.png"></head><body>Server API</body></html>'
+    const options = { port: 'py', pagePath: 'api/server/', root: '/pr-42' }
     const html = nativeBrandHead(source, options)
     expect(html).toContain('data-brand="python"')
-    expect(html).toContain('https://libtmux.org/pr-42/en/brand/python/library/opengraph-light.png')
+    expect(html).toContain('https://libtmux.org/pr-42/brand/python/library/opengraph-light.png')
     expect(html).toContain('<meta name="robots" content="noindex, follow">')
-    expect(html).toContain('href="https://libtmux.org/en/py/v0.46.2/api/server/"')
+    expect(html).toContain('href="https://libtmux.org/pr-py-12/api/server/"')
     expect(html).not.toContain('old.png')
     expect(html).not.toContain('old.ico')
-    expect(html).toContain('href="/pr-42/en/brand/python/library/site.webmanifest"')
+    expect(html).toContain('href="/pr-42/brand/python/library/site.webmanifest"')
     expect(html.match(/name="theme-color"/g)).toHaveLength(2)
     expect(html.match(/property="og:image"/g)).toHaveLength(1)
     expect(nativeBrandHead(html, options)).toBe(html)
   })
   it('names the default tree\'s sitemap, and none in a preview', () => {
     const source = '<html><head><link rel="sitemap" href="/old.xml"></head><body>Server</body></html>'
-    const html = nativeBrandHead(source, { port: 'py', pagePath: 'api/server/', root: '/en', version: 'v0.62.0' })
-    expect(html).toContain('<link rel="sitemap" type="application/xml" href="https://libtmux.org/py/v0.62.0/sitemap-index.xml">')
+    const html = nativeBrandHead(source, { port: 'py', pagePath: 'api/server/', root: '', version: 'pr-12' })
+    expect(html).toContain('<link rel="sitemap" type="application/xml" href="https://libtmux.org/pr-py-12/sitemap-index.xml">')
     expect(html).not.toContain('old.xml')
     expect(html.match(/rel="sitemap"/g)).toHaveLength(1)
-    expect(nativeBrandHead(source, { port: 'py', pagePath: 'api/server/', root: '/pr-42/en' })).not.toContain('rel="sitemap"')
+    expect(nativeBrandHead(source, { port: 'py', pagePath: 'api/server/', root: '/pr-42' })).not.toContain('rel="sitemap"')
   })
   it('leaves redirect stubs alone', () => {
     const html = '<html><head><meta http-equiv="refresh" content="0;url=/reference/"></head></html>'
-    expect(nativeBrandHead(html, { port: 'py', pagePath: '', root: '/en' })).toBe(html)
+    expect(nativeBrandHead(html, { port: 'py', pagePath: '', root: '' })).toBe(html)
   })
 })

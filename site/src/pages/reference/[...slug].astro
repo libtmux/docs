@@ -2,16 +2,9 @@
 import type { ApiModel, ApiSymbol } from '@libtmux/api-model'
 import ApiReference from '../../components/api/ApiReference.astro'
 import { API_MODELS, apiSymbolById, pageSlug } from '../../lib/api-models'
-import { DEFAULT_LOCALE } from '../../i18n/locales'
-import { buildLocale } from '../../i18n/resolve'
 import { coreApiSymbols } from '../../lib/product-api'
 
 export async function getStaticPaths() {
-  // The default locale only. The reference is not translated — a
-  // `/ja/…/reference/` tree would be the English body under another locale's
-  // prefix, which is what placeholders exist to avoid.
-  if (buildLocale() !== DEFAULT_LOCALE) return []
-
   // Typed explicitly: inferring from the first element gives every field the
   // type `undefined`, and every push after it fails.
   const paths: {
@@ -21,7 +14,7 @@ export async function getStaticPaths() {
 
   // The root build carries the hub alone: one page listing every port's
   // reference. Each port's own tree is built inside that port's shell, where
-  // `base` is already `/<port>/<version>/`, so these routes need no port
+  // `base` is already `/<port>/`, so these routes need no port
   // segment of their own.
   const buildPort = process.env.LIBTMUX_DOCS_PORT
   if (!buildPort) return [{ params: { slug: undefined }, props: { port: undefined, ownerId: undefined } }]

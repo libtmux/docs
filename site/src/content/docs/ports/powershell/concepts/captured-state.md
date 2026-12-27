@@ -31,7 +31,7 @@ accepted by each read cmdlet.
 
 The default snapshot depth reaches panes. Shallower depths reduce the acquired
 state, but relationships below that depth are unavailable. Check their
-[`IsCaptured`](/csharp/latest/reference/libtmux-capturedrelation-iscaptured/)
+[`IsCaptured`](/csharp/reference/libtmux-capturedrelation-iscaptured/)
 state before using them. Enumerating an uncaptured relationship
 raises an error; it does not return an empty list. Required uncaptured fields
 likewise fail instead of inventing a value.

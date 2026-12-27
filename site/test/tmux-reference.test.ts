@@ -199,7 +199,7 @@ describe('the card a link to a C declaration opens', () => {
     }
   })
 
-  it('catches a link with no card behind it, and the preview route that the generic one never covered', async () => {
+  it('catches a link with no card behind it, and the address that the generic preview route never covers', async () => {
     const real = tmuxReferenceUrl('latest', tmuxSourceModel('latest').symbols.find((entry) => entry.name === 'cmd_list_panes_server')!)
     const invented = '/tmux/latest/reference/c-function-no-such-declaration/'
     // The control: the policy marks the invented address for a card, and nothing answers there.
@@ -207,14 +207,13 @@ describe('the card a link to a C declaration opens', () => {
     expect(unanswered([real, invented], answered)).toEqual([invented])
     // Before this route, the generic one was all there was, and it answers at no declaration's address.
     const generic = new Set((await genericPreviewPaths()).map((path) => `/${path.params.slug}.preview.json`))
-    expect(generic.size).toBeGreaterThan(100)
+    expect(generic.size).toBeGreaterThan(0)
     expect(unanswered([real], generic)).toEqual([real])
   })
 })
 
 it('keeps tmux source previews in general English documentation', () => {
   vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-  vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
   try {
     vi.stubEnv('LIBTMUX_DOCS_SOURCE_SHA', undefined)
     expect(getStaticPaths().length).toBeGreaterThan(0)

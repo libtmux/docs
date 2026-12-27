@@ -9,7 +9,7 @@
 import PortLanding from '../PortLanding.astro'
 import { DOC_PRODUCTS, portHomeUrl, referenceUrl, type Port } from '../../lib/ports'
 import type { DocumentationSurface } from '../../lib/documentation-navigation'
-import { defaultVersionFor } from '../../lib/versions'
+import { linkedVersionFor } from '../../lib/versions'
 
 interface Props {
   port: Port
@@ -17,7 +17,7 @@ interface Props {
   surfaces: DocumentationSurface[]
 }
 const { port, surfaces } = Astro.props as Props
-const version = defaultVersionFor(port.slug)
+const version = linkedVersionFor(port.slug)
 /** The companion products the language lacks, by label: the tabs offer only what exists, so this says what is missing instead of dropping it silently (record 0026). */
 const lacking = (['mcp', 'workspace'] as const)
   .filter((id) => !surfaces.some((surface) => surface.id === id)).map((id) => DOC_PRODUCTS[id].label)

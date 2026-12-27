@@ -24,7 +24,7 @@ We encourage you to use AI tools with our libraries and documentation,
 including to generate code that calls the libraries. We want these projects to
 be useful in the way you work. Some of what we publish supports that workflow:
 
-- [MCP integrations](/py/latest/mcp/) that let assistants interact with tmux.
+- [MCP integrations](/py/mcp/) that let assistants interact with tmux.
 - Markdown documentation and `llms.txt` and `llms-full.txt` resources linked
   from documentation pages.
 - `AGENTS.md` and other repository instructions for tools working on the

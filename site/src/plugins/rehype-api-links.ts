@@ -3,7 +3,7 @@ import { dirname } from 'node:path'
 import { visit } from 'unist-util-visit'
 import { isLikelyReference, modulesIn, notApiReason, portFromSentence, type ApiProduct } from '@libtmux/api-model/reference'
 import { createProseLinker, PORT_BY_LABEL, protocolRunMentions } from '../lib/prose-resolver'
-import { PORT_BY_SLUG } from '../lib/ports'
+import { portTree, PORT_TREE, PORT_BY_SLUG } from '../lib/ports'
 import { API_MODELS, pageSlug } from '../lib/api-models'
 import { mentionBadge, plainMention, TMUX_KIND_TITLES, type First, type MentionBadge } from '../lib/mention-badge'
 import { mentionBadgeHast } from '../lib/mention-badge-hast'
@@ -180,6 +180,10 @@ function wrapLeanName(anchor: El, id: string): void {
   })
 }
 
+const LINKED_DECLARATION = new RegExp(`/${PORT_TREE}/(?:(mcp|workspace)/)?reference/([^/]+)/?$`)
+const LINKED_PROTOCOL = new RegExp(`/${PORT_TREE}/(mcp/(?:tools|prompts|resources)/.+?)/?$`)
+const LINKED_INDEX = new RegExp(`/${PORT_TREE}/reference/?$`)
+
 /** Only mark links whose actual destination names a known declaration. */
 function addKindBadge(anchor: El, port?: string, route?: string, first: First = () => true): void {
   const href = anchor.properties?.href
@@ -187,14 +191,14 @@ function addKindBadge(anchor: El, port?: string, route?: string, first: First = 
   // Relative links require the real page route, including product nesting.
   if (route === undefined && !/^(?:\/|[a-z][a-z0-9+.-]*:)/i.test(href)) return
   let url: URL
-  try { url = new URL(href, `https://libtmux.org/${port ?? '_'}/latest/${(route ?? '').replace(/\/$/, '')}/`) } catch { return }
+  try { url = new URL(href, `https://libtmux.org/${portTree(port ?? '_', 'latest')}${(route ?? '').replace(/\/$/, '')}/`) } catch { return }
   if (url.origin !== 'https://libtmux.org') return
   let fragment: string
   try { fragment = decodeURIComponent(url.hash.slice(1)) } catch { return }
-  const match = /\/([^/]+)\/[^/]+\/(?:(mcp|workspace)\/)?reference\/([^/]+)\/?$/.exec(url.pathname)
-  const protocol = /\/([^/]+)\/[^/]+\/(mcp\/(?:tools|prompts|resources)\/.+?)\/?$/.exec(url.pathname)
+  const match = LINKED_DECLARATION.exec(url.pathname)
+  const protocol = LINKED_PROTOCOL.exec(url.pathname)
   // The port is the link's, not the page's: a module is anchored on the index of the port the link names.
-  const modulePort = /\/([^/]+)\/[^/]+\/reference\/?$/.exec(url.pathname)?.[1]
+  const modulePort = LINKED_INDEX.exec(url.pathname)?.[1]
   let kind: string | undefined
   let title: string | undefined
   if (match && PORT_BY_SLUG[match[1]!]) {
@@ -248,7 +252,7 @@ export function rehypeApiLinks() {
     const frontmatter = file?.data?.astro?.frontmatter
     const selectedPort = process.env.LIBTMUX_DOCS_PORT || undefined
     // A page shared by every port is rendered once for each: the port of the build is where it is read, not what it is about.
-    const ownPort = frontmatter?.port ?? file?.path?.replaceAll('\\', '/').match(/\/content\/docs\/(?:ja\/)?ports\/([^/]+)\//)?.[1]
+    const ownPort = frontmatter?.port ?? file?.path?.replaceAll('\\', '/').match(/\/content\/docs\/ports\/([^/]+)\//)?.[1]
     const buildPort = ownPort ?? (selectedPort && !PORT_BY_SLUG[selectedPort]?.parentLibrary ? selectedPort : undefined)
     const source = file?.path?.replaceAll('\\', '/').match(/\/content\/(docs|_workspace-shared)\/(.+)\.mdx?$/)
     const recordHere = (entry: DanglingReference) => record({

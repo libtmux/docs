@@ -2,7 +2,7 @@
 import type { PagePortLink } from '../lib/page-port-links'
 import { PORT_BY_SLUG } from '../lib/ports'
 import { portFamilies } from '../lib/port-families'
-import { withRoot, withPortRoot } from '../lib/site-root'
+import { withRoot } from '../lib/site-root'
 import TmuxLogo from './tmux/Logo.astro'
 import '../styles/documentation-picker.css'
 
@@ -102,7 +102,7 @@ const details = entries.some((entry) => {
     })}
     <section class="tmux-area" data-picker-group>
       <h3 class="doc-picker-title">tmux</h3>
-      <a class="doc-picker-option" href={withPortRoot('/tmux/')} data-picker-option
+      <a class="doc-picker-option" href={withRoot('/tmux/')} data-picker-option
         data-match="just tmux cli terminal manual commands guides topics reference"
         aria-current={tmux ? 'location' : undefined}>
         <TmuxLogo size={26} /><span>tmux CLI</span>

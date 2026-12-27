@@ -1,8 +1,10 @@
 ---
+import { rendersTmuxVersions } from '../../../../lib/tmux-manual-data'
 import Catalog from '../../../../components/tmux/Catalog.astro'
 import { catalogKindForSegment, tmuxCatalogRoutes } from '../../../../lib/tmux-catalog'
 
 export function getStaticPaths() {
+  if (!rendersTmuxVersions()) return []
   return tmuxCatalogRoutes().map(({ version, slug }) => ({ params: { version, slug } }))
 }
 const { version = 'latest', slug } = Astro.params

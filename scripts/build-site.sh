@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Assemble the complete local libtmux.org site into _site/: the Astro
-# shell (once for shared prose, once per self-hosted port x version), each
+# shell (once for shared prose, once per self-hosted port), each
 # self-hosted port's reference where its toolchain is present, and one
 # Pagefind index over the whole tree.
 #
@@ -16,40 +16,33 @@ usage() {
   cat <<'USAGE'
 Usage: scripts/build-site.sh [options]
 
-  --versions v1,v2,...  Version slugs to build per self-hosted port
-                         (default: latest)
   --ports p1,p2,...     Limit to these port slugs (default: all self-hosted
                          ports from site/src/lib/ports.ts)
-  --locales l1,l2,...   Limit root shell builds to these locale codes
+  --part root|tmux      Build only the shared pages, or only tmux's manual, catalog and C
+                         reference; every port publishes its own tree. --ports adds
+                         those ports
   --skip-refs           Skip native reference renderers (selected-source MCP is required)
-  --skip-shell          Skip building the root locale shells (requires --ports)
+  --skip-shell          Skip building the root (requires --ports)
   --no-cache            Rebuild every shell even if its inputs are unchanged
   --skip-pagefind       Skip the final Pagefind indexing pass
   -h, --help            Show this message
 USAGE
 }
 
-versions_arg="latest"
-versions_explicit=0
+part=""
 ports_filter=""
-locales_filter=""
 skip_refs=0
 skip_shell=0
 skip_pagefind=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --versions)
-      versions_arg="$2"
-      versions_explicit=1
-      shift 2
-      ;;
     --ports)
       ports_filter="$2"
       shift 2
       ;;
-    --locales)
-      locales_filter="$2"
+    --part)
+      part="$2"
       shift 2
       ;;
     --skip-refs)
@@ -80,9 +73,13 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [ "$versions_explicit" -eq 0 ] && [ -n "${LIBTMUX_DOCS_VERSION:-}" ]; then
-  versions_arg="$LIBTMUX_DOCS_VERSION"
-fi
+case "$part" in
+  '') ;;
+  # No slug is `-`, so every per-port loop matches nothing.
+  root | tmux) ports_filter="${ports_filter:--}" ;;
+  *) printf 'build-site: --part is root or tmux, not %s\n' "$part" >&2; exit 1 ;;
+esac
+export LIBTMUX_DOCS_PART="$part"
 if [ "$skip_shell" -eq 1 ] && [ -z "$ports_filter" ]; then
   printf 'build-site: --skip-shell requires --ports\n' >&2
   exit 1
@@ -91,36 +88,26 @@ fi
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/.." && pwd)"
 site_dir="$repo_root/site"
-# Overridable so a test can drive a real build without overwriting the tree the
-# rest of the suite is checking. `check-versions.negative.sh` needs to run this
-# script for its controls, and pointing it at _site left later checks reading a
-# half-built site.
+# Overridable so a second build does not overwrite the tree a suite is checking.
 out_dir="${LIBTMUX_DOCS_OUT_DIR:-$repo_root/_site}"
 site_origin="${LIBTMUX_DOCS_SITE:-https://libtmux.org}"
 
 # Keep the bucket root for absolute-link checks; previews mount below it.
-LIBTMUX_DOCS_LOCALES_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}"
-LIBTMUX_DOCS_LOCALES_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT%/}"
-export LIBTMUX_DOCS_LOCALES_ROOT
-assembly_out="$out_dir$LIBTMUX_DOCS_LOCALES_ROOT"
-locale="${LIBTMUX_DOCS_LOCALE:-en}"
-site_out="$assembly_out/$locale"
-preview_build=0
-root_version=latest
-if [ "${LIBTMUX_DOCS_VERSION_KIND:-}" = pr ]; then
-  preview_build=1
-  root_version="${LIBTMUX_DOCS_VERSION:-latest}"
-fi
-
-# Every locale the shell is published in, from the module that owns them.
-list_locales() {
-  node --input-type=module -e '
-    const { LOCALES } = await import(`file://'"$site_dir"'/src/i18n/locales.ts`)
-    process.stdout.write(LOCALES.join(" "))
-  '
-}
-LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$locale/"
-export LIBTMUX_DOCS_ROOT
+site_root="${LIBTMUX_DOCS_ROOT:-}"
+site_root="${site_root%/}"
+export LIBTMUX_DOCS_ROOT="$site_root/"
+site_out="$out_dir$site_root"
+kind=trunk
+[ "${LIBTMUX_DOCS_VERSION_KIND:-}" = pr ] && kind='pr'
+# A port has one tree. Only a build bound to one port's source is a preview of
+# that port; inside a preview of this repository every port is at its usual address.
+port_version=latest
+[ -z "${LIBTMUX_DOCS_PORT:-}" ] || port_version="${LIBTMUX_DOCS_VERSION:-latest}"
+case "$port_version" in
+  latest) ;;
+  pr-[1-9]*) [ "$kind" = pr ] || { printf 'build-site: %s is a preview; set LIBTMUX_DOCS_VERSION_KIND=pr\n' "$port_version" >&2; exit 1; } ;;
+  *) printf 'build-site: a port is built as latest or pr-N, not %s\n' "$port_version" >&2; exit 1 ;;
+esac
 
 # Only one Astro build may run in this working tree at a time.
 #
@@ -297,7 +284,6 @@ if [ -n "${LIBTMUX_DOCS_SOURCE_SHA:-}" ] || [ -n "${LIBTMUX_DOCS_SOURCE_REF:-}" 
   [ -n "${LIBTMUX_DOCS_SOURCE_SHA:-}" ] || die "source-bound builds require LIBTMUX_DOCS_SOURCE_SHA"
   [ -n "${LIBTMUX_DOCS_SOURCE_REF:-}" ] || die "source-bound builds require LIBTMUX_DOCS_SOURCE_REF"
   [ "$ports_filter" = "$LIBTMUX_DOCS_PORT" ] || die "source-bound builds require --ports $LIBTMUX_DOCS_PORT"
-  [ "$versions_arg" = "${LIBTMUX_DOCS_VERSION:-}" ] || die "source-bound builds require exactly --versions ${LIBTMUX_DOCS_VERSION:-}"
   checkout_var="LIBTMUX_DOCS_CHECKOUT_$(printf '%s' "$LIBTMUX_DOCS_PORT" | tr '[:lower:]' '[:upper:]')"
   source_checkout="${!checkout_var:-}"
   [ -n "$source_checkout" ] || die "source-bound builds require $checkout_var"
@@ -311,53 +297,11 @@ if [ -n "${LIBTMUX_DOCS_SOURCE_SHA:-}" ] || [ -n "${LIBTMUX_DOCS_SOURCE_REF:-}" 
   node "$script_dir/publication-provenance.mjs" snapshot "$scratch/build-inputs.json" "$repo_root"
 fi
 
-# Reject a mismatched version before staging the guides, running the native
-# generators or replacing an existing assembly. A failed version check
-# leaves the previous preview available for inspection.
-kind_for_version() {
-  if [ "$1" = "${LIBTMUX_DOCS_VERSION:-}" ] && [ -n "${LIBTMUX_DOCS_VERSION_KIND:-}" ]; then
-    echo "$LIBTMUX_DOCS_VERSION_KIND"
-    return
-  fi
-  case "$1" in
-    latest) echo trunk ;;
-    pr-*) echo pr ;;
-    v*.x) echo branch ;;
-    v*.*.*) echo tag ;;
-    *)
-      warn "unrecognised version slug '$1' — treating as kind 'branch'"
-      echo branch
-      ;;
-  esac
-}
-
-IFS=',' read -r -a versions <<<"$versions_arg"
-
-# Non-trunk slugs are accepted only when a port caller supplies the exact
-# source ref, commit and checkout that build-site.sh verified above. A local
-# multi-port build still refuses them because its worktrees are not historical
-# archives.
-for version in "${versions[@]}"; do
-  case "$(kind_for_version "$version")" in
-    trunk | alias) ;;
-    *)
-      if [ -n "${LIBTMUX_DOCS_PORT:-}" ] && [ -n "${LIBTMUX_DOCS_SOURCE_SHA:-}" ] &&
-         [ "$version" = "${LIBTMUX_DOCS_VERSION:-}" ]; then
-        continue
-      fi
-      die "cannot build '$version': this script renders the checkout at HEAD and
-  never checks anything out, so this slug would publish current content at
-  /<port>/$version/ as though it came from that source. Use latest."
-      ;;
-  esac
-done
-
 # A port publish names the registry state it resolved. Pages, integrations and
 # scripts all read the committed path, so the state goes there: a reader that
 # kept the committed file would put two releases on one page. The snapshot
 # above has already recorded whether the checkout was clean.
 if [ -n "${LIBTMUX_DOCS_REGISTRY:-}" ]; then
-  [ "$(kind_for_version "$versions_arg")" != tag ] || die "an immutable tag builds from the committed registry"
   cp "$LIBTMUX_DOCS_REGISTRY" "$site_dir/src/data/registry.json"
 fi
 
@@ -467,13 +411,11 @@ note_cache() { printf '%s\n' "$1" >>"$cache_stats"; }
 # ---------------------------------------------------------------------------
 # Port metadata, read from ports.ts (the source of truth) rather than
 # duplicated here. Emits one '|'-separated line per port:
-#   slug|name|versionedDocs|renderer|generator|checkout|ecosystemHostName
+#   slug|name|renderer|generator|checkout|ownApi
 #
 # '|' rather than a tab: bash's `read` collapses runs of IFS *whitespace*
 # (space/tab/newline) and drops empty fields between them, which silently
-# shifts every column after the first empty one — ecosystem ports have an
-# empty `generator`, so a tab delimiter would misalign checkout/host on
-# every one of them. '|' is not IFS whitespace, so empty fields survive.
+# shifts every column after the first empty one. '|' is not IFS whitespace, so empty fields survive.
 # Empty values are also written as '-' as a second line of defense.
 # ---------------------------------------------------------------------------
 
@@ -482,18 +424,28 @@ list_ports() {
 const repoRoot = process.env.LIBTMUX_DOCS_REPO_ROOT
 const { PORTS } = await import(new URL('site/src/lib/ports.ts', `file://${repoRoot}/`).href)
 for (const p of PORTS) {
-  const fields = [p.slug, p.name, p.versionedDocs ? 'versioned' : 'unversioned', p.renderer, p.generator, p.checkout, p.ecosystemHost?.name ?? '', p.publishesOwnApi ? 'own-api' : '-']
+  const fields = [p.slug, p.name, p.renderer, p.generator, p.checkout, p.publishesOwnApi ? 'own-api' : '-']
   process.stdout.write(fields.map((f) => (String(f).trim() || '-').replaceAll('|', ' ')).join('|') + '\n')
 }
 NODE
 }
 
-# ---------------------------------------------------------------------------
-# Version bookkeeping
-# ---------------------------------------------------------------------------
+# A port's folder: `go`, or `pr-go-12` for a pull request's preview (portTree in ports.ts).
+port_tree() {
+  case "$port_version" in pr-*) echo "pr-$1-${port_version#pr-}" ;; *) echo "$1" ;; esac
+}
 
-# shellcheck source=scripts/version-bookkeeping.sh
-. "$script_dir/version-bookkeeping.sh"
+# The URLs a port's own Sphinx tree declares for itself, one `name=value`
+# Sphinx setting per line: sphinx_url_settings PORT.
+#
+# Upstream's conf.py derives these from `docs_url`, its legacy host, and sets
+# no canonical link, so an unmodified build names a host this site is replacing.
+sphinx_url_settings() {
+  local own tree
+  tree="$(port_tree "$1")"
+  own="${site_origin%/}$site_root/$tree/api/"
+  printf '%s\n' "html_baseurl=$own" "ogp_canonical_url=$own" "site_url=$own" "ogp_site_url=$own"
+}
 
 # ---------------------------------------------------------------------------
 # One Astro build invocation. All build-time identity is env vars, per
@@ -502,11 +454,7 @@ NODE
 # ---------------------------------------------------------------------------
 
 build_shell() {
-  local base="$1" version="$2" kind="$3" is_default="$4" default_version="$5" outdir="$6"
-  if [ "$preview_build" -eq 1 ]; then
-    kind='pr'
-    is_default=false
-  fi
+  local base="$1" version="$2" outdir="$3"
   mkdir -p "$outdir"
 
   local key cached native_context_digest=""
@@ -515,10 +463,10 @@ build_shell() {
   fi
   # The origin sets canonical URLs and the sitemap; the root sets where links
   # resolve. Builds that differ only in these must not share an entry.
-  key="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' \
-    "$base_fingerprint" "$base" "$version" "$kind" "$is_default" "$default_version" \
-    "${LIBTMUX_DOCS_PORT:-}" "${LIBTMUX_DOCS_PORT_DEFAULTS:-}" \
-    "${LIBTMUX_DOCS_LOCALE:-}" "${LIBTMUX_DOCS_PORT_ROOT:-}" "$native_context_digest" \
+  key="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' \
+    "$base_fingerprint" "$base" "$version" "$kind" "$part" \
+    "${LIBTMUX_DOCS_PORT:-}" \
+    "$native_context_digest" \
     "$site_origin" "${LIBTMUX_DOCS_ROOT:-/}" "${LIBTMUX_DOCS_SOURCE_SHA:-}" | sha256sum | cut -c1-40)"
   cached="$cache_dir/shell-$key"
   if [ "$no_cache" -eq 0 ] && [ -d "$cached" ]; then
@@ -535,14 +483,8 @@ build_shell() {
     LIBTMUX_DOCS_BASE="$base" \
       LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_ROOT:-/}" \
       LIBTMUX_DOCS_SITE="$site_origin" \
-      LIBTMUX_DOCS_PORT_DEFAULTS="${LIBTMUX_DOCS_PORT_DEFAULTS:-}" \
-      LIBTMUX_DOCS_LOCALE="${LIBTMUX_DOCS_LOCALE:-}" \
-      LIBTMUX_DOCS_PORT_ROOT="${LIBTMUX_DOCS_PORT_ROOT:-}" \
-      LIBTMUX_DOCS_LOCALES_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}" \
       LIBTMUX_DOCS_VERSION="$version" \
       LIBTMUX_DOCS_VERSION_KIND="$kind" \
-      LIBTMUX_DOCS_IS_DEFAULT="$is_default" \
-      LIBTMUX_DOCS_DEFAULT_VERSION="$default_version" \
       LIBTMUX_DOCS_SKIP_PAGEFIND=true \
       LIBTMUX_DOCS_PORT="${LIBTMUX_DOCS_PORT:-}" \
       LIBTMUX_DOCS_NATIVE_CONTEXT="${LIBTMUX_DOCS_NATIVE_CONTEXT:-}" \
@@ -565,7 +507,7 @@ build_shell() {
 # instead of aborting the run.
 #
 # Status values:
-#   built       generator produced final HTML, copied to <port>/<version>/api/
+#   built       generator produced final HTML, copied to <port>/api/
 #   model-only  generator produced an intermediate model (JSON/YAML/Markdown)
 #               that the shell has no page route to render yet — nothing is
 #               copied, see the contradiction this is flagged with in the
@@ -610,16 +552,16 @@ toolchain_ready() {
   return 1
 }
 
-# render_markdown_reference SLUG VERSION OUTDIR SRC_MD TITLE GENERATOR
+# render_markdown_reference SLUG OUTDIR SRC_MD TITLE GENERATOR
 #
 # Ports whose generator emits Markdown (rather than a finished HTML site) are
-# rendered by the shell itself, so they inherit the layout, theme, search and
-# version switcher instead of landing as an unstyled island. The file is
+# rendered by the shell itself, so they inherit the layout, theme and search
+# instead of landing as an unstyled island. The file is
 # staged into the `api` content collection, then the shell is rebuilt with
 # LIBTMUX_DOCS_PORT set so only this port's reference is emitted.
 render_markdown_reference() {
-  local slug="$1" version="$2" outdir="$3" src_md="$4" title="$5" generator="$6"
-  local repo="${7:-libtmux/libtmux-$slug}"
+  local slug="$1" outdir="$2" src_md="$3" title="$4" generator="$5"
+  local repo="${6:-libtmux/libtmux-$slug}"
   [ -f "$src_md" ] || { echo "no generated markdown at $src_md" >&2; return 1; }
 
   local staged="$site_dir/src/content/api/$slug"
@@ -641,10 +583,10 @@ render_markdown_reference() {
         "$src_md"
   } >"$staged/index.md"
 
-  render_staged_reference "$slug" "$version" "$outdir"
+  render_staged_reference "$slug" "$outdir"
 }
 
-# render_markdown_tree_reference SLUG VERSION OUTDIR SRC_DIR
+# render_markdown_tree_reference SLUG OUTDIR SRC_DIR
 #
 # The multi-file sibling of render_markdown_reference. docfx emits one
 # Markdown file per type rather than one file per library, so the staging step
@@ -652,28 +594,27 @@ render_markdown_reference() {
 # `Foo.md` hrefs and docfx's `<xref>` element both have to be rewritten, and
 # an index has to be synthesised, before any of it is valid Astro content.
 render_markdown_tree_reference() {
-  local slug="$1" version="$2" outdir="$3" src_dir="$4"
+  local slug="$1" outdir="$2" src_dir="$3"
   [ -d "$src_dir" ] || { echo "no generated markdown tree at $src_dir" >&2; return 1; }
 
   local staged="$site_dir/src/content/api/$slug"
   node "$repo_root/scripts/stage-docfx.mjs" "$src_dir" "$staged" "$slug" || return 1
-  render_staged_reference "$slug" "$version" "$outdir"
+  render_staged_reference "$slug" "$outdir"
 }
 
-# render_staged_reference SLUG VERSION OUTDIR
+# render_staged_reference SLUG OUTDIR
 #
 # Builds the shell once with LIBTMUX_DOCS_PORT set and lifts its api/ tree into
 # the assembled output. Shared by both staging paths above; the only thing they
 # disagree about is how src/content/api/<slug>/ got populated.
 render_staged_reference() {
-  local slug="$1" version="$2" outdir="$3"
+  local slug="$1" outdir="$2"
   local staged="$site_dir/src/content/api/$slug"
-  local build_out="$scratch/api-$slug-$version"
+  local build_out="$scratch/api-$slug"
   local rc=0
   rm -rf "$build_out"
   LIBTMUX_DOCS_PORT="$slug" build_shell \
-    "$LIBTMUX_DOCS_PORT_ROOT/$slug/$version/" "$version" "$(kind_for_version "$version")" \
-    false "$version" "$build_out" || rc=$?
+    "$site_root/$(port_tree "$slug")/" "$port_version" "$build_out" || rc=$?
 
   if [ "$rc" -eq 0 ] && [ -d "$build_out/api" ]; then
     mkdir -p "$outdir"
@@ -686,7 +627,7 @@ render_staged_reference() {
   return "$rc"
 }
 
-# build_reference_cached SLUG CHECKOUT VERSION OUTDIR DEFAULT_VERSION
+# build_reference_cached SLUG CHECKOUT OUTDIR
 #
 # `build_reference` around a content-addressed cache. Sphinx, Doxygen, docfx
 # and DocC account for most of an assembly's wall clock and none of them is
@@ -701,7 +642,7 @@ render_staged_reference() {
 # The status line is cached alongside the tree. It is what the summary prints,
 # and a hit that reported "built" for a generator that had been skipped would
 # be a lie that survives until someone reads the site.
-# write_reference_redirect SLUG VERSION DEST
+# write_reference_redirect SLUG DEST
 #
 # A static site has no server to answer 301 with, so the redirect is a page:
 # a meta refresh for the browser, a canonical link so a crawler follows the
@@ -709,10 +650,12 @@ render_staged_reference() {
 # `noindex` keeps the placeholder out of search results while the canonical
 # still points at the real page.
 write_reference_redirect() {
-  local slug="$1" version="$2" dest="$3"
+  local slug="$1" dest="$2"
   # Through the site root, like every other link the assembly emits.
-  local path="${LIBTMUX_DOCS_ROOT%/}/$slug/$version/reference/"
-  local target="${site_origin%/}$path"
+  local path target tree
+  tree="$(port_tree "$slug")"
+  path="${LIBTMUX_DOCS_ROOT%/}/$tree/reference/"
+  target="${site_origin%/}$path"
   cat >"$dest" <<HTML
 <!doctype html>
 <html lang="en">
@@ -731,9 +674,9 @@ HTML
 }
 
 build_reference_cached() {
-  local slug="$1" checkout="$2" version="$3" outdir="$4" default_version="$5"
+  local slug="$1" checkout="$2" outdir="$3"
   if [ "$no_cache" -eq 1 ]; then
-    build_reference "$slug" "$checkout" "$version" "$outdir" "$default_version"
+    build_reference "$slug" "$checkout" "$outdir"
     return
   fi
 
@@ -750,9 +693,9 @@ build_reference_cached() {
   fi
 
   local key cached
-  # The origin, root and default version decide the URLs Sphinx declares.
-  key="$(printf '%s|%s|%s|%s|%s|%s|%s' "$base_fingerprint" "$slug" "$version" "$rev" \
-    "$site_origin" "$LIBTMUX_DOCS_PORT_ROOT" "$default_version" |
+  # The origin, root and port folder decide the URLs Sphinx declares.
+  key="$(printf '%s|%s|%s|%s|%s|%s' "$base_fingerprint" "$slug" "$port_version" "$rev" \
+    "$site_origin" "$LIBTMUX_DOCS_ROOT" |
     sha256sum | cut -c1-40)"
   cached="$cache_dir/ref-$key"
 
@@ -768,7 +711,7 @@ build_reference_cached() {
     # observability that disappears exactly when it is wanted.
     if [ -f "$cached/.log" ]; then
       mkdir -p "$out_dir/.build-logs"
-      cp "$cached/.log" "$out_dir/.build-logs/$slug-$version.log"
+      cp "$cached/.log" "$out_dir/.build-logs/$slug.log"
     fi
     # Touch on hit: the prune is by age, and an entry used every day would
     # otherwise be deleted on its fifteenth.
@@ -779,7 +722,7 @@ build_reference_cached() {
   fi
 
   local result rc=0
-  result="$(build_reference "$slug" "$checkout" "$version" "$outdir" "$default_version")" || rc=$?
+  result="$(build_reference "$slug" "$checkout" "$outdir")" || rc=$?
   note_cache ref-miss
   printf '%s' "$result"
 
@@ -790,8 +733,8 @@ build_reference_cached() {
     mkdir -p "$cached.partial"
     if cp -a "$outdir/." "$cached.partial/"; then
       printf '%s' "$result" >"$cached.partial/.status"
-      [ -f "$out_dir/.build-logs/$slug-$version.log" ] &&
-        cp "$out_dir/.build-logs/$slug-$version.log" "$cached.partial/.log"
+      [ -f "$out_dir/.build-logs/$slug.log" ] &&
+        cp "$out_dir/.build-logs/$slug.log" "$cached.partial/.log"
       mv "$cached.partial" "$cached"
     else
       rm -rf "$cached.partial"
@@ -841,7 +784,7 @@ reference_source_dir() {
 }
 
 build_reference() {
-  local slug="$1" checkout="$2" version="$3" outdir="$4" default_version="$5"
+  local slug="$1" checkout="$2" outdir="$3"
   local checkout_expanded
   checkout_expanded="$(reference_source_dir "$slug" "$checkout")"
   # Logs live under $out_dir, not $scratch, so they survive the trap
@@ -849,7 +792,7 @@ build_reference() {
   # script exits. Pagefind only indexes .html, so a stray .log tree is
   # harmless in the assembled output.
   mkdir -p "$out_dir/.build-logs"
-  local log_file="$out_dir/.build-logs/$slug-$version.log"
+  local log_file="$out_dir/.build-logs/$slug.log"
 
   if [ ! -d "$checkout_expanded" ]; then
     printf 'skipped\tcheckout not found at %s\n' "$checkout"
@@ -876,12 +819,8 @@ build_reference() {
       # Declare libtmux.org's URLs in place of upstream's legacy host. Passed
       # as `-D` because they override conf.py, which derives them from a
       # `docs_url` this build must not edit.
-      local url_settings url_args=() url_setting
-      if ! url_settings="$(sphinx_url_settings "$slug" "$version" "$default_version" 2>>"$log_file")"; then
-        printf 'failed\tcomputing the Sphinx URL settings failed, see %s\n' "$log_file"
-        return
-      fi
-      while IFS= read -r url_setting; do url_args+=(-D "$url_setting"); done <<<"$url_settings"
+      local url_args=() url_setting
+      while IFS= read -r url_setting; do url_args+=(-D "$url_setting"); done < <(sphinx_url_settings "$slug")
       # The worktree is a checkout of someone else's repository, with its own
       # remotes — this repo neither creates it nor owns it. Augmenting
       # `conf.py` in place is the only way to reach Sphinx's config without a
@@ -891,7 +830,7 @@ build_reference() {
       # `git commit -a` from leaving the machine.
       local conf_backup=""
       if [ -f "$checkout_expanded/docs/conf.py" ]; then
-        conf_backup="$scratch/conf-$slug-$version.py"
+        conf_backup="$scratch/conf-$slug.py"
         cp "$checkout_expanded/docs/conf.py" "$conf_backup"
         if ! node "$script_dir/add-intersphinx.mjs" \
           "$checkout_expanded/docs" "$out_dir" "$site_origin" "$slug" >>"$log_file" 2>&1; then
@@ -907,7 +846,7 @@ build_reference() {
       # Doctrees are Sphinx's own incremental-build cache, not output — they
       # go in $scratch so `cp -a "$outdir/." "$port_out/api/"` below never
       # ships pickled build state into the assembled site.
-      if (cd "$checkout_expanded/docs" && uv run sphinx-build -q -b dirhtml "${url_args[@]}" -d "$scratch/doctrees-$slug-$version" . "$outdir") >>"$log_file" 2>&1; then
+      if (cd "$checkout_expanded/docs" && uv run sphinx-build -q -b dirhtml "${url_args[@]}" -d "$scratch/doctrees-$slug" . "$outdir") >>"$log_file" 2>&1; then
         restore_conf
         printf 'built\tSphinx dirhtml (see %s)\n' "$log_file"
       else
@@ -934,7 +873,7 @@ build_reference() {
       # Doxygen XML and Sphinx doctrees are intermediate build state, not
       # output — kept in $scratch so only the final HTML tree in $outdir
       # gets copied into the assembled site below.
-      local doxygen_xml="$scratch/doxygen-xml-$slug-$version"
+      local doxygen_xml="$scratch/doxygen-xml-$slug"
       mkdir -p "$doxygen_xml"
       if ! (cd "$(dirname "$doxyfile")" && OUTPUT_DIRECTORY="$doxygen_xml" doxygen "$(basename "$doxyfile")") >"$log_file" 2>&1; then
         printf 'failed\tdoxygen exited non-zero, see %s\n' "$log_file"
@@ -946,7 +885,7 @@ build_reference() {
       # one `git commit -a` from leaving the machine.
       local cxx_conf_backup=""
       if [ -f "$checkout_expanded/docs/conf.py" ]; then
-        cxx_conf_backup="$scratch/conf-$slug-$version.py"
+        cxx_conf_backup="$scratch/conf-$slug.py"
         cp "$checkout_expanded/docs/conf.py" "$cxx_conf_backup"
         node "$script_dir/add-intersphinx.mjs" \
           "$checkout_expanded/docs" "$out_dir" "$site_origin" "$slug" >>"$log_file" 2>&1 || true
@@ -961,7 +900,7 @@ build_reference() {
         --project "$script_dir/.." --locked --group docs \
         sphinx-build -q -b dirhtml \
         -D "breathe_projects.$slug=$doxygen_xml/xml" \
-        -d "$scratch/doctrees-$slug-$version" . "$outdir") >>"$log_file" 2>&1; then
+        -d "$scratch/doctrees-$slug" . "$outdir") >>"$log_file" 2>&1; then
         restore_cxx_conf
         printf 'built\tDoxygen + Breathe + Sphinx dirhtml (see %s)\n' "$log_file"
       else
@@ -988,14 +927,14 @@ build_reference() {
         printf 'failed\tbun run docs:api exited non-zero, see %s\n' "$log_file"
         return
       fi
-      if render_markdown_reference "$slug" "$version" "$outdir" \
+      if render_markdown_reference "$slug" "$outdir" \
         "$checkout_expanded/packages/libtmux/docs/api.md" \
         "TypeScript API reference" \
         "@microsoft/api-extractor and the package's own generate-api-docs.ts" \
         "libtmux/libtmux-ts" \
         >>"$log_file" 2>&1
       then
-        printf 'built\trendered through the shell at /%s/%s/api/\n' "$slug" "$version"
+        printf 'built\trendered through the shell at /%s/api/\n' "$slug"
       else
         printf 'failed\tshell render of api.md failed, see %s\n' "$log_file"
       fi
@@ -1020,10 +959,10 @@ build_reference() {
         printf 'failed\tdocfx metadata exited non-zero, see %s\n' "$log_file"
         return
       fi
-      if render_markdown_tree_reference "$slug" "$version" "$outdir" \
+      if render_markdown_tree_reference "$slug" "$outdir" \
         "$checkout_expanded/$docfx_out" >>"$log_file" 2>&1
       then
-        printf 'built\trendered through the shell at /%s/%s/api/\n' "$slug" "$version"
+        printf 'built\trendered through the shell at /%s/api/\n' "$slug"
       else
         printf 'failed\tshell render of the docfx Markdown tree failed, see %s\n' "$log_file"
       fi
@@ -1044,13 +983,12 @@ build_reference() {
       mkdir -p "$outdir"
       # DocC bakes an absolute base path into every route (unlike the other
       # seven generators, which compute page-relative links), so this has to
-      # run once per version rather than once per port and be copied — the
-      # one generator here that genuinely cannot be built once and reused.
+      # run once per address and cannot be copied to another.
       if (cd "$checkout_expanded" && swift package --allow-writing-to-directory "$outdir" \
         generate-documentation --target "$target_name" \
         --output-path "$outdir" \
         --transform-for-static-hosting \
-        --hosting-base-path "$slug/$version/api") >"$log_file" 2>&1; then
+        --hosting-base-path "$(port_tree "$slug")/api") >"$log_file" 2>&1; then
         printf 'built\tDocC (%s), see %s\n' "$target_name" "$log_file"
       else
         printf 'failed\tswift generate-documentation exited non-zero, see %s\n' "$log_file"
@@ -1067,204 +1005,144 @@ build_reference() {
 # 1. Shared shell, shared prose — always built once, at the site root.
 # ---------------------------------------------------------------------------
 
-skipped_locales=()
 if [ "$skip_shell" -eq 0 ]; then
   log "building shell root (shared prose)"
-  # One build per locale. SITE_ROOT is a single value per invocation, so a
-  # build emitting two locales gave one of them the other's prefix — a Japanese
-  # page whose every link pointed into /en/.
-  for shell_locale in $(list_locales); do
-    if ! contains "$locales_filter" "$shell_locale"; then
-      skipped_locales+=("$shell_locale")
-      log "skipping $shell_locale shell build (--locales $locales_filter)"
-      continue
-    fi
-    log "building the shell for $shell_locale (base=$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/)"
-    LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
-      LIBTMUX_DOCS_LOCALE="$shell_locale" \
-      LIBTMUX_DOCS_ROOT="${LIBTMUX_DOCS_LOCALES_ROOT:-}/$shell_locale/" \
-      build_shell "$LIBTMUX_DOCS_LOCALES_ROOT/$shell_locale/" "$root_version" "trunk" "true" "latest" "$assembly_out/$shell_locale"
-  done
-
-  # Every port's home page (site/src/pages/[port]/index.astro) is built here,
-  # at the root, because its own getStaticPaths() only emits routes for the
-  # root base. Save each one now: an ecosystem port's prose pass below is a
-  # second full site build rooted at /<slug>/, and that build's own
-  # site/src/pages/index.astro (the main landing page, which carries no such
-  # guard) lands at exactly this port's index.html in the same output tree —
-  # clobbering the port home page just built with a copy of the site
-  # homepage. Restored after that pass; see below.
-  port_home_snapshots="$scratch/port-homes"
-  mkdir -p "$port_home_snapshots"
-  while IFS='|' read -r slug _name _versioned _renderer _generator _checkout _ecosystem_host _own_api; do
-    [ -f "$site_out/$slug/index.html" ] && cp "$site_out/$slug/index.html" "$port_home_snapshots/$slug.html"
-  done < <(list_ports)
+  LIBTMUX_DOCS_PORT="" LIBTMUX_DOCS_NATIVE_CONTEXT="" \
+    build_shell "$LIBTMUX_DOCS_ROOT" "${LIBTMUX_DOCS_VERSION:-latest}" "$site_out"
 else
   log "skipping shell root (--skip-shell)"
   mkdir -p "$site_out"
   cp -R "$site_dir/public/." "$site_out/"
 fi
 
-# gen-versions.mjs's derived manifest supersedes the static two-entry seed
-# that the root build just copied from site/public/versions.json — the seed
-# exists so the switcher works before any deploy has run this script at
-# all; a local assembly can do better since the checkouts are right here.
-#
-# It is written now so the per-port builds below can read it, then rewritten
-# at the end against what was actually assembled: a git tag is evidence that
-# a release happened, not that its docs were published, and offering a reader
-# a version that 404s is worse than not listing it.
-cp "$manifest" "$site_out/versions.json"
-
 # ---------------------------------------------------------------------------
-# 2/3. Self-hosted ports: shell build per port x version, plus reference
-# generation. Ecosystem ports get no local output — recorded for the
-# summary table only.
+# 2/3. Self-hosted ports: one shell build per port, plus reference generation.
 # ---------------------------------------------------------------------------
 
 summary_rows=()
 
-while IFS='|' read -r slug name versioned renderer generator checkout ecosystem_host own_api; do
+while IFS='|' read -r slug name renderer generator checkout own_api; do
   contains "$ports_filter" "$slug" || continue
 
-  if [ "$versioned" != "versioned" ]; then
-    # A port whose reference this site does not build. Its prose still
-    # belongs here — /rs/concepts/transports/ is the Rust reading of that
-    # page, and the language switcher links to it from every other port —
-    # but a version number over prose alone would promise an archive that
-    # does not exist.
-    #
-    # No port takes this branch today. Rust, Go and Java did while their
-    # references lived on docs.rs, pkg.go.dev and javadoc; now that all
-    # eight are built here, all eight are versioned, which is also what
-    # every one of those ecosystems does. The branch stays because
-    # `versionedDocs: false` stays supported, not because anything uses it.
-    log "building $name ($slug) prose only (base=$LIBTMUX_DOCS_PORT_ROOT/$slug/, reference on $ecosystem_host)"
-    LIBTMUX_DOCS_PORT="$slug" \
-      build_shell "$LIBTMUX_DOCS_PORT_ROOT/$slug/" "latest" "trunk" "false" "latest" "$site_out/$slug"
-    # That build just overwrote this port's home page with a copy of the
-    # site homepage — see the snapshot comment above. Put the real one back.
-    [ -f "$port_home_snapshots/$slug.html" ] &&
-      cp "$port_home_snapshots/$slug.html" "$site_out/$slug/index.html"
-    summary_rows+=("$slug|-|$versioned|prose|one unversioned prose tree; see versionedDocs in ports.ts")
+  tree="$(port_tree "$slug")"
+  port_out="$site_out/$tree"
+  native_context=""
+  if [ "$skip_refs" -eq 0 ] && [ "$own_api" = "own-api" ]; then
+    ref_outdir="$scratch/ref-$slug"
+    result="$(build_reference_cached "$slug" "$checkout" "$ref_outdir")"
+    ref_status="${result%%$'\t'*}"
+    ref_reason="${result#*$'\t'}"
+    if [ "$ref_status" = built ] && [ "$renderer" = sphinx ]; then
+      native_context="$scratch/native-context-$slug.json"
+      native_source="$(reference_source_dir "$slug" "$checkout")"
+      node "$script_dir/native-shell-context.mjs" "$ref_outdir" "$LIBTMUX_DOCS_ROOT" \
+        "$slug" "$port_version" "$native_source" "$native_context" "${LIBTMUX_DOCS_SOURCE_SHA:-}"
+    fi
+  fi
+  log "building $name ($slug) (base=$site_root/$tree/)"
+  # LIBTMUX_DOCS_PORT is what makes this a *language* build rather than a
+  # copy of the shared prose: the remark plugin drops every code fence
+  # belonging to another port, and Seo/sidebar treat the page as that
+  # port's own rather than a duplicate of the root's.
+  LIBTMUX_DOCS_PORT="$slug" LIBTMUX_DOCS_NATIVE_CONTEXT="$native_context" \
+    build_shell "$site_root/$tree/" "$port_version" "$port_out"
+
+  if [ "$skip_refs" -eq 1 ]; then
+    summary_rows+=("$slug|$renderer|skipped|--skip-refs")
     continue
   fi
 
-  default_version="$(default_version_for "$slug")"
+  # One reference per port, at /<slug>/reference/,
+  # rendered by that port's own shell build above.
+  #
+  # Five ports used to answer "the API" twice, in three different visual
+  # systems: Breathe for C++, DocC for Swift, staged Markdown for TypeScript
+  # and .NET, and this site's own components at /reference/. A reader
+  # arriving at /cxx/api/ met a page with no cards, no badges, no
+  # source links and no prose, while /reference/cxx/ had all four.
+  #
+  # A port that publishes its own API tree is the exception and stays
+  # generated: /py/api/ is gp-sphinx rendering upstream's own
+  # documentation — the thing this reference is built to match, and the
+  # oracle `site/scripts/check-style-parity.mjs` compares against. Deleting
+  # it would delete the measurement. `publishesOwnApi` in ports.ts carries
+  # that fact to the publisher too, which must not overwrite the tree that
+  # port's own pipeline uploads.
+  if [ "$own_api" != "own-api" ]; then
+    mkdir -p "$port_out/api"
+    write_reference_redirect "$slug" "$port_out/api/index.html"
+    summary_rows+=("$slug|redirect|redirected|to $site_root/$tree/reference/")
+    continue
+  fi
 
-  for version in "${versions[@]}"; do
-    if ! port_lists_version "$slug" "$version"; then
-      summary_rows+=("$slug|$version|-|not listed|no such version in this port's manifest")
-      continue
+  if [ "$ref_status" = "built" ]; then
+    native_shell_args=()
+    if [ "$renderer" = sphinx ]; then
+      native_shell_args+=("$slug" "$port_version" "$native_context" "$port_out")
     fi
-    kind="$(kind_for_version "$version")"
-    is_default=false
-    [ "$version" = "$default_version" ] && is_default=true
-
-    port_out="$site_out/$slug/$version"
-    native_context=""
-    if [ "$skip_refs" -eq 0 ] && [ "$own_api" = "own-api" ]; then
-      ref_outdir="$scratch/ref-$slug-$version"
-      result="$(build_reference_cached "$slug" "$checkout" "$version" "$ref_outdir" "$default_version")"
-      ref_status="${result%%$'\t'*}"
-      ref_reason="${result#*$'\t'}"
-      if [ "$ref_status" = built ] && [ "$renderer" = sphinx ]; then
-        native_context="$scratch/native-context-$slug-$version.json"
-        native_source="$(reference_source_dir "$slug" "$checkout")"
-        node "$script_dir/native-shell-context.mjs" "$ref_outdir" "$LIBTMUX_DOCS_PORT_ROOT" \
-          "$slug" "$version" "$native_source" "$native_context" "${LIBTMUX_DOCS_SOURCE_SHA:-}"
-      fi
+    node "$script_dir/normalize-native-shell.mjs" "$ref_outdir" "$LIBTMUX_DOCS_ROOT" "${native_shell_args[@]}"
+    # The temporary exports are replaced before search or publication sees them.
+    rm -rf "$port_out/api"
+    mkdir -p "$port_out/api"
+    cp -a "$ref_outdir/." "$port_out/api/"
+    # A preview builds no sitemap, so its pages name none.
+    sitemap_version_args=()
+    if [ "$kind" = trunk ]; then
+      sitemap_version_args+=("$port_version")
     fi
-    log "building $name ($slug)/$version (base=$LIBTMUX_DOCS_PORT_ROOT/$slug/$version/)"
-    # LIBTMUX_DOCS_PORT is what makes this a *language* build rather than a
-    # copy of the shared prose: the remark plugin drops every code fence
-    # belonging to another port, and Seo/sidebar treat the page as that
-    # port's own rather than a duplicate of the root's.
-    LIBTMUX_DOCS_PORT="$slug" LIBTMUX_DOCS_NATIVE_CONTEXT="$native_context" \
-      build_shell "$LIBTMUX_DOCS_PORT_ROOT/$slug/$version/" "$version" "$kind" "$is_default" "$default_version" "$port_out"
+    node "$script_dir/brand-native-pages.mjs" "$port_out/api" "$slug" "$LIBTMUX_DOCS_ROOT" \
+      "${sitemap_version_args[@]}"
+    # Astro marks its own pages as it builds them; native pages need the same marker in their HTML.
+    node "$script_dir/mark-external-links.mjs" "$port_out/api" "$site_origin"
+  elif [ "$ref_status" = "skipped" ]; then
+    mkdir -p "$port_out/api"
+    write_reference_redirect "$slug" "$port_out/api/index.html"
+  fi
 
-    if [ "$skip_refs" -eq 1 ]; then
-      summary_rows+=("$slug|$version|$renderer|skipped|--skip-refs")
-      continue
-    fi
-
-    # One reference per port and version, at /<slug>/<version>/reference/,
-    # rendered by that port's own shell build above.
-    #
-    # Five ports used to answer "the API" twice, in three different visual
-    # systems: Breathe for C++, DocC for Swift, staged Markdown for TypeScript
-    # and .NET, and this site's own components at /reference/. A reader
-    # arriving at /cxx/latest/api/ met a page with no cards, no badges, no
-    # source links and no prose, while /reference/cxx/ had all four.
-    #
-    # A port that publishes its own API tree is the exception and stays
-    # generated: /py/latest/api/ is gp-sphinx rendering upstream's own
-    # documentation — the thing this reference is built to match, and the
-    # oracle `site/scripts/check-style-parity.mjs` compares against. Deleting
-    # it would delete the measurement. `publishesOwnApi` in ports.ts carries
-    # that fact to the publisher too, which must not overwrite the tree that
-    # port's own pipeline uploads.
-    if [ "$own_api" != "own-api" ]; then
-      mkdir -p "$port_out/api"
-      write_reference_redirect "$slug" "$version" "$port_out/api/index.html"
-      summary_rows+=("$slug|$version|redirect|redirected|to $LIBTMUX_DOCS_PORT_ROOT/$slug/$version/reference/")
-      continue
-    fi
-
-    if [ "$ref_status" = "built" ]; then
-      native_shell_args=()
-      if [ "$renderer" = sphinx ]; then
-        native_shell_args+=("$slug" "$version" "$native_context" "$port_out")
-      fi
-      node "$script_dir/normalize-native-shell.mjs" "$ref_outdir" "$LIBTMUX_DOCS_PORT_ROOT" "${native_shell_args[@]}"
-      # The temporary exports are replaced before search or publication sees them.
-      rm -rf "$port_out/api"
-      mkdir -p "$port_out/api"
-      cp -a "$ref_outdir/." "$port_out/api/"
-      # A preview builds no sitemap, so its pages name none; every other build
-      # names the one in the port's default version.
-      sitemap_version_args=()
-      if [ "$preview_build" -eq 0 ]; then
-        sitemap_version_args+=("$default_version")
-      fi
-      node "$script_dir/brand-native-pages.mjs" "$port_out/api" "$slug" "$LIBTMUX_DOCS_PORT_ROOT" \
-        "${sitemap_version_args[@]}"
-      # Astro marks its own pages as it builds them; native pages need the same marker in their HTML.
-      node "$script_dir/mark-external-links.mjs" "$port_out/api" "$site_origin"
-    elif [ "$ref_status" = "skipped" ]; then
-      mkdir -p "$port_out/api"
-      write_reference_redirect "$slug" "$version" "$port_out/api/index.html"
-    fi
-
-    summary_rows+=("$slug|$version|$renderer|$ref_status|[$generator] $ref_reason")
-  done
+  summary_rows+=("$slug|$renderer|$ref_status|[$generator] $ref_reason")
 done < <(list_ports)
 
 # Compiled native exports and their assets must be complete before indexing.
-node "$script_dir/inject-shell.mjs" --site "$assembly_out"
+node "$script_dir/inject-shell.mjs" --site "$site_out"
 
-# The shell's sitemap lists what the shell renders. Each port tree that crawlers
-# may index, its default version, carries a sitemap of its own, written from the
-# finished files so the language home, the reference and a native tree are all
-# in it; the shell's index names it. A preview and every other version are
-# noindex and list nothing.
-if [ "$preview_build" -eq 0 ]; then
-  while IFS='|' read -r slug _name versioned _rest; do
-    contains "$ports_filter" "$slug" || continue
-    [ "$versioned" = "versioned" ] || continue
-    default_version="$(default_version_for "$slug")"
-    for version in "${versions[@]}"; do
-      [ "$version" = "$default_version" ] && [ -f "$site_out/$slug/$version/index.html" ] || continue
-      node "$script_dir/gen-port-sitemap.mjs" "$site_out/$slug/$version" \
-        "$site_origin$LIBTMUX_DOCS_PORT_ROOT/$slug/$version/"
-    done
+# The shell's sitemap lists what the shell renders. Each port's tree, and
+# tmux's own, carries a sitemap of its own, written from the finished files so
+# the language home, the reference and a native tree are all in it; the shell's
+# index names it. A preview is noindex and lists nothing.
+if [ "$kind" = trunk ]; then
+  trees=()
+  while IFS='|' read -r slug _rest; do
+    contains "$ports_filter" "$slug" && trees+=("$(port_tree "$slug")")
   done < <(list_ports)
+  [ "$part" = tmux ] && trees+=(tmux/latest)
+  for tree in "${trees[@]}"; do
+    [ -f "$site_out/$tree/index.html" ] || [ -d "$site_out/$tree/manual" ] || continue
+    node "$script_dir/gen-port-sitemap.mjs" "$site_out/$tree" "$site_origin$site_root/$tree/"
+  done
+  # What the shared pages read from each version: the files they may link to,
+  # and the text search indexes, which covers the latest release alone.
+  if [ "$part" = tmux ]; then
+    node "$script_dir/search-bundle.mjs" "$site_out/tmux/latest" tmux/latest/ "$site_out/tmux/latest/search.ndjson.gz"
+    for tree in "$site_out"/tmux/*/; do
+      [ ! -d "$tree/manual" ] || node "$script_dir/publication-provenance.mjs" record-files "$tree"
+    done
+  fi
 fi
 
-# Production owns the origin's robots.txt; a preview keeps its copy inside
-# its publish prefix.
-if [ -f "$site_out/robots.txt" ]; then
-  cp "$site_out/robots.txt" "$assembly_out/robots.txt"
+# The shared pages describe every port, whose trees were built and published
+# elsewhere. fetch-published.mjs collected what each tree says about itself.
+if [ -n "${LIBTMUX_DOCS_PUBLISHED:-}" ]; then
+  [ "$part" = root ] || { printf 'build-site: LIBTMUX_DOCS_PUBLISHED requires --part root\n' >&2; exit 1; }
+  log "composing with the trees in $LIBTMUX_DOCS_PUBLISHED"
+  node "$script_dir/publish-inventories.mjs" "$site_out" "$LIBTMUX_DOCS_ROOT"
+  node "$script_dir/compose-published-inventory.mjs" "$site_out" "$LIBTMUX_DOCS_PUBLISHED"
+  node "$script_dir/compose-published-docs.mjs" --root "$site_out/docs.json" --trees "$LIBTMUX_DOCS_PUBLISHED"
+  node "$script_dir/check-published-links.mjs" --site "$site_out" --trees "$LIBTMUX_DOCS_PUBLISHED" \
+    --docs "$(git -C "$repo_root" rev-parse HEAD)"
+  cp "$LIBTMUX_DOCS_PUBLISHED/trees.json" "$site_out/trees.json"
+  node "$script_dir/index-search.mjs" --site "$site_out" --out "$site_out/pagefind" --trees "$LIBTMUX_DOCS_PUBLISHED"
+  log "shared pages assembled in $out_dir"
+  exit 0
 fi
 
 # ---------------------------------------------------------------------------
@@ -1275,21 +1153,8 @@ fi
 # ---------------------------------------------------------------------------
 
 if [ "$skip_pagefind" -eq 0 ]; then
-  # One index per locale, not one for the default locale's tree. Every page
-  # carries a search chip, so a locale with no index of its own had a control
-  # that fetched a directory nothing wrote — and because that fetch happens in
-  # the browser, no link check or build step could see it fail. The port trees
-  # live under the default locale, so that pass still covers them.
-  #
-  # Separate indexes rather than one shared one: Pagefind stems by language,
-  # and a single index would stem Japanese pages with English rules. The
-  # placeholders carry data-pagefind-ignore, so a locale's index holds what is
-  # really written in it.
-  for index_locale in $(list_locales); do
-    [ -d "$assembly_out/$index_locale" ] || continue
-    log "indexing $assembly_out/$index_locale with Pagefind"
-    (cd "$site_dir" && pnpm exec pagefind --site "$assembly_out/$index_locale")
-  done
+  log "indexing $site_out with Pagefind"
+  (cd "$site_dir" && pnpm exec pagefind --site "$site_out")
 else
   log "skipping Pagefind (--skip-pagefind)"
 fi
@@ -1298,49 +1163,12 @@ fi
 # Summary
 # ---------------------------------------------------------------------------
 
-# ---------------------------------------------------------------------------
-# Reconcile the manifest against what was actually assembled.
-#
-# gen-versions.mjs derives candidates from git refs; this trims them to the
-# prefixes that exist in the output tree, so the switcher never offers a
-# version that would 404. A port without a version tree gets an empty list:
-# it has no /<port>/<version>/ prefix at all, so there is nothing to keep.
-# ---------------------------------------------------------------------------
-LIBTMUX_DOCS_OUT="$site_out" \
-LIBTMUX_DOCS_UNVERSIONED="$(list_ports | awk -F'|' '$3 != "versioned" { printf "%s ", $1 }')" \
-node -e '
-  const fs = require("node:fs"), path = require("node:path")
-  const out = process.env.LIBTMUX_DOCS_OUT
-  const file = path.join(out, "versions.json")
-  const m = JSON.parse(fs.readFileSync(file, "utf8"))
-  const UNVERSIONED = new Set(process.env.LIBTMUX_DOCS_UNVERSIONED.split(" ").filter(Boolean))
-  let dropped = 0
-  for (const [port, entries] of Object.entries(m.ports)) {
-    // No local version tree at all; an empty list keeps any consumer of the
-    // manifest from linking into one. The list comes from ports.ts rather
-    // than a second copy of the slugs, which is what it was: a literal
-    // `new Set(["rs","go","java"])` that nothing checked against the type.
-    if (UNVERSIONED.has(port)) { m.ports[port] = []; continue }
-    const kept = entries.filter((e) => {
-      if (fs.existsSync(path.join(out, port, e.slug, "index.html"))) return true
-      dropped++
-      return false
-    })
-    m.ports[port] = kept
-    if (!kept.some((e) => e.slug === m.defaultVersion[port]) && kept.length) {
-      m.defaultVersion[port] = kept[0].slug
-    }
-  }
-  fs.writeFileSync(file, JSON.stringify(m, null, 2) + "\n")
-  if (dropped) console.error(`  trimmed ${dropped} unpublished version entries from versions.json`)
-'
-
-printf '\n%-8s %-8s %-14s %-10s %s\n' "PORT" "VERSION" "MODE" "STATUS" "REASON"
+printf '\n%-10s %-14s %-10s %s\n' "PORT" "MODE" "STATUS" "REASON"
 had_failure=0
 for row in "${summary_rows[@]}"; do
-  IFS='|' read -r r_slug r_version r_mode r_status r_reason <<<"$row"
+  IFS='|' read -r r_slug r_mode r_status r_reason <<<"$row"
 
-  printf '%-8s %-8s %-14s %-10s %s\n' "$r_slug" "$r_version" "$r_mode" "$r_status" "$r_reason"
+  printf '%-10s %-14s %-10s %s\n' "$r_slug" "$r_mode" "$r_status" "$r_reason"
   [ "$r_status" = "failed" ] && had_failure=1
 done
 printf '\nAssembled site: %s\n' "$out_dir"
@@ -1357,9 +1185,9 @@ if [ "$had_failure" -eq 1 ]; then
 fi
 
 log "publishing inventories from assembled pages"
-node "$script_dir/publish-inventories.mjs" "$site_out" "$LIBTMUX_DOCS_PORT_ROOT/"
+node "$script_dir/publish-inventories.mjs" "$site_out" "$LIBTMUX_DOCS_ROOT"
 
-# Only here is a whole-site link check meaningful. Every `/py/latest/` path is
+# Only here is a whole-site link check meaningful. Every `/py/` path is
 # written by a different `astro build`, so any single build reports thousands
 # of them missing and is right to; the assembly is the first moment all of
 # them exist at once.
@@ -1373,19 +1201,17 @@ node "$script_dir/publish-inventories.mjs" "$site_out" "$LIBTMUX_DOCS_PORT_ROOT/
 # which this repo generates — so the one class worth failing on was precisely
 # the class being excused, and 52 broken links accumulated under it.
 vendored_args=()
-while IFS='|' read -r slug _name _versioned renderer _rest; do
+while IFS='|' read -r slug _name renderer _rest; do
   # 'astro' renders through this repo's own shell and is ours to get right.
   # 'sphinx' and 'native-skinned' emit their own HTML, links and anchors.
   case "$renderer" in
     sphinx | native-skinned) ;;
     *) continue ;;
   esac
-  for version in "${versions[@]}"; do
-    # The native tree alone, not the whole port: this repo's own reference
-    # now lives under `$slug/$version/reference/`, and excusing the port
-    # would excuse the one class of link worth failing on.
-    vendored_args+=(--vendored "${LIBTMUX_DOCS_LOCALES_ROOT#/}/$locale/$slug/$version/api")
-  done
+  # The native tree alone, not the whole port: this repo's own reference
+  # lives under `$slug/reference/`, and excusing the port would excuse the one
+  # class of link worth failing on.
+  vendored_args+=(--vendored "${LIBTMUX_DOCS_ROOT#/}$(port_tree "$slug")/api")
 done < <(list_ports)
 
 printf '\n'
@@ -1398,13 +1224,9 @@ printf '\n'
 #
 # Said out loud rather than silently: a run that checks nothing must not read
 # like a run that found nothing.
-ignored_locale_args=()
-for skipped_locale in "${skipped_locales[@]}"; do
-  ignored_locale_args+=(--ignore-target-prefix "${LIBTMUX_DOCS_LOCALES_ROOT#/}/$skipped_locale")
-done
 if [ -n "$ports_filter" ]; then
   log "skipping the link check: --ports built a partial tree, so cross-port links cannot resolve"
-elif ! node "$(dirname "$0")/check-links.mjs" "$out_dir" --all "${vendored_args[@]}" ${ignored_locale_args[@]+"${ignored_locale_args[@]}"}; then
+elif ! node "$(dirname "$0")/check-links.mjs" "$out_dir" --all "${vendored_args[@]}"; then
   printf 'build-site: broken internal links from pages this repo generates (see the list above)\n' >&2
   exit 1
 fi
@@ -1412,9 +1234,21 @@ fi
 # Run identity lives in a separate artifact; these bytes remain identical on
 # a rerun of the same clean inputs. Full local assemblies have no source claim.
 if [ -f "$scratch/build-inputs.json" ]; then
+  own_tree="$(port_tree "$LIBTMUX_DOCS_PORT")"
   # Resolved state is in no commit, so the tree carries the copy it was built from.
   [ -z "${LIBTMUX_DOCS_REGISTRY:-}" ] ||
-    cp "$LIBTMUX_DOCS_REGISTRY" "$site_out/$LIBTMUX_DOCS_PORT/$LIBTMUX_DOCS_VERSION/registry.json"
+    cp "$LIBTMUX_DOCS_REGISTRY" "$site_out/$own_tree/registry.json"
+  if [ "$kind" = trunk ]; then
+    # What the shared pages need of this port: its data, and the text search indexes.
+    node "$script_dir/port-data.mjs" pack "$LIBTMUX_DOCS_PORT" "$site_out/$own_tree/port-data.json.gz"
+    node "$script_dir/search-bundle.mjs" "$site_out/$own_tree" "$own_tree/" "$site_out/$own_tree/search.ndjson.gz"
+    # A page the published tree has and this one lacks becomes a redirect, so
+    # links to it from other ports and from search engines keep working.
+    [ -z "${LIBTMUX_DOCS_PREVIOUS_PROVENANCE:-}" ] ||
+      node "$script_dir/retired-pages.mjs" --previous "$LIBTMUX_DOCS_PREVIOUS_PROVENANCE" \
+        --tree "$site_out/$own_tree" --base "$site_root/$own_tree/"
+  fi
+  # Last: the record lists every file the tree publishes.
   node "$script_dir/publication-provenance.mjs" record \
-    "$site_out/$LIBTMUX_DOCS_PORT/$LIBTMUX_DOCS_VERSION" "$scratch/build-inputs.json"
+    "$site_out/$own_tree" "$scratch/build-inputs.json"
 fi

@@ -2,12 +2,10 @@
 # Mutate a sparse private copy so a failed control cannot alter the assembly.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-locale="${LIBTMUX_DOCS_LOCALE:-en}"
-site_out="${1:-${LIBTMUX_DOCS_OUT_DIR:-_site}/$locale}"
-if [[ $# == 0 && ! -d "$site_out" ]]; then site_out="${LIBTMUX_DOCS_OUT_DIR:-_site}"; fi
+site_out="${1:-${LIBTMUX_DOCS_OUT_DIR:-_site}}"
 node --input-type=module - "$site_out" <<'JS'
 import assert from 'node:assert/strict'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -16,17 +14,14 @@ import { API_MODEL_PORTS } from './site/src/lib/ports.ts'
 
 const source = resolve(process.argv[2])
 const copy = mkdtempSync(join(tmpdir(), 'libtmux-reference-negative-'))
-const servedRoot = `${process.env.LIBTMUX_DOCS_LOCALES_ROOT ?? ''}/${process.env.LIBTMUX_DOCS_LOCALE ?? 'en'}/`
+const servedRoot = process.env.LIBTMUX_DOCS_ROOT || '/'
 const window = new Window({ settings: { enableJavaScriptEvaluation: false, disableCSSFileLoading: true, disableJavaScriptFileLoading: true } })
 const template = window.document.createElement('template')
 const pages = new Map()
 function pageFor(port) {
-  const root = join(source, port)
-  for (const suffix of ['concepts/index.html', ...readdirSync(root).flatMap((version) =>
-    [`${version}/concepts/index.html`, `${version}/index.html`])]) {
-    if (existsSync(join(root, suffix))) return join(root, suffix)
-  }
-  throw new Error(`${port}: no shell page under ${source}`)
+  const file = ['concepts/index.html', 'index.html'].map((route) => join(source, port, route)).find((path) => existsSync(path))
+  assert(file, `${port}: no shell page under ${source}`)
+  return file
 }
 function preserve(file) {
   const target = join(copy, relative(source, file))
@@ -79,7 +74,7 @@ try {
   const nativeMessage = 'rs: Core Library does not offer exactly one current native reference'
   rejects('native only outside Core Library', 'rs', (core) => moveOutside(reference(core)), nativeMessage)
   rejects('wrong native port', 'rs', (core) => reference(core).href = reference(core).getAttribute('href').replace('/rs/', '/go/'), nativeMessage)
-  rejects('wrong native version', 'rs', (core) => reference(core).href = reference(core).getAttribute('href').replace(/\/[^/]+\/reference\/$/, '/other/reference/'), nativeMessage)
+  rejects('wrong native reference', 'rs', (core) => reference(core).href = reference(core).getAttribute('href').replace(/\/[^/]+\/reference\/$/, '/other/reference/'), nativeMessage)
   rejects('foreign native origin', 'rs', (core) => reference(core).href = `https://example.com${reference(core).getAttribute('href')}`, nativeMessage)
   rejects('duplicate native reference', 'rs', (core) => reference(core).after(reference(core).cloneNode(true)), nativeMessage)
   const ecosystem = (core) => core.querySelector('.surface-alternatives a[href*="docs.rs"]')

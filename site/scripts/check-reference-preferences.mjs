@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 
 /** Exercise native disclosures and fragment navigation on a short API page. */
 export async function checkReferencePreferences(browser, base) {
-  const path = '/java/latest/reference/io-github-libtmux-buffers-buffers-delete/'
+  const path = '/java/reference/io-github-libtmux-buffers-buffers-delete/'
   const key = 'libtmux-docs.api-source-details'
   const context = await newCheckContext(browser, base, { reducedMotion: 'reduce', viewport: { width: 784, height: 760 } })
   await context.addInitScript(() => {
@@ -58,14 +58,14 @@ export async function checkReferencePreferences(browser, base) {
     await assertFirstFrame(false)
     await page.waitForFunction(() => window.__docsPageLoaded)
     // A real declaration link restores the preference in a new document.
-    const target = `${new URL(base).pathname}/java/latest/reference/io-github-libtmux-exception-targetgoneexception-targetgoneexception/`
+    const target = new URL(`${base}/java/reference/io-github-libtmux-exception-targetgoneexception-targetgoneexception/`).pathname
     const linked = page.locator(`.api-overview a[href="${target}"]`).first()
     await linked.click()
     await page.waitForURL(new URL(target, base).href, { waitUntil: 'commit' })
     await assertFirstFrame(false)
     await source.locator('summary').click()
     await page.waitForFunction((key) => localStorage.getItem(key) === 'open', key)
-    await page.goto(`${base}/kotlin/latest/reference/io-github-libtmux-kotlin-server-livestate/`, { waitUntil: 'commit' })
+    await page.goto(`${base}/kotlin/reference/io-github-libtmux-kotlin-server-livestate/`, { waitUntil: 'commit' })
     await assertFirstFrame(true)
     await source.locator('summary').click()
     await page.waitForFunction((key) => localStorage.getItem(key) === 'closed', key)
@@ -123,10 +123,10 @@ export async function checkReferencePreferences(browser, base) {
  * than read from the page, so a missing chip is a failure.
  */
 const HEADER_PAGES = {
-  '/py/latest/': ['source', 'package', 'destinations'],
-  '/ts/latest/': ['source', 'package', 'destinations'],
-  '/rs/latest/': ['source', 'package', 'api', 'destinations'],
-  '/elixir/latest/': ['source', 'package', 'api', 'destinations'],
+  '/py/': ['source', 'package', 'destinations'],
+  '/ts/': ['source', 'package', 'destinations'],
+  '/rs/': ['source', 'package', 'api', 'destinations'],
+  '/elixir/': ['source', 'package', 'api', 'destinations'],
   '/api-example-probe/': ['source', 'package', 'destinations'],
 }
 
@@ -208,7 +208,7 @@ export async function checkHeaderLinks(page, path, width, scripted) {
  * not satisfy the cases.
  */
 export async function checkHeaderLinksFail(browser, base) {
-  const run = async ({ path = '/rs/latest/', width = 1440, css, script }) => {
+  const run = async ({ path = '/rs/', width = 1440, css, script }) => {
     const context = await newCheckContext(browser, base, { javaScriptEnabled: true, reducedMotion: 'reduce' })
     const page = await context.newPage()
     page.setDefaultTimeout(process.env.CI ? 20000 : 10000)
@@ -227,7 +227,7 @@ export async function checkHeaderLinksFail(browser, base) {
     }
   }
   await run({})
-  await run({ path: '/py/latest/', width: 390 })
+  await run({ path: '/py/', width: 390 })
   const controls = [
     ['a hidden package chip', { css: '.header-link[data-header-action="package"] { display: none !important }' }, /the displayed links and disclosure/],
     ['a hidden reference chip', { css: '.header-link[data-header-action="api"] { display: none !important }' }, /the displayed links and disclosure/],
@@ -244,7 +244,7 @@ export async function checkHeaderLinksFail(browser, base) {
       document.querySelector('details[data-header-picker][open]').open = false
       document.activeElement.blur()
     }, true) }, /Escape returns focus to the trigger/],
-    ['a missing menu copy', { path: '/py/latest/', width: 390, css: '.site-header__panel-destinations { display: none !important }' }, /the displayed links and disclosure/],
+    ['a missing menu copy', { path: '/py/', width: 390, css: '.site-header__panel-destinations { display: none !important }' }, /the displayed links and disclosure/],
   ]
   for (const [name, options, failure] of controls) {
     await assert.rejects(() => run(options), failure, `the check fails with ${name}`)
@@ -275,7 +275,7 @@ const HEADER_CHIP_TEXT = ['.header-link__label', '.header-picker__label']
  * either: adding a style tag to a page with scripting off never returns, so a
  * call that asks for both throws.
  */
-export async function checkHeaderLinksRender(browser, base, { path = '/rs/latest/', schemes = ['light', 'dark'], widths = [320, 1440], javaScript = [true, false], script, css } = {}) {
+export async function checkHeaderLinksRender(browser, base, { path = '/rs/', schemes = ['light', 'dark'], widths = [320, 1440], javaScript = [true, false], script, css } = {}) {
   if ((script || css) && javaScript.includes(false)) throw new Error('checkHeaderLinksRender: script and css apply only where JavaScript is on')
   for (const colorScheme of schemes) for (const width of widths) for (const javaScriptEnabled of javaScript) {
     const where = `${path} at ${width}px, ${colorScheme}, ${javaScriptEnabled ? 'with' : 'without'} JavaScript`
@@ -414,7 +414,7 @@ export async function checkGlobalHeader(browser, base) {
     const page = await context.newPage()
     const headerFrames = new Map()
     try {
-      for (const path of ['/', '/tmux/latest/manual/capture-pane/', '/py/latest/', '/ts/latest/', '/rs/latest/', '/elixir/latest/', '/api-example-probe/']) {
+      for (const path of ['/', '/tmux/latest/manual/capture-pane/', '/py/', '/ts/', '/rs/', '/elixir/', '/api-example-probe/']) {
         await page.goto(`${base}${path}`)
         await page.waitForFunction(() => document.fonts.status === 'loaded')
         for (const width of [280, 304, 320, 360, 390, 560, 561, 640, 767, 768, 784, 1024, 1440, 1600, 1920]) {
@@ -503,7 +503,7 @@ export async function checkScrollbarStability(browser, base) {
         const home = await frame()
         assert(!home.scrolls, `${label}: the real homepage fits the viewport`)
         assert(!home.overflow, `${label}: the homepage has no horizontal overflow`)
-        await page.goto(`${base}/ts/latest/reference/server-server/`)
+        await page.goto(`${base}/ts/reference/server-server/`)
         await settle()
         const reference = await frame()
         assert(reference.scrolls && reference.scrollbar > 0, `${label}: the reference exercises a real classic scrollbar: ${JSON.stringify(reference)}`)

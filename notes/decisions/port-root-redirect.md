@@ -1,5 +1,11 @@
 # Decision: `/<port>/` keeps its landing page; the deploy denylist gets a hole
 
+**Superseded again 2026-12-25.** `/<port>/` is the port's own documentation: the
+site has one tree per port, so there is no version for the root to redirect to
+([libtmux/docs#559](https://github.com/libtmux/docs/issues/559)). The edge
+KeyValueStore and `scripts/publish-default-versions.sh` are gone, and only the
+port's repository writes under its prefix. What follows is the history.
+
 **Superseded 2026-09-26.** `/<port>/` is now a `noindex` redirect to the
 port's `latest` docs, not a landing page. The port's default version, its
 newest final release tag or `latest` while it has none, still decides

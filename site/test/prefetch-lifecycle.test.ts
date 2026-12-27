@@ -16,7 +16,7 @@ const observerSource = implementation.slice(
 
 let win: Window
 beforeEach(() => {
-  win = new Window({ url: 'https://libtmux.org/en/swift/latest/topics/' })
+  win = new Window({ url: 'https://libtmux.org/swift/topics/' })
   vi.useFakeTimers()
 })
 afterEach(async () => {
@@ -52,14 +52,14 @@ describe('viewport prefetch across client navigation', () => {
     vi.advanceTimersByTime(299)
     expect(v.prefetch).not.toHaveBeenCalled()
     vi.advanceTimersByTime(1)
-    expect(v.prefetch).toHaveBeenCalledExactlyOnceWith('https://libtmux.org/en/swift/latest/topics/architecture/?example=one#source-layout')
+    expect(v.prefetch).toHaveBeenCalledExactlyOnceWith('https://libtmux.org/swift/topics/architecture/?example=one#source-layout')
     expect(v.observer.unobserve).toHaveBeenCalledExactlyOnceWith(anchor)
     expect(vi.getTimerCount()).toBe(0)
   })
 
   it.each([
-    ['/en/swift/latest/topics/', 'architecture/', '/en/swift/latest/topics/architecture/'],
-    ['/en/py/v0.46.2/api/', 'quickstart/', '/en/py/v0.46.2/api/internals/'],
+    ['/swift/topics/', 'architecture/', '/swift/topics/architecture/'],
+    ['/pr-py-12/api/', 'quickstart/', '/pr-py-12/api/internals/'],
     ['/pr-42/ja/tmux/topics/', '../concepts/', '/pr-42/ja/tmux/topics/architecture/'],
   ])('drops a removed relative link from %s before reading its rebased URL', (source, href, destination) => {
     win.history.replaceState(null, '', source)

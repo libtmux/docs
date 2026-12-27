@@ -1,7 +1,7 @@
 ---
 import DocsLayout from '../../layouts/DocsLayout.astro'
 import DocCard from '../../components/DocCard.astro'
-import { withPortRoot, withRoot } from '../../lib/site-root'
+import { withRoot } from '../../lib/site-root'
 import { tmuxReferenceUrl } from '../../lib/tmux-reference'
 import { tmuxManualUrl } from '../../lib/tmux-manual-data'
 import { CATALOG_TITLE, tmuxCatalogUrl } from '../../lib/tmux-catalog'
@@ -22,7 +22,7 @@ const pages = [
 <DocsLayout title="tmux" description="Use tmux from your terminal: guides, topics, a versioned manual and C source reference."
   pagePath="tmux" pagePorts={await pagePortsFor('')} tableOfContents={false} bare breadcrumbs={[]}>
   <DocumentationHero name="tmux" tagline="Create terminal workspaces, keep sessions running, and control windows and panes from the command line."
-    logo={withPortRoot('/brand/tmux/tmux-logomark.svg')}>
+    logo={withRoot('/brand/tmux/tmux-logomark.svg')}>
     <PortLinks project={{ name: 'tmux', repo: 'tmux/tmux', homepage: 'https://github.com/tmux/tmux/wiki' }} class="mt-3" />
   </DocumentationHero>
   <section class="mt-10" aria-labelledby="tmux-install">

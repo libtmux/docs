@@ -8,7 +8,7 @@ import v37 from '../data/tmux/catalog/3.7c.json'
 import type { ApiTreeJson } from './api-search'
 import { referenceSectionTree } from './api-tree'
 import type { TreeBucket } from './api-tree'
-import { withPortRoot } from './site-root'
+import { withRoot } from './site-root'
 import { TMUX_REPOSITORY, buildsTmuxDocumentation, tmuxManualUrl, TMUX_VERSIONS } from './tmux-manual-data'
 
 export type CatalogKind = 'option' | 'hook' | 'format'
@@ -107,7 +107,7 @@ export const tmuxCatalogEntries = (version: string, kind?: CatalogKind) =>
 
 export function tmuxCatalogUrl(version = 'latest', kind?: CatalogKind, name = ''): string {
   const path = kind ? `${CATALOG_KINDS[kind].segment}/${name ? `${name}/` : ''}` : ''
-  return withPortRoot(`/tmux/${version}/catalog/${path}`)
+  return withRoot(`/tmux/${version}/catalog/${path}`)
 }
 
 /** Linkable address of a name in one release, or nothing when that release lacks it. */

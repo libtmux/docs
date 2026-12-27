@@ -1,12 +1,10 @@
 # Cache-Control policy
 
-`aws s3 sync` sets one `--cache-control` value per invocation — every object it
+`aws s3 sync` sets one `--cache-control` value per invocation: every object it
 uploads in that run gets the same header. A path class that needs a different
-header therefore needs its own sync pass; this is not extra work layered on
-top of the version scheme, it falls out of it. `versions.ts`'s `VersionKind`
-already splits every version into "built once, byte-identical forever" (tag)
-versus "same prefix, rebuilt whenever something upstream moves" (trunk,
-branch, alias, pr), and that split is exactly the cache boundary below.
+header therefore needs its own sync pass. There are two classes: pages, which
+are rebuilt at the same address, and content-hashed assets, whose address
+changes with their bytes.
 
 None of this does anything unless the distribution's cache behavior actually
 forwards the origin's `Cache-Control` header — attach the managed
@@ -15,31 +13,18 @@ fixed-TTL policy that ignores the header outright.
 
 ## Path classes
 
-| Path class | Example | `VersionKind` | Cache-Control | Sync cadence | Invalidated? |
-| --- | --- | --- | --- | --- | --- |
-| Immutable tag | `/en/py/v0.46.2/` | `tag` | `public, max-age=31536000, immutable` | once, at release, never rewritten | never — the bytes never change |
-| Rebuilt version prefix | `/en/py/v0.x/` | `branch` | `public, max-age=0, s-maxage=300` | every push to that branch | no — expires in 5 min |
-| Mutable alias | `/en/py/next/`, `/en/py/latest/` | `alias`, `trunk` | `public, max-age=0, s-maxage=300` | every prerelease / every push to trunk | no — expires in 5 min |
-| PR preview | `/pr-123/en/` | `pr` | `public, max-age=0, s-maxage=300` | every push to the PR | no — expires in 5 min, and is deleted when the PR closes |
-| Version manifest | `/en/versions.json` | — | `public, max-age=0, s-maxage=60` (or `no-cache`) | every publish, any port | no — its own TTL is already a minute |
-| Locale landing page | `/en/`, `/ja/` | — | `public, max-age=0, s-maxage=300` | every shell push | **yes** — the one path still spent |
-| Origin root | `/` | — | `public, max-age=0, s-maxage=300` | never written; the edge function answers it | cannot be — generated per request, never stored |
-| Shell prose | `/en/concepts/…` | — | `public, max-age=0, s-maxage=300` | every shell push | no — expires in 5 min |
-| Error page | `/en/404.html` | — | `public, max-age=0, s-maxage=300` | every shell push | no — expires in 5 min |
-| Content-hashed assets (optional 3rd pass) | `/py/latest/_astro/*.css` | — | `public, max-age=31536000, immutable` | every push that changes the hash | never (name changes instead) |
+| Path class | Example | Cache-Control | Written | Invalidated? |
+| --- | --- | --- | --- | --- |
+| Front page | `/` | `public, max-age=0, s-maxage=300` | every deploy of the shared pages | **yes**, the one path still spent |
+| Shared pages | `/meta/linking/` | `public, max-age=0, s-maxage=300` | every deploy of the shared pages | no, expires in 5 min |
+| A port's tree | `/py/guides/` | `public, max-age=0, s-maxage=300` | every push to the port's default branch, and every release tag | no, expires in 5 min |
+| tmux's documents | `/tmux/3.7c/manual/` | `public, max-age=0, s-maxage=300` | every push to this repository | no, expires in 5 min |
+| Preview | `/pr-123/`, `/pr-py-42/` | `public, max-age=0, s-maxage=300` | every push to the pull request | no, and it is deleted when the pull request closes |
+| Error page | `/404.html` | `public, max-age=0, s-maxage=300` | every deploy of the shared pages | no, expires in 5 min |
+| Content-hashed assets | `/py/_astro/*.css` | `public, max-age=31536000, immutable` | when the hash changes | never: the name changes instead |
 
-Only a `tag` prefix is immutable. A `branch` version (`v0.x`) *looks* like a
-version prefix the same shape as a tag, but `versions.ts` documents it as
-"Rebuilt on every push" — treat it like an alias for caching purposes, not
-like a tag, or a maintenance-branch docs fix will sit stale until someone
-notices and invalidates it by hand — and a browser that cached it as
-`immutable` won't even revalidate then.
-
-`versions.json` gets its own row because every build's version switcher
-fetches it client-side (`versions.ts`'s header comment) — a build published
-today must see a version published five minutes from now without a rebuild.
-A long-cached copy doesn't just show stale prose, it hides the existence of
-whatever just shipped from every switcher on the site until it expires.
+No page is immutable. A port's address outlives any one release, so a page
+cached for a year would keep showing the previous one.
 
 Don't split by file extension instead of by path class. `searchindex.js` /
 `objects.inv`-equivalents and `sitemap.xml` are non-HTML *and* mutable —
@@ -51,9 +36,9 @@ year of `immutable` by accident.
 
 CloudFront compresses an object only when it is between 1,000 and 10,000,000
 bytes. A larger file crosses from the origin whole on every fetch that reaches
-it, whatever the client accepts. The `targets.json` catalogs at the locale root
-and under `tmux/` are the biggest such files, and a port version's catalog can
-pass the limit as it grows.
+it, whatever the client accepts. The `targets.json` catalogs at the site root
+and under `tmux/` are the biggest such files, and a port's catalog can pass the
+limit as it grows.
 
 Both writers of the bucket, `scripts/publish-root.sh` and
 `reusable-deploy.yml`, therefore upload every `*.json` file over the limit
@@ -74,47 +59,29 @@ By its compression documentation Cloudflare decodes it for a client that sends
 no `Accept-Encoding`. CloudFront itself returns the stored bytes to every
 client, because S3 does no content negotiation, so a client that reaches the
 distribution directly and does not decode gets gzip. `aws s3 cp` and
-`aws s3 sync` also download the stored bytes. The immutable-tag guard in
-`reusable-deploy.yml` and `scripts/compose-published-inventory.mjs` decode a
-catalog before they use it.
+`aws s3 sync` also download the stored bytes.
+`scripts/compose-published-inventory.mjs` decodes a catalog before it uses it.
 
-## Why every release needs (at least) two sync passes
+## Two sync passes
 
-A tag release and its rolling alias are separate builds with separate
-`base`/canonical-URL flags (Astro's `LIBTMUX_DOCS_BASE` — see
-`astro.config.ts`), not one build copied twice: most renderers emit
-page-relative links, but every one of them that emits a canonical tag or a
-sitemap bakes an *absolute* URL at build time, so serving the tag's bytes
-unmodified at the alias's own prefix would be true duplicate content with no
-dedup signal. Since the two prefixes already come from two distinct build
-outputs, giving each its own `--cache-control` is the natural second `sync`,
-not an extra one:
+Assets go up first and are never deleted by the sync, so a page a browser still
+holds can load the files it names. Pages go up second, with `--delete`:
 
 ```console
-$ aws s3 sync ./dist-v0.46.2/ \
-    s3://libtmux-docs/py/v0.46.2/ \
+$ aws s3 sync ./dist/ \
+    s3://libtmux-docs/py/ \
     --delete \
-    --cache-control "public, max-age=31536000, immutable"
-```
-
-```console
-$ aws s3 sync ./dist-latest/ \
-    s3://libtmux-docs/py/latest/ \
-    --delete \
+    --exclude "_astro/*" \
     --cache-control "public, max-age=0, s-maxage=300"
 ```
 
-Both passes are scoped to a version prefix, never the bucket root — see
+Both passes are scoped to one tree's prefix, never the bucket root; see
 `README.md`'s note on `--delete`.
 
-If a `--cache-control` value ever needs to vary *within* one of these
-outputs (the optional third, content-hashed-assets pass), put `--delete` on
-every pass that touches the same prefix, scoped identically. `sync --delete`
-only removes objects the *current invocation's* file filter would have
+`sync --delete` only removes objects the *current invocation's* file filter would have
 uploaded; a file excluded from one pass by `--exclude`/`--include` is excluded
-from that pass's delete too, so running one filtered pass with `--delete` and
-assuming it cleans up everything under the prefix silently orphans whatever
-the other passes never touch.
+from that pass's delete too. Assets a page no longer names therefore stay until
+someone removes them.
 
 ## Migrating already-published prefixes
 
@@ -123,8 +90,8 @@ before this policy existed has no `Cache-Control` at all and needs one
 backfill pass to pick up its class's header without re-uploading content:
 
 ```console
-$ aws s3 cp s3://libtmux-docs/py/latest/ \
-    s3://libtmux-docs/py/latest/ \
+$ aws s3 cp s3://libtmux-docs/py/ \
+    s3://libtmux-docs/py/ \
     --recursive \
     --metadata-directive REPLACE \
     --cache-control "public, max-age=0, s-maxage=300"
@@ -132,33 +99,20 @@ $ aws s3 cp s3://libtmux-docs/py/latest/ \
 
 ## Invalidation: almost never
 
-The deploy workflows issue one invalidation path per publish — each locale's
-landing page, `/en/` or `/ja/` — and nothing else:
+`deploy-shell.yml` invalidates one path, the front page, and the port
+publisher none:
 
 ```console
 $ aws cloudfront create-invalidation \
     --distribution-id "$LIBTMUX_DOCS_DISTRIBUTION" \
-    --paths "/en/"
+    --paths "/index.html"
 ```
 
-Everything else is left to expire. Every mutable object is written with
-`s-maxage=300`, so the edge refreshes it within five minutes unprompted, and
-an immutable tag prefix never changes at all — invalidating either clears a
-cache entry that was already going to be correct. The landing page is the
+The path is `/index.html` because the edge function rewrites `/` to it before
+CloudFront looks the request up. Everything else is left to expire. Every page is written with `s-maxage=300`,
+so the edge refreshes it within five minutes unprompted. The front page is the
 exception only because it is what a person reloads to see whether a deploy
 landed.
-
-`/` is deliberately not invalidated, and cannot usefully be. The edge
-function answers the origin root itself, so CloudFront never stores it:
-
-```console
-$ curl -sI https://libtmux.org/ | grep -i x-cache
-x-cache: FunctionGeneratedResponse from cloudfront
-```
-
-A generated response has no cache entry to clear. `/en/` by contrast answers
-`x-cache: Hit from cloudfront` with an `age`, which is what makes a path
-spent there worth something.
 
 ### What a path costs
 
@@ -170,8 +124,7 @@ path.
 A wildcard counts as a single path regardless of how many objects it matches:
 `/*` against a bucket of 100,000 objects is one path, not 100,000. The charge
 is per path *submitted*, so bundling many paths into one `create-invalidation`
-call saves nothing — the old shell publish sent about thirty paths per locale
-in a single request and was billed for all of them.
+call saves nothing.
 
 That makes the direct cost of invalidation small at any realistic cadence.
 It is not why this policy invalidates so little: the reason is that a path
@@ -195,12 +148,15 @@ the origin s-maxage (libtmux/docs#255)":
 The action is `set_cache_settings` with `cache` true and both the edge TTL and
 the browser TTL set to `respect_origin`. A page, catalog or inventory is kept
 for the `s-maxage=300` the origin sends, and the browser follows `max-age=0`.
-The port-root 302, which the origin marks `no-store`, bypasses the cache, and
-a missing object answers 403, which Cloudflare does not cache. Tiered Caching
-and Smart Tiered Cache are on, so one upper-tier cache fetches from CloudFront
-in place of every Cloudflare data center.
+A forwarded address, which the origin marks `no-store` while its redirect is
+temporary, bypasses the cache. A missing page answers 404 with the not-found
+page's own `s-maxage=300`, so a page published at that address can take five
+minutes to appear. Tiered Caching and Smart Tiered Cache are on, so one
+upper-tier cache fetches from CloudFront in place of every Cloudflare data
+center.
 
-Measured on the live site on 2026-11-04, after the rule went live:
+Measured on the live site on 2026-11-04, after the rule went live, when the
+site was still published below `/en/`:
 
 ```console
 $ curl -sI https://libtmux.org/en/ | grep -i cf-cache-status

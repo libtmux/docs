@@ -192,7 +192,7 @@ describe('F# width failures', () => {
 describe('F# syntax roles and links', () => {
   const capture = symbolById('LibTmux.FSharp.Server.capture')
   const signature = capture.signatures[0]!
-  const index = createApiIndex(API_MODELS.fsharp, (entry) => `/en/fsharp/latest/reference/${entry.slug}/`)
+  const index = createApiIndex(API_MODELS.fsharp, (entry) => `/fsharp/reference/${entry.slug}/`)
   const links = (spans: { text: string; link?: { href: string } }[]) => spans.filter((span) => span.link).map((span) => [span.text, span.link!.href])
 
   it('keeps every type and keyword reference of the authored declaration', async () => {

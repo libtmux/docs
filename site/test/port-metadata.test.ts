@@ -341,24 +341,22 @@ describe('port destinations', () => {
     expect(() => portDestinations({})).toThrow('a port or project is required')
   })
 
-  it('keeps every external URL free of locale and preview prefixes', async () => {
-    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42/ja')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', '/pr-42/en')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALES_ROOT', '/pr-42')
+  it('keeps every external URL free of this site\'s own prefixes', async () => {
+    vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42')
     vi.resetModules()
     const { PORTS: ports, portDestinations: destinations, portHomeUrl } = await import('../src/lib/ports')
     const { portHeaderLinks } = await import('../src/lib/header-links')
     // The same environment prefixes this site's own routes, so the check can fail.
-    expect(portHomeUrl(ports[0]!, 'latest')).toMatch(/^\/pr-42\/en\//)
+    expect(portHomeUrl(ports[0]!, 'latest')).toMatch(/^\/pr-42\//)
     for (const port of ports) {
       for (const product of [undefined, 'mcp', 'workspace'] as (DocProduct | undefined)[]) {
-        for (const version of ['latest', 'next', 'v1.2.3']) {
+        for (const version of ['latest', 'pr-12']) {
           const { source, registry: packageRegistry, ecosystem } = destinations({ port, product, version })
           for (const url of [source.url, packageRegistry?.url, ecosystem?.url]) {
             if (!url) continue
             const { protocol, hostname, pathname } = new URL(url)
             expect([protocol, hostname.endsWith('libtmux.org')], url).toEqual(['https:', false])
-            expect(pathname, url).not.toMatch(/^\/(?:pr-\d+\/)?(?:(?:en|ja)\/|pr-\d+\/)/)
+            expect(pathname, url).not.toMatch(/^\/pr-\d+\//)
             expect(pathname, url).not.toMatch(/\/pr-\d+\//)
           }
         }
@@ -367,7 +365,7 @@ describe('port destinations', () => {
       for (const { url } of [...actions, ...rows]) {
         const { protocol, hostname, pathname } = new URL(url)
         expect([protocol, hostname.endsWith('libtmux.org')], url).toEqual(['https:', false])
-        expect(pathname, url).not.toMatch(/^\/(?:pr-\d+\/)?(?:(?:en|ja)\/|pr-\d+\/)/)
+        expect(pathname, url).not.toMatch(/^\/pr-\d+\//)
       }
     }
   })

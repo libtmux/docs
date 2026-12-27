@@ -4,100 +4,48 @@
 
   // >>> generated from site/src/lib/ports.ts by scripts/gen-shell-ports.mjs
   var PORTS = [
-    {"slug":"py","name":"Python","shortName":"Py","logoLanguage":"python","versionedDocs":true,"mcp":true},
-    {"slug":"ruby","name":"Ruby","shortName":"Rb","logoLanguage":"ruby","versionedDocs":true,"mcp":true},
-    {"slug":"lua","name":"Lua","shortName":"Lua","logoLanguage":"lua","versionedDocs":true,"mcp":false},
-    {"slug":"powershell","name":"PowerShell","shortName":"PowerShell","logoLanguage":"powershell","versionedDocs":true,"mcp":false},
-    {"slug":"julia","name":"Julia","shortName":"Julia","logoLanguage":"julia","versionedDocs":true,"mcp":true},
-    {"slug":"erlang","name":"Erlang","shortName":"Erl","logoLanguage":"erlang","versionedDocs":true,"mcp":false},
-    {"slug":"elixir","name":"Elixir","shortName":"Ex","logoLanguage":"elixir","versionedDocs":true,"mcp":false},
-    {"slug":"haskell","name":"Haskell","shortName":"Hs","logoLanguage":"haskell","versionedDocs":true,"mcp":false},
-    {"slug":"lean","name":"Lean","shortName":"Ln","logoLanguage":"lean","versionedDocs":true,"mcp":false},
-    {"slug":"lisp","name":"Common Lisp","shortName":"CL","logoLanguage":"lisp","versionedDocs":true,"mcp":false},
-    {"slug":"ts","name":"TypeScript","shortName":"TS","logoLanguage":"typescript","versionedDocs":true,"mcp":true},
-    {"slug":"rs","name":"Rust","shortName":"Rs","logoLanguage":"rust","versionedDocs":true,"mcp":true},
-    {"slug":"go","name":"Go","shortName":"Go","logoLanguage":"go","versionedDocs":true,"mcp":true},
-    {"slug":"java","name":"Java","shortName":"Java","logoLanguage":"java","versionedDocs":true,"mcp":true},
-    {"slug":"clojure","name":"Clojure","shortName":"Clj","logoLanguage":"clojure","versionedDocs":true,"mcp":false},
-    {"slug":"kotlin","name":"Kotlin","shortName":"Kt","logoLanguage":"kotlin","versionedDocs":true,"mcp":false},
-    {"slug":"scala","name":"Scala","shortName":"Sc","logoLanguage":"scala","versionedDocs":true,"mcp":false},
-    {"slug":"csharp","name":"C#","shortName":"C#","logoLanguage":"csharp","versionedDocs":true,"mcp":true},
-    {"slug":"fsharp","name":"F#","shortName":"F#","logoLanguage":"fsharp","versionedDocs":true,"mcp":false},
-    {"slug":"cxx","name":"C++","shortName":"C++","logoLanguage":"cpp","versionedDocs":true,"mcp":true},
-    {"slug":"swift","name":"Swift","shortName":"Sw","logoLanguage":"swift","versionedDocs":true,"mcp":true},
-    {"slug":"ocaml","name":"OCaml","shortName":"ML","logoLanguage":"ocaml","versionedDocs":true,"mcp":false},
-    {"slug":"perl","name":"Perl","shortName":"Pl","logoLanguage":"perl","versionedDocs":true,"mcp":false},
-    {"slug":"raku","name":"Raku","shortName":"Raku","logoLanguage":"raku","versionedDocs":true,"mcp":false},
+    {"slug":"py","name":"Python","shortName":"Py","logoLanguage":"python","mcp":true},
+    {"slug":"ruby","name":"Ruby","shortName":"Rb","logoLanguage":"ruby","mcp":true},
+    {"slug":"lua","name":"Lua","shortName":"Lua","logoLanguage":"lua","mcp":false},
+    {"slug":"powershell","name":"PowerShell","shortName":"PowerShell","logoLanguage":"powershell","mcp":false},
+    {"slug":"julia","name":"Julia","shortName":"Julia","logoLanguage":"julia","mcp":true},
+    {"slug":"erlang","name":"Erlang","shortName":"Erl","logoLanguage":"erlang","mcp":false},
+    {"slug":"elixir","name":"Elixir","shortName":"Ex","logoLanguage":"elixir","mcp":false},
+    {"slug":"haskell","name":"Haskell","shortName":"Hs","logoLanguage":"haskell","mcp":false},
+    {"slug":"lean","name":"Lean","shortName":"Ln","logoLanguage":"lean","mcp":false},
+    {"slug":"lisp","name":"Common Lisp","shortName":"CL","logoLanguage":"lisp","mcp":false},
+    {"slug":"ts","name":"TypeScript","shortName":"TS","logoLanguage":"typescript","mcp":true},
+    {"slug":"rs","name":"Rust","shortName":"Rs","logoLanguage":"rust","mcp":true},
+    {"slug":"go","name":"Go","shortName":"Go","logoLanguage":"go","mcp":true},
+    {"slug":"java","name":"Java","shortName":"Java","logoLanguage":"java","mcp":true},
+    {"slug":"clojure","name":"Clojure","shortName":"Clj","logoLanguage":"clojure","mcp":false},
+    {"slug":"kotlin","name":"Kotlin","shortName":"Kt","logoLanguage":"kotlin","mcp":false},
+    {"slug":"scala","name":"Scala","shortName":"Sc","logoLanguage":"scala","mcp":false},
+    {"slug":"csharp","name":"C#","shortName":"C#","logoLanguage":"csharp","mcp":true},
+    {"slug":"fsharp","name":"F#","shortName":"F#","logoLanguage":"fsharp","mcp":false},
+    {"slug":"cxx","name":"C++","shortName":"C++","logoLanguage":"cpp","mcp":true},
+    {"slug":"swift","name":"Swift","shortName":"Sw","logoLanguage":"swift","mcp":true},
+    {"slug":"ocaml","name":"OCaml","shortName":"ML","logoLanguage":"ocaml","mcp":false},
+    {"slug":"perl","name":"Perl","shortName":"Pl","logoLanguage":"perl","mcp":false},
+    {"slug":"raku","name":"Raku","shortName":"Raku","logoLanguage":"raku","mcp":false},
   ]
   // <<< end generated
 
   var portNames = PORTS.map(function (port) { return port.slug }).join('|')
-  var routeMatch = new RegExp('^(.*?)/(' + portNames + ')/([^/]+)/(.*)$').exec(location.pathname)
-  var siteRoot = routeMatch ? routeMatch[1] : '/en'
+  // `/py/api/`, or `/pr-py-12/api/` in a preview of that port.
+  var routeMatch = new RegExp('^(.*?)/((?:pr-)?(' + portNames + ')(?:-\\d+)?)/(.*)$').exec(location.pathname)
+  var siteRoot = routeMatch ? routeMatch[1] : ''
   import(siteRoot + '/_shell/anchors.js').catch(function () { /* Native fragment navigation remains available offline. */ })
-  var currentPort = routeMatch ? routeMatch[2] : null
-  var currentVersion = routeMatch ? routeMatch[3] : null
+  var currentFolder = routeMatch ? routeMatch[2] : null
+  var currentPort = routeMatch ? routeMatch[3] : null
   var pagePath = routeMatch ? routeMatch[4] : ''
   var portMeta = PORTS.find(function (port) { return port.slug === currentPort })
   var logoLanguage = portMeta ? portMeta.logoLanguage : 'python'
   document.documentElement.setAttribute('data-brand', logoLanguage)
-  var portDefaults = {}
   var pageLinks
-  var manifest = fetch(siteRoot + '/versions.json', { cache: 'no-cache' })
-    .then(function (response) { return response.ok ? response.json() : null })
-    .catch(function () { return null })
 
   function portHome(port) {
-    var version = port.slug === currentPort ? currentVersion : (portDefaults[port.slug] || 'latest')
-    return siteRoot + '/' + port.slug + '/' + (port.versionedDocs ? version + '/' : '')
-  }
-
-  function defineVersionSwitcher() {
-    if (customElements.get('libtmux-version-switcher')) return
-    class LibtmuxVersionSwitcher extends HTMLElement {
-      connectedCallback() {
-        var select = this.querySelector('select')
-        var port = this.dataset.port
-        var current = this.dataset.current
-        if (!select || !port) return
-        manifest.then(function (data) {
-          if (!data || data.schema !== 1) return
-          var entries = (data.ports[port] || []).filter(function (entry) { return entry.supported })
-          if (!entries.length) return
-          select.innerHTML = ''
-          entries.forEach(function (entry) {
-            var option = document.createElement('option')
-            option.value = entry.slug
-            option.textContent = entry.eol ? entry.label + ' (end of life)' : entry.label
-            option.selected = entry.slug === current
-            select.appendChild(option)
-          })
-          select.addEventListener('change', function () {
-            if (select.value && select.value !== current) {
-              location.href = siteRoot + '/' + port + '/' + select.value + '/' + pagePath + location.hash
-            }
-          })
-        })
-      }
-    }
-    customElements.define('libtmux-version-switcher', LibtmuxVersionSwitcher)
-  }
-
-  function buildVersionSwitcher(port, version) {
-    if (!port || !port.versionedDocs) return null
-    var element = document.createElement('libtmux-version-switcher')
-    element.dataset.port = port.slug
-    element.dataset.current = version
-    element.className = 'lt-shell-version'
-    var select = document.createElement('select')
-    select.setAttribute('aria-label', 'Version of the ' + port.name + ' documentation')
-    var option = document.createElement('option')
-    option.value = version
-    option.textContent = version
-    option.selected = true
-    select.appendChild(option)
-    element.appendChild(select)
-    return element
+    return siteRoot + '/' + (port.slug === currentPort ? currentFolder : port.slug) + '/'
   }
 
   function dropdown(label, accessibleLabel) {
@@ -173,32 +121,18 @@
     controls.className = 'lt-shell-controls'
     controls.setAttribute('data-header-controls', '')
     header.appendChild(controls)
-    var versionSwitcher = buildVersionSwitcher(portMeta, currentVersion)
-    if (versionSwitcher) controls.appendChild(versionSwitcher)
     var pageSwitchers = document.createElement('div')
     pageSwitchers.className = 'lt-shell-page-switchers'
     pageSwitchers.setAttribute('data-page-switchers', '')
     var pageSwitcher = dropdown(portMeta ? portMeta.name : 'In other ports', 'This page in other programming languages')
     pageSwitcher.setAttribute('data-page-port-switcher', '')
     pageSwitchers.appendChild(pageSwitcher)
-    var localeSwitcher = dropdown('English', 'Available translations')
-    var localeItem = document.createElement('li')
-    var localeLink = document.createElement('a')
-    localeLink.href = location.pathname
-    localeLink.textContent = 'English'
-    localeLink.lang = 'en'
-    localeLink.setAttribute('aria-current', 'true')
-    localeItem.appendChild(localeLink)
-    localeSwitcher.querySelector('ul').appendChild(localeItem)
-    pageSwitchers.appendChild(localeSwitcher)
     controls.appendChild(pageSwitchers)
     ;[['Reference', '/reference/', false], ['MCP', '/mcp/', true], ['Search', '/search/', true]].forEach(function (entry) {
       if (entry[0] === 'MCP' && !(portMeta && portMeta.mcp)) return
       var link = document.createElement('a')
       link.className = 'lt-shell-search-link'
-      link.href = entry[2] && currentPort && currentVersion
-        ? siteRoot + '/' + currentPort + '/' + currentVersion + entry[1]
-        : siteRoot + entry[1]
+      link.href = siteRoot + (entry[2] && currentFolder ? '/' + currentFolder : '') + entry[1]
       link.textContent = entry[0]
       controls.appendChild(link)
     })
@@ -215,7 +149,6 @@
       var item = document.createElement('li')
       var link = document.createElement('a')
       link.href = portHome(port)
-      link.dataset.portHome = port.slug
       link.textContent = port.name
       item.appendChild(link)
       list.appendChild(item)
@@ -240,9 +173,6 @@
     'padding:0.6rem 1rem;border-bottom:1px solid var(--lt-color-border,#eeebee)}' +
     '.lt-shell-brand{font-family:var(--lt-font-mono,monospace);font-weight:600;' +
     'font-size:1.05rem;color:var(--lt-color-fg,#000);text-decoration:none;letter-spacing:-0.01em}' +
-    '.lt-shell-version select{border:1px solid var(--lt-color-border,#eeebee);' +
-    'border-radius:var(--lt-radius,0.375rem);padding:0.2rem 0.4rem;font-size:0.85rem;' +
-    'background:var(--lt-color-bg,#fff);color:var(--lt-color-fg,#000)}' +
     '.lt-shell-search-link{padding:0.25rem 0.6rem;border:1px solid var(--lt-color-border,#eeebee);' +
     'border-radius:var(--lt-radius,0.375rem);color:var(--lt-color-fg,#000);text-decoration:none}' +
     '.lt-shell-search-link:hover{background:var(--lt-color-bg-hover,#efeff4)}' +
@@ -269,22 +199,12 @@
       style.textContent = CHROME_STYLE
       document.head.appendChild(style)
     }
-    defineVersionSwitcher()
-    // Current native builds include chrome in the first paint. Keep the
-    // insertion fallback for references published before that integration.
+    // The build puts the chrome in the first paint; insert it only where it did not.
     if (!document.querySelector('[data-lt-shell="header"]')) {
       document.body.insertBefore(buildHeader(), document.body.firstChild)
     }
     if (!document.querySelector('[data-lt-shell="footer"]')) document.body.appendChild(buildFooter())
     refreshPagePorts()
-    manifest.then(function (data) {
-      if (!data || data.schema !== 1) return
-      portDefaults = data.defaultVersion || {}
-      document.querySelectorAll('[data-port-home]').forEach(function (link) {
-        var port = PORTS.find(function (entry) { return entry.slug === link.dataset.portHome })
-        if (port) link.href = portHome(port)
-      })
-    })
     fetch(siteRoot + '/page-links.json')
       .then(function (response) { return response.ok ? response.json() : null })
       .then(function (data) {

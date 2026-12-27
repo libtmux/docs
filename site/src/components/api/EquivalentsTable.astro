@@ -14,7 +14,7 @@ import RelationshipCollection from './RelationshipCollection.astro'
 import { API_MODELS, PORT_NAME } from '../../lib/api-models'
 import { FILTER_AFTER_ROWS, genericAbsenceSentence, symbolIn, unmappedSentence, type EquivalentsGroup, type EquivalentRow } from '../../lib/api-equivalents'
 import { productApiIndex } from '../../lib/product-api'
-import { defaultVersionFor } from '../../lib/versions'
+import { linkedVersionFor } from '../../lib/versions'
 
 interface Props {
   groups: EquivalentsGroup[]
@@ -29,7 +29,7 @@ const { groups, port, id, level = 2 } = Astro.props as Props
 const portName = PORT_NAME[port] ?? port
 // A reason names symbols of another language in backticks, which render as code.
 const reasonParts = (text: string) => text.split(/`([^`]+)`/)
-const noteIndex = (slug: string) => API_MODELS[slug] ? productApiIndex(API_MODELS[slug], defaultVersionFor(slug)) : undefined
+const noteIndex = (slug: string) => API_MODELS[slug] ? productApiIndex(API_MODELS[slug], linkedVersionFor(slug)) : undefined
 // A note is about its row's declaration, so a bare name in it resolves there first: Erlang's `window_links/1` is the one in
 // `tmux_snapshot`, beside `tmux_snapshot:windows/1`, not one of the modules that also declare it.
 const noteContext = (row: EquivalentRow) => row.publicId ? symbolIn(row.port, row.publicId) : undefined

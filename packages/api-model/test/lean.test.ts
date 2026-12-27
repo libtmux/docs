@@ -58,6 +58,11 @@ function fixture() {
 }
 
 describe('Lean compiler adapter', () => {
+  it('reads each reviewed compiler build and names it', () => {
+    const patched = { ...fixture(), compiler: '4.37.1', compilerRevision: '6be762c4573d467cf3159beda61a8e74cc269a36' }
+    expect(extractLeanArtifact(patched, revision).extractor).toBe('Lean 4.37.1 · libtmux-lean-api/1')
+  })
+
   it('preserves binder order, defaults, native text, imports, kind and declaration ownership', () => {
     const input = fixture()
     const model = extractLeanArtifact(input, revision)

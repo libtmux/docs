@@ -27,7 +27,7 @@ const fixture = (id: string, body: string, data: Record<string, unknown> = {}) =
 const htmlOf = async (entry: CollectionEntry<'docs'>) => (await (await processor).render(entry.body ?? '', {
   fileURL: new URL(`../src/content/docs/${entry.id}.md`, import.meta.url), frontmatter: entry.data,
 })).code
-const markdownOf = (entry: CollectionEntry<'docs'>) => llmsPage(entry, 'https://libtmux.org', '/en/').body
+const markdownOf = (entry: CollectionEntry<'docs'>) => llmsPage(entry, 'https://libtmux.org', '/').body
 
 function links(text: string): string[] {
   const urls: string[] = []
@@ -121,7 +121,7 @@ describe('native tmux prose ownership', () => {
   })
 
   it.each([
-    ['ja/topics/environment', {}],
+    ['topics/environment', {}],
     ['_staged/native/intro', { route: 'concepts/native' }],
     ['guides/index', {}],
   ] as const)('uses the native canonical route for %s HTML', async (id, data) => {
@@ -129,7 +129,7 @@ describe('native tmux prose ownership', () => {
   })
 
   it.each([
-    ['ja/topics/environment', {}],
+    ['topics/environment', {}],
     ['_staged/native/intro', { route: 'concepts/native' }],
     ['guides/index', {}],
   ] as const)('uses the native canonical route for %s exports', (id, data) => {
@@ -152,7 +152,7 @@ describe('native tmux prose ownership', () => {
 
   it('preserves authored destinations, manual links, command inference and copied fences', async () => {
     const body = [
-      '[`renamed:source`](/swift/latest/reference/regexpattern-source/)',
+      '[`renamed:source`](/swift/reference/regexpattern-source/)',
       '[`TMUX`][authored]',
       '[authored]: https://example.com/selected#keep',
       '[manual](/tmux/latest/manual/full/#FORMATS)',
@@ -162,7 +162,7 @@ describe('native tmux prose ownership', () => {
     const entry = fixture('guides/explicit', body)
     const html = await htmlOf(entry)
     const markdown = markdownOf(entry)
-    for (const suffix of ['/swift/latest/reference/regexpattern-source/', '/tmux/latest/manual/full/#FORMATS',
+    for (const suffix of ['/swift/reference/regexpattern-source/', '/tmux/latest/manual/full/#FORMATS',
       '/tmux/latest/manual/run-shell/', '/tmux/latest/manual/display-message/', 'example.com/selected#keep']) {
       expect(html).toContain(suffix)
       expect(markdown).toContain(suffix)

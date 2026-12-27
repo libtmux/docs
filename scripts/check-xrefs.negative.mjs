@@ -22,7 +22,7 @@ const PORTS = PORT_DEFS.map((p) => p.slug)
 function site(n) {
   const dir = mkdtempSync(join(tmpdir(), 'check-xrefs-'))
   for (const p of PORTS) {
-    const d = join(dir, p, 'latest', 'reference', 'thing')
+    const d = join(dir, p, 'reference', 'thing')
     mkdirSync(d, { recursive: true })
     const anchors = Array.from({ length: n }, () => '<a class="api-xref" href="/x/">x</a>').join('')
     writeFileSync(join(d, 'index.html'), `<html><body>${anchors}</body></html>`)
@@ -30,8 +30,9 @@ function site(n) {
   return dir
 }
 
-function version(dir, port, name, count) {
-  const target = join(dir, port, name, 'reference', 'thing')
+/** Gives one of a port's references `count` resolved anchors: its core one, or the one of `product`. */
+function reference(dir, port, count, product = '') {
+  const target = join(dir, port, product, 'reference', 'thing')
   mkdirSync(target, { recursive: true })
   const anchors = Array.from({ length: count }, () => '<a class="api-xref" href="/x/">x</a>').join('')
   writeFileSync(join(target, 'index.html'), `<html><body>${anchors}</body></html>`)
@@ -59,22 +60,13 @@ const CASES = [
    */
   { name: 'port unrecorded', built: 0, floor: 10, omit: ['go'], mustFail: true, says: 'no floor recorded for go' },
   {
-    name: 'version masks fall', built: 10, floor: 10, mustFail: true,
-    setup: (dir) => { version(dir, 'py', 'latest', 2); version(dir, 'py', 'v0.46.2', 20) },
+    name: 'one port fell', built: 10, floor: 10, mustFail: true,
+    setup: (dir) => reference(dir, 'py', 2),
     says: 'resolution fell on py',
   },
   {
-    name: 'both versions hold', built: 10, floor: 10, mustFail: false,
-    setup: (dir) => version(dir, 'py', 'v0.46.2', 10),
-  },
-  {
-    name: 'products share version', built: 10, floor: 10, mustFail: false,
-    setup: (dir) => {
-      version(dir, 'py', 'latest', 6)
-      version(dir, 'py', 'latest/mcp', 4)
-      version(dir, 'py', 'v0.46.2', 5)
-      version(dir, 'py', 'v0.46.2/workspace', 5)
-    },
+    name: 'products share a floor', built: 10, floor: 10, mustFail: false,
+    setup: (dir) => { reference(dir, 'py', 6); reference(dir, 'py', 4, 'mcp') },
   },
 ]
 
@@ -127,13 +119,9 @@ const GUARDS = [
   { name: 'lowering forced', built: 2, floor: 10, force: true, wantCode: 0, wantFloor: 2 },
   { name: 'raising allowed', built: 10, floor: 2, wantCode: 0, wantFloor: 10 },
   {
-    name: 'version lowering refused', built: 10, floor: 10, wantCode: 1, wantFloor: 10,
+    name: 'one port lowering refused', built: 10, floor: 10, wantCode: 1, wantFloor: 10,
     port: 'py', says: 'refusing to lower',
-    setup: (dir) => { version(dir, 'py', 'latest', 2); version(dir, 'py', 'v0.46.2', 20) },
-  },
-  {
-    name: 'version count not added', built: 10, floor: 10, wantCode: 0, wantFloor: 10,
-    port: 'py', setup: (dir) => version(dir, 'py', 'v0.46.2', 10),
+    setup: (dir) => reference(dir, 'py', 2),
   },
 ]
 

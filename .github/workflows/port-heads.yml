@@ -20,6 +20,10 @@ name: port-heads
 # release. The `badges` jobs add scripts/check-port-badges.mjs, which lists
 # every unmapped badge in the port's staged guides rather than the first.
 #
+# The `shared` job then builds the shared pages from those trees, as
+# deploy-shell.yml builds them from the published ones. A pull request builds
+# them from committed data, so only this job meets a port's newer model.
+#
 # Read-only: no secrets, no write access.
 
 on:
@@ -67,9 +71,6 @@ jobs:
       include-wrappers: true
       source-repository: ${{ matrix.repo }}
       source-ref: ${{ matrix.ref }}
-      version: latest
-      version-kind: trunk
-      is-default: false
       publish: false
 
   # Lua and Ruby repositories build their own docs tree in their own docs.yml
@@ -165,8 +166,6 @@ jobs:
           SOURCE_REF: ${{ matrix.ref }}
           LIBTMUX_DOCS_VERSION: latest
           LIBTMUX_DOCS_VERSION_KIND: trunk
-          LIBTMUX_DOCS_IS_DEFAULT: 'false'
-          LIBTMUX_DOCS_RESOLVES_TO: ''
           LIBTMUX_DOCS_GENERATOR_CHECKOUT: ${{ github.workspace }}/docs-generator
         run: |
           set -euo pipefail
@@ -177,7 +176,70 @@ jobs:
           export LIBTMUX_DOCS_SOURCE_REF="$SOURCE_REF"
           node scripts/publication-provenance.mjs snapshot "$RUNNER_TEMP/build-inputs.json" "$PWD"
           LIBTMUX_DOCS_INPUT_SNAPSHOT="$RUNNER_TEMP/build-inputs.json" \
-            ./scripts/build-site.sh --ports "$PORT" --versions latest --skip-refs --skip-pagefind --skip-shell
+            ./scripts/build-site.sh --ports "$PORT" --skip-refs --skip-pagefind --skip-shell
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-${{ matrix.port }}-latest
+          path: docs/_site/${{ matrix.port }}
+          compression-level: 1
+          if-no-files-found: error
+          retention-days: 1
+          include-hidden-files: true
+
+  # A tree that failed to build is read as one that has not published, and the
+  # failed leg already reports it.
+  shared:
+    needs: [build, native]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - run: pnpm install --frozen-lockfile
+      - name: Install assembly tools
+        run: |
+          ./scripts/apt-get.sh update
+          ./scripts/apt-get.sh install --no-install-recommends -y ripgrep
+
+      # One tree at a time, and only the files the shared pages read: the
+      # unpacked trees together do not fit the runner's disk.
+      - name: Collect what each tree says about itself
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          artifacts="repos/$GITHUB_REPOSITORY/actions"
+          gh api --paginate "$artifacts/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | "\(.id) \(.name)"' | sort -n > artifacts.txt
+          mkdir -p "$RUNNER_TEMP/trees"
+          while read -r id name; do
+            [[ "$name" =~ ^docs-([a-z]+)-latest$ ]] || continue
+            gh api "$artifacts/artifacts/$id/zip" > tree.zip
+            unzip -qo tree.zip build-provenance.json port-data.json.gz docs.json targets.json search.ndjson.gz \
+              -d "$RUNNER_TEMP/trees/${BASH_REMATCH[1]}"
+          done < artifacts.txt
+          rm tree.zip
+          test -n "$(ls "$RUNNER_TEMP/trees")"
+
+      - name: Build the shared pages from them
+        run: |
+          set -euo pipefail
+          python3 -m http.server --bind 127.0.0.1 --directory "$RUNNER_TEMP/trees" 8123 2> /dev/null &
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8123/
+          LIBTMUX_DOCS_SITE=http://127.0.0.1:8123 node scripts/fetch-published.mjs published
+          find published -name port-data.json.gz -print0 | sort -z | xargs -0r node scripts/port-data.mjs unpack
+          LIBTMUX_DOCS_PUBLISHED="$PWD/published" pnpm build:site --part root
 
   badges:
     needs: matrix

@@ -83,7 +83,7 @@ const {
   currentIndex,
   glossaryHref, glossaryLabel = 'API glossary', head,
 } = Astro.props as Props
-// The port's own reference root. `withRoot` would give the locale root:
+// The port's own reference root. `withRoot` would give the site root:
 // Astro's `base` prefixes routes, not strings a component builds.
 const base = referenceBase
 const href = (entry: { id: string; slug: string }) => apiTreeHref(base, entry, hrefs)

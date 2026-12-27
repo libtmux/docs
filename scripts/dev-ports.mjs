@@ -77,23 +77,20 @@ const realpathOrSelf = (path) => {
 }
 
 /**
- * The environment a port's dev server needs to serve `/en/<slug>/latest/`,
- * and the root shell's for `/en/`.
+ * The environment a port's dev server needs to serve `/<slug>/`,
+ * and the root shell's for `/`.
  */
 const serverEnv = (name, checkout) => name === 'root'
   ? {
     LIBTMUX_DOCS_PORT: '',
-    LIBTMUX_DOCS_BASE: '/en/',
-    LIBTMUX_DOCS_ROOT: '/en/',
-    LIBTMUX_DOCS_LOCALE: 'en',
-    LIBTMUX_DOCS_PORT_ROOT: '/en',
+    LIBTMUX_DOCS_BASE: '/',
+    LIBTMUX_DOCS_ROOT: '/',
     LIBTMUX_DOCS_SKIP_PAGEFIND: 'true',
   }
   : {
     LIBTMUX_DOCS_PORT: name,
-    LIBTMUX_DOCS_BASE: `/en/${name}/latest/`,
-    LIBTMUX_DOCS_ROOT: '/en',
-    LIBTMUX_DOCS_PORT_ROOT: '/en',
+    LIBTMUX_DOCS_BASE: `/${name}/`,
+    LIBTMUX_DOCS_ROOT: '/',
     ...(checkout ? { [checkoutVariable(name)]: checkout } : {}),
   }
 
@@ -407,7 +404,7 @@ export async function start({ servers, listen = DEFAULT_LISTEN, names, command =
       : firstExit ? `dev:ports: ${firstExit} exited before every server listened. Its output is above.`
         : `dev:ports: ${failed[0]} did not listen within ${startupMs / 1000} seconds.`)
   }
-  return { url: `http://127.0.0.1:${listen}/en/`, stop, closed }
+  return { url: `http://127.0.0.1:${listen}/`, stop, closed }
 }
 
 async function main() {
@@ -422,7 +419,7 @@ async function main() {
     if (pid) fail(`${server.name}: an Astro dev server (pid ${pid}) already runs in ${server.cwd}. Stop it, or give ${server.name} another checkout with --worktree.`)
   }
   for (const warning of warnings) console.error(`dev:ports: ${warning}`)
-  const assembled = existsSync(join(REPO_ROOT, '_site', 'en', 'index.html'))
+  const assembled = existsSync(join(REPO_ROOT, '_site', 'index.html'))
   if (!assembled) console.error('dev:ports: no assembled site in _site/ (pnpm build:site), so pages the dev servers lack show "not built locally".')
   const running = await start({
     servers: [...servers, ...(assembled ? [{ name: 'static', cwd: REPO_ROOT, quiet: true }] : [])],
@@ -430,7 +427,7 @@ async function main() {
     names: Object.fromEntries(PORTS.map((port) => [port.slug, port.name])),
   })
   console.log(`Open ${running.url}`)
-  console.log(servers.filter((server) => server.name !== 'root').map((server) => `  ${running.url}${server.name}/latest/`).join('\n'))
+  console.log(servers.filter((server) => server.name !== 'root').map((server) => `  ${running.url}${server.name}/`).join('\n'))
   console.log('Ctrl-C stops every server.')
   process.exitCode = await running.closed
 }

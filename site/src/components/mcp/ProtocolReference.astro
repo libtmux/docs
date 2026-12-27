@@ -20,8 +20,7 @@ import { nativeKind } from '../../lib/api-labels'
 import { mentionBadge, mentionBadgeHtml } from '../../lib/mention-badge'
 import { pagePortsFor } from '../../lib/page-ports-for'
 import { getDocumentationSurfaces } from '../../lib/documentation-navigation'
-import { buildLocale } from '../../i18n/resolve'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../i18n/contribute'
+import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../lib/edit-links'
 import '../../styles/api.css'
 import '../../styles/mcp-showcase.css'
 import '../../styles/vendor/gp-sphinx-api.css'
@@ -48,7 +47,7 @@ const catalogs = [
   return { ...catalog, count, href: `${base}${catalog.section}/${count && catalog.group ? `#${catalog.group}` : ''}` }
 })
 const pagePorts = await pagePortsFor(path, port)
-const setup = (await getDocumentationSurfaces(port, version, buildLocale()))
+const setup = (await getDocumentationSurfaces(port, version))
   .find((surface) => surface.id === 'mcp')?.sections.find((entry) => entry.id === 'guides')
 const breadcrumbs = [
   { name: info.name, url: portPageUrl(info, version) },

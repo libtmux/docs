@@ -175,7 +175,7 @@ describe('workspace and MCP pages', () => {
   it('are reported when nothing links them, and not when there is nothing to link', async () => {
     const topics = allPages.filter((page) => page.port === 'py' && page.route === 'workspace/topics')
     const misses = unlinked(await literals(await renderer(false), topics))
-    // The names the maintainer found unlinked on /py/latest/workspace/topics/.
+    // The names the maintainer found unlinked on /py/workspace/topics/.
     expect(misses).toEqual(expect.arrayContaining([
       'py workspace/topics: command tmuxp load', 'py workspace/topics: command tmuxp freeze', 'py workspace/topics: key shell_command_before',
     ]))

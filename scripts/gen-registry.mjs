@@ -37,9 +37,8 @@
  * registry resolve a release from its tag, so the tag still names their stage.
  *
  * Offline, or behind a rate limit, every probe falls back to the committed
- * file rather than writing a worse one. Same discipline as gen-versions.mjs's
- * seed: a build with no network reproduces the last known-good answer instead
- * of claiming every port is unpublished. A probe calls a package missing only
+ * file rather than writing a worse one: a build with no network reproduces
+ * the last known-good answer instead of claiming every port is unpublished. A probe calls a package missing only
  * on the answer its registry gives for one, which is a 404 for most of them.
  * Any other failed request, or a list with no version it can read, is a failed
  * probe.
@@ -513,12 +512,17 @@ for (const port of PORTS) {
   const offline = opts.offline || !own
   if (!offline && typeof PROBES[port.slug] !== 'function') {
     // A source-only port declares no registry to query. Preserve its explicit
-    // unpublished state; any published package still requires a real adapter.
+    // unpublished state and read its newest tag; any published package still
+    // requires a real adapter.
     const sourceOnly = !port.registry && previous?.status === 'unpublished'
       && Object.values(previous.packages ?? {}).every((entry) => entry.status === 'unpublished')
     if (!sourceOnly) throw new Error(`${port.slug}: no registry probe`)
     ports[port.slug] = previous
-    notes.push(`note: ${port.slug}: no registry configured; kept source-only metadata`)
+    try {
+      ports[port.slug] = { ...previous, tag: newestPublishedTag(await allTags(port), port, null) }
+    } catch {
+      kept(previous, `${port.slug}: could not read release tags, kept the last known entry`)
+    }
     continue
   }
   if (offline) {

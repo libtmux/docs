@@ -10,7 +10,7 @@ let win: Window
 afterEach(async () => { await win?.happyDOM.abort(); vi.restoreAllMocks() })
 
 function mount({ header = 53, row = 48, members = 180, hash = '', scripting = true, fontSize = 16, width = 1440, height = 900 } = {}) {
-  win = new Window({ url: `https://libtmux.org/en/scala/latest/reference/window/${hash}` })
+  win = new Window({ url: `https://libtmux.org/scala/reference/window/${hash}` })
   win.happyDOM.setWindowSize({ width, height })
   win.document.documentElement.style.fontSize = `${fontSize}px`
   win.document.head.innerHTML = `<style>.site-header { position: sticky; top: 0; }${css}</style>`
@@ -685,7 +685,7 @@ function mountNavigating() {
   const scroll = vi.spyOn(win, 'scrollBy').mockImplementation(() => {})
   const navigate = (hash: string, init: Record<string, unknown> = {}) => navigation.dispatchEvent(Object.assign(new win.Event('navigate'), {
     hashChange: true, navigationType: 'push',
-    destination: { sameDocument: true, url: `https://libtmux.org/en/scala/latest/reference/window/${hash}` }, ...init,
+    destination: { sameDocument: true, url: `https://libtmux.org/scala/reference/window/${hash}` }, ...init,
   }))
   const arriving = () => page.members!.querySelectorAll('[data-api-arriving]').length
   return { ...page, scroll, navigate, arriving }
@@ -701,7 +701,7 @@ it.each(['#api-members', '#api-collections'])('puts a heading in flow before the
 it.each([
   ['a history traversal', '#api-collections', { navigationType: 'traverse' }],
   ['a replaced entry without a fragment change', '#api-collections', { navigationType: 'replace', hashChange: false }],
-  ['another document', '#api-collections', { destination: { sameDocument: false, url: 'https://libtmux.org/en/other/#api-collections' } }],
+  ['another document', '#api-collections', { destination: { sameDocument: false, url: 'https://libtmux.org/other/#api-collections' } }],
   ['a fragment that is not a sticky heading', '#member-collections', {}],
 ] as const)('leaves %s to the browser', (_, hash, init) => {
   const page = mountNavigating()

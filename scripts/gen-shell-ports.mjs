@@ -36,7 +36,6 @@ const rows = PORTS.map((p) => ({
   name: p.name,
   shortName: p.shortName,
   logoLanguage: p.logoLanguage,
-  versionedDocs: p.versionedDocs,
   mcp: productAvailable(p, 'mcp'),
 }))
 

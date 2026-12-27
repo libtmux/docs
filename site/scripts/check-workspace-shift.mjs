@@ -57,7 +57,7 @@ export async function checkWorkspaceShift(browser, base) {
   })
   try {
     for (const query of ['?preset=environment', '?preset=no-such-preset', '']) {
-      await page.goto(`${base}/rs/latest/workspace/${query}#try-a-preset`)
+      await page.goto(`${base}/rs/workspace/${query}#try-a-preset`)
       await page.waitForFunction(() => document.documentElement.dataset.pageReadiness === 'ready')
       await page.waitForTimeout(3000)
       const state = await page.evaluate(() => ({
@@ -89,12 +89,12 @@ export async function checkWorkspaceShift(browser, base) {
   console.log('Workspace deep link: layout shift under 0.01 and a single fragment scroll PASS')
 }
 
-// node scripts/check-workspace-shift.mjs [http://127.0.0.1:53971/en]
+// node scripts/check-workspace-shift.mjs [http://127.0.0.1:53971]
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { chromium } = await import('playwright')
   const browser = await chromium.launch()
   try {
-    await checkWorkspaceShift(browser, (process.argv[2] ?? 'http://127.0.0.1:53971/en').replace(/\/$/, ''))
+    await checkWorkspaceShift(browser, (process.argv[2] ?? 'http://127.0.0.1:53971').replace(/\/$/, ''))
   } finally {
     await browser.close()
   }

@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { parse } from 'smol-toml'
 import { describe, expect, it } from 'vitest'
-import { leanCompatibility, leanExamples, leanGuideSource, leanReadme } from '../../scripts/lib/lean-reference.mjs'
+import { leanCompatibility, leanExamples, leanGuideSource, leanReadme, leanReferenceEnvironment } from '../../scripts/lib/lean-reference.mjs'
 import { scanLean } from '../../scripts/lib/tmux-usage-lean.mjs'
 import examples from '../src/data/home-examples.json'
 import guides from '../src/data/port-guides/lean.json'
@@ -18,16 +20,28 @@ import { symbolMarkdown } from '../src/lib/symbol-markdown'
 const port = PORT_BY_SLUG.lean!
 const model = API_MODELS.lean!
 const symbol = (name: string) => model.symbols.find((s) => s.id === name)!
-const index = createApiIndex(model, (s) => `/en/lean/latest/reference/${s.slug}/`)
+const index = createApiIndex(model, (s) => `/lean/reference/${s.slug}/`)
 const digest = (s: string) => createHash('sha256').update(s).digest('hex')
 const hashes = new Map(model.nativeProvenance!.files.map((file) => [file.path, file.sha256]))
+
+describe('reading a Lean library with an exporter from another commit', () => {
+  it('compiles with the library\'s own toolchain, whichever one the exporter names', () => {
+    const library = mkdtempSync(join(tmpdir(), 'libtmux-lean-library-'))
+    try {
+      writeFileSync(join(library, 'lean-toolchain'), 'leanprover/lean4:v4.99.0\n')
+      expect(leanReferenceEnvironment(library, 'b'.repeat(40))).toMatchObject({
+        ELAN_TOOLCHAIN: 'leanprover/lean4:v4.99.0', LIBTMUX_DOCS_SOURCE_SHA: 'b'.repeat(40), LIBTMUX_DOCS_LEAN_EXPORTER_SHA: LEAN_EXPORTER,
+      })
+    } finally { rmSync(library, { recursive: true, force: true }) }
+  })
+})
 
 describe('Lean installation from Git', () => {
   it('only advertises the core library', () => {
     expect(port.packages?.map((pkg) => [pkg.name, pkg.require])).toEqual([['libtmux', 'Tmux']])
     expect(productAvailable(port, 'mcp')).toBe(false)
     expect(productAvailable(port, 'workspace')).toBe(false)
-    expect(registryFor(port)).toMatchObject({ status: 'unpublished', maturity: 'unreleased', version: null, tag: null })
+    expect(registryFor(port)).toMatchObject({ status: 'unpublished', maturity: 'unreleased', version: null, tag: 'v0.2.0' })
     expect(Object.values(nav.placement).some((group) => group.startsWith('workspace'))).toBe(false)
     expect(nav.unplaced).toEqual([])
   })
@@ -81,6 +95,20 @@ describe('Lean installation from Git', () => {
     expect(() => leanExamples(next, tree, { ...home, expectedOutput: 'stale' }, page)).toThrow('Linked.expected')
     expect(() => leanExamples(next, tree, home, page.replace('Examples/First.lean', 'Examples/Typo.lean'))).toThrow('Examples/Typo.lean')
     expect(() => leanExamples(next, tree, home, page.replace('Examples/First.lean', 'Examples/Cancel.lean'))).toThrow(/duplicate/)
+  })
+
+  it('installs the compiler the port builds with, once that compiler has been reviewed', () => {
+    const page = readFileSync(new URL('../src/content/docs/ports/lean/examples/index.md', import.meta.url), 'utf8')
+    const at = (compiler: string) => {
+      const next = structuredClone({ ...model, revision: 'b'.repeat(40) })
+      next.nativeProvenance!.exporter.compiler = compiler
+      next.nativeProvenance!.files.find((file) => file.path === 'lean-toolchain')!.sha256 = digest(`leanprover/lean4:v${compiler}\n`)
+      return leanExamples(next, '3'.repeat(40), examples.lean, page).home
+    }
+    const home = at('4.37.1')
+    expect(home.files.find((f: { name: string }) => f.name === 'lean-toolchain').code).toBe('leanprover/lean4:v4.37.1\n')
+    expect(home.prerequisites).toContain('Lean 4.37.1 with Lake')
+    expect(() => at('4.38.0')).toThrow('Retest the Lean homepage program')
   })
 
   it('binds the clipboard program and all eleven executable guide pairs to compiler inputs', () => {
@@ -137,11 +165,11 @@ describe('Lean reference and guide provenance', () => {
     const optional = symbol('Tmux.Selection.one?')
     expect(one.slug).toBe('tmux-selection-one')
     expect(optional.slug).toBe('tmux-selection-one-question')
-    expect(index.resolve('Selection.one?', 'any', one)?.href).toBe(`/en/lean/latest/reference/${optional.slug}/`)
-    expect(index.resolve('Selection.one', 'any', optional)?.href).toBe(`/en/lean/latest/reference/${one.slug}/`)
+    expect(index.resolve('Selection.one?', 'any', one)?.href).toBe(`/lean/reference/${optional.slug}/`)
+    expect(index.resolve('Selection.one', 'any', optional)?.href).toBe(`/lean/reference/${one.slug}/`)
     const md = symbolMarkdown({ model, index, symbol: optional })
     expect(md).toContain('`.ok none`')
-    expect(md).toContain('[`Selection.one`](/en/lean/latest/reference/tmux-selection-one/)')
+    expect(md).toContain('[`Selection.one`](/lean/reference/tmux-selection-one/)')
     expect(md).toContain('`import Tmux.Pure`')
     expect(md).not.toContain('tmux-control-block-ok')
   })
@@ -156,7 +184,7 @@ describe('Lean reference and guide provenance', () => {
       const sig = entry.signatures[0]!
       expect(sig.nativeSpans?.map((part) => part.text).join('')).toBe(sig.raw)
       for (const part of sig.nativeSpans ?? []) {
-        if (part.target) expect(index.resolve(part.target)?.href, entry.id).toBe(`/en/lean/latest/reference/${symbol(part.target).slug}/`)
+        if (part.target) expect(index.resolve(part.target)?.href, entry.id).toBe(`/lean/reference/${symbol(part.target).slug}/`)
       }
     }
   })

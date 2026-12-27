@@ -68,7 +68,7 @@ it('keeps C# record property types and parameter links distinct', async () => {
   const symbol = model.symbols.find((entry) => entry.id === 'LibTmux.ClientAttachment')!
   expect(symbol.kind).toBe('class')
   expect(symbol.signatures[0].raw).toBe('public sealed record ClientAttachment(Session? Session, Window? Window, Pane? Pane);')
-  const path = (entry: ApiSymbol) => `/en/csharp/latest/reference/${entry.slug}/`
+  const path = (entry: ApiSymbol) => `/csharp/reference/${entry.slug}/`
   const index = new SymbolIndex(model.symbols, path, 'csharp')
   const win = new Window()
   windows.push(win)
@@ -86,7 +86,7 @@ it('keeps C# record property types and parameter links distinct', async () => {
 it('renders Java record components with separate parameter and native type links', async () => {
   const model = JSON.parse(readFileSync(new URL('../src/data/api/java.json', import.meta.url), 'utf8')) as ApiModel
   const symbol = model.symbols.find((entry) => entry.id === 'io.github.libtmux.batch.BatchResult.BatchResult')!
-  const path = (entry: ApiSymbol) => `/en/java/latest/reference/${entry.slug}/`
+  const path = (entry: ApiSymbol) => `/java/reference/${entry.slug}/`
   const index = new SymbolIndex(model.symbols, path, 'java')
   const win = new Window()
   windows.push(win)

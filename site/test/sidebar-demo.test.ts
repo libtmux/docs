@@ -5,7 +5,6 @@ import { API_MODEL_PORTS } from '../src/lib/ports'
 import { renderedTargets } from '../src/lib/inventory-targets'
 import { pageSourceSchema } from '../src/lib/markdown-twins'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
-import { buildLocale } from '../src/i18n/locales'
 import { parseHtml, renderPage } from './header-page'
 
 afterEach(() => vi.unstubAllEnvs())
@@ -18,11 +17,11 @@ it('offers every library port and the tmux CLI without changing their URL identi
   }
 })
 
-it('round trips a configuration without losing locale or preview context', () => {
-  const base = new URL('https://libtmux.org/pr-42/ja/demo/sidebar/?version=latest')
+it('round trips a configuration without losing its preview or query', () => {
+  const base = new URL('https://libtmux.org/pr-42/demo/sidebar/?version=latest')
   const config = demoConfig(new URLSearchParams('variant=grouped&language=kotlin&symbol=Session.Companion&viewport=phone&theme=light&width=330'), languages)
   const url = demoUrl(base, config)
-  expect(url.pathname).toBe('/pr-42/ja/demo/sidebar/')
+  expect(url.pathname).toBe('/pr-42/demo/sidebar/')
   expect(url.searchParams.get('version')).toBe('latest')
   expect(demoConfig(url.searchParams, languages)).toEqual(config)
 })
@@ -43,12 +42,30 @@ it('emits a preview for every language at the site root and none in a port build
   expect(await paths('py')).toEqual([])
 })
 
+it('names its own address, not one inside the port it is branded for', async () => {
+  // The real layout hands Seo these same props; it needs the build's file list to run.
+  const page = await loadAstroTemplate('pages/demo/sidebar/preview/[port].astro', {
+    real: ['components/Seo.astro'],
+    stubs: { 'layouts/BaseLayout.astro': `---
+import Seo from '../components/Seo.astro'
+---
+<Seo {...Astro.props} pagePath={Astro.url.pathname.slice(1, -1)} version="latest" kind="trunk" />` },
+  })
+  for (const port of ['go', 'tmux']) {
+    const url = `https://libtmux.org/demo/sidebar/preview/${port}/`
+    const { document, happyDOM } = parseHtml(await renderAstroTemplate(page, { url, params: { port } }), url)
+    expect(document.querySelector('link[rel="canonical"]')!.getAttribute('href')).toBe(url)
+    expect(document.querySelector('meta[property="og:url"]')!.getAttribute('content')).toBe(url)
+    await happyDOM.abort()
+  }
+})
+
 async function footer(props: Record<string, unknown>) {
   const template = await loadAstroTemplate('components/SiteFooter.astro')
-  const win = new Window({ url: 'https://libtmux.org/en/demo/sidebar/preview/py/' })
+  const win = new Window({ url: 'https://libtmux.org/demo/sidebar/preview/py/' })
   win.document.body.innerHTML = await renderAstroTemplate(template, {
-    props: { locale: 'en', llmsRoot: '/en/', githubUrl: 'https://github.com/libtmux/docs/',
-      markdownHref: '/en/demo/sidebar/preview/py.md', source: { repo: 'libtmux/docs', ref: 'main', path: 'site/src/pages/demo/sidebar/preview/[port].astro' },
+    props: { llmsRoot: '/', githubUrl: 'https://github.com/libtmux/docs/',
+      markdownHref: '/demo/sidebar/preview/py.md', source: { repo: 'libtmux/docs', ref: 'main', path: 'site/src/pages/demo/sidebar/preview/[port].astro' },
       ...props },
   })
   return win
@@ -70,22 +87,20 @@ it('keeps the page-source line on an embedded preview and drops the site navigat
   await Promise.all([embedded.happyDOM.abort(), full.happyDOM.abort()])
 })
 
-it('links a port inventory only from pages inside that port\'s version tree', async () => {
-  // `i18n/resolve` reads Astro content collections, which a bare vitest run cannot load.
-  const layout = await loadAstroTemplate('layouts/BaseLayout.astro', { real: ['components/SiteFooter.astro'], modules: { '../i18n/resolve': { buildLocale } } })
+it('links a port inventory only from pages inside that port\'s tree', async () => {
+  const layout = await loadAstroTemplate('layouts/BaseLayout.astro', { real: ['components/SiteFooter.astro'] })
   const scoped = async (url: string) => [...parseHtml(await renderPage(layout, url, { portSlug: 'ts' }), url).document.querySelectorAll('.page-source a')]
     .map((link) => link.getAttribute('href')!).filter((href) => href.endsWith('/objects.inv'))
-  // A preview build's version is its PR label, and no `ts/pr-42/` tree exists.
+  // A preview build's version is its PR label, and no `pr-ts-42/` tree exists.
   vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-42')
-  expect(await scoped('https://libtmux.org/en/demo/sidebar/preview/ts/')).toEqual([])
-  // Site roots are fixed at import, so this run's roots carry no locale prefix.
+  expect(await scoped('https://libtmux.org/demo/sidebar/preview/ts/')).toEqual([])
   vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
-  expect(await scoped('https://libtmux.org/ts/latest/guides/')).toEqual([expect.stringMatching(/\/ts\/latest\/objects\.inv$/)])
+  expect(await scoped('https://libtmux.org/ts/guides/')).toEqual([expect.stringMatching(/\/ts\/objects\.inv$/)])
 })
 
 it('shows the Lua guide source without inventing a raw link or a Git inventory target for checkout bytes', async () => {
-  const layout = await loadAstroTemplate('layouts/BaseLayout.astro', { real: ['components/SiteFooter.astro'], modules: { '../i18n/resolve': { buildLocale } } })
-  const path = '/en/lua/latest/guides/runtime/'
+  const layout = await loadAstroTemplate('layouts/BaseLayout.astro', { real: ['components/SiteFooter.astro'] })
+  const path = '/lua/guides/runtime/'
   const url = new URL(path, 'https://libtmux.org').href
   const source = { repo: 'libtmux/libtmux-lua', path: 'docs/runtime.md' }
   const render = (sourceValue: unknown) => renderAstroTemplate(layout, {

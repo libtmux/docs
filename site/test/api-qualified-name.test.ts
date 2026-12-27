@@ -190,7 +190,7 @@ describe('API declaration names on the page and in the source disclosure', () =>
     const win = new Window()
     windows.push(win)
     win.document.body.innerHTML = withoutScope(await container.renderToString(template as never, {
-      request: new Request(`https://libtmux.org/en/${model.port}/latest/reference/${owner.slug}/`),
+      request: new Request(`https://libtmux.org/${model.port}/reference/${owner.slug}/`),
       params: { slug: owner.slug }, props: { model, owner },
     }))
     return win.document

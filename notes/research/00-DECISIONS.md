@@ -9,6 +9,14 @@ Date: 2026-09-02. Research base: 27 research agents + 10 adversarial verifiers +
 
 ---
 
+> **2026-12-25: one English tree, no port versions.** The sections below that
+> choose a version axis, a locale axis and separate `/latest/` and `/stable/`
+> builds (§2.3, §2.4 and the URL scheme) no longer apply. The site serves shared
+> pages at `/`, a port at `/<port>/` and tmux's documents at `/tmux/<version>/`.
+> Each port publishes its own tree from its default branch. See
+> [libtmux/docs#559](https://github.com/libtmux/docs/issues/559) and
+> [Architecture](../architecture.md).
+
 ## 1. The recommendation
 
 **A hand-owned Astro site owns the shell. Two renderers produce reference pages. Four

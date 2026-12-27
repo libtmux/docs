@@ -1,8 +1,8 @@
 # Sphinx inventories
 
-The assembly publishes `objects-full.inv` and `targets.json` at the default
-locale root. Each built port/version publishes `objects.inv` and `targets.json`
-at its own root. Existing reference inventories retain their mapping bases.
+The assembly publishes `objects-full.inv` and `targets.json` at the site root.
+Each port and each tmux version publishes `objects.inv` and `targets.json` at
+its own root. Existing reference inventories retain their mapping bases.
 The [reader guide](../site/src/content/docs/meta/intersphinx.md) shows consumer setup.
 
 ## Target ownership
@@ -12,7 +12,7 @@ document identity. Every owned page exports a document; its rendered `main`
 element supplies fragment targets when present.
 It exports documents and actual fragment destinations, including headings,
 tables, examples, parameter lists, and nested protocol schemas. Demo pages,
-search, redirects, and translation placeholders have no exported ownership.
+search, and redirects have no exported ownership.
 Native Sphinx pages receive the same metadata through `NativeShell`.
 Copies of site-wide pages inside port builds remain owned by the shared tree
 and are excluded from those copies' inventories.
@@ -97,13 +97,13 @@ Compatibility exports preserve prior raw API names. The root compatibility
 inventory also retains historical Python-type aliases from the old aggregate;
 new inventories use the correct domains. Historical case-sensitive raw labels
 remain limited by `std:ref` normalization. New consumers use portable keys.
-Root per-port compatibility inventories use the selected default catalogs,
-retain current API destinations, and omit identities absent from those catalogs.
+Root per-port compatibility inventories use each port's published catalog,
+retain current API destinations, and omit identities absent from it.
 
 ## Verification
 
 Port builds compare exported API identities with the selected model. Assembly
-selects the manifest's default version for the full export and records excluded
+reads each port's published catalog for the full export and records excluded
 ports in `targets.json`. Inventory generation fails on conflicting identities,
 duplicate anchors, unsupported built-in types, and escaping mapping bases.
 
@@ -115,15 +115,13 @@ Focused contract tests remain in the ordinary unit suites.
 
 ## Publication order
 
-Root publication merges the successfully published port manifests before
-composing its aggregate. `compose-published-inventory.mjs` uses the local
-catalog for a shell-owned default tree. For independently published trees or
-versions absent from the shell artifact, it reads the selected version's
-published catalog from the bucket. The aggregate records each catalog's hash.
-This prevents a locally built `latest` tree from replacing the inventory of
-a published release-tag default.
+`fetch-published.mjs` copies each published tree's `targets.json` from the
+site. `compose-published-inventory.mjs` merges those catalogs into the shared
+inventory and records each one's hash. It never derives a port's
+destinations from the model in this repository, because the published pages
+can come from a newer source.
 
-Publish updated port artifacts, including their root `objects.inv` and
-`targets.json`, before the first root publication. A missing catalog fails
-composition before the footer or aggregate is uploaded. The root publisher
-does not manufacture another version's destinations from the current model.
+Publish a port before the shared pages that should list it. A tree without a
+catalog is left out: the composer names it in the root `targets.json` and
+drops its `/reference/<port>/objects.inv`. A catalog whose addresses fall
+outside its own tree fails the composition.

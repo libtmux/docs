@@ -4,8 +4,8 @@
  *
  * `infra/cloudfront-function.js` decides "is this a file?" from an allowlist
  * of extensions and redirects anything else to a trailing-slash URL. Deciding
- * it by "contains a dot" instead is not equivalent — a version tag, a .NET
- * type name and a locale-tagged path all carry one — so the allowlist is the
+ * it by "contains a dot" instead is not equivalent — a tmux version and a .NET
+ * type name both carry one — so the allowlist is the
  * right shape. A hand-kept one is not: a generator adding a file type breaks
  * a URL class with nothing reporting it.
  *

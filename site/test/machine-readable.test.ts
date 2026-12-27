@@ -3,7 +3,6 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { LOCALES } from '../src/i18n/locales'
 import { PORTS } from '../src/lib/ports'
 import { TMUX_REPOSITORY } from '../src/lib/tmux-manual-data'
 import { BUCKET_ROOT, ASSEMBLY_ROOT, PREVIEW_PREFIX, REPO_ROOT, SITE_BUILT } from './site-root'
@@ -21,9 +20,9 @@ import { BUCKET_ROOT, ASSEMBLY_ROOT, PREVIEW_PREFIX, REPO_ROOT, SITE_BUILT } fro
  */
 
 /** Native Sphinx output the publisher deletes before upload. */
-const NATIVE = /^(?:pr-\d+\/)?[a-z]{2}\/py\/[^/]+\/api\//
+const NATIVE = /^(?:pr-\d+\/)?py\/api\//
 /** HomeIntro fetches a HomePort fragment for each language. The enclosing page owns the footer. */
-const HOME_BLOCK = /^(?:pr-[1-9]\d*\/)?[a-z]{2}\/home-landing\/([^/]+)\/index\.html$/
+const HOME_BLOCK = /^(?:pr-[1-9]\d*\/)?home-landing\/([^/]+)\/index\.html$/
 const DATA = fileURLToPath(new URL('../src/data/', import.meta.url))
 const json = (file: string) => JSON.parse(readFileSync(join(DATA, file), 'utf8'))
 
@@ -48,10 +47,10 @@ const value = (tag: string, name: string) => {
 function githubSourceMatches(href: string | undefined, page: string): boolean {
   if (!href) return false
   const path = page.replace(/^pr-[1-9][0-9]*\//, '')
-  if (/^[a-z]{2}\/tmux\/[^/]+\/manual\//.test(path)) {
+  if (/^tmux\/[^/]+\/manual\//.test(path)) {
     return href === `https://github.com/${TMUX_REPOSITORY}/`
   }
-  const port = PORTS.find((entry) => entry.slug === path.split('/')[1])
+  const port = PORTS.find((entry) => entry.slug === path.split('/')[0])
   if (port?.source) {
     const tree = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/tree\/([^/?#]+)\/(.+?)\/?$/.exec(href)
     return tree?.[1] === port.repo && tree[3] === port.source.path
@@ -63,7 +62,7 @@ function githubSourceMatches(href: string | undefined, page: string): boolean {
 describe('GitHub footer targets', () => {
   it('identifies tmux command sources independently of the library ports', () => {
     for (const prefix of ['', 'pr-67/']) {
-      const page = `${prefix}en/tmux/3.2a/manual/capture-pane/index.html`
+      const page = `${prefix}tmux/3.2a/manual/capture-pane/index.html`
       expect(githubSourceMatches('https://github.com/tmux/tmux/', page)).toBe(true)
       expect(githubSourceMatches('https://github.com/libtmux/docs/', page)).toBe(false)
       expect(githubSourceMatches('https://github.com/unrelated/tmux/', page)).toBe(false)
@@ -74,15 +73,15 @@ describe('GitHub footer targets', () => {
   it.each(['kotlin', 'scala'])('accepts the declared %s directory at a branch, tag or revision', (slug) => {
     for (const ref of ['master', 'v0.0.1-alpha.17', 'a'.repeat(40), 'feature%2Fsource-links']) {
       for (const prefix of ['', 'pr-50/']) {
-        expect(githubSourceMatches(`https://github.com/libtmux/libtmux-java/tree/${ref}/libtmux-${slug}`, `${prefix}en/${slug}/latest/index.html`)).toBe(true)
+        expect(githubSourceMatches(`https://github.com/libtmux/libtmux-java/tree/${ref}/libtmux-${slug}`, `${prefix}${slug}/index.html`)).toBe(true)
       }
     }
   })
 
   it('retains repository roots for core libraries, companions and shared docs', () => {
-    expect(githubSourceMatches('https://github.com/libtmux/libtmux-java/', 'en/java/latest/index.html')).toBe(true)
-    expect(githubSourceMatches('https://github.com/tmux-python/libtmux-mcp/', 'en/py/latest/mcp/index.html')).toBe(true)
-    expect(githubSourceMatches('https://github.com/libtmux/docs/', 'en/index.html')).toBe(true)
+    expect(githubSourceMatches('https://github.com/libtmux/libtmux-java/', 'java/index.html')).toBe(true)
+    expect(githubSourceMatches('https://github.com/tmux-python/libtmux-mcp/', 'py/mcp/index.html')).toBe(true)
+    expect(githubSourceMatches('https://github.com/libtmux/docs/', 'index.html')).toBe(true)
   })
 
   it.each([
@@ -96,16 +95,15 @@ describe('GitHub footer targets', () => {
     'https://example.com/libtmux/libtmux-java/tree/master/libtmux-kotlin',
   ])('rejects an undeclared Kotlin target: %s', (href) => {
     for (const prefix of ['', 'pr-50/']) {
-      expect(githubSourceMatches(href, `${prefix}en/kotlin/latest/index.html`)).toBe(false)
+      expect(githubSourceMatches(href, `${prefix}kotlin/index.html`)).toBe(false)
     }
   })
 })
 
 function htmlFiles(): string[] {
-  return LOCALES.filter((locale) => existsSync(join(ASSEMBLY_ROOT, locale))).flatMap((locale) =>
-    (readdirSync(join(ASSEMBLY_ROOT, locale), { recursive: true }) as string[])
-      .filter((file) => file.endsWith('.html'))
-      .map((file) => `${PREVIEW_PREFIX.slice(1)}${PREVIEW_PREFIX ? '/' : ''}${locale}/${file.replaceAll('\\', '/')}`))
+  return (readdirSync(ASSEMBLY_ROOT, { recursive: true }) as string[])
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => `${PREVIEW_PREFIX.slice(1)}${PREVIEW_PREFIX ? '/' : ''}${file.replaceAll('\\', '/')}`)
 }
 
 function resolves(href: string, page: string): boolean {
@@ -171,12 +169,9 @@ describe('machine-readable footer parsing', () => {
 })
 
 describe.skipIf(!SITE_BUILT)('machine-readable footer', () => {
-  it('links each shared glossary to the shared Markdown', () => {
-    const shared = LOCALES.map((locale) => `${PREVIEW_PREFIX}/${locale}/reference/glossary.md`)
-    for (const locale of LOCALES.filter((locale) => existsSync(join(ASSEMBLY_ROOT, locale, 'docs.json')))) {
-      const html = readFileSync(join(ASSEMBLY_ROOT, locale, 'reference/glossary/index.html'), 'utf8')
-      expect(shared, locale).toContain(footerOf(html)?.markdown)
-    }
+  it('links the shared glossary to the shared Markdown', () => {
+    const html = readFileSync(join(ASSEMBLY_ROOT, 'reference/glossary/index.html'), 'utf8')
+    expect(footerOf(html)?.markdown).toBe(`${PREVIEW_PREFIX}/reference/glossary.md`)
   })
 
   it('links every page to its source and to Markdown, docs.json and llms files that exist', () => {
@@ -246,64 +241,55 @@ describe.skipIf(!SITE_BUILT)('machine-readable footer', () => {
   it('keeps llms-full.txt and the page twins in step', () => {
     const problems: string[] = []
     let checked = 0
-    for (const locale of LOCALES.filter((locale) => existsSync(join(ASSEMBLY_ROOT, locale, 'llms-full.txt')))) {
-      for (const section of readFileSync(join(ASSEMBLY_ROOT, locale, 'llms-full.txt'), 'utf8').split('\n---\n\n').slice(1)) {
-        const url = /^Source: (\S+)$/m.exec(section)?.[1]
-        if (!url) {
-          problems.push(`${locale}/llms-full.txt: a section names no page`)
-          continue
-        }
-        const page = join(BUCKET_ROOT, decodeURIComponent(new URL(url).pathname).replace(/^\//, ''), 'index.html')
-        if (!existsSync(page)) {
-          problems.push(`${locale}/llms-full.txt: ${url} has no page`)
-          continue
-        }
-        const alternate = footerOf(readFileSync(page, 'utf8'))?.alternate
-        const path = alternate && new URL(alternate, url).pathname
-        const twin = path && join(BUCKET_ROOT, path.replace(/^\//, ''))
-        if (!path || !twin || !existsSync(twin)) {
-          problems.push(`${locale}/llms-full.txt: ${url} names no Markdown`)
-          continue
-        }
-        // A placeholder names the original's twin rather than duplicating it,
-        // so only a page that owns its Markdown can be compared with it.
-        const here = new URL(url).pathname
-        if (path !== (path.endsWith('/index.md') ? `${here}index.md` : `${here.replace(/\/$/, '')}.md`)) continue
-        checked++
-        if (readFileSync(twin, 'utf8').trim() !== section.trim()) problems.push(`${locale}/llms-full.txt: ${url} differs from ${alternate}`)
+    for (const section of readFileSync(join(ASSEMBLY_ROOT, 'llms-full.txt'), 'utf8').split('\n---\n\n').slice(1)) {
+      const url = /^Source: (\S+)$/m.exec(section)?.[1]
+      if (!url) {
+        problems.push(`llms-full.txt: a section names no page`)
+        continue
       }
+      const page = join(BUCKET_ROOT, decodeURIComponent(new URL(url).pathname).replace(/^\//, ''), 'index.html')
+      if (!existsSync(page)) {
+        problems.push(`llms-full.txt: ${url} has no page`)
+        continue
+      }
+      const alternate = footerOf(readFileSync(page, 'utf8'))?.alternate
+      const path = alternate && new URL(alternate, url).pathname
+      const twin = path && join(BUCKET_ROOT, path.replace(/^\//, ''))
+      if (!path || !twin || !existsSync(twin)) {
+        problems.push(`llms-full.txt: ${url} names no Markdown`)
+        continue
+      }
+      // Only a page that owns its Markdown can be compared with it.
+      const here = new URL(url).pathname
+      if (path !== (path.endsWith('/index.md') ? `${here}index.md` : `${here.replace(/\/$/, '')}.md`)) continue
+      checked++
+      if (readFileSync(twin, 'utf8').trim() !== section.trim()) problems.push(`llms-full.txt: ${url} differs from ${alternate}`)
     }
     expect(checked, 'llms-full.txt sections found').toBeGreaterThan(0)
     expect(problems.slice(0, 20), `${problems.length} llms-full.txt problems across ${checked} sections`).toEqual([])
   })
 
-  // A translation build lists English entries at its own URLs, where a page is
-  // either a translation with its own twin or a placeholder linking English.
   it('gives each docs.json page the Markdown that page names', () => {
     const problems: string[] = []
     let checked = 0
-    for (const locale of LOCALES.filter((locale) => existsSync(join(ASSEMBLY_ROOT, locale, 'docs.json')))) {
-      const manifest = JSON.parse(readFileSync(join(ASSEMBLY_ROOT, locale, 'docs.json'), 'utf8')) as { pages: { url: string; markdownUrl: string; title: string }[] }
-      for (const entry of manifest.pages) {
-        const file = join(BUCKET_ROOT, decodeURIComponent(new URL(entry.url).pathname).replace(/^\//, ''), 'index.html')
-        if (!existsSync(file)) {
-          problems.push(`${locale}/docs.json: ${entry.url} has no page`)
-          continue
-        }
-        checked++
-        const alternate = footerOf(readFileSync(file, 'utf8'))?.alternate
-        const twin = new URL(entry.markdownUrl).pathname
-        if (!alternate || new URL(alternate, entry.url).pathname !== twin) {
-          problems.push(`${locale}/docs.json: ${entry.url} lists ${entry.markdownUrl}, its page names ${alternate}`)
-          continue
-        }
-        // A manifest entry describes the document that locale serves, so a
-        // translated page is titled in its own language, not the original's.
-        const md = join(BUCKET_ROOT, twin.replace(/^\//, ''))
-        const title = existsSync(md) ? readFileSync(md, 'utf8').split('\n')[0].replace(/^# /, '') : undefined
-        if (title !== undefined && title !== entry.title) {
-          problems.push(`${locale}/docs.json: ${entry.url} is titled "${entry.title}", its Markdown "${title}"`)
-        }
+    const manifest = JSON.parse(readFileSync(join(ASSEMBLY_ROOT, 'docs.json'), 'utf8')) as { pages: { url: string; markdownUrl: string; title: string }[] }
+    for (const entry of manifest.pages) {
+      const file = join(BUCKET_ROOT, decodeURIComponent(new URL(entry.url).pathname).replace(/^\//, ''), 'index.html')
+      if (!existsSync(file)) {
+        problems.push(`docs.json: ${entry.url} has no page`)
+        continue
+      }
+      checked++
+      const alternate = footerOf(readFileSync(file, 'utf8'))?.alternate
+      const twin = new URL(entry.markdownUrl).pathname
+      if (!alternate || new URL(alternate, entry.url).pathname !== twin) {
+        problems.push(`docs.json: ${entry.url} lists ${entry.markdownUrl}, its page names ${alternate}`)
+        continue
+      }
+      const md = join(BUCKET_ROOT, twin.replace(/^\//, ''))
+      const title = existsSync(md) ? readFileSync(md, 'utf8').split('\n')[0].replace(/^# /, '') : undefined
+      if (title !== undefined && title !== entry.title) {
+        problems.push(`docs.json: ${entry.url} is titled "${entry.title}", its Markdown "${title}"`)
       }
     }
     expect(checked, 'docs.json pages found').toBeGreaterThan(0)

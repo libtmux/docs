@@ -35,8 +35,8 @@ export async function cardPayloads(): Promise<[string, LinkPreview][]> {
     ['API name long enough to abbreviate', symbolPreview(API_MODELS.swift, long, 'latest')],
     // Written out: a model gaining a doc comment must not turn the cards that show an absent summary into ordinary ones.
     ['declaration with a signature and no summary', { schema: 1, title: 'server', kind: 'property', description: '', signature: 'public val server: Server',
-      signatureLanguage: 'kotlin', footer: ['io.github.libtmux.kotlin', 'Batch'], href: '/en/kotlin/latest/reference/batch-server/' }],
-    ['declaration with nothing under its name', { schema: 1, title: 'TargetNotFoundError', kind: 'class', description: '', footer: ['libtmux'], href: '/en/ruby/latest/reference/targetnotfounderror/' }],
+      signatureLanguage: 'kotlin', footer: ['io.github.libtmux.kotlin', 'Batch'], href: '/kotlin/reference/batch-server/' }],
+    ['declaration with nothing under its name', { schema: 1, title: 'TargetNotFoundError', kind: 'class', description: '', footer: ['libtmux'], href: '/ruby/reference/targetnotfounderror/' }],
     ['glossary page', glossary],
     ['glossary term that is a kind', glossary.terms!.struct],
     ['glossary term that is not a kind', glossary.terms!.inherited],
@@ -47,8 +47,8 @@ export async function cardPayloads(): Promise<[string, LinkPreview][]> {
     ['tmux command', tmuxManualPreview('latest', 'new-session')],
     ['tmux manual option', Object.values(manual.terms!).find((term) => term.kind === 'option')!],
     ['tmux catalog hook', tmuxCatalogPreview('latest', tmuxCatalogEntries('latest', 'hook')[0])],
-    ['page with no kind', pagePreview({ title: 'Exit codes', description: 'What each command returns.' }, '/en/rs/latest/workspace/reference/exit-codes/')],
+    ['page with no kind', pagePreview({ title: 'Exit codes', description: 'What each command returns.' }, '/rs/workspace/reference/exit-codes/')],
     ['tmux C declaration cut to its head', cDeclaration],
-    ['an older payload with only the original fields', { schema: 1, title: 'Older', description: 'Written before footers and references.', href: '/en/rs/latest/reference/older/' }],
+    ['an older payload with only the original fields', { schema: 1, title: 'Older', description: 'Written before footers and references.', href: '/rs/reference/older/' }],
   ] satisfies [string, LinkPreview][]).map(async ([name, preview]) => [name, await highlightedPreview(preview)] as [string, LinkPreview]))
 }

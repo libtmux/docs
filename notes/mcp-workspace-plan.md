@@ -1,5 +1,10 @@
 # MCP and Workspace Manager local trial
 
+**Superseded 2026-12-25.** The site has one tree per port and one language, so
+the addresses below lost their locale and version
+([libtmux/docs#559](https://github.com/libtmux/docs/issues/559)). What follows
+is the history.
+
 The active goal authorizes a local implementation on `mcp-workspace-docs`.
 Keep commits focused and keep every repository local. Preserve the existing
 Astro shell, TypeScript 6 catalog, core URLs, and source worktrees.

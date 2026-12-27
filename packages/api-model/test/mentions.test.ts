@@ -83,18 +83,18 @@ describe('prose mentions', () => {
 
   it('retains authored destinations for inline, reference and descriptive links', () => {
     const source = [
-      '[`capture_pane`](/julia/latest/mcp/tools/capture_pane/)',
+      '[`capture_pane`](/julia/mcp/tools/capture_pane/)',
       '[`error.effects`][effects]',
       '[Read `Session` details](<../reference/session/#members> "Session")',
       '[`Server`][] and [`Pane`].',
       '',
-      '[effects]: /julia/latest/mcp/tools/run_operations/#output',
+      '[effects]: /julia/mcp/tools/run_operations/#output',
       '[`Server`]: https://example.org/server',
       '[`Pane`]: /reference/pane/',
     ].join('\n')
     expect(proseMentions(source, LABELS).map(({ text, linked, href }) => ({ text, linked, href }))).toEqual([
-      { text: 'capture_pane', linked: true, href: '/julia/latest/mcp/tools/capture_pane/' },
-      { text: 'error.effects', linked: true, href: '/julia/latest/mcp/tools/run_operations/#output' },
+      { text: 'capture_pane', linked: true, href: '/julia/mcp/tools/capture_pane/' },
+      { text: 'error.effects', linked: true, href: '/julia/mcp/tools/run_operations/#output' },
       { text: 'Session', linked: true, href: '../reference/session/#members' },
       { text: 'Server', linked: true, href: 'https://example.org/server' },
       { text: 'Pane', linked: true, href: '/reference/pane/' },
@@ -199,7 +199,7 @@ describe('a libtmux-dotnet test project', () => {
   const models = { fsharp } as unknown as Record<string, ApiModel>
   const resolver = new Resolver(Object.values(models))
   const read = (body: string) => pageMentions({
-    body, portByLabel: { 'F#': 'fsharp' }, page: '/fsharp/latest/guides/getting-started/', authoredPort: 'fsharp', nativeTmux: false, resolver, models, authoredTarget: () => undefined,
+    body, portByLabel: { 'F#': 'fsharp' }, page: '/fsharp/guides/getting-started/', authoredPort: 'fsharp', nativeTmux: false, resolver, models, authoredTarget: () => undefined,
   })
 
   it('leaves a public `…Consumer` type in another namespace to the resolver', () => {
@@ -215,7 +215,7 @@ describe('a Raku core type', () => {
   const models = { raku } as unknown as Record<string, ApiModel>
   const resolver = new Resolver(Object.values(models))
   const read = (body: string) => pageMentions({
-    body, portByLabel: { Raku: 'raku' }, page: '/raku/latest/guides/getting-started/', authoredPort: 'raku', nativeTmux: false, resolver, models, authoredTarget: () => undefined,
+    body, portByLabel: { Raku: 'raku' }, page: '/raku/guides/getting-started/', authoredPort: 'raku', nativeTmux: false, resolver, models, authoredTarget: () => undefined,
   })
 
   it('links to the Raku documentation, and an undefined name is still reported', () => {
@@ -239,7 +239,7 @@ describe('a span its sentence says is not API', () => {
   const models = { ruby } as unknown as Record<string, ApiModel>
   const resolver = new Resolver(Object.values(models))
   const read = (body: string) => pageMentions({
-    body, portByLabel: LABELS, page: '/ruby/latest/guides/core/', authoredPort: 'ruby', nativeTmux: false, resolver, models, authoredTarget: () => undefined,
+    body, portByLabel: LABELS, page: '/ruby/guides/core/', authoredPort: 'ruby', nativeTmux: false, resolver, models, authoredTarget: () => undefined,
   })
   const dangling = (body: string) => read(body).dangling.map(({ text }) => text)
 
@@ -286,7 +286,7 @@ describe('a span the page renders as a key', () => {
   const models = { csharp } as unknown as Record<string, ApiModel>
   const resolver = new Resolver(Object.values(models))
   const targets = (body: string) => pageMentions({
-    body, portByLabel: LABELS, page: '/csharp/latest/guides/sending-keys/', authoredPort: 'csharp', nativeTmux: false, resolver, models,
+    body, portByLabel: LABELS, page: '/csharp/guides/sending-keys/', authoredPort: 'csharp', nativeTmux: false, resolver, models,
     authoredTarget: (href) => href === '../../reference/enter/' ? ENTER : undefined, keysInProse: tmuxKeysInProse,
   }).targets
 
@@ -317,7 +317,7 @@ describe('a span the page renders as a key', () => {
 describe('a name that earlier links on the page gave an owner', () => {
   const WAIT: LinkedOwner = { port: 'csharp', symbol: 'LibTmux.PaneWaitOutcome.PaneExited' }
   const RUN: LinkedOwner = { port: 'csharp', symbol: 'LibTmux.PaneRunResult.PaneExited' }
-  const OWNERS: Record<string, LinkedOwner> = { '/csharp/latest/reference/wait/': WAIT, '/csharp/latest/reference/run/': RUN }
+  const OWNERS: Record<string, LinkedOwner> = { '/csharp/reference/wait/': WAIT, '/csharp/reference/run/': RUN }
 
   // Two C# types declare PaneExited, so the bare name is ambiguous in the C# model, and PowerShell, which
   // wraps that library, defines nothing of the name.
@@ -341,14 +341,14 @@ describe('a name that earlier links on the page gave an owner', () => {
   const unresolved = (port: string) => [expect.objectContaining({ port, text: 'PaneExited', page: '/topics/waits/' })]
 
   it('keeps that owner when the name recurs bare in the same section', () => {
-    const body = '[`PaneExited`](/csharp/latest/reference/wait/) is a result. A killed server ends as `PaneExited`.'
+    const body = '[`PaneExited`](/csharp/reference/wait/) is a result. A killed server ends as `PaneExited`.'
     expect(page(body, () => 'powershell')).toEqual({ targets: [WAIT, WAIT], dangling: [] })
     // Control: the bare name alone is ambiguous, and is reported.
     expect(page('A killed server ends as `PaneExited`.', () => 'powershell')).toEqual({ targets: [], dangling: unresolved('powershell') })
   })
 
   it('keeps a link in one port section from naming the same word in another', () => {
-    const body = '[`PaneExited`](/csharp/latest/reference/wait/) is a result.\n\nA killed server ends as `PaneExited`.'
+    const body = '[`PaneExited`](/csharp/reference/wait/) is a result.\n\nA killed server ends as `PaneExited`.'
     const split = body.indexOf('\n\n')
     expect(page(body, (offset) => (offset < split ? 'csharp' : 'powershell'))).toEqual({ targets: [WAIT], dangling: unresolved('powershell') })
     // Control: with both in the PowerShell section the bare name inherits.
@@ -356,15 +356,15 @@ describe('a name that earlier links on the page gave an owner', () => {
   })
 
   it('does not choose between two owners that links gave the name', () => {
-    const both = '[`PaneExited`](/csharp/latest/reference/wait/) and [`PaneExited`](/csharp/latest/reference/run/) then `PaneExited`.'
+    const both = '[`PaneExited`](/csharp/reference/wait/) and [`PaneExited`](/csharp/reference/run/) then `PaneExited`.'
     expect(page(both, () => 'powershell')).toEqual({ targets: [WAIT, RUN], dangling: unresolved('powershell') })
     // Control: the same owner linked twice is still one owner.
-    const twice = '[`PaneExited`](/csharp/latest/reference/wait/) and [`PaneExited`](/csharp/latest/reference/wait/) then `PaneExited`.'
+    const twice = '[`PaneExited`](/csharp/reference/wait/) and [`PaneExited`](/csharp/reference/wait/) then `PaneExited`.'
     expect(page(twice, () => 'powershell')).toEqual({ targets: [WAIT, WAIT, WAIT], dangling: [] })
   })
 
   it('gives no owner to a bare name that comes before its link, or whose link has no owner', () => {
-    const before = 'A killed server ends as `PaneExited`. [`PaneExited`](/csharp/latest/reference/wait/) is a result.'
+    const before = 'A killed server ends as `PaneExited`. [`PaneExited`](/csharp/reference/wait/) is a result.'
     expect(page(before, () => 'powershell')).toEqual({ targets: [WAIT], dangling: unresolved('powershell') })
     const unowned = '[`PaneExited`](https://example.org/outcome) is a result. A killed server ends as `PaneExited`.'
     expect(page(unowned, () => 'powershell')).toEqual({ targets: [], dangling: unresolved('powershell') })
@@ -483,8 +483,8 @@ describe('a bare member of the one type its sentence names', () => {
   })
 
   it('reads only the sentence the name is in, wherever it ends', () => {
-    // A name that opens a sentence takes no type from the one before, in Markdown, in the build's text and in Japanese.
-    for (const before of ['Use `TmuxChaining` for chains. ', 'Use TmuxChaining for chains. ', '`TmuxChaining` はチェーンを作ります。リクエストは ']) {
+    // A name that opens a sentence takes no type from the one before, in Markdown or in the build's text.
+    for (const before of ['Use `TmuxChaining` for chains. ', 'Use TmuxChaining for chains. ']) {
       expect(decide(before, 'ToCommands'), before).toMatchObject({ kind: 'unresolved' })
     }
     // A sentence that opens with a code span names its own type.

@@ -7,14 +7,14 @@ afterEach(async () => { for (const win of windows.splice(0)) await win.happyDOM.
 
 async function render(props: Record<string, unknown>) {
   const template = await loadAstroTemplate('components/api/columns/ApiColumnsBar.astro', { inlineScripts: true })
-  const html = withoutScope(await renderAstroTemplate(template, { url: 'https://libtmux.org/en/go/latest/reference/', props }))
+  const html = withoutScope(await renderAstroTemplate(template, { url: 'https://libtmux.org/go/reference/', props }))
   const win = new Window()
   windows.push(win)
   win.document.body.innerHTML = html
   return { document: win.document, html }
 }
 
-const go = { port: 'go', portName: 'Go', base: '/go/latest/reference/' }
+const go = { port: 'go', portName: 'Go', base: '/go/reference/' }
 
 describe('the reference view switch', () => {
   it('offers View: Tree | Columns as a segmented control with the tree pressed', async () => {
@@ -49,7 +49,7 @@ describe('the reference view switch', () => {
 
   it('links the trial pages from the row and gives the columns view its own container', async () => {
     const { document } = await render(go)
-    expect([...document.querySelectorAll('.api-columns__trials a')].map((a) => a.getAttribute('href'))).toEqual(['/go/latest/reference/trial/columns/', '/go/latest/reference/trial/panels/'])
+    expect([...document.querySelectorAll('.api-columns__trials a')].map((a) => a.getAttribute('href'))).toEqual(['/go/reference/trial/columns/', '/go/reference/trial/panels/'])
     expect(document.querySelector('[data-api-columns-view]')).not.toBeNull()
   })
 

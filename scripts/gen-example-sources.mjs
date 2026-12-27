@@ -150,23 +150,41 @@ export function cachedAlternative({ repository, revision, files, checkout, curre
   return { file, cached: cachedExample({ repository, revision, file, checkout, current: current?.[file] }) }
 }
 
+/**
+ * The revision to read an example at. The shared pages quote ports that may be built from an older docs commit, which
+ * published none of `files`; the committed copy then stands, at the revision it was read from.
+ */
+export function publishedRevision(files, revision, current) {
+  const cached = files.map((file) => current[file]).filter(Boolean)
+  return cached.some((entry) => entry.revision === revision) ? revision : cached[0]?.revision ?? revision
+}
+
 export function run() {
   const current = existsSync(OUT) ? readFileSync(OUT, 'utf8') : ''
   const previous = JSON.parse(current || '{}')
   const found = {}
   const offline = new Set()
+  const published = Boolean(process.env.LIBTMUX_DOCS_PUBLISHED)
   const locate = (owner, product) => {
-    const checkout = checkoutFor(owner, product)
+    // What a port published is read as published; a checkout here may be older than it.
+    const checkout = published ? undefined : checkoutFor(owner, product)
     if (!checkout || !existsSync(join(checkout, '.git'))) offline.add(product ? `${owner}/${product}` : owner)
     return { ...sourceOf(owner, product, join(root, `site/src/data/api/${owner}.json`)), checkout }
   }
+  // A renderer unpacked for one port holds no other port's model, so it quotes none of their files.
+  const present = (owner) => existsSync(join(root, `site/src/data/api/${owner}.json`)) || existsSync(join(root, `site/src/data/port-guides/${owner}.json`))
   for (const [key, { owner, product, file }] of wanted) {
+    if (!present(owner)) continue
     const { repository, revision, checkout } = locate(owner, product)
-    found[key] = cachedExample({ repository, revision, file, checkout, current: previous[key] })
+    const at = published ? publishedRevision([key], revision, previous) : revision
+    found[key] = cachedExample({ repository, revision: at, file, checkout, current: previous[key] })
   }
   for (const { owner, files } of choices) {
+    if (!present(owner)) continue
     const { repository, revision, checkout } = locate(owner)
-    const resolved = cachedAlternative({ repository, revision, files, checkout, current: Object.fromEntries(files.map((file) => [file, previous[exampleSourceKey(owner, file)]])) })
+    const current = Object.fromEntries(files.map((file) => [file, previous[exampleSourceKey(owner, file)]]))
+    const at = published ? publishedRevision(files, revision, current) : revision
+    const resolved = cachedAlternative({ repository, revision: at, files, checkout, current })
     found[exampleSourceKey(owner, resolved.file)] = resolved.cached
   }
   const cache = Object.fromEntries(Object.entries(found).sort((a, b) => a[0].localeCompare(b[0])))

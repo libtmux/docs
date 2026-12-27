@@ -257,7 +257,7 @@ describe('API example source and clipboard receipts', () => {
   /** The page the receipt names for a declaration: where the site serves it, under `ports/<port>/` in place of the version. */
   const servedPage = (model: ApiModel, port: string, id: string) => {
     const symbol = model.symbols.find((entry) => entry.id === id)!
-    const prefix = `/${port}/latest/`
+    const prefix = `/${port}/`
     const href = productApiHref(model, symbol, 'latest')
     return `ports/${port}/${href.slice(href.indexOf(prefix) + prefix.length).replace(/\/$/, '')}`
   }

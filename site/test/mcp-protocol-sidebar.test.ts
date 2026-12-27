@@ -28,8 +28,8 @@ beforeAll(async () => { template = await loadAstroTemplate('components/mcp/Proto
 
 async function page(port: string, section: McpSection, object?: McpObject) {
   const window = new Window()
-  const url = `https://libtmux.org/${port}/next/${object?.path ?? `mcp/${section}`}/`
-  window.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { url, props: { port, version: 'next', section, itemSlug: object?.slug } }))
+  const url = `https://libtmux.org/pr-${port}-12/${object?.path ?? `mcp/${section}`}/`
+  window.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { url, props: { port, version: 'pr-12', section, itemSlug: object?.slug } }))
   return window.document
 }
 
@@ -50,9 +50,9 @@ describe('the menu sidebar on protocol reference pages', () => {
       // One level up from the section is the product; the title is the section, linking to its index.
       const head = sidebar.parentElement!.querySelector('[data-sidebar-head]')!
       expect(head.querySelector('[data-sidebar-head-up]')!.getAttribute('aria-label')).toBe('Up to MCP')
-      expect(head.querySelector('[data-sidebar-head-up]')!.getAttribute('href')).toBe(`/${port}/next/mcp/`)
+      expect(head.querySelector('[data-sidebar-head-up]')!.getAttribute('href')).toBe(`/pr-${port}-12/mcp/`)
       expect(head.querySelector('[data-sidebar-head-title]')!.textContent).toBe(MCP_SECTIONS[section])
-      expect(head.querySelector('[data-sidebar-head-title]')!.getAttribute('href')).toBe(`/${port}/next/mcp/${section}/`)
+      expect(head.querySelector('[data-sidebar-head-title]')!.getAttribute('href')).toBe(`/pr-${port}-12/mcp/${section}/`)
       expect(sidebar.querySelector('input[type="search"][data-section-search]')?.getAttribute('placeholder')).toBe('Filter this section')
       expect(sidebar.querySelector('nav')?.getAttribute('aria-label')).toBe(`MCP: ${MCP_SECTIONS[section]}`)
     }
@@ -103,7 +103,7 @@ describe('the menu sidebar on protocol reference pages', () => {
     const document = await page('rs', 'resources', object)
     const trail = [...document.querySelectorAll('nav[aria-label="Breadcrumb"] [data-breadcrumb-item]')]
     expect(trail.map((item) => item.textContent?.trim())).toEqual(['Rust', 'MCP', 'Resources', object.name])
-    expect(trail.map((item) => item.getAttribute('href'))).toEqual(['/rs/next/', '/rs/next/mcp/', '/rs/next/mcp/resources/', null])
+    expect(trail.map((item) => item.getAttribute('href'))).toEqual(['/pr-rs-12/', '/pr-rs-12/mcp/', '/pr-rs-12/mcp/resources/', null])
   })
 
   it('keeps the sidebar out of search, as the API tree was', async () => {
@@ -133,7 +133,7 @@ describe('the menu sidebar on protocol reference pages', () => {
     const layout = await loadAstroTemplate('layouts/DocsLayout.astro', options)
     const window = new Window()
     window.document.body.innerHTML = withoutScope(await renderAstroTemplate(layout, {
-      url: 'https://libtmux.org/rs/next/mcp/guides/', props: { title: 'Guides', port: 'rs', version: 'next', pagePath: 'mcp/guides' },
+      url: 'https://libtmux.org/pr-rs-12/mcp/guides/', props: { title: 'Guides', port: 'rs', version: 'pr-12', pagePath: 'mcp/guides' },
     }))
     const sidebars = menus(window.document)
     expect(sidebars).toHaveLength(2)

@@ -82,9 +82,8 @@ export interface TitleSubject {
   pagePath: string
   /** The port the page documents or is branded for. Absent on shared site pages. */
   portSlug?: string
-  /** The version this build documents. A non-default version is named, so its tab differs from the canonical one. */
+  /** The tree this build writes. A preview is named, so its tab differs from the published page's. */
   version?: string
-  defaultVersion?: string
 }
 
 export interface DocumentTitle {
@@ -115,7 +114,7 @@ export function stripSiteSuffix(title: string): string {
  * core library, and the kind of page ("TypeScript MCP resource", "Rust guide",
  * "tmux manual"). Empty when the name already says all of it.
  */
-function titleContext({ title, pagePath, portSlug, version, defaultVersion }: TitleSubject, compact = false): string {
+function titleContext({ title, pagePath, portSlug, version }: TitleSubject, compact = false): string {
   const parts = pagePath.split('/').filter(Boolean)
   let scope: string
   let kind = ''
@@ -140,7 +139,7 @@ function titleContext({ title, pagePath, portSlug, version, defaultVersion }: Ti
     scope = [port?.language ?? PORT_BY_SLUG[portSlug]?.language, product && DOC_PRODUCTS[product].tabLabel].filter(Boolean).join(' ')
     // A language's, a product's and the core library's home page state their scope in their name.
     if (section && section !== 'core') kind = (product && PRODUCT_KIND[product][section]) || SECTION_KIND[section] || 'docs'
-    if (version && version !== 'latest' && version !== defaultVersion) named = version
+    if (version && version !== 'latest') named = version
   }
   // A section's index page is named for the section ("Guides"): say what it indexes.
   if (kind && !rest.length) {

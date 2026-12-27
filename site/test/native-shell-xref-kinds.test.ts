@@ -14,10 +14,10 @@ const window = new Window()
 afterAll(async () => { await window.happyDOM.abort() })
 
 const page = (xrefKinds?: Record<string, string>): NativePageContext => ({
-  file: 'api/libtmux.server/index.html', path: 'api/libtmux.server/', url: '/en/py/latest/api/api/libtmux.server/', sourcePath: 'py/latest/api/api/libtmux.server/',
+  file: 'api/libtmux.server/index.html', path: 'api/libtmux.server/', url: '/py/api/api/libtmux.server/', sourcePath: 'py/api/api/libtmux.server/',
   htmlSha256: '', articleSha256: '', hasTableOfContents: false, signatures: ['libtmux.Server'], title: 'libtmux.server', xrefKinds,
 })
-const context = { schema: 1, port: 'py', version: 'latest', locale: 'en', root: '/en/', base: '/en/py/latest/api/', source: { repository: 'tmux-python/libtmux', sha: 'a'.repeat(40) },
+const context = { schema: 1, port: 'py', version: 'latest', root: '/', base: '/py/api/', source: { repository: 'tmux-python/libtmux', sha: 'a'.repeat(40) },
   artifactSha256: '', pages: [page()], toctree: [], redirects: [] } as NativeShellContext
 
 const source = readFileSync(new URL('../src/layouts/NativeShell.astro', import.meta.url), 'utf8')

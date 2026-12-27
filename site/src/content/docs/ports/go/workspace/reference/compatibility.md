@@ -13,7 +13,7 @@ tableOfContents: true
 `tmux-workspace` is the Go command for loading and capturing tmux
 workspaces. The [installation guide](../../guides/installation/) installs the
 released command and runs a session on a private socket. The walkthroughs
-require tmux 3.3a or newer. A daemon older than 3.3a is refused before any effect; see [tmux support](../../../../../tmux/guides/tmux-support/).
+require tmux 3.3a or newer. A daemon older than 3.3a is refused before any effect; see [tmux support](../../../../tmux/guides/tmux-support/).
 
 ## Runtime and execution
 

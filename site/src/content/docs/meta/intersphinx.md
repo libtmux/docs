@@ -25,23 +25,21 @@ Enable the built-in extension in your project's `conf.py`:
 extensions = ["sphinx.ext.intersphinx"]
 intersphinx_mapping = {
     "libtmux": (
-        "https://libtmux.org/en/",
-        "https://libtmux.org/en/objects-full.inv",
+        "https://libtmux.org/",
+        "https://libtmux.org/objects-full.inv",
     ),
-    "libtmux-python": ("https://libtmux.org/en/py/latest/", None),
-    "tmux": ("https://libtmux.org/en/tmux/", None),
-    "tmux-3-7c": ("https://libtmux.org/en/tmux/3.7c/", None),
+    "libtmux-python": ("https://libtmux.org/py/", None),
+    "tmux": ("https://libtmux.org/tmux/", None),
+    "tmux-3-7c": ("https://libtmux.org/tmux/3.7c/", None),
 }
 ```
 
-Python's `None` discovers `objects.inv` at the configured base URL. The port mapping
-above selects the Python `latest` tree. Copy the base URL of another port
-or version to select its inventory.
+Python's `None` discovers `objects.inv` at the configured base URL. Copy the
+base URL of another port or tmux version to select its inventory.
 
-The full inventory includes shared documentation, the configured default
-version of each assembled port, and distinct tmux reference versions.
-It is generated after site assembly. Each port inventory includes the
-rendered targets in that exact version.
+The full inventory includes the shared documentation, every port, and each
+tmux version. A port has one inventory, built with its pages from its default
+branch.
 
 The tmux inventory includes the shared tmux guides and the latest CLI manual,
 options, hooks, formats, and C source reference. A version mapping such as

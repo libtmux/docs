@@ -153,7 +153,7 @@ describe('a Rust client twin in the sidebar', () => {
 
   it('is written out in full in the trail, not as the cut the sidebar draws', () => {
     const tree = navTreeFor(twins, compiled, { scope: 'rs' })
-    const crumbs = referenceBreadcrumbs(twins, compiled, tree, twins.symbols[0], '/en/rs/latest/reference/', (item) => `/en/rs/latest/reference/${item.slug}/`)
+    const crumbs = referenceBreadcrumbs(twins, compiled, tree, twins.symbols[0], '/rs/reference/', (item) => `/rs/reference/${item.slug}/`)
     expect(crumbs.map((item) => item.name)).toEqual(['Clients', 'libtmux::tokio::Server'])
   })
 

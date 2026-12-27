@@ -11,30 +11,6 @@ import { API_MODELS, PORT_NAME, referenceHref } from './api-models'
 import { clientOf } from './client-modes'
 import { PORTS } from './ports'
 import scopeTable from '../data/tmux-usage/scopes.json'
-import csharp from '../data/tmux-usage/csharp.json'
-import clojure from '../data/tmux-usage/clojure.json'
-import cxx from '../data/tmux-usage/cxx.json'
-import elixir from '../data/tmux-usage/elixir.json'
-import erlang from '../data/tmux-usage/erlang.json'
-import fsharp from '../data/tmux-usage/fsharp.json'
-import go from '../data/tmux-usage/go.json'
-import haskell from '../data/tmux-usage/haskell.json'
-import lean from '../data/tmux-usage/lean.json'
-import java from '../data/tmux-usage/java.json'
-import julia from '../data/tmux-usage/julia.json'
-import kotlin from '../data/tmux-usage/kotlin.json'
-import lisp from '../data/tmux-usage/lisp.json'
-import lua from '../data/tmux-usage/lua.json'
-import ocaml from '../data/tmux-usage/ocaml.json'
-import powershell from '../data/tmux-usage/powershell.json'
-import perl from '../data/tmux-usage/perl.json'
-import py from '../data/tmux-usage/py.json'
-import raku from '../data/tmux-usage/raku.json'
-import rs from '../data/tmux-usage/rs.json'
-import ruby from '../data/tmux-usage/ruby.json'
-import scala from '../data/tmux-usage/scala.json'
-import swift from '../data/tmux-usage/swift.json'
-import ts from '../data/tmux-usage/ts.json'
 
 /** One use of a command by a symbol, as the generator records it. */
 export interface UsageUse {
@@ -75,9 +51,13 @@ export interface TmuxScope {
   inline?: string[]
 }
 
-export const TMUX_USAGE: Record<string, UsageDocument> = {
-  csharp, clojure, cxx, elixir, erlang, fsharp, go, haskell, java, julia, kotlin, lean, lisp, lua, ocaml, powershell, perl, py, raku, rs, ruby, scala, swift, ts,
-} as unknown as Record<string, UsageDocument>
+const USAGE_FILES = import.meta.glob<UsageDocument>('../data/tmux-usage/*.json', { eager: true, import: 'default' })
+export const TMUX_USAGE: Record<string, UsageDocument> = Object.fromEntries(
+  'csharp clojure cxx elixir erlang fsharp go haskell java julia kotlin lean lisp lua ocaml powershell perl py raku rs ruby scala swift ts'.split(' ').map((slug) => {
+    const file = USAGE_FILES[`../data/tmux-usage/${slug}.json`]
+    if (!file) throw new Error(`site/src/data/tmux-usage/${slug}.json is missing`)
+    return [slug, file]
+  }))
 
 const SCOPES = scopeTable.commands as Record<string, { scopes: TmuxScope[] }>
 

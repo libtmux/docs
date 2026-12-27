@@ -28,7 +28,7 @@ it.each(['', ...PORTS.map((port) => port.slug)])('exports declared product avail
       expect(metadata.availability, `${source.slug} ${product}`).toBe('available')
       expect(metadata.reference).toEqual(expect.any(String))
       if (product === 'mcp') expect(metadata.protocol).toEqual(expect.any(String))
-      expect(metadata.url).toMatch(new RegExp(`/${source.slug}/latest/${product}/$`))
+      expect(metadata.url).toMatch(new RegExp(`/${source.slug}/${product}/$`))
     }
   }
 })

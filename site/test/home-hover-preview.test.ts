@@ -6,7 +6,7 @@ let win: Window
 let controller: AbortController
 
 beforeEach(() => {
-  win = new Window({ url: 'https://libtmux.org/en/' })
+  win = new Window({ url: 'https://libtmux.org/' })
   vi.stubGlobal('window', win)
   vi.stubGlobal('document', win.document)
   vi.spyOn(win, 'matchMedia').mockReturnValue({ matches: true } as ReturnType<typeof win.matchMedia>)

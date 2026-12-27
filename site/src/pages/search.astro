@@ -1,16 +1,15 @@
 ---
-import { ALL_TRANSLATED } from '../i18n/resolve'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import SearchPanel from '../components/SearchPanel.astro'
 import PageToolbar from '../components/PageToolbar.astro'
-import { withPortRoot, withRoot } from '../lib/site-root'
-import { PORT_BY_SLUG, portPageUrl, referenceUrl } from '../lib/ports'
+import { withRoot } from '../lib/site-root'
+import { portTree, PORT_BY_SLUG, portPageUrl, referenceUrl } from '../lib/ports'
 import { buildTarget } from '../lib/versions'
 
 const port = PORT_BY_SLUG[process.env.LIBTMUX_DOCS_PORT ?? '']
 
 const version = buildTarget(process.env).version
-const searchHref = port ? withPortRoot(`/${port.slug}/${version}/search/`) : withRoot('/search/')
+const searchHref = port ? withRoot(`/${portTree(port.slug, version)}search/`) : withRoot('/search/')
 const fallbackLinks = port ? [{ label: `${port.name} API index`, href: referenceUrl(port, version) }, { label: `${port.name} guides`, href: portPageUrl(port, version, 'guides') }] : undefined
 const breadcrumbs = [{ name: 'libtmux', url: withRoot('/') }, { name: 'Search', url: searchHref }]
 
@@ -32,7 +31,6 @@ const breadcrumbs = [{ name: 'libtmux', url: withRoot('/') }, { name: 'Search', 
 
 <BaseLayout title="Search" description="Search the libtmux documentation."
   breadcrumbs={breadcrumbs}
-  localeStatuses={ALL_TRANSLATED}
 >
   <main class="mx-auto max-w-7xl px-4 py-12" id="content" tabindex="-1">
     <PageToolbar breadcrumbs={breadcrumbs} />

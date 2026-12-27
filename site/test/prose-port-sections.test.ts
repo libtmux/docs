@@ -25,27 +25,26 @@ describe('API links in port sections', () => {
     const file = element('p', element('code', text('libtmux.asd')))
     const qualified = element('p', element('code', text('libtmux.query:compile-filter')))
     rehypeApiLinks()({ type: 'root', children: [element('h2', text('Common Lisp')), symbol, file, qualified] })
-    expect(symbol.children?.[0].properties?.href).toBe('/lisp/latest/reference/libtmux-fetch-snapshot/')
+    expect(symbol.children?.[0].properties?.href).toBe('/lisp/reference/libtmux-fetch-snapshot/')
     expect(file.children?.[0].properties?.href).toMatch(/github.com\/libtmux\/libtmux-lisp\/blob\/[a-f0-9]{40}\/libtmux.asd$/)
-    expect(qualified.children?.[0].properties?.href).toBe('/lisp/latest/reference/libtmux-query-compile-filter/')
+    expect(qualified.children?.[0].properties?.href).toBe('/lisp/reference/libtmux-query-compile-filter/')
   })
 
   it('links authored product declarations under the port default in a root build', () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', '{"go":"v0.46.2"}')
     const paragraph = element('p', element('code', text('workspace.Parse')))
     rehypeApiLinks()({ type: 'root', children: [paragraph] }, { data: { astro: { frontmatter: { port: 'go', product: 'workspace' } } } })
-    expect(paragraph.children?.[0].properties?.href).toBe('/go/v0.46.2/workspace/reference/workspace-parse/')
+    expect(paragraph.children?.[0].properties?.href).toBe('/go/workspace/reference/workspace-parse/')
   })
 
   it('keeps the current product version while preserving core reference URLs', () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
-    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'v0.1')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
     const product = element('p', element('code', text('workspace.Parse')))
     const core = element('p', element('code', text('tmux.Server')))
     rehypeApiLinks()({ type: 'root', children: [product, core] }, { data: { astro: { frontmatter: { port: 'go', product: 'workspace' } } } })
-    expect(product.children?.[0].properties?.href).toBe('/go/v0.1/workspace/reference/workspace-parse/')
-    expect(core.children?.[0].properties?.href).toBe('/go/v0.1/reference/tmux-server/')
+    expect(product.children?.[0].properties?.href).toBe('/pr-go-12/workspace/reference/workspace-parse/')
+    expect(core.children?.[0].properties?.href).toBe('/pr-go-12/reference/tmux-server/')
   })
 
   it('links symbols and source paths under port headings, including nested sections', () => {
@@ -63,9 +62,9 @@ describe('API links in port sections', () => {
       ],
     }
     rehypeApiLinks()(tree)
-    expect(first.children?.[0].properties?.href).toBe('/py/latest/reference/libtmux-session-panes/')
+    expect(first.children?.[0].properties?.href).toBe('/py/reference/libtmux-session-panes/')
     expect(nested.children?.[0].properties?.href).toMatch(/github.com\/.*\/src\/libtmux\/pane.py$/)
-    expect(other.children?.[0].properties?.href).toBe('/go/latest/reference/tmux-session-panes/')
+    expect(other.children?.[0].properties?.href).toBe('/go/reference/tmux-session-panes/')
     expect(shared.children?.[0].tagName).toBe('code')
   })
 
@@ -81,7 +80,7 @@ describe('API links in port sections', () => {
     const missing = element('p', element('code', text('Nope.thing()')))
     rehypeApiLinks()({ type: 'root', children: [fence, inventory, symbol, missing] })
     expect(inventory.children?.map((child) => child.tagName)).toEqual(['code', 'code'])
-    expect(symbol.children?.[0].properties?.href).toBe('/py/latest/reference/libtmux-server/')
+    expect(symbol.children?.[0].properties?.href).toBe('/py/reference/libtmux-server/')
     // The control: the gate still records a Python name that nothing defines.
     expect(readFileSync(report, 'utf8').trim().split('\n').map((line) => JSON.parse(line).text)).toEqual(['Nope.thing()'])
     rmSync(directory, { recursive: true, force: true })

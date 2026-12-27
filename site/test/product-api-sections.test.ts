@@ -82,14 +82,14 @@ describe('product API sections', () => {
 
   it('reaches the sidebar tree and the documentation navigation with every URL kept', () => {
     const model = API_MODELS.rs
-    const tree = productReferenceTree(model, 'mcp', 'v1.2.3')
+    const tree = productReferenceTree(model, 'mcp', 'pr-12')
     expect(tree.buckets.map((bucket) => `${bucket.label} ${bucket.count}`)).toEqual([
       'Tools 23', 'Resources and URIs 5', 'Views and results 40', 'Server and setup 6', 'Configuration and environment 12', 'Errors 2', 'Utilities 1',
     ].filter((label) => !label.endsWith(' 0')))
     expect(tree.buckets.reduce((sum, bucket) => sum + bucket.count, 0)).toBe(productApiRoots(model, 'mcp').length)
-    const groups = productApiNavigation(model, 'mcp', 'v1.2.3')
+    const groups = productApiNavigation(model, 'mcp', 'pr-12')
     // A section links where the tree's section row does: the page of its first entry.
-    expect(groups.every((item) => item.type === 'group' && item.href?.startsWith('/rs/v1.2.3/mcp/reference/'))).toBe(true)
+    expect(groups.every((item) => item.type === 'group' && item.href?.startsWith('/pr-rs-12/mcp/reference/'))).toBe(true)
     expect(groups.map((item) => item.label)).toEqual(tree.buckets.map((bucket) => bucket.label))
   })
 })
@@ -99,8 +99,8 @@ describe('section destinations', () => {
     let checked = 0
     for (const model of Object.values(API_MODELS)) for (const product of products) {
       if (!productApiSections(model, product)) continue
-      const tree = productReferenceTree(model, product, 'v1.2.3')
-      const groups = productApiNavigation(model, product, 'v1.2.3')
+      const tree = productReferenceTree(model, product, 'pr-12')
+      const groups = productApiNavigation(model, product, 'pr-12')
       expect(groups.map((group) => group.label), `${model.port} ${product}`).toEqual(tree.buckets.map((bucket) => bucket.label))
       for (const [index, group] of groups.entries()) {
         const bucket = tree.buckets[index]

@@ -216,9 +216,9 @@ export async function checkHomeLauncher(browser, base) {
       await checkSolutionHome(page, solution, slug)
       // Product destinations only: a status badge's card links to the shared concept page.
       const links = await solution.locator('a.surface-destination:not(.surface-home)').evaluateAll((links) => links.map((link) => link.getAttribute('href')))
-      assert(links.length > 0 && links.every((href) => href.startsWith(`${new URL(base).pathname}/${slug}/`)), `${slug}: owned solution destinations`)
+      assert(links.length > 0 && links.every((href) => href.startsWith(new URL(`${base}/${slug}/`).pathname)), `${slug}: owned solution destinations`)
       if (['kotlin', 'scala', 'fsharp'].includes(slug)) assert.equal(links.length, 1, `${slug}: core library only`)
-      assert.match(await prompt.locator(`[data-port="${slug}"] [data-prompt-text]`).innerText(), new RegExp(`/en/${slug}/`))
+      assert.match(await prompt.locator(`[data-port="${slug}"] [data-prompt-text]`).innerText(), new RegExp(`/${slug}/`))
       await checkHomeResponsiveLayout(page, 840, slug)
       await checkHomeResponsiveLayout(page, 280, slug)
       await page.setViewportSize({ width: 1280, height: 777 })
@@ -239,10 +239,10 @@ export async function checkHomeLauncher(browser, base) {
     await assert.rejects(checkSolutionHome(page, solution, last), /Home leads the solution menu/)
     await page.reload()
     await choose('ruby')
-    const rubyLink = solution.locator('a[href$="/ruby/latest/mcp/"]')
+    const rubyLink = solution.locator('a[href$="/ruby/mcp/"]')
     await solution.locator('summary').click()
     await rubyLink.click()
-    await page.waitForURL('**/ruby/latest/mcp/')
+    await page.waitForURL('**/ruby/mcp/')
     await page.goto(`${base}/`)
     await page.waitForFunction(() => document.querySelector('.lm-agent-prompt')?.dataset.activePort === 'ruby')
     assert.equal(await solution.getAttribute('data-home-language'), 'ruby', 'Saved language restores both controls')
@@ -486,7 +486,7 @@ export async function checkHomeLauncher(browser, base) {
     assert(await picker.locator('.tmux-area a').isVisible(), 'No-JS retains the separate tmux destination')
     assert(await page.locator('.lm-agent-prompt__panel[data-default] [data-prompt-text]').isVisible(), 'Default prompt remains readable without JavaScript')
     await picker.locator('a[data-port="ruby"]').click()
-    await page.waitForURL('**/ruby/latest/')
+    await page.waitForURL('**/ruby/')
   } finally {
     await noScript.close()
   }

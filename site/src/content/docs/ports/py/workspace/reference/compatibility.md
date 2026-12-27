@@ -11,7 +11,7 @@ tableOfContents: true
 ---
 
 These pages document tmuxp 1.84.0, which requires Python 3.11 or newer and
-tmux 3.3a or newer; see [tmux support](../../../../../tmux/guides/tmux-support/).
+tmux 3.3a or newer; see [tmux support](../../../../tmux/guides/tmux-support/).
 Install tmuxp in its own Python environment and let its dependency resolver
 select a compatible libtmux release.
 

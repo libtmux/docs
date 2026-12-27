@@ -25,7 +25,7 @@ synthesizes the 8 `ports/<slug>/...` collection entries `docsPath` and
 the sidebar, and the port switcher needed no changes.
 
 Unlike the concept pages `per-language-prose.md` describes, a workspace page
-keeps its `/<port>/<version>/` URL prefix in every build, including the
+keeps its `/<port>/` URL prefix in every build, including the
 root build — there is no unprefixed `/workspace/index/` route, and one must
 not appear. The loader supplies that by tagging every synthesized entry with
 `product: 'workspace'` and a real `port`, exactly as the deleted per-port

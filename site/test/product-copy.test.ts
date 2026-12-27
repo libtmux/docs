@@ -21,7 +21,7 @@ const NAMES: Record<string, string> = {
 const SHARED_WORKSPACE = ['py', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift']
 const OWN_WORKSPACE = ['ruby', 'julia', 'powershell', 'ocaml', 'perl', 'lisp']
 const MCP_PORTS = ['py', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift', 'ruby', 'julia']
-const CORE = '/en/rs/latest/reference/'
+const CORE = '/rs/reference/'
 
 describe('the product page titles', () => {
   it('read "tmux <product> for <Language>" for every port, with no second span or claim word', () => {
@@ -90,7 +90,7 @@ describe('a heading as plain text', () => {
     // Regenerate the index with `node scripts/gen-mentions.mjs` after a title changes.
     expect(mentions).toContain('"title": "tmux workspace manager for Julia"')
     expect(mentions).not.toMatch(/forged in|tmux MCP, built in|-based tmux workspace manager/)
-    expect(readFileSync(new URL('../src/components/docs/DocPage.astro', import.meta.url), 'utf8')).toContain('headingTitle(entry.data)')
+    expect(readFileSync(new URL('../src/components/docs/DocPage.astro', import.meta.url), 'utf8')).toContain('subtitle={entry.data.subtitle}')
     expect(readFileSync(new URL('../src/lib/page-port-links.ts', import.meta.url), 'utf8')).toContain('headingTitle({ title, subtitle })')
   })
 })

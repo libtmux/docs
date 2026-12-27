@@ -14,7 +14,7 @@ const TARGETS: Record<string, string> = {
   'java.lang.AutoCloseable': 'https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AutoCloseable.html',
   Server: '/reference/server/',
   'C#': '/reference/c-sharp/',
-  'libtmux.query:compile-filter': '/lisp/latest/reference/libtmux-query-compile-filter/',
+  'libtmux.query:compile-filter': '/lisp/reference/libtmux-query-compile-filter/',
 }
 const decideMention = (text: string) => TARGETS[text]
   ? { kind: 'link', port: 'java', href: TARGETS[text], title: `${text}: Java`, external: text.startsWith('java.') }
@@ -24,7 +24,7 @@ async function render(text: string, linkColour = '#6f1a24') {
   const { decideMention: _real, ...api } = await import('@libtmux/api-model/reference')
   const bindings = { ...api, decideMention }
   const template = await loadAstroTemplate('components/ProseText.astro', { modules: { '@libtmux/api-model': bindings, '@libtmux/api-model/reference': bindings } })
-  const win = new Window({ url: 'https://libtmux.org/en/' })
+  const win = new Window({ url: 'https://libtmux.org/' })
   windows.push(win)
   win.document.head.innerHTML = `<style>:root { --color-link: ${linkColour}; --color-foreground-primary: #202830; --color-background-border: #d6dce3; }${apiCss}</style>`
   win.document.body.innerHTML = withoutScope(await renderAstroTemplate(template, { props: { text, port: 'java' } }))

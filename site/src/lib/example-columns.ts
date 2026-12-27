@@ -68,7 +68,7 @@ export async function wideLines(markdown: string): Promise<{ line: number; colum
 }
 
 /**
- * Every Markdown and MDX page under the content root, in every locale and port.
+ * Every Markdown and MDX page under the content root, in every port.
  * `_staged` is the gitignored copy of guides that a port's repository owns.
  */
 function pagesUnder(root: string): string[] {

@@ -8,8 +8,8 @@ import { isIndexSource } from '../../lib/markdown-twins'
 /**
  * The generated API reference for whichever port this build targets.
  *
- * The shell is built once per port+version with LIBTMUX_DOCS_PORT and a
- * matching base, so these pages land at /<port>/<version>/api/. Filtering by
+ * The shell is built once per port with LIBTMUX_DOCS_PORT and a matching
+ * base, so these pages land at /<port>/api/. Filtering by
  * that env var keeps one port's reference out of another port's build.
  */
 export async function getStaticPaths() {

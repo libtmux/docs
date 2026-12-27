@@ -12,15 +12,15 @@ afterEach(() => vi.unstubAllEnvs())
 
 it('carries native glossary content and destinations into the manifest and full LLM text', async () => {
   vi.stubEnv('LIBTMUX_DOCS_PORT', 'scala')
-  vi.stubEnv('LIBTMUX_DOCS_VERSION', 'v9-proof')
+  vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
   const origin = 'https://libtmux.org'
   const pages = glossaryPages()
-  const llms = await llmsPages(origin, '/en/scala/v9-proof/')
+  const llms = await llmsPages(origin, '/pr-scala-12/')
   const json = await (await manifest({ site: new URL(origin) } as Parameters<typeof manifest>[0])).json()
   expect(pages.length).toBeGreaterThan(0)
   for (const page of pages) {
     const url = new URL(page.path, origin).href
-    expect(url).toContain('/scala/v9-proof/')
+    expect(url).toContain('/pr-scala-12/')
     const exported = llms.find((entry) => entry.url === url)!
     expect(exported).toBeDefined()
     expect(exported.body).toBe(apiGlossaryBody(page.path))
@@ -33,23 +33,20 @@ it('carries native glossary content and destinations into the manifest and full 
     expect(Boolean(exported.body.includes('### readOnlyHint'))).toBe(page.product === 'mcp')
   }
   expect(llms).toHaveLength(pages.length)
-  expect(llms.every((page) => page.url.includes('/scala/'))).toBe(true)
+  expect(llms.every((page) => page.url.includes('/pr-scala-12/'))).toBe(true)
 })
 
 it('builds product HTML and both twins from one availability and version selection', () => {
   vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-  vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
-  vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', JSON.stringify({ py: 'v0.46.2', scala: 'v9-proof' }))
+  // The root writes no port's pages.
+  expect(productGlossaryPaths()).toEqual([])
+  vi.stubEnv('LIBTMUX_DOCS_PORT', 'py')
+  vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-12')
   const paths = productGlossaryPaths()
   expect(paths.length).toBeGreaterThan(0)
   expect(jsonPaths()).toEqual(paths)
   expect(markdownPaths()).toEqual(paths)
-  expect(paths.every((entry) => entry.params.scope === `${entry.props.port}/${entry.props.version}/${entry.props.product}`)).toBe(true)
-  expect(paths.filter((entry) => entry.props.port === 'py').every((entry) => entry.props.version === 'v0.46.2')).toBe(true)
-  vi.stubEnv('LIBTMUX_DOCS_PORT', 'py')
-  vi.stubEnv('LIBTMUX_DOCS_VERSION', 'v9-proof')
-  expect(productGlossaryPaths().every((entry) => entry.params.scope === entry.props.product && entry.props.version === 'v9-proof')).toBe(true)
+  expect(productGlossaryPaths().every((entry) => entry.params.scope === entry.props.product && entry.props.version === 'pr-12')).toBe(true)
   vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-  vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'ja')
   expect(productGlossaryPaths()).toEqual([])
 })

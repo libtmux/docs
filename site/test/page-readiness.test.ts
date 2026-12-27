@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   mask = deferred(); fonts = deferred(); faces = []; state = 'loading'
   decorate.mockClear()
-  win = new Window({ url: 'https://libtmux.org/en/swift/latest/reference/server/', settings: {
+  win = new Window({ url: 'https://libtmux.org/swift/reference/server/', settings: {
     disableJavaScriptFileLoading: true, disableCSSFileLoading: true,
   } })
   Object.defineProperty(win.document, 'readyState', { get: () => state })

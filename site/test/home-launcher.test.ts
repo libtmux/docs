@@ -6,7 +6,7 @@ import { HOME_LANDING_CONFIG, HOME_LANDING_FAILED_EVENT, initializeHomeLanding, 
 import { pickerPaintRules } from '../src/lib/picker-paint'
 import { DOC_PRODUCTS, PORTS, portHomeUrl } from '../src/lib/ports'
 import { withRoot } from '../src/lib/site-root'
-import { defaultVersionFor } from '../src/lib/versions'
+import { linkedVersionFor } from '../src/lib/versions'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 
 const windows: Window[] = []
@@ -41,7 +41,6 @@ beforeAll(async () => {
     },
     modules: {
       'astro-expressive-code/components': { Code: () => '' },
-      '../i18n/resolve': { ALL_TRANSLATED: {}, buildLocale: () => 'en', localesFor: async () => ['en'] },
     },
   })
   picker = await loadAstroTemplate('components/docs/SurfacePicker.astro', { real: ['components/docs/DocumentationIcon.astro'] })
@@ -49,18 +48,17 @@ beforeAll(async () => {
   fragment = await loadAstroTemplate('pages/home-landing/[port].astro', {
     real: ['components/landing/HomePort.astro'],
     stubs: { 'components/PortLanding.astro': PORT_LANDING },
-    modules: { 'astro:content': { getCollection: async () => [] }, '../../i18n/resolve': { buildLocale: () => 'en' } },
+    modules: { 'astro:content': { getCollection: async () => [] } },
   })
 })
 
 async function frontPage() {
   vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-  vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
-  return open(await renderAstroTemplate(page, { url: 'https://libtmux.org/en/' }))
+  return open(await renderAstroTemplate(page, { url: 'https://libtmux.org/' }))
 }
 
 const panelOf = (document: Document, slug: string) => document.querySelector(`.home-launcher-solution[data-home-language="${slug}"]`)!
-const fragmentHtml = (port: (typeof PORTS)[number]) => renderAstroTemplate(fragment, { url: `https://libtmux.org/en/home-landing/${port.slug}/`, props: { port } })
+const fragmentHtml = (port: (typeof PORTS)[number]) => renderAstroTemplate(fragment, { url: `https://libtmux.org/home-landing/${port.slug}/`, props: { port } })
 /** A language's block as the page serves it to a reader who chooses it: a file of its own. */
 const fragmentOf = async (port: (typeof PORTS)[number]) => open(await fragmentHtml(port))
 const rowsOf = (panel: Element) => [...panel.querySelectorAll<HTMLAnchorElement>('nav a[data-picker-option]')]
@@ -68,8 +66,7 @@ const rowsOf = (panel: Element) => [...panel.querySelectorAll<HTMLAnchorElement>
 describe('the front page without JavaScript', () => {
   it('shows the first language on purpose and says so, naming where the others are (PageHome)', async () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
-    const html = await renderAstroTemplate(page, { url: 'https://libtmux.org/en/' })
+    const html = await renderAstroTemplate(page, { url: 'https://libtmux.org/' })
     const note = [...html.matchAll(/<noscript[^>]*>([\s\S]*?)<\/noscript>/g)].map((match) => match[1]!.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
       .find((text) => text.startsWith('Showing '))
     expect(note, 'a noscript note').toBe(`Showing ${PORTS[0]!.name}. Pick another language in the header.`)
@@ -137,10 +134,9 @@ describe('the front page mounts only the language it shows', () => {
     return url.endsWith(`/${slug}/`) ? new Response(`${await response.text()}${assets}`) : response
   }
   let pageHtml: string
-  const mount = async (named: string | null, { serve = serveRoute, url = 'https://libtmux.org/en/' }: { serve?: Serve; url?: string } = {}) => {
+  const mount = async (named: string | null, { serve = serveRoute, url = 'https://libtmux.org/' }: { serve?: Serve; url?: string } = {}) => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
-    pageHtml ??= await renderAstroTemplate(page, { url: 'https://libtmux.org/en/' })
+    pageHtml ??= await renderAstroTemplate(page, { url: 'https://libtmux.org/' })
     const win = new Window({ url, settings: { disableJavaScriptFileLoading: true } })
     windows.push(win)
     win.document.write(pageHtml)
@@ -232,7 +228,7 @@ describe('the front page mounts only the language it shows', () => {
     expect(notice.getAttribute('role')).toBe('status')
     expect(text(notice.querySelector('strong'))).toBe(`${OTHER.name} did not load.`)
     expect(text(notice.querySelector('span'))).toBe(`This page shows ${NAME}.`)
-    expect(notice.querySelector('a')!.getAttribute('href'), 'its own landing').toBe(portHomeUrl(OTHER, defaultVersionFor('ts')))
+    expect(notice.querySelector('a')!.getAttribute('href'), 'its own landing').toBe(portHomeUrl(OTHER, linkedVersionFor('ts')))
     expect(page.host.getAttribute('data-home-failed')).toBe('ts')
     expect(page.events).toEqual(['failed'])
   })
@@ -330,13 +326,13 @@ describe('the front page mounts only the language it shows', () => {
   describe('a block from another build than the page', () => {
     // The page names its files with a content hash; the block asks for the same file under another one.
     const newer = '<script type="module" src="/x/ec.zzz99999.js"></script>'
-    const search = 'https://libtmux.org/en/?product=mcp&port=py#core'
+    const search = 'https://libtmux.org/?product=mcp&port=py#core'
 
     it('loads the page again at the language, with the rest of the address kept, instead of injecting its files', async () => {
       const page = await mount(null, { serve: withAssets('ts', newer), url: search })
       page.run()
       await page.api().show('ts')
-      expect(page.assign).toHaveBeenCalledExactlyOnceWith('https://libtmux.org/en/?product=mcp&port=ts#core')
+      expect(page.assign).toHaveBeenCalledExactlyOnceWith('https://libtmux.org/?product=mcp&port=ts#core')
       expect(page.document.head.querySelector('script[src*="zzz99999"]'), 'no file of the other build is added').toBeNull()
       expect(page.blocks()).toEqual([PORTS[0]!.slug])
     })
@@ -344,7 +340,7 @@ describe('the front page mounts only the language it shows', () => {
     it('reloads the page in place when its address already names the language, which assigning would not', async () => {
       // The picker writes the choice into the address before the block is fetched, and an address that only repeats itself with a
       // fragment is no navigation.
-      const page = await mount(null, { serve: withAssets('ts', newer), url: 'https://libtmux.org/en/?port=ts#core' })
+      const page = await mount(null, { serve: withAssets('ts', newer), url: 'https://libtmux.org/?port=ts#core' })
       page.run()
       await page.api().show('ts')
       expect(page.reloaded).toHaveBeenCalledOnce()
@@ -421,7 +417,7 @@ describe('the front page solution picker', () => {
     const document = await frontPage()
     const [first, ...products] = rowsOf(panelOf(document, port.slug))
     expect(text(first!.querySelector('span')), 'the first row is Home').toBe('Home')
-    expect(first!.getAttribute('href')).toBe(portHomeUrl(port, defaultVersionFor(port.slug)))
+    expect(first!.getAttribute('href')).toBe(portHomeUrl(port, linkedVersionFor(port.slug)))
     // The language page that the language's block already offers is the page the row opens.
     const explore = (await fragmentOf(port)).querySelector('.brand-action')!
     expect(first!.getAttribute('href')).toBe(explore.getAttribute('href'))
@@ -440,7 +436,7 @@ describe('the front page solution picker', () => {
     const document = await frontPage()
     const panel = panelOf(document, port.slug)
     const rows = rowsOf(panel)
-    const products = (await getDocumentationSurfaces(port.slug, defaultVersionFor(port.slug), 'en')).filter((surface) => surface.id !== 'home')
+    const products = (await getDocumentationSurfaces(port.slug, linkedVersionFor(port.slug))).filter((surface) => surface.id !== 'home')
     expect(text(panel.querySelector('.doc-picker-count'))).toBe(String(products.length))
     expect(rows.length).toBe(products.length + 1)
     expect(rows.slice(1).map((row) => row.getAttribute('href'))).toEqual(products.map((surface) => surface.href))
@@ -451,7 +447,7 @@ describe('the front page solution picker', () => {
     let withLine = 0
     for (const port of PORTS) {
       const panel = await fragmentOf(port)
-      const surfaces = await getDocumentationSurfaces(port.slug, defaultVersionFor(port.slug), 'en')
+      const surfaces = await getDocumentationSurfaces(port.slug, linkedVersionFor(port.slug))
       const lacking = (['mcp', 'workspace'] as const).filter((id) => !surfaces.some((surface) => surface.id === id)).map((id) => DOC_PRODUCTS[id].label)
       const line = panel.querySelector('[data-home-no-package]')
       if (!lacking.length) {
@@ -472,11 +468,11 @@ describe('the front page solution picker', () => {
     const document = await frontPage()
     const [port] = PORTS
     const home = rowsOf(panelOf(document, port!.slug))[0]!
-    const surfaces = await getDocumentationSurfaces(port!.slug, defaultVersionFor(port!.slug), 'en')
+    const surfaces = await getDocumentationSurfaces(port!.slug, linkedVersionFor(port!.slug))
     const current = surfaces[0]!.href
     const portPage = open(await renderAstroTemplate(picker, {
       url: `https://libtmux.org${current}`,
-      props: { surfaces, currentPath: current, port: port!.slug, version: defaultVersionFor(port!.slug), locale: 'en' },
+      props: { surfaces, currentPath: current, port: port!.slug, version: linkedVersionFor(port!.slug) },
     }))
     const reference = portPage.querySelector('[data-surface-home] a')!
     expect(home.querySelector('svg')!.outerHTML).toBe(reference.querySelector('svg')!.outerHTML)
@@ -493,12 +489,12 @@ describe('the front page solution picker', () => {
     const document = await frontPage()
     const shown = [...document.querySelectorAll('.home-launcher-solution')].filter((panel) => !panel.hasAttribute('hidden'))
     expect(shown.map((panel) => panel.getAttribute('data-home-language'))).toEqual([PORTS[0]!.slug])
-    expect(rowsOf(shown[0]!)[0]!.getAttribute('href')).toBe(portHomeUrl(PORTS[0]!, defaultVersionFor(PORTS[0]!.slug)))
+    expect(rowsOf(shown[0]!)[0]!.getAttribute('href')).toBe(portHomeUrl(PORTS[0]!, linkedVersionFor(PORTS[0]!.slug)))
     // Every other language keeps its own Home in its own hidden panel, so selecting one only reveals it.
     for (const port of PORTS.slice(1)) {
       const panel = panelOf(document, port.slug)
       expect(panel.hasAttribute('hidden'), port.slug).toBe(true)
-      expect(rowsOf(panel)[0]!.getAttribute('href'), port.slug).toBe(portHomeUrl(port, defaultVersionFor(port.slug)))
+      expect(rowsOf(panel)[0]!.getAttribute('href'), port.slug).toBe(portHomeUrl(port, linkedVersionFor(port.slug)))
     }
   })
 })

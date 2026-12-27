@@ -322,25 +322,7 @@ describe('a Cargo feature named in a Rust attribute', () => {
       expect(featureOf(workspaceFeature, inWorkspace)).toBe(page(workspace.package, 'latest', workspaceFeature))
     })
 
-    it('names the version each crate declares on a release build, as the crates of one repository carry their own', () => {
-      build('v0.1.0-alpha.15', 'tag')
-      const apart = versioned({ core: '1.2.3', workspace: '4.5.6' })
-      expect(featureOf(coreFeature, stream, apart)).toBe(page(core.package, '1.2.3', coreFeature))
-      expect(featureOf(workspaceFeature, inWorkspace, apart)).toBe(page(workspace.package, '4.5.6', workspaceFeature))
-      // The docs slug names neither: the crate's own version is what docs.rs carries.
-      expect(featureOf(coreFeature)).toBe(page(core.package, core.version!, coreFeature))
-    })
-
-    it('names the version `next` resolves to only when the registry carries it', () => {
-      const published = registry.ports.rs!.version!
-      build('next', 'alias')
-      expect(featureOf(coreFeature, stream, versioned({ core: published }))).toBe(page(core.package, published, coreFeature))
-      expect(featureOf(coreFeature, stream, versioned({ core: '99.0.0-alpha.1' }))).toBe(page(core.package, 'latest', coreFeature))
-      // A crate the registry lists no package for has no published version to match.
-      expect(featureOf(workspaceFeature, inWorkspace, versioned({ workspace: published }))).toBe(page(workspace.package, 'latest', workspaceFeature))
-    })
-
-    it.each([['latest', 'trunk'], ['v0.x', 'branch'], ['pr-12', 'pr']])('names the registry\'s newest on the %s build (%s), whatever the crate declares', (version, kind) => {
+    it.each([['latest', 'trunk'], ['pr-12', 'pr']])('names the registry\'s newest on the %s build (%s), whatever the crate declares', (version, kind) => {
       build(version, kind)
       expect(featureOf(coreFeature, stream, versioned({ core: registry.ports.rs!.version! }))).toBe(page(core.package, 'latest', coreFeature))
     })

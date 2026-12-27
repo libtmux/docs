@@ -1,19 +1,20 @@
 name: deploy-shell
 
-# Publish the shared shell and latest port documentation. Native API trees
-# and historical versions remain owned by their port publishers.
+# Publish what this repository owns of libtmux.org: the shared pages, and
+# tmux's manual, catalog and C reference. Every port publishes its own tree
+# at /<port>/ from its own repository, and no job here writes one.
 #
-# The shell has no versioned URL space of its own (notes/research/06: root
-# is always "whatever's on trunk," never /latest/ like a port).
-# A tag here is a release marker for this repo's own history; it deploys to
-# the same root a trunk push does, not a separate prefix. Release branches
-# are a per-port version concept (versions.ts VersionKind 'branch', e.g.
-# 'v0.x') with no shell equivalent, so there is deliberately no branch
-# trigger here beyond the default branch.
+# The shared pages quote the ports, link into them, and hold the search index
+# over all of them, so a deploy starts from what each port last published
+# (scripts/fetch-published.mjs). tmux's versions change with this repository
+# alone and take longer to build, so they are a build and an upload of their
+# own that the shared pages do not wait for.
 #
-# A port release changes the install commands without changing this
-# repository, so the deploy also runs on a schedule and on demand. Those runs resolve
-# the package registry first and rebuild only when it moved.
+# A port release changes the install commands, and a port publication changes
+# what search finds, without changing this repository. So the deploy also runs
+# on a schedule and on demand. A scheduled run looks at the package registry,
+# at each port's published record and at the docs commit the site shows first,
+# and builds only when one moved.
 
 on:
   push:
@@ -21,8 +22,7 @@ on:
     tags: ['v*']
   # One slot an hour, off the busy top of the hour. GitHub runs a schedule
   # best-effort and drops slots under load, so hours can pass between runs.
-  # A run whose registry has not moved skips the build in about a minute and
-  # only refreshes the version switchers (refresh-versions).
+  # A run that finds nothing moved ends in about a minute.
   schedule:
     - cron: '23 * * * *'
   workflow_dispatch:
@@ -35,32 +35,13 @@ env:
 
 concurrency:
   group: deploy-shell
-  # Let each production sync finish before the next one starts.
+  # Let each production sync finish before the next one starts, and keep every
+  # waiting run: the schedule would otherwise cancel a waiting push, whose tmux
+  # versions no later scheduled run builds.
   cancel-in-progress: false
+  queue: max
 
 jobs:
-  # The locale list comes from site/src/i18n/locales.ts, the same module the
-  # assembly and the switcher read, so adding a locale needs no edit here.
-  # A matrix over a hand-written list would be one more copy to forget.
-  locales:
-    runs-on: ubuntu-slim
-    outputs:
-      list: ${{ steps.read.outputs.list }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '26'
-      - id: read
-        run: |
-          set -euo pipefail
-          list=$(node --input-type=module -e "
-            const { LOCALES } = await import('./site/src/i18n/locales.ts')
-            process.stdout.write(JSON.stringify(LOCALES))
-          ")
-          echo "list=$list" >> "$GITHUB_OUTPUT"
-          echo "locales: $list"
-
   # Every install command on the site is composed from this file. A deploy
   # resolves it against the live registries, falling back to the copy the site
   # last published, so a release reaches readers without a commit here. A pull
@@ -70,7 +51,7 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-slim
     outputs:
-      changed: ${{ steps.resolve.outputs.changed }}
+      changed: ${{ steps.resolve.outputs.changed == 'true' || steps.ports.outputs.changed == 'true' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -97,6 +78,22 @@ jobs:
           fi
           printf '### Package registry\n\n%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY"
 
+      # The last deploy left the record of the trees and the docs commit it was
+      # built with. A push whose deploy failed left the old one, so the next
+      # scheduled run tries that commit again.
+      - id: ports
+        run: |
+          set -euo pipefail
+          node scripts/fetch-published.mjs published --records
+          curl -fsS --retry 3 --max-time 30 https://libtmux.org/trees.json -o deployed.json || echo '{}' > deployed.json
+          if cmp -s deployed.json published/trees.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            jq -rn --slurpfile old deployed.json --slurpfile new published/trees.json \
+              '"### New since the last deploy\n", (if $old[0].docs != $new[0].docs then "- docs" else empty end), ($new[0].trees | to_entries[] | select($old[0].trees[.key] != .value) | "- \(.key)")' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - uses: actions/upload-artifact@v7
         with:
           name: resolved-registry
@@ -104,27 +101,15 @@ jobs:
           if-no-files-found: error
 
   build:
-    # A scheduled run rebuilds only when the registry moved; a push or a
-    # manual run always does.
+    # A scheduled run rebuilds only when something it quotes moved, or the
+    # site shows an earlier commit; a push or a manual run always does.
     if: |
       github.event_name != 'pull_request' &&
       (github.event_name != 'schedule' || needs.registry.outputs.changed == 'true')
-    needs: [locales, registry]
+    needs: [registry]
     runs-on: ubuntu-latest
-    strategy:
-      # One build per locale. Astro's base changes the URLs a build emits, and
-      # a build carries exactly one, so a locale is a separate build rather
-      # than a separate output directory of the same one.
-      matrix:
-        locale: ${{ fromJSON(needs.locales.outputs.list) }}
     steps:
-      # translationState compares each translation's source_commit with the
-      # English page's last commit in git, so the build needs the history. A
-      # blobless clone takes every commit and tree, and the files of HEAD only.
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          filter: blob:none
 
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
@@ -141,169 +126,86 @@ jobs:
       - name: Build from the resolved package registry
         run: cp resolved/registry.json site/src/data/registry.json
 
-      - name: Resolve integrated Ruby and Lua sources
-        if: matrix.locale == 'en'
-        id: integrated-sources
-        run: |
-          echo "ruby=$(jq -r .revision site/src/data/api/ruby.json)" >> "$GITHUB_OUTPUT"
-          echo "lua=$(jq -r .revision site/src/data/api/lua.json)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/checkout@v7
-        if: matrix.locale == 'en'
-        with:
-          repository: libtmux/libtmux-ruby
-          ref: ${{ steps.integrated-sources.outputs.ruby }}
-          path: .port-sources/ruby
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        if: matrix.locale == 'en'
-        with:
-          repository: libtmux/libtmux-lua
-          ref: ${{ steps.integrated-sources.outputs.lua }}
-          path: .port-sources/lua
-          persist-credentials: false
-
       - name: Install assembly tools
-        if: matrix.locale == 'en'
         run: |
           ./scripts/apt-get.sh update
           ./scripts/apt-get.sh install --no-install-recommends -y ripgrep
 
-      - name: Build production documentation
-        working-directory: site
-        env:
-          LIBTMUX_DOCS_VERSION: latest
-          LIBTMUX_DOCS_VERSION_KIND: trunk
-          LIBTMUX_DOCS_IS_DEFAULT: 'true'
-          # Locale is the outermost segment. Astro's base changes the URLs it
-          # emits, not where it writes them, so dist/ stays flat and the
-          # publish step below puts it under the matching prefix.
-          LIBTMUX_DOCS_BASE: /${{ matrix.locale }}/
-          LIBTMUX_DOCS_ROOT: /${{ matrix.locale }}/
-          LIBTMUX_DOCS_LOCALE: ${{ matrix.locale }}
-          # The port trees and the reference are built in the default locale
-          # only, so every locale links across to them.
-          LIBTMUX_DOCS_PORT_ROOT: /en
-          LIBTMUX_DOCS_SITE: https://libtmux.org
-          LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
-          LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
+      # Each port's published data replaces the copy committed here, so the
+      # shared pages describe the revision a link lands on.
+      - name: Read what each port published
         run: |
-          if [[ '${{ matrix.locale }}' == en ]]; then
-            pnpm --workspace-root build:site --versions latest --locales en
-          else
-            pnpm build
-          fi
+          set -euo pipefail
+          node scripts/fetch-published.mjs published
+          find published -name port-data.json.gz -print0 | sort -z | xargs -0r node scripts/port-data.mjs unpack
 
-      # publish-root needs the port slugs to know which prefixes it must not
-      # bulk-touch, and it has no checkout of its own. Emitting the list here
-      # ties it to the commit that produced the tree, which a second hand-kept
-      # copy in that job could not do.
+      # No port is checked out: a port's published examples come with its model,
+      # and a checkout at the committed revision would not hold them.
+      - name: Build the shared pages
+        env:
+          LIBTMUX_DOCS_PUBLISHED: ${{ github.workspace }}/published
+        run: pnpm build:site --part root
+
+      # publish-root has no checkout of its own. Emitting the list of folders
+      # it must not touch here ties it to the commit that produced the tree.
       - name: Emit publication ownership metadata
-        if: matrix.locale == 'en'
         run: |
           set -euo pipefail
           node scripts/publication-metadata.mjs
           # Beside the metadata rather than under scripts/, so the artifact
           # holds it at a path publish-root can name without depending on how
           # upload-artifact roots a multi-path upload.
-          cp scripts/publish-root.sh publish-root.sh
-          cp scripts/large-json.sh large-json.sh
-          cp scripts/publish-default-versions.sh publish-default-versions.sh
-          cp scripts/merge-version-manifests.mjs merge-version-manifests.mjs
-          cp scripts/skip-unchanged.mjs skip-unchanged.mjs
-          cp scripts/compose-published-inventory.mjs compose-published-inventory.mjs
-          mkdir inventory-runtime
-          cp packages/api-model/src/{inventory,targets,modules}.ts inventory-runtime/
-          echo '{"type":"module"}' > inventory-runtime/package.json
-          cat reserved-prefixes.txt
+          cp scripts/{publish-root.sh,large-json.sh,skip-unchanged.mjs} .
+          cat shell-paths.json
 
       - uses: actions/upload-artifact@v7
         with:
-          name: shell-dist-${{ matrix.locale }}
-          path: ${{ matrix.locale == 'en' && '_site/en' || 'site/dist' }}
+          name: shell-dist
+          path: _site
           compression-level: 1
           retention-days: 1
 
-      # Identical in every matrix leg, so only one writes it.
       - uses: actions/upload-artifact@v7
-        if: matrix.locale == 'en'
         with:
-          name: reserved-prefixes
+          name: publication-tools
           path: |
-            reserved-prefixes.txt
-            reserved-products.txt
             shell-paths.json
             publish-root.sh
             large-json.sh
-            publish-default-versions.sh
-            merge-version-manifests.mjs
             skip-unchanged.mjs
-            compose-published-inventory.mjs
-            inventory-runtime/
           retention-days: 1
 
   check-publish:
     if: github.event_name != 'pull_request'
-    needs: [locales, build]
+    needs: [build]
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        locale: ${{ fromJSON(needs.locales.outputs.list) }}
     steps:
-      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: shell-dist-${{ matrix.locale }}
+          name: shell-dist
           path: dist
       - uses: actions/download-artifact@v8
         with:
-          name: reserved-prefixes
+          name: publication-tools
       - name: Exercise the production publisher without uploading
         env:
-          LOCALE: ${{ matrix.locale }}
           BUCKET: reproduction
         run: |
           set -euo pipefail
-          mkdir published-manifests
-          node merge-version-manifests.mjs \
-            --base dist/versions.json \
-            --fragments published-manifests \
-            --out dist/versions.json
+          mkdir bin
           # A recording stand-in: the run must reach the same decisions it
           # would in production, and upload nothing while doing so.
-          mkdir bin
-          # Prints each call, and answers the two store reads the
-          # default-version publisher parses.
           cat > bin/aws <<'SH'
           #!/usr/bin/env bash
-          case "$2" in
-            describe-key-value-store) echo '{"ETag":"dry-run"}' ;;
-            list-keys) echo '{"Items":[]}' ;;
-            *) printf 'aws'; printf ' %q' "$@"; printf '\n' ;;
-          esac
+          printf 'aws'; printf ' %q' "$@"; printf '\n'
           SH
           chmod +x bin/aws
-          PATH="$PWD/bin:$PATH" bash scripts/publish-root.sh
-
-      - name: Exercise the default-version publisher without uploading
-        if: matrix.locale == 'en'
-        env:
-          KVS_ARN: reproduction
-        run: |
-          set -euo pipefail
-          PATH="$PWD/bin:$PATH" bash scripts/publish-default-versions.sh
+          PATH="$PWD/bin:$PATH" bash publish-root.sh
 
   publish-root:
-    needs: [locales, build, check-publish]
+    needs: [build, check-publish]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    strategy:
-      # Serially, not in parallel: every leg writes the bucket-root files
-      # (robots.txt) and creates an invalidation, and two legs racing there
-      # would have one of them win arbitrarily.
-      max-parallel: 1
-      matrix:
-        locale: ${{ fromJSON(needs.locales.outputs.list) }}
     environment: docs
     permissions:
       contents: read
@@ -311,12 +213,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: shell-dist-${{ matrix.locale }}
+          name: shell-dist
           path: dist
 
       - uses: actions/download-artifact@v8
         with:
-          name: reserved-prefixes
+          name: publication-tools
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:
@@ -328,70 +230,34 @@ jobs:
           aws configure set default.s3.max_concurrent_requests 64
           aws configure set default.s3.max_queue_size 10000
 
-      # Every manifest a port has published, whichever ports those are. A
-      # port that has never published has no file, which is not an error; a
-      # manifest that exists but cannot be read is, and fails the deploy
-      # rather than shipping a versions.json that silently lacks it.
-      - name: Merge successfully published port versions
-        env:
-          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-        run: |
-          set -euo pipefail
-          mkdir published-manifests
-          aws s3 sync "s3://$BUCKET/manifest/" published-manifests/ \
-            --exclude '*' --include '*.json' --only-show-errors
-          node merge-version-manifests.mjs \
-            --base dist/versions.json \
-            --fragments published-manifests \
-            --out dist/versions.json
-          {
-            echo "### Port manifests merged into versions.json"
-            echo
-            find published-manifests -name '*.json' -printf '%f\n' \
-              | sed 's/\.json$//' | sort | sed 's/^/- /'
-          } >> "$GITHUB_STEP_SUMMARY"
-
       - uses: actions/setup-node@v7
-        if: matrix.locale == 'en'
         with:
           node-version: '26'
 
-      - name: Compose inventories from the published default versions
-        if: matrix.locale == 'en'
-        env:
-          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-        run: |
-          node compose-published-inventory.mjs --directory dist \
-            --runtime inventory-runtime --bucket "$BUCKET" --locale en
-
-      # Without this every deploy re-uploads the whole locale, unchanged or
+      # Without this every deploy re-uploads the whole site, unchanged or
       # not. PUBLISH_POLICY_SINCE is the date publish-root.sh last changed a
       # header it sets: an object written before it is re-uploaded whatever
       # its content, so the new header reaches it.
       - name: Skip files the bucket already holds
         env:
           BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-          LOCALE: ${{ matrix.locale }}
           PUBLISH_POLICY_SINCE: '2026-10-12'
         run: |
           node skip-unchanged.mjs --dir dist --bucket "$BUCKET" \
-            --prefix "$LOCALE/" --policy-since "$PUBLISH_POLICY_SINCE"
+            --policy-since "$PUBLISH_POLICY_SINCE"
 
-      - name: Sync top-level directories, denylist-checked
+      - name: Publish the shared pages
         env:
           BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-          LOCALE: ${{ matrix.locale }}
         run: bash publish-root.sh
 
       - uses: actions/download-artifact@v8
-        if: matrix.locale == 'en'
         with:
           name: resolved-registry
           path: resolved
 
       # The next deploy's fallback, and the record of what this one resolved.
       - name: Publish the resolved package registry
-        if: matrix.locale == 'en'
         env:
           BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
         run: |
@@ -400,21 +266,13 @@ jobs:
             --cache-control 'public, max-age=60, s-maxage=60' \
             --only-show-errors
 
-      # One leg: a row is keyed by port, not locale. LIBTMUX_DOCS_KVS_ARN is
-      # the Terraform `key_value_store_arn` output.
-      - name: Publish each port's default-version row
-        if: matrix.locale == 'en'
-        env:
-          KVS_ARN: ${{ secrets.LIBTMUX_DOCS_KVS_ARN }}
-        run: bash publish-default-versions.sh
-
-      # Only the two entry points, and only because they are the pages a
-      # person checks first after a deploy. Everything else is written with
+      # Only the home page, and only because it is the page a person checks
+      # first after a deploy. Everything else is written with
       # `s-maxage=300`, so the edge refreshes it within five minutes on its
       # own — an invalidation there buys five minutes and nothing else.
       #
       # This used to enumerate every root file, every top-level directory and
-      # every port landing page: around thirty paths per locale, per deploy,
+      # every port landing page: around thirty paths per deploy,
       # against a 1,000-path monthly free tier. A wildcard counts as one path
       # however many objects it matches, so the bill was cents rather than the
       # hundreds a per-object model would suggest — but the paths bought
@@ -422,63 +280,116 @@ jobs:
       - name: Invalidate the entry points
         run: |
           set -euo pipefail
-          locale=$(cat "$RUNNER_TEMP/shell-locale.txt")
-          # This locale's landing page, and nothing else. The locale comes from
-          # this matrix leg, so the Japanese publish refreshes /ja/ rather than
-          # a tree it did not write.
-          #
-          # `/<locale>/index.html`, not `/<locale>/`. The edge function rewrites a
-          # directory URL to its index.html before CloudFront looks the request
-          # up, so the landing page is cached under that key, and `/<locale>/`
-          # and `/<locale>/index.html` answer with the same age. An invalidation
-          # of `/<locale>/` matched nothing: a home page cached a second before
-          # its upload outlived it and served stale for the full five minutes.
-          #
-          # `/` is deliberately absent. The edge function answers it directly,
-          # so CloudFront never caches it — a request returns
-          # `x-cache: FunctionGeneratedResponse from cloudfront` every time,
-          # and Cloudflare reports it `DYNAMIC`. Invalidating a URL that is
-          # generated per request spends a path to clear an entry that does not
-          # exist.
+          # `/index.html`, not `/`. The edge function rewrites a directory URL to
+          # its index.html before CloudFront looks the request up, so the landing
+          # page is cached under that key.
           aws cloudfront create-invalidation \
             --distribution-id "${{ secrets.LIBTMUX_DOCS_DISTRIBUTION }}" \
-            --paths "/$locale/index.html"
+            --paths /index.html
 
-  # A scheduled run that skips the build still merges the port manifests
-  # into the live versions.json (scripts/refresh-versions.sh). Its condition
-  # is the complement of build's on a schedule: a run that builds merges in
-  # publish-root instead.
-  refresh-versions:
-    needs: [locales, registry]
-    if: github.event_name == 'schedule' && needs.registry.outputs.changed != 'true'
+  # tmux's versions quote nothing a port publishes, so a schedule never
+  # rebuilds them.
+  build-tmux:
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
-    # The shell role's secrets and branch policy, without a deployment record
-    # for every hour nothing was built.
-    environment:
-      name: docs
-      deployment: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          runtime: node@26
+          cache: true
+          save-cache: false
+          require-lockfile: true
+
+      - name: Resolve integrated Ruby and Lua sources
+        id: integrated-sources
+        run: |
+          echo "ruby=$(jq -r .revision site/src/data/api/ruby.json)" >> "$GITHUB_OUTPUT"
+          echo "lua=$(jq -r .revision site/src/data/api/lua.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-ruby
+          ref: ${{ steps.integrated-sources.outputs.ruby }}
+          path: .port-sources/ruby
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-lua
+          ref: ${{ steps.integrated-sources.outputs.lua }}
+          path: .port-sources/lua
+          persist-credentials: false
+
+      - name: Build tmux's versions
+        env:
+          LIBTMUX_DOCS_CHECKOUT_RUBY: ${{ github.workspace }}/.port-sources/ruby
+          LIBTMUX_DOCS_CHECKOUT_LUA: ${{ github.workspace }}/.port-sources/lua
+        run: pnpm build:site --part tmux --skip-pagefind
+
+      - name: Emit the tree and exercise its publisher without uploading
+        env:
+          BUCKET: reproduction
+          LIBTMUX_DOCS_PART: tmux
+        run: |
+          set -euo pipefail
+          node scripts/publication-metadata.mjs
+          cp scripts/{publish-root.sh,large-json.sh,skip-unchanged.mjs} .
+          # The build renders the shared pages as well; only this folder is its own.
+          mkdir dist
+          mv _site/tmux dist/tmux
+          mkdir bin
+          # A recording stand-in: the run must reach the same decisions it
+          # would in production, and upload nothing while doing so.
+          cat > bin/aws <<'SH'
+          #!/usr/bin/env bash
+          printf 'aws'; printf ' %q' "$@"; printf '\n'
+          SH
+          chmod +x bin/aws
+          PATH="$PWD/bin:$PATH" bash publish-root.sh tmux
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tmux-dist
+          path: |
+            dist/
+            shell-paths.json
+            publish-root.sh
+            large-json.sh
+            skip-unchanged.mjs
+          compression-level: 1
+          retention-days: 1
+
+  publish-tmux:
+    needs: [build-tmux]
+    runs-on: ubuntu-latest
+    environment: docs
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          sparse-checkout: scripts
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '26'
+          name: tmux-dist
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
           aws-region: us-east-1
 
-      - name: Merge published port versions into the live versions.json
+      - name: Configure S3 transfer concurrency
+        run: |
+          aws configure set default.s3.max_concurrent_requests 64
+          aws configure set default.s3.max_queue_size 10000
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Publish tmux's versions
         env:
           BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-          LOCALES: ${{ needs.locales.outputs.list }}
         run: |
           set -euo pipefail
-          mapfile -t locales < <(jq -r '.[]' <<< "$LOCALES")
-          bash scripts/refresh-versions.sh "${locales[@]}"
+          node skip-unchanged.mjs --dir dist/tmux --bucket "$BUCKET" --prefix tmux/ \
+            --policy-since '2026-10-12'
+          bash publish-root.sh tmux

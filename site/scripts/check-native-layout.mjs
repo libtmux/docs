@@ -204,17 +204,17 @@ export async function checkDeclarationControlsLevel(header, label) {
 
 /** Each sample pairs a page with the declaration shape it contributes. */
 const DECLARATION_SAMPLES = [
-  ['ts/latest/reference/server-server-sessions/', 'TypeScript one-line formatted method'],
-  ['ts/latest/reference/pane-pane-sethook/', 'TypeScript method that fits beside controls at 500px'],
-  ['ts/latest/reference/client-client-tostring/', 'TypeScript short method that fits beside controls at 390px'],
-  ['go/latest/reference/tmux-server-newsessionconnection/', 'Go multi-line method'],
-  ['py/latest/reference/libtmux-hooks-hooksmixin-set_hook/', 'Python wrapped method'],
-  ['py/latest/reference/libtmux-server/', 'Python class'],
-  ['julia/latest/reference/libtmux-capture_bytes/', 'Julia multi-line function'],
-  ['csharp/latest/reference/libtmux-tmuxbuffers-setasync/', 'C# multi-line method'],
-  ['kotlin/latest/reference/io-github-libtmux-kotlin-batch/', 'Kotlin type'],
-  ['scala/latest/reference/io-github-libtmux-scaladsl-server-windows/', 'Scala overloaded method'],
-  ['rs/latest/mcp/tools/get_pane_info/', 'MCP tool and its type definitions'],
+  ['ts/reference/server-server-sessions/', 'TypeScript one-line formatted method'],
+  ['ts/reference/pane-pane-sethook/', 'TypeScript method that fits beside controls at 500px'],
+  ['ts/reference/client-client-tostring/', 'TypeScript short method that fits beside controls at 390px'],
+  ['go/reference/tmux-server-newsessionconnection/', 'Go multi-line method'],
+  ['py/reference/libtmux-hooks-hooksmixin-set_hook/', 'Python wrapped method'],
+  ['py/reference/libtmux-server/', 'Python class'],
+  ['julia/reference/libtmux-capture_bytes/', 'Julia multi-line function'],
+  ['csharp/reference/libtmux-tmuxbuffers-setasync/', 'C# multi-line method'],
+  ['kotlin/reference/io-github-libtmux-kotlin-batch/', 'Kotlin type'],
+  ['scala/reference/io-github-libtmux-scaladsl-server-windows/', 'Scala overloaded method'],
+  ['rs/mcp/tools/get_pane_info/', 'MCP tool and its type definitions'],
 ]
 
 /**
@@ -611,23 +611,23 @@ export function measureMemberBodies(page) {
  * must still render, so a content change cannot quietly retire the sample.
  */
 const MEMBER_BODY_PAGES = [
-  ['py/v0.46.2/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder/', 'div.gp-sphinx-api-examples'],
-  ['java/latest/workspace/reference/io-github-libtmux-workspace-workspacebuilder-workspacebuilder/', 'div.gp-sphinx-api-description'],
-  ['go/latest/reference/tmux-windowoptioneditor-setotherpanewidth/', 'div.gp-sphinx-api-parameters'],
-  ['julia/latest/reference/libtmux-snapshot-1gv6/', 'div.gp-sphinx-api-methods'],
-  ['julia/latest/reference/libtmux-kill_window/', 'div.gp-sphinx-api-description'],
-  ['ruby/latest/reference/libtmux-closederror-entity/', 'div.gp-sphinx-api-description'],
-  ['ruby/latest/workspace/reference/libtmux-workspace-configerror/', 'div.gp-sphinx-api-facts.api-bases'],
-  ['py/latest/reference/libtmux-server-new_session/', 'div.gp-sphinx-api-examples'],
-  ['py/latest/reference/libtmux-common-has_lt_version/', 'div.gp-sphinx-api-parameters'],
-  ['swift/latest/reference/server-loadbuffer(from-named-)/', 'div.gp-sphinx-api-parameters'],
-  ['ts/latest/reference/server-server-configfile/', 'div.gp-sphinx-api-examples'],
-  ['ts/latest/reference/types-newsessionoptions/', 'div.gp-sphinx-api-description'],
-  ['csharp/latest/reference/libtmux-server-searchclientsasync/', 'div.gp-sphinx-api-parameters'],
-  ['java/latest/reference/io-github-libtmux-windowlayout-windowlayout/', 'div.gp-sphinx-api-examples'],
-  ['java/latest/mcp/reference/io-github-libtmux-mcp-main-main/', 'div.gp-sphinx-api-examples'],
-  ['ts/latest/mcp/tools/capture_pane/', 'div.api-doc'],
-  ['powershell/latest/reference/libtmux-get-tmuxserver/', 'div.gp-sphinx-api-command'],
+  ['py/workspace/reference/tmuxp-workspace-builder-classicworkspacebuilder/', 'div.gp-sphinx-api-examples'],
+  ['java/workspace/reference/io-github-libtmux-workspace-workspacebuilder-workspacebuilder/', 'div.gp-sphinx-api-description'],
+  ['go/reference/tmux-windowoptioneditor-setotherpanewidth/', 'div.gp-sphinx-api-parameters'],
+  ['julia/reference/libtmux-snapshot-1gv6/', 'div.gp-sphinx-api-methods'],
+  ['julia/reference/libtmux-kill_window/', 'div.gp-sphinx-api-description'],
+  ['ruby/reference/libtmux-closederror-entity/', 'div.gp-sphinx-api-description'],
+  ['ruby/workspace/reference/libtmux-workspace-configerror/', 'div.gp-sphinx-api-facts.api-bases'],
+  ['py/reference/libtmux-server-new_session/', 'div.gp-sphinx-api-examples'],
+  ['py/reference/libtmux-common-has_lt_version/', 'div.gp-sphinx-api-parameters'],
+  ['swift/reference/server-loadbuffer(from-named-)/', 'div.gp-sphinx-api-parameters'],
+  ['ts/reference/server-server-configfile/', 'div.gp-sphinx-api-examples'],
+  ['ts/reference/types-newsessionoptions/', 'div.gp-sphinx-api-description'],
+  ['csharp/reference/libtmux-server-searchclientsasync/', 'div.gp-sphinx-api-parameters'],
+  ['java/reference/io-github-libtmux-windowlayout-windowlayout/', 'div.gp-sphinx-api-examples'],
+  ['java/mcp/reference/io-github-libtmux-mcp-main-main/', 'div.gp-sphinx-api-examples'],
+  ['ts/mcp/tools/capture_pane/', 'div.api-doc'],
+  ['powershell/reference/libtmux-get-tmuxserver/', 'div.gp-sphinx-api-command'],
 ]
 
 /** A body's padding alone sets its inset: top and bottom match each other and the padding. */
@@ -665,15 +665,15 @@ export async function checkMemberBodyInsets(browser, base) {
 
 /** The declarations the folder tab is held on: a Go, a Kotlin and a Python declaration, an MCP tool, and four wide tabs. */
 const FOLDER_TAB_PAGES = [
-  ['Go method', 'go/latest/reference/tmux-pane-capture/'],
-  ['Kotlin class', 'kotlin/latest/reference/io-github-libtmux-kotlin-server/'],
-  ['Python method', 'py/latest/reference/libtmux-pane-capture_pane/'],
-  ['MCP tool', 'go/latest/mcp/tools/capture_pane/'],
+  ['Go method', 'go/reference/tmux-pane-capture/'],
+  ['Kotlin class', 'kotlin/reference/io-github-libtmux-kotlin-server/'],
+  ['Python method', 'py/reference/libtmux-pane-capture_pane/'],
+  ['MCP tool', 'go/mcp/tools/capture_pane/'],
   // Tabs wider than a phone's card: repeated modifiers, a long package, and a package beside an ecosystem reference.
-  ['Raku method', 'raku/latest/reference/libtmux-model-paneref-command/'],
-  ['Clojure function', 'clojure/latest/reference/libtmux-core-async-observe/'],
-  ['Perl async method', 'perl/latest/reference/libtmux-async-server-attach_argv/'],
-  ['Perl entity method', 'perl/latest/reference/libtmux-windowlink-identity/'],
+  ['Raku method', 'raku/reference/libtmux-model-paneref-command/'],
+  ['Clojure function', 'clojure/reference/libtmux-core-async-observe/'],
+  ['Perl async method', 'perl/reference/libtmux-async-server-attach_argv/'],
+  ['Perl entity method', 'perl/reference/libtmux-windowlink-identity/'],
 ]
 const HEADER = 'dl.gp-sphinx-api-container > dt.gp-sphinx-api-header'
 

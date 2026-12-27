@@ -8,16 +8,20 @@ import examples from '../src/data/home-examples.json'
 import guides from '../src/data/port-guides/lean.json'
 import { sourceGuidesFor } from '../src/lib/port-documentation'
 import { LEAN_REVISION } from '../src/lib/lean-revisions'
+import { portTree } from '../src/lib/ports'
 import { boostExactMembers } from '../src/lib/search-rank'
 import { buildIndex } from './search-fixture'
 import { ASSEMBLY_ROOT, ASSEMBLY_RUNNING, PREVIEW_PREFIX, SITE_BUILT } from './site-root'
 
-// A port build has its own version and no shell index. A full preview
-// mounts the integrated latest tree under the preview's root instead.
+// A port build has its own tree, and no site index. A preview of the whole site
+// mounts the port's tree under the preview's root instead.
 const selected = process.env.LIBTMUX_DOCS_PORT === 'lean' && !!process.env.LIBTMUX_DOCS_SOURCE_SHA
-const version = selected ? process.env.LIBTMUX_DOCS_VERSION! : 'latest'
-const read = (file: string) => readFileSync(join(ASSEMBLY_ROOT, 'en', 'lean', version, file), 'utf8')
-const base = `${PREVIEW_PREFIX}/en/lean/${version}/`
+const tree = portTree('lean', selected ? process.env.LIBTMUX_DOCS_VERSION! : 'latest')
+const read = (file: string) => readFileSync(join(ASSEMBLY_ROOT, tree, file), 'utf8')
+const base = `${PREVIEW_PREFIX}/${tree}`
+const address = process.env.LIBTMUX_DOCS_SITE || 'https://libtmux.org'
+// The port's guides cite the manual of the compiler it builds with.
+const lean = reference.nativeProvenance.exporter.compiler
 
 /** Read the value a reader copies. The code frame encodes LF as DEL. */
 function copied(file: string) {
@@ -103,7 +107,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
         const route = `reference/${slug}/`
         const link = html.split(`href="../../${route}"`)[1]?.split('</a>')[0]
         expect.soft(link?.replaceAll('<wbr>', '').includes(`<code>${name}</code>`), `${guide} → ${name}`).toBe(true)
-        const destination = `https://libtmux.org${base}${route}`
+        const destination = `${address}${base}${route}`
         expect.soft(md.includes('[`' + name + '`](' + destination + ')'), `${guide}.md → ${name}`).toBe(true)
         // The layout recovery step needs the connection method again.
         // Format and Control also declare a windowLayout.
@@ -141,7 +145,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
       const route = `reference/${slug}/`
       const item = html.split(`<li><a href="../../${route}"`)[1]?.split('</li>')[0]
       expect.soft(item?.trimEnd().endsWith('</a>'), id).toBe(true)
-      const link = '[`' + id + '`](https://libtmux.org' + base + route + ')'
+      const link = '[`' + id + '`](' + address + base + route + ')'
       expect.soft(md.split('\n').some((line) => line.trim() === '- ' + link), id).toBe(true)
     }
   })
@@ -156,9 +160,9 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
       expect.soft(architecture.includes('/reference/tmux-control-block-ok/')).toBe(false)
       for (const guide of [architecture, cancel]) expect.soft(guide.includes('/reference/tmux-control-report')).toBe(false)
       // Main.lean belongs to the reader's Lake project. Tests/Main.lean runs the library suite.
-      expect.soft(install.includes('https://github.com/leanprover/lean4/blob/v4.37.0/src/lake/Lake/CLI/Init.lean#L50-L53')).toBe(true)
+      expect.soft(install.includes(`https://github.com/leanprover/lean4/blob/v${lean}/src/lake/Lake/CLI/Init.lean#L50-L53`)).toBe(true)
       expect.soft(install.includes('/Tests/Main.lean')).toBe(false)
-      const manual = 'https://lean-lang.org/doc/reference/4.37.0/Build-Tools-and-Distribution/'
+      const manual = `https://lean-lang.org/doc/reference/${lean}/Build-Tools-and-Distribution/`
       for (const [file, definition] of [
         ['lakefile.toml', 'Lake/#--tech-term-package-configuration'],
         ['lean-toolchain', 'Managing-Toolchains-with-Elan/#--tech-term-toolchain-file'],
@@ -176,7 +180,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     const owner = read(`reference/${theorem.slug}/index.html`)
     expect(owner.includes(`href="${base}guides/proofs/"`)).toBe(true)
     expect(guide.includes(`href="../../reference/${theorem.slug}/"`)).toBe(true)
-    const manual = 'https://lean-lang.org/doc/reference/4.37.0/'
+    const manual = `https://lean-lang.org/doc/reference/${lean}/`
     for (const page of ['The-Type-System/Propositions/#propext', 'Axioms/#standard-axioms', 'The-Type-System/Quotients/#Quot___sound']) {
       expect(guide.includes(`href="${manual}${page}"`), page).toBe(true)
     }

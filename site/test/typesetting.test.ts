@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { directoryPattern, introBeforeCards, splitAtFirstHeading } from '../src/lib/section-index'
-import { JAPANESE_SANS, sansFallbacks } from '../src/lib/sans-fallbacks'
-import { buildLocale } from '../src/i18n/locales'
 import { loadAstroTemplate, renderAstroTemplate, withoutScope } from './astro-templates'
 import { siteCss } from './site-css'
 
@@ -10,8 +8,8 @@ vi.mock('astro:content', () => ({ getCollection: vi.fn(async () => []) }))
 
 /**
  * One type scale and measure for every page family (15-typesetting.md), the
- * glossary's heading order, section-index intro placement, scroll boxes for
- * wide tables, and the Japanese stack. The cascade is the one a reader gets:
+ * glossary's heading order, section-index intro placement and scroll boxes for
+ * wide tables. The cascade is the one a reader gets:
  * `global.css` compiled with Tailwind, not restated here.
  */
 const css = await siteCss(['prose', 'dark:prose-invert'])
@@ -179,93 +177,9 @@ describe('tables', () => {
   })
 })
 
-describe('Japanese', () => {
-  const ja = rule(':lang(ja)')
-  const stack = ja['font-family']!.split(',').map((face) => face.trim().replace(/^'|'$/g, ''))
-
-  it('names the hashed Plex family alone, then the reader\'s own Japanese sans faces, ahead of any generic fallback, and ships no web font (record 0052)', () => {
-    // Plex has no Japanese glyphs, so every kana and kanji falls through to the next named face. The site's Plex is
-    // registered under a hashed family name, and the Fonts API's `--font-ibm-plex-sans` is that family followed by the
-    // build's `fallbacks`. The Japanese build's fallbacks open with the Japanese sans faces, so `--font-sans` is the stack:
-    // the hashed family, then these, then system-ui and sans-serif. The generic faces the English build lists first
-    // (ui-sans-serif, system-ui) must not come up ahead of them.
-    expect(css).toMatch(/--font-sans: var\(--font-ibm-plex-sans\)/)
-    expect(stack).toEqual(['var(--font-sans)'])
-    const fallbacks = sansFallbacks('ja')
-    expect(fallbacks.slice(0, 9)).toEqual(['Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', 'Meiryo', 'Noto Sans CJK JP', 'Noto Sans JP', 'system-ui', 'sans-serif'])
-    expect(fallbacks.indexOf('ui-sans-serif'), 'no generic face ahead of the Japanese ones').toBe(-1)
-    expect(sansFallbacks('en').slice(0, 3)).toEqual(['ui-sans-serif', 'system-ui', 'sans-serif'])
-    const config = readFileSync(new URL('../astro.config.ts', import.meta.url), 'utf8')
-    expect(config).toMatch(/cssVariable: '--font-ibm-plex-sans',[^}]*fallbacks: sansFallbacks\(buildLocale\(\)\)/)
-    expect(css).not.toMatch(/@font-face[^}]*(Noto Sans JP|Plex Sans JP)/)
-    // A Mincho face must never be named.
-    expect(fallbacks.join(' ')).not.toMatch(/Mincho|(?<!sans-)serif/i)
-  })
-
-  it('names the same Japanese faces for Japanese text on a page in another language, where --font-sans lists the generic ones first', () => {
-    // The language menu's "日本語" is marked lang="ja" on every build; only the Japanese build's --font-sans names the faces.
-    const other = rule('html:not(:lang(ja)) :lang(ja)')['font-family']!.split(',').map((face) => face.trim().replace(/^"|"$/g, ''))
-    expect(other[0]).toBe('var(--font-sans)')
-    expect(other.slice(1), 'the list sans-fallbacks.ts holds').toEqual(JAPANESE_SANS)
-  })
-
-  it('drops Latin tracking and breaks at phrases', () => {
-    expect(ja['letter-spacing']).toBe('0')
-    expect(ja['word-break']).toBe('auto-phrase')
-    expect(ja['line-break']).toBe('strict')
-  })
-
-  it('sets about 40 characters a line at 1.85 leading, and keeps code in the Latin mono face', () => {
-    expect(rule(':lang(ja) .prose :where(p, ul, ol, dl, blockquote)')['max-width']).toBe('40em')
-    expect(rule(':lang(ja) .prose :where(p, li, dd, blockquote)')['line-height']).toBe('1.85')
-    expect(rule(':lang(ja) :where(code, kbd, pre, samp)')['font-family']).toBe('var(--font-mono)')
-  })
-})
-
-describe('the Japanese page', () => {
-  it('writes lang on the root, so :lang(ja) reaches every element on /ja/ pages', () => {
-    const layout = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8')
-    expect(layout).toMatch(/<html lang=\{locale\}/)
-  })
-
-  it('puts the build\'s language on a page that names none, such as /ja/search/ and /ja/meta/parity/', async () => {
-    const layout = await loadAstroTemplate('layouts/BaseLayout.astro', { modules: { '../i18n/resolve': { buildLocale } } })
-    const lang = async (locale: string) => {
-      vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-      vi.stubEnv('LIBTMUX_DOCS_LOCALE', locale)
-      vi.stubEnv('LIBTMUX_DOCS_BASE', `/${locale}/`)
-      try {
-        const html = await renderAstroTemplate(layout, {
-          url: `https://libtmux.org/${locale}/search/`,
-          props: { title: 'Search', pageSource: { repo: 'libtmux/docs', ref: 'main', path: 'site/src/pages/search.astro' } },
-          slots: { default: '<main>Page content</main>' },
-        })
-        return /<html lang="([^"]*)"/.exec(html)?.[1]
-      } finally {
-        vi.unstubAllEnvs()
-      }
-    }
-    expect(await lang('ja')).toBe('ja')
-    expect(await lang('en')).toBe('en')
-  })
-
-  it('drops the tracking of a meta page\'s headings, which are not in the layer that drops it elsewhere', () => {
-    const meta = readFileSync(new URL('../src/styles/meta.css', import.meta.url), 'utf8')
-    expect(meta).toMatch(/:lang\(ja\) \.meta-page :is\(h1, h2\) \{[^}]*letter-spacing: 0;/)
-  })
-
-  it('wraps the machine-translation notice so it keeps the Japanese measure', () => {
-    const page = readFileSync(new URL('../src/components/docs/DocPage.astro', import.meta.url), 'utf8')
-    expect(page).toMatch(/class="locale-notice /)
-    expect(css).toContain('.locale-notice')
-  })
-})
-
 describe('the checks above can fail', () => {
-  it('sees a stylesheet that loses its Japanese rule or its table cue', async () => {
-    const without = await siteCss(['prose'], (source) => source.replace(':lang(ja) {', ':lang(xx) {').replace('no-repeat local', 'no-repeat scroll'))
-    expect(without).not.toMatch(/(?:^|\n)\s*:lang\(ja\) \{\s*font-family/)
-    expect(css).toMatch(/(?:^|\n)\s*:lang\(ja\) \{\s*font-family/)
+  it('sees a stylesheet that loses its table cue', async () => {
+    const without = await siteCss(['prose'], (source) => source.replace('no-repeat local', 'no-repeat scroll'))
     expect(without.match(/\blocal\b/g)?.length ?? 0).toBeLessThan(css.match(/\blocal\b/g)!.length)
   })
 })

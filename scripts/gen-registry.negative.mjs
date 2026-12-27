@@ -95,7 +95,7 @@ for (const [name, mutate] of mutations) {
       slug, repo, packageName, tagGrammar, tagPrefix, registry, checkout: join(dir, 'absent', slug),
     }))
     // A port with no registry and no probe is the source-only case; `extra` adds one for the checks that need it.
-    const useStub = (extra = []) => writeFileSync(join(dir, 'site/src/lib/ports.ts'), `export const PORTS = ${JSON.stringify([...ports, ...extra])}\n`)
+    const useStub = (extra = []) => writeFileSync(join(dir, 'site/src/lib/ports.ts'), `export const PORTS = ${JSON.stringify([...ports, ...extra])}\nexport const portTree = (slug) => slug\n`)
     useStub()
     const seed = JSON.parse(readFileSync(real, 'utf8'))
     const baseline = structuredClone(seed)
@@ -170,6 +170,11 @@ for (const [name, mutate] of mutations) {
     writeFileSync(join(dir, 'published.json'), JSON.stringify({ ...baseline, ports: { ...baseline.ports, sourceonly: unpublished } }))
     check('a source-only port keeps its unpublished entry during online refresh',
       same(invoke(replies).ports.sourceonly, unpublished), invoke(replies).error)
+    const withTags = invoke({ ...replies, 'https://api.github.com/repos/libtmux/libtmux-sourceonly/tags?per_page=100': {
+      body: JSON.stringify(['v0.0.1', 'v0.1.0', 'nightly'].map((name) => ({ name }))),
+    } })
+    check('a source-only port records its newest release tag and stays unpublished',
+      same(withTags.ports.sourceonly, { ...unpublished, tag: 'v0.1.0' }), `${JSON.stringify(withTags.ports.sourceonly)} ${withTags.error}`)
     writeFileSync(join(dir, 'published.json'), JSON.stringify({ ...baseline, ports: { ...baseline.ports, sourceonly: published } }))
     const unconfigured = invoke(replies)
     check('a published entry of a port with no probe requires a registry probe', /sourceonly: no registry probe/.test(unconfigured.error), unconfigured.error)

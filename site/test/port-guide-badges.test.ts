@@ -152,7 +152,6 @@ describe('badge URLs in a rendered guide', () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', port)
     vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
     vi.stubEnv('LIBTMUX_DOCS_ROOT', root)
-    vi.stubEnv('LIBTMUX_DOCS_PORT_ROOT', root)
     vi.resetModules()
     const { rehypeSiteRoot } = await import('../src/plugins/rehype-site-root.mjs')
     const processor = await createMarkdownProcessor({ rehypePlugins: [rehypeSiteRoot], syntaxHighlight: false })
@@ -164,16 +163,16 @@ describe('badge URLs in a rendered guide', () => {
 
   it('serves an HTML header\'s badges from the port build\'s own mount', async () => {
     const html = await render('ruby', htmlHeader)
-    expect(html).toContain('src="/ruby/latest/badges/abc.svg"')
+    expect(html).toContain('src="/ruby/badges/abc.svg"')
     expect(html).not.toContain('src="/badges/')
   })
 
   it('keeps an HTML header\'s badges inside a preview root', async () => {
-    expect(await render('ruby', htmlHeader, '/pr-317')).toContain('src="/pr-317/ruby/latest/badges/abc.svg"')
+    expect(await render('ruby', htmlHeader, '/pr-317')).toContain('src="/pr-317/ruby/badges/abc.svg"')
   })
 
   it('serves a port build\'s badges from its own mount', async () => {
-    expect(await render('ruby')).toContain('src="/ruby/latest/badges/abc.svg"')
+    expect(await render('ruby')).toContain('src="/ruby/badges/abc.svg"')
   })
 
   it('serves badges from the root when no port is being built', async () => {

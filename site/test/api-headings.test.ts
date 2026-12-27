@@ -231,7 +231,7 @@ afterEach(async () => { for (const win of windows.splice(0)) await win.happyDOM.
 
 /** The fragment each permalink in `html` names and the element that owns the id. */
 function permalinks(html: string) {
-  const win = new Window({ url: 'https://libtmux.org/en/py/latest/reference/' })
+  const win = new Window({ url: 'https://libtmux.org/py/reference/' })
   windows.push(win)
   win.document.body.innerHTML = html
   const ids = [...win.document.querySelectorAll('[id]')].map((node) => node.id)
@@ -246,8 +246,8 @@ describe('repeated fragments', () => {
   it('give every glossary heading its own id and a link that resolves to it alone', async () => {
     const template = await loadAstroTemplate('components/api/ApiGlossaryContent.astro')
     const container = await experimental_AstroContainer.create()
-    const contexts = ['/en/reference/glossary/', ...PORTS.map((port) => `/en/${port.slug}/latest/reference/glossary/`),
-      ...PORTS.filter((port) => productAvailable(port, 'mcp')).map((port) => `/en/${port.slug}/latest/mcp/reference/glossary/`)]
+    const contexts = ['/reference/glossary/', ...PORTS.map((port) => `/${port.slug}/reference/glossary/`),
+      ...PORTS.filter((port) => productAvailable(port, 'mcp')).map((port) => `/${port.slug}/mcp/reference/glossary/`)]
     for (const contextPath of contexts) {
       const { ids, links } = permalinks(await container.renderToString(template as never, { props: { contextPath } }))
       expect(links.length, contextPath).toBeGreaterThan(0)
@@ -296,10 +296,10 @@ describe('product reference pages', () => {
     const { model, symbol, members } = productWithMembers()
     const template = await loadAstroTemplate('components/api/ProductApiPage.astro')
     const container = await experimental_AstroContainer.create()
-    const win = new Window({ url: 'https://libtmux.org/en/' })
+    const win = new Window({ url: 'https://libtmux.org/' })
     windows.push(win)
     win.document.body.innerHTML = await container.renderToString(template as never, {
-      props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/en/'),
+      props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/'),
     })
     const heading = win.document.querySelector('h2#api-members')!
     expect(heading, 'the Members heading has an id').not.toBeNull()
@@ -331,10 +331,10 @@ const { symbol, member, nameHref } = Astro.props
       const symbol = model.symbols.find((entry) => entry.id === id)!
       const members = symbolsForProduct(model, symbol.product as DocProduct).filter((entry) => entry.parent === id)
       const container = await experimental_AstroContainer.create()
-      const win = new Window({ url: 'https://libtmux.org/en/' })
+      const win = new Window({ url: 'https://libtmux.org/' })
       windows.push(win)
       win.document.body.innerHTML = await container.renderToString(await load() as never, {
-        props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/en/'),
+        props: { model, symbol, version: 'latest' }, request: new Request('https://libtmux.org/'),
       })
       return { model, symbol, members, document: win.document }
     }

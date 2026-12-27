@@ -32,8 +32,8 @@ symbol. The UI palette pairs that purple with darker links and filled
 controls in light mode, lighter links in dark mode, and the shared neutral
 surfaces. Elixir has no entry in `PORTS` until its documentation is integrated;
 the assets and CSS palette are available for that work. Its manifests use
-the shared site root and browser display mode, preserving preview and locale
-prefixes without pointing to an unpublished language route.
+the shared site root and browser display mode, preserving preview prefixes
+without pointing to an unpublished language route.
 
 OCaml, Erlang, Common Lisp, Haskell, and Clojure have library, workspace,
 and MCP sets with provenance in each language's `source.json`. Their manifests
@@ -132,8 +132,8 @@ digests in `site/public/brand/catalog.json`. The branding test checks them
 against the distributed files.
 
 `BrandIcons.astro` emits icon and manifest links. `Seo.astro` emits social
-images and JSON-LD while preserving the existing canonical, locale, and
-version indexing rules. JSON-LD escapes `<` before insertion into a script.
+images and JSON-LD while preserving the existing canonical and indexing
+rules. JSON-LD escapes `<` before insertion into a script.
 
 The graph describes the Python library as `SoftwareSourceCode`, the shared
 site as `WebSite`, and documentation pages as `TechArticle` or `APIReference`.

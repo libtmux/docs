@@ -12,7 +12,7 @@ import { externalLinks, markExternalLinks, markExternalLinksIn } from '../src/in
  * so a link painted without its glyph and grew one a moment later. The built HTML now carries it.
  */
 const page = (body: string) => `<!doctype html><html><head><title>t</title></head><body>${body}</body></html>`
-const dom = (html: string, url = 'https://libtmux.org/en/ts/latest/mcp/') => {
+const dom = (html: string, url = 'https://libtmux.org/ts/mcp/') => {
   const win = new Window({ url })
   win.document.write(html)
   return win
@@ -38,7 +38,7 @@ describe('external links in the built HTML', () => {
     const html = markExternalLinks(page(`
       <a href="https://docs.python.org/3/">a</a><a href="//learn.microsoft.com/dotnet">b</a>
       <a href="http://example.com:8080/x">c</a><a href='https://Example.ORG/Path'>d</a>
-      <a href="/en/py/latest/">e</a><a href="../up/">f</a><a href="#top">g</a><a href="?q=1">h</a>
+      <a href="/py/">e</a><a href="../up/">f</a><a href="#top">g</a><a href="?q=1">h</a>
       <a href="mailto:a@example.com">i</a><a href="javascript:void(0)">j</a><a>k</a><a href="">l</a>`))
     expect(marks(html).filter(([, host]) => host)).toEqual([
       ['https://docs.python.org/3/', 'docs.python.org', false],
@@ -49,13 +49,13 @@ describe('external links in the built HTML', () => {
   })
 
   it('treats libtmux.org as internal in every build, including a preview under a path prefix', () => {
-    const body = `<a href="https://libtmux.org/en/py/latest/">production</a><a href="https://libtmux.org/pr-7/en/">preview</a>
-      <a href="https://preview.example.test/pr-7/en/">own</a><a href="https://github.com/libtmux/docs">github</a>`
+    const body = `<a href="https://libtmux.org/py/">production</a><a href="https://libtmux.org/pr-7/">preview</a>
+      <a href="https://preview.example.test/pr-7/">own</a><a href="https://github.com/libtmux/docs">github</a>`
     const internal = (site: string) => marks(markExternalLinks(page(body), site)).filter(([, host]) => !host).map(([href]) => href)
-    expect(internal('https://libtmux.org')).toEqual(['https://libtmux.org/en/py/latest/', 'https://libtmux.org/pr-7/en/'])
+    expect(internal('https://libtmux.org')).toEqual(['https://libtmux.org/py/', 'https://libtmux.org/pr-7/'])
     expect(internal('https://preview.example.test')).toEqual([
-      'https://libtmux.org/en/py/latest/', 'https://libtmux.org/pr-7/en/', 'https://preview.example.test/pr-7/en/'])
-    expect(markExternalLinks(page('<a href="/pr-7/en/">own</a>'), 'https://preview.example.test')).toBe(page('<a href="/pr-7/en/">own</a>'))
+      'https://libtmux.org/py/', 'https://libtmux.org/pr-7/', 'https://preview.example.test/pr-7/'])
+    expect(markExternalLinks(page('<a href="/pr-7/">own</a>'), 'https://preview.example.test')).toBe(page('<a href="/pr-7/">own</a>'))
   })
 
   it('applies the runtime icon-only rule', () => {
@@ -74,7 +74,7 @@ describe('external links in the built HTML', () => {
   it('agrees with the runtime on every link of a mixed page', () => {
     const body = `
       <a href="https://docs.python.org/3/"><code>os</code></a><a href="//learn.microsoft.com/x"><svg></svg></a>
-      <a href="/en/"><svg></svg></a><a href="https://libtmux.org/en/">own</a>
+      <a href="/"><svg></svg></a><a href="https://libtmux.org/">own</a>
       <a href="https://example.com/"><svg aria-hidden="true"></svg> <span class="visually-hidden">Docs</span></a>
       <a href="https://example.com/"><img alt="x" src="x.png">Text</a>`
     const runtime = dom(page(body)).document
@@ -122,7 +122,7 @@ describe('external links in the built HTML', () => {
   })
 
   it('does not parse a page that has no absolute link', () => {
-    const html = page('<a href="/en/">home</a><p>https://example.com/</p>')
+    const html = page('<a href="/">home</a><p>https://example.com/</p>')
     expect(markExternalLinks(html)).toBe(html)
   })
 
@@ -131,7 +131,7 @@ describe('external links in the built HTML', () => {
     try {
       mkdirSync(join(out, 'en/a'), { recursive: true })
       writeFileSync(join(out, 'en/a/index.html'), page('<a href="https://example.com/">x</a>'))
-      writeFileSync(join(out, 'en/index.html'), page('<a href="/en/a/">x</a>'))
+      writeFileSync(join(out, 'en/index.html'), page('<a href="/a/">x</a>'))
       writeFileSync(join(out, 'en/a/index.md'), '[x](https://example.com/)')
       expect(markExternalLinksIn(out)).toBe(1)
       expect(readFileSync(join(out, 'en/a/index.html'), 'utf8')).toBe(page('<a href="https://example.com/" data-external-link="example.com">x</a>'))
@@ -145,14 +145,14 @@ describe('the integration', () => {
   it("reads the build's origin from the Astro config and marks the output directory at build end", () => {
     const out = mkdtempSync(join(tmpdir(), 'external-links-'))
     try {
-      writeFileSync(join(out, 'index.html'), page('<a href="https://preview.example.test/pr-7/en/">own</a><a href="https://github.com/libtmux/docs">github</a>'))
+      writeFileSync(join(out, 'index.html'), page('<a href="https://preview.example.test/pr-7/">own</a><a href="https://github.com/libtmux/docs">github</a>'))
       const { hooks } = externalLinks()
       const info = vi.fn()
       const hook = <T,>(name: string) => hooks[name as keyof typeof hooks] as unknown as (options: T) => void
       hook<{ config: { site: string } }>('astro:config:done')({ config: { site: 'https://preview.example.test' } })
       hook<{ dir: URL; logger: { info: typeof info } }>('astro:build:done')({ dir: pathToFileURL(`${out}/`), logger: { info } })
       expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe(page(
-        '<a href="https://preview.example.test/pr-7/en/">own</a><a href="https://github.com/libtmux/docs" data-external-link="github.com">github</a>'))
+        '<a href="https://preview.example.test/pr-7/">own</a><a href="https://github.com/libtmux/docs" data-external-link="github.com">github</a>'))
       expect(info).toHaveBeenCalledOnce()
     } finally { rmSync(out, { recursive: true, force: true }) }
   })
@@ -160,7 +160,7 @@ describe('the integration', () => {
 
 describe('the runtime on a page that already carries the marker', () => {
   const source = page(`<a id="text" href="https://example.com/a">Docs</a><a id="icon" href="https://example.com/b"><svg></svg></a>
-    <a id="own" href="/en/">Home</a>`)
+    <a id="own" href="/">Home</a>`)
 
   it('leaves the server attributes as they are and adds only the title and description', () => {
     const win = dom(markExternalLinks(source))
@@ -191,7 +191,7 @@ describe('the runtime on a page that already carries the marker', () => {
     const win = dom(markExternalLinks(source))
     disposals.push(installExternalLinks(win as unknown as typeof window), () => { void win.happyDOM.abort() })
     const link = win.document.getElementById('text')!
-    link.setAttribute('href', '/en/py/')
+    link.setAttribute('href', '/py/')
     await win.happyDOM.waitUntilComplete()
     expect(link.hasAttribute('data-external-link')).toBe(false)
     expect(link.hasAttribute('title')).toBe(false)

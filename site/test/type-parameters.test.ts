@@ -7,7 +7,7 @@ import { apiSignatureLayouts, signatureSpans } from '../src/lib/code-layout'
 import { symbolMarkdown, symbolMarkdownWithLayout } from '../src/lib/symbol-markdown'
 
 const model = API_MODELS.ts
-const hrefFor = (entry: ApiSymbol) => `/en/ts/latest/reference/${entry.slug}/`
+const hrefFor = (entry: ApiSymbol) => `/ts/reference/${entry.slug}/`
 const index = new SymbolIndex(model.symbols, hrefFor, 'ts')
 const find = (id: string): ApiSymbol => model.symbols.find((entry) => entry.id === id)!
 const selection = find('selection.Selection')

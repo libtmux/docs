@@ -186,7 +186,7 @@ describe('verified complete programs', () => {
     for (const port of ports) {
       expect(docs.filter((doc) => docsEntryAvailable(doc, port))).toEqual([variants.find((doc) => doc.data.port === port)])
     }
-    const links = pagePortLinks({ pagePath: example.page, version: 'latest', defaults: {}, docs })
+    const links = pagePortLinks({ pagePath: example.page, version: 'latest', docs })
     expect(links.filter((link) => link.links.length).map((link) => link.port).sort()).toEqual(ports.sort())
   })
 
@@ -203,7 +203,7 @@ describe('verified complete programs', () => {
     const docs = [{ id: receipt.page, data: { supportedPorts: [] as string[] } }, ...receipt.examples.map((example) => {
       expect(readPage(example.page)).toContain(`port: ${example.port}\n`)
       expect(readPage(example.page)).toContain(`route: ${receipt.page}\n`)
-      expect(root).toContain(`/${example.port}/latest/${receipt.page}/`)
+      expect(root).toContain(`/${example.port}/${receipt.page}/`)
       return { id: example.page, data: { port: example.port, route: receipt.page } }
     })]
     expect(new Set(docs.map((doc) => docsRoutePath(doc))).size).toBe(receipt.examples.length + 1)
@@ -211,7 +211,7 @@ describe('verified complete programs', () => {
       const available = docs.filter((doc) => docsEntryAvailable(doc, example.port))
       expect(available.map((doc) => docsRoutePath(doc, example.port))).toEqual([receipt.page])
     }
-    const links = pagePortLinks({ pagePath: receipt.page, version: 'latest', defaults: {}, docs })
+    const links = pagePortLinks({ pagePath: receipt.page, version: 'latest', docs })
     expect(links.filter((link) => link.links.length).map((link) => link.port).sort())
       .toEqual(receipt.examples.map((example) => example.port).sort())
   })
@@ -234,10 +234,10 @@ describe('verified complete programs', () => {
       const { frontmatter: data } = parsePage(id)
       expect(data.port).toBe(port)
       expect(data.aliases).toContain(example.page)
-      expect(content).toContain(`/${port}/latest/${docsPath({ id, data })}/`)
+      expect(content).toContain(`/${port}/${docsPath({ id, data })}/`)
       return { id, data }
     })]
-    const links = pagePortLinks({ pagePath: example.page, version: 'latest', defaults: {}, docs })
+    const links = pagePortLinks({ pagePath: example.page, version: 'latest', docs })
     expect(links.filter((link) => link.links.length).map((link) => link.port).sort())
       .toEqual([...example.ports].sort())
     for (const port of example.ports) {
@@ -246,7 +246,7 @@ describe('verified complete programs', () => {
       expect(docsRedirects(available, port)).toEqual([
         { path: example.page, target: docsPath(available[0]) },
       ])
-      const reverse = pagePortLinks({ pagePath: docsPath(available[0]), portSlug: port, version: 'latest', defaults: {}, docs })
+      const reverse = pagePortLinks({ pagePath: docsPath(available[0]), portSlug: port, version: 'latest', docs })
       expect(reverse.filter((link) => link.links.length).map((link) => link.port).sort())
         .toEqual([...example.ports].sort())
     }

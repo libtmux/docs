@@ -25,13 +25,13 @@ describe('the documentation picker marks an external reference once', () => {
   it('leaves the glyph to the shared link hint and keeps the link name', async () => {
     vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    const core = [link('API reference', '/py/latest/reference/'), link('Upstream reference', '/py/latest/api/'),
+    const core = [link('API reference', '/py/reference/'), link('Upstream reference', '/py/api/'),
       { type: 'link', label: 'docs.rs', href: 'https://docs.rs/libtmux', external: true } as SidebarItem]
     const html = await renderAstroTemplate(template, {
-      url: 'https://libtmux.org/py/latest/reference/',
-      props: { surfaces: buildDocumentationSurfaces('py', 'latest', { core }), currentPath: '/py/latest/reference/', port: 'py', version: 'latest', locale: 'en' },
+      url: 'https://libtmux.org/py/reference/',
+      props: { surfaces: buildDocumentationSurfaces('py', 'latest', { core }), currentPath: '/py/reference/', port: 'py', version: 'latest' },
     })
-    const win = new Window({ url: 'https://libtmux.org/py/latest/reference/', settings: { disableJavaScriptEvaluation: true } })
+    const win = new Window({ url: 'https://libtmux.org/py/reference/', settings: { disableJavaScriptEvaluation: true } })
     windows.push(win)
     win.document.write(html)
     disposals.push(installExternalLinks(win as unknown as typeof window))
@@ -49,7 +49,7 @@ describe('the documentation picker marks an external reference once', () => {
     expect(external.getAttribute('target')).toBe('_blank')
     expect(external.getAttribute('rel')).toBe('noopener noreferrer')
     // The control: an internal alternative gets neither the hint nor an arrow.
-    const internal = win.document.querySelector<HTMLAnchorElement>('.surface-alternatives a[href="/py/latest/api/"]')!
+    const internal = win.document.querySelector<HTMLAnchorElement>('.surface-alternatives a[href="/py/api/"]')!
     expect(internal.hasAttribute('data-external-link')).toBe(false)
     expect(internal.textContent).not.toMatch(/[↗⇗]|new tab/)
   })
@@ -59,10 +59,10 @@ describe('the documentation picker offers the language Home first', () => {
   it('shows Home on the language page and Core Library Home inside the library', async () => {
     vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    const surfaces = withLanguageHome('rs', 'latest', buildDocumentationSurfaces('rs', 'latest', { core: [link('Guides', '/rs/latest/guides/')] }))
+    const surfaces = withLanguageHome('rs', 'latest', buildDocumentationSurfaces('rs', 'latest', { core: [link('Guides', '/rs/guides/')] }))
     const render = async (currentPath: string) => {
       const html = await renderAstroTemplate(template, {
-        url: `https://libtmux.org${currentPath}`, props: { surfaces, currentPath, port: 'rs', version: 'latest', locale: 'en' },
+        url: `https://libtmux.org${currentPath}`, props: { surfaces, currentPath, port: 'rs', version: 'latest' },
       })
       const win = new Window()
       windows.push(win)
@@ -70,20 +70,20 @@ describe('the documentation picker offers the language Home first', () => {
       return win.document
     }
     const text = (node: { textContent: string | null } | null) => node?.textContent?.replace(/\s+/g, ' ').trim()
-    const language = await render('/rs/latest/')
+    const language = await render('/rs/')
     expect(text(language.querySelector('.surface-current'))).toBe('RustHome')
     // One row labelled Home: no group, description or chevron.
     const home = language.querySelector('[data-surface-home]')!
     expect(text(home)).toBe('Home ✓')
     expect(home.querySelector('details, small, .surface-chevron')).toBeNull()
-    expect(home.querySelector('a[href="/rs/latest/"]')?.getAttribute('aria-current')).toBe('location')
+    expect(home.querySelector('a[href="/rs/"]')?.getAttribute('aria-current')).toBe('location')
     expect(language.querySelector('[data-surface-entry]')).toBe(home)
     // The count is the number of products, not counting the Home row.
     expect(text(language.querySelector('.doc-picker-count'))).toBe(String(surfaces.filter((entry) => entry.id !== 'home').length))
-    const core = await render('/rs/latest/core/')
+    const core = await render('/rs/core/')
     expect(text(core.querySelector('.surface-current'))).toBe('Core LibraryHome')
     expect(core.querySelector('[data-surface-home] a')?.getAttribute('aria-current')).toBeNull()
-    expect(core.querySelector('a[href="/rs/latest/core/"][aria-current="location"]')).not.toBeNull()
+    expect(core.querySelector('a[href="/rs/core/"][aria-current="location"]')).not.toBeNull()
   })
 })
 
@@ -91,11 +91,11 @@ describe('the documentation picker omits its badge only where the sidebar head s
   it('marks the trigger badge on a product home and leaves it on a section page', async () => {
     vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    const surfaces = withLanguageHome('ts', 'latest', buildDocumentationSurfaces('ts', 'latest', { workspace: [link('Guides', '/ts/latest/workspace/guides/')] }))
+    const surfaces = withLanguageHome('ts', 'latest', buildDocumentationSurfaces('ts', 'latest', { workspace: [link('Guides', '/ts/workspace/guides/')] }))
     const picker = await loadAstroTemplate('components/docs/SurfacePicker.astro', { real: ['components/docs/DocumentationIcon.astro', 'components/StatusBadge.astro'] })
     const badge = async (currentPath: string) => {
       const html = await renderAstroTemplate(picker, {
-        url: `https://libtmux.org${currentPath}`, props: { surfaces, currentPath, port: 'ts', version: 'latest', locale: 'en' },
+        url: `https://libtmux.org${currentPath}`, props: { surfaces, currentPath, port: 'ts', version: 'latest' },
       })
       const win = new Window()
       windows.push(win)
@@ -103,10 +103,10 @@ describe('the documentation picker omits its badge only where the sidebar head s
       return win.document.querySelector('summary .surface-current__badge')
     }
     // Record 0021 puts a badge in the sidebar head of a product home only; record 0095 drops the strip's copy of it from 64rem.
-    const home = await badge('/ts/latest/workspace/')
+    const home = await badge('/ts/workspace/')
     expect(home?.getAttribute('data-status')).toBe('concept')
     expect(home?.classList.contains('surface-current__badge--head')).toBe(true)
-    const section = await badge('/ts/latest/workspace/guides/')
+    const section = await badge('/ts/workspace/guides/')
     expect(section?.getAttribute('data-status')).toBe('concept')
     expect(section?.classList.contains('surface-current__badge--head')).toBe(false)
   })

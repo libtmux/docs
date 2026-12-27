@@ -1,7 +1,7 @@
 import { CONCEPTS } from '@libtmux/api-model/reference'
 import { referenceAlternatives, type ConceptLinks } from './api-models'
 import { PORTS, referenceUrl } from './ports'
-import { defaultVersionFor } from './versions'
+import { linkedVersionFor } from './versions'
 
 /** Verified concept relationships, also published for external shells. */
 export function referencePageLinks() {
@@ -21,7 +21,7 @@ export function referencePageLinks() {
   }
   return {
     schema: 1,
-    indexes: Object.fromEntries(PORTS.map((port) => [port.slug, referenceUrl(port, defaultVersionFor(port.slug))])),
+    indexes: Object.fromEntries(PORTS.map((port) => [port.slug, referenceUrl(port, linkedVersionFor(port.slug))])),
     symbols,
   }
 }

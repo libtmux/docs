@@ -73,37 +73,35 @@ describe('a port publish', () => {
     expect(result.environment).toBe('')
   })
 
-  it('resolves the port of its own leg, and keeps the committed state for a tag and a pull request', () => {
-    expect(step).toContain("if: github.event_name != 'pull_request' && (matrix.kind == 'trunk' || matrix.kind == 'alias')\n")
+  it('resolves the port of its own leg, and keeps the committed state for a pull request', () => {
+    expect(step).toContain("if: github.event_name != 'pull_request' && matrix.kind == 'trunk'\n")
     expect(step).toContain('          GITHUB_TOKEN: ${{ github.token }}\n          PORT: ${{ matrix.port }}\n')
   })
 
   // The overlay and the published copy as build-site.sh runs them, on directories that hold only the file they replace.
   const build = text('scripts/build-site.sh')
   const overlay = /\nif \[ -n "\$\{LIBTMUX_DOCS_REGISTRY:-\}" \]; then\n[\s\S]*?\nfi\n/.exec(build)![0]
-  const copy = /\n {2}# Resolved state is in no commit[^\n]*\n([\s\S]*?)(?= {2}node )/.exec(build)![1]!
-  const assemble = (kind: string, registry: string) => {
+  const copy = /\n {2}# Resolved state is in no commit[^\n]*\n([\s\S]*?)(?= {2}if )/.exec(build)![1]!
+  const assemble = (registry: string) => {
     const cwd = temporary()
-    for (const directory of ['src/data', 'out/ts/latest']) mkdirSync(join(cwd, directory), { recursive: true })
+    for (const directory of ['src/data', 'out/ts']) mkdirSync(join(cwd, directory), { recursive: true })
     copyFileSync(join(root, 'site/src/data/registry.json'), join(cwd, 'src/data/registry.json'))
     writeFileSync(join(cwd, 'resolved.json'), 'resolved')
-    const result = spawnSync('bash', ['-euo', 'pipefail', '-c', `die() { echo "$1" >&2; exit 1; }\nkind_for_version() { echo ${kind}; }\nversions_arg=x site_dir=. site_out=out\n${overlay}${copy}`],
+    const result = spawnSync('bash', ['-euo', 'pipefail', '-c', `site_dir=. site_out=out own_tree=ts\n${overlay}${copy}`],
       { cwd, encoding: 'utf8', env: { ...process.env, LIBTMUX_DOCS_REGISTRY: registry, LIBTMUX_DOCS_PORT: 'ts', LIBTMUX_DOCS_VERSION: 'latest' } })
-    const published = join(cwd, 'out/ts/latest/registry.json')
+    const published = join(cwd, 'out/ts/registry.json')
     return { ...result, registry: readFileSync(join(cwd, 'src/data/registry.json'), 'utf8'), published: existsSync(published) ? readFileSync(published, 'utf8') : undefined }
   }
 
-  it('puts the resolved state where every reader looks and in the published tree, and refuses it for a tag', () => {
-    expect(assemble('trunk', 'resolved.json')).toMatchObject({ status: 0, registry: 'resolved', published: 'resolved' })
-    expect(assemble('trunk', '')).toMatchObject({ status: 0, registry: committed, published: undefined })
-    const tag = assemble('tag', 'resolved.json')
-    expect([tag.status, tag.registry]).toEqual([1, committed])
+  it('puts the resolved state where every reader looks and in the published tree', () => {
+    expect(assemble('resolved.json')).toMatchObject({ status: 0, registry: 'resolved', published: 'resolved' })
+    expect(assemble('')).toMatchObject({ status: 0, registry: committed, published: undefined })
   })
 
   it('replaces the file after the snapshot and before anything reads it, and records the copy it publishes', () => {
     const order = [
       'publication-provenance.mjs" snapshot', overlay.trim(), 'stage-port-docs.mjs" --cached',
-      'cp "$LIBTMUX_DOCS_REGISTRY" "$site_out/$LIBTMUX_DOCS_PORT/$LIBTMUX_DOCS_VERSION/registry.json"', 'publication-provenance.mjs" record',
+      'cp "$LIBTMUX_DOCS_REGISTRY" "$site_out/$own_tree/registry.json"', 'publication-provenance.mjs" record \\',
     ].map((part) => build.indexOf(part))
     expect(order[0]).toBeGreaterThan(-1)
     expect(order).toEqual([...order].sort((a, b) => a - b))

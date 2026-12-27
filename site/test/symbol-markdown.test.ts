@@ -22,9 +22,9 @@ function inlineCodes(text: string): string[] {
 it('exports the linked WhereOf generic without losing type syntax or authored content', () => {
   const model = API_MODELS.ts
   const owner = model.symbols.find((entry) => entry.id === 'selection.WhereOf')!
-  const index = new SymbolIndex(model.symbols, (entry) => `/pr-42/en/ts/v1/reference/${entry.slug}/`, 'ts')
+  const index = new SymbolIndex(model.symbols, (entry) => `/pr-42/ts/v1/reference/${entry.slug}/`, 'ts')
   const markdown = symbolMarkdown({ model, symbol: owner, index })
-  expect(markdown).toContain('[`Selection`](/pr-42/en/ts/v1/reference/selection-selection/)`<`[`Pane`](/pr-42/en/ts/v1/reference/pane-pane/)`>`')
+  expect(markdown).toContain('[`Selection`](/pr-42/ts/v1/reference/selection-selection/)`<`[`Pane`](/pr-42/ts/v1/reference/pane-pane/)`>`')
   expect(inlineCodes(markdown).join('')).toContain('Selection<Pane>')
   const authored = '[`Selection<Pane>`](../guide/?label=(pane)#example)'
   const fenced = '```ts\nconst panes: Selection<Pane> = snapshot.panes;\n```'
@@ -34,7 +34,7 @@ it('exports the linked WhereOf generic without losing type syntax or authored co
   expect(exported).toContain(authored)
   expect(exported).toContain(fenced)
   expect(exported).toContain(literal)
-  expect(exported).toContain('[`Selection`](/pr-42/en/ts/v1/reference/selection-selection/)`<Missing, "Pane">`')
+  expect(exported).toContain('[`Selection`](/pr-42/ts/v1/reference/selection-selection/)`<Missing, "Pane">`')
   expect(exported).not.toContain('/reference/pane-pane/')
 })
 
@@ -48,12 +48,12 @@ describe('API Markdown content parity', () => {
       const symbol = { ...API_MODELS.perl.symbols.find((entry) => entry.id === 'LibTmux::Server::query_panes')!,
         doc: { summary: `See ${section} and :obj:\`server <LibTmux::Server>\`.`, body: '```perl\n' + section + '\n```' } }
       const model = { ...API_MODELS.perl, symbols: [owner, symbol] }
-      const index = new SymbolIndex(model.symbols, () => '/en/perl/latest/reference/server/', 'perl')
+      const index = new SymbolIndex(model.symbols, () => '/perl/reference/server/', 'perl')
       const text = symbolMarkdown({ model, symbol, index })
       const links = fromMarkdown(text).children.flatMap((node) => node.type === 'paragraph'
         ? node.children.flatMap((child) => child.type === 'link' ? [child.url] : []) : [])
       expect(links).toContain(index.resolve(target, 'obj', symbol)!.href)
-      expect(text).toContain('[`server`](/en/perl/latest/reference/server/)')
+      expect(text).toContain('[`server`](/perl/reference/server/)')
       expect(text).toContain('```perl\n' + section + '\n```')
       const ownerText = symbolMarkdown({ model, symbol: owner, index })
       expect(ownerText).toContain('[`report`](' + index.resolve(target, 'obj', symbol)!.href + ')')

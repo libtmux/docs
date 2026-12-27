@@ -17,7 +17,7 @@ $ uv tool install tmuxp
 ```
 
 On Python 3.10, uv installs tmuxp 1.76.0 with `libtmux` 0.62.0, which also
-supports tmux 3.2a. See [tmux support](../../../../tmux/guides/tmux-support/).
+supports tmux 3.2a. See [tmux support](../../../tmux/guides/tmux-support/).
 
 The tool environment owns tmuxp's dependencies. Keep a separately installed
 MCP application in its own environment if its libtmux requirement differs.

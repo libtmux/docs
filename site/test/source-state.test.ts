@@ -18,7 +18,7 @@ class FakeHistory implements PaneHistory {
 }
 
 const entry = (slug: string, title = slug): PaneEntry => ({ slug, title, kind: 'method', file: 'a.go', line: 5, from: 3, to: 9 })
-const PAGE = '/en/go/latest/reference/tmux-pane-capture/?x=1#api-overview'
+const PAGE = '/go/reference/tmux-pane-capture/?x=1#api-overview'
 
 describe('line fragments and the from parameter', () => {
   it('reads a line or a range and nothing else', () => {
@@ -56,8 +56,8 @@ describe('the pane trail', () => {
 
 describe('?source= and the history', () => {
   it('sets and removes the parameter and keeps the rest of the address', () => {
-    expect(withSourceParam(PAGE, 'tmux-pane-capture')).toBe('/en/go/latest/reference/tmux-pane-capture/?x=1&source=tmux-pane-capture#api-overview')
-    expect(withSourceParam(withSourceParam(PAGE, 'a'), undefined)).toBe('/en/go/latest/reference/tmux-pane-capture/?x=1#api-overview')
+    expect(withSourceParam(PAGE, 'tmux-pane-capture')).toBe('/go/reference/tmux-pane-capture/?x=1&source=tmux-pane-capture#api-overview')
+    expect(withSourceParam(withSourceParam(PAGE, 'a'), undefined)).toBe('/go/reference/tmux-pane-capture/?x=1#api-overview')
   })
 
   it('pushes an entry on open, so the browser Back closes the pane', () => {

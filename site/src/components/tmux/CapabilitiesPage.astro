@@ -11,8 +11,7 @@
 import CapabilityMatrix from './CapabilityMatrix.astro'
 import SectionHeading from '../SectionHeading.astro'
 import DocsLayout from '../../layouts/DocsLayout.astro'
-import { DEFAULT_LOCALE } from '../../i18n/locales'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../i18n/contribute'
+import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO } from '../../lib/edit-links'
 import { PORTS, PORT_BY_SLUG, portPageUrl } from '../../lib/ports'
 import { withRoot } from '../../lib/site-root'
 import { MAP_LABEL, WORKAROUND_MAP_LABEL } from '../../lib/tmux-capability-cells'
@@ -118,8 +117,6 @@ const manifest = source ? new URL(`https://github.com/${source.repo}/blob/${sour
   version={version}
   pagePath={pagePath}
   sourcePath={pagePath}
-  locale={DEFAULT_LOCALE}
-  locales={[DEFAULT_LOCALE]}
   searchable
   headings={headings}
   pageSource={pageSource}

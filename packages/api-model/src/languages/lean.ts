@@ -150,13 +150,19 @@ function translate(row: Declaration, byName: Map<string, Declaration>): ApiSymbo
   }
 }
 
+/** Compiler builds this reader and the homepage program have been tested with, by version. */
+export const reviewedCompilers = new Map([
+  ['4.37.0', '8ace68f13a4e75a6379035dc8cb6366221ca8c1d'],
+  ['4.37.1', '6be762c4573d467cf3159beda61a8e74cc269a36'],
+])
+
 /** Read one native artifact. The generator checks file contents and replays the exporter independently. */
 export function extractLeanArtifact(input: unknown, expectedRevision?: string): ApiModel {
   const data = input as Artifact
   check(data?.schema === 'libtmux-lean-api/1' && data.port === 'lean' && data.repo === repository, 'wrong schema, port or repository')
   const { revision, compiler, compilerRevision, excluded, nativeProvenance: proof } = data
   check(/^[a-f0-9]{40}$/.test(revision) && (expectedRevision === undefined || expectedRevision === revision), 'library revision mismatch')
-  check(compiler === '4.37.0' && compilerRevision === '8ace68f13a4e75a6379035dc8cb6366221ca8c1d', 'unreviewed compiler')
+  check(reviewedCompilers.get(compiler) === compilerRevision && compilerRevision !== undefined, 'unreviewed compiler')
   check(proof?.library?.revision === revision && proof.library.repository === repository && proof.library.workingTree === false, 'library identity')
   check(proof.exporter?.repository === repository && /^[a-f0-9]{40}$/.test(proof.exporter.revision), 'exporter identity')
   check(inputs(proof.exporter.files, ['docbuild/Export.lean', 'scripts/Reference.lean']).size === 2, 'unexpected exporter files')

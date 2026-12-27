@@ -128,7 +128,7 @@ a clean pass at the first revision.
 
 ## Landing page excerpts
 
-A port's version root (`/<port>/latest/`) offers Core API, MCP and Workspace
+A port's home (`/<port>/`) offers Core API, MCP and Workspace
 Manager, each with a tested example. Core API shows the homepage program for
 the port. MCP and Workspace Manager show an excerpt of a program the port's
 own CI runs, named in `site/src/data/landing-examples.json`:

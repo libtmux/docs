@@ -10,10 +10,10 @@ import { apiEntryFields, apiEntrySections, apiMemberGroups, fieldCellType, field
 import { nativeKind } from '../../lib/api-labels'
 import { apiTmuxSections } from '../../lib/api-tmux-sections'
 import { productApiAlternatives, productApiHref, productApiIndex } from '../../lib/product-api'
-import { DOC_PRODUCTS, PORT_BY_SLUG, portPageUrl, productApiPath, type DocProduct } from '../../lib/ports'
+import { DOC_PRODUCTS, PORT_BY_SLUG, portPageUrl, portTree, productApiPath, type DocProduct } from '../../lib/ports'
 import { symbolSource } from '../../lib/markdown-twins'
 import { symbolDescription } from '../../lib/branding'
-import { withPortRoot } from '../../lib/site-root'
+import { withRoot } from '../../lib/site-root'
 import { alternateDocs } from '../../lib/perl-pod'
 import '../../styles/api.css'
 import '../../styles/vendor/gp-sphinx-api.css'
@@ -35,7 +35,7 @@ const groups = apiMemberGroups(listed, memberSignals(model.port, mentionsData.me
 const showGroups = groups.length > 1
 const membersHeading = table ? 'Other members' : 'Members'
 const memberFacts = memberCollectionFacts(listed, 'Members', (member) => nativeKind(member, model.port))
-const memberBudget = { region: `${membersHeading} of ${symbol.name}`, owner: symbol.name, searchHref: withPortRoot(`/${model.port}/${version}/search/`) }
+const memberBudget = { region: `${membersHeading} of ${symbol.name}`, owner: symbol.name, searchHref: withRoot(`/${portTree(model.port, version)}search/`) }
 // The ids a member's inline entry carried stay as anchors, so links to them keep landing here.
 const anchorsFor = (member: ApiSymbol) => [...new Set([
   member.publicId ?? member.id,
@@ -50,9 +50,7 @@ const breadcrumbs = [
   { name: 'API reference', url: portPageUrl(port, version, productApiPath(product)) },
   { name: qualifiedNameOf(symbol), url: hrefFor(symbol), symbol: true },
 ]
-let defaults: Record<string, string> = {}
-try { defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') } catch { /* Local defaults are latest. */ }
-const alternativesFor = (entry: ApiSymbol) => productApiAlternatives(model, entry, version, defaults)
+const alternativesFor = (entry: ApiSymbol) => productApiAlternatives(model, entry, version)
 // The page's own symbol lists its links as sections; each member below keeps its compact rows.
 const tmuxSections = apiTmuxSections(model.port, symbol, alternativesFor(symbol))
 ---

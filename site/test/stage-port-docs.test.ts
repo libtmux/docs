@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import type { ApiSymbol } from '@libtmux/api-model'
 import { attachCompleteLuaExamples } from '../../packages/api-model/src/languages/lua-examples'
 import { LISP_REFERENCE_FILES, artifactFromRevision, leadSentence, lispReferenceRoutes, expandDocumenter, linkSnapshotDepths, rewriteLinks, stagedPortGuides, stagedRoutesFor } from '../../scripts/stage-port-docs.mjs'
-import { PORTS } from '../src/lib/ports'
+import { PORTS, portTree } from '../src/lib/ports'
 import { SOURCE_GUIDE_PORTS, sourceGuidesFor, stagedSectionDescription } from '../src/lib/port-documentation'
 import scalaGuides from '../src/data/port-guides/scala.json'
 import fsharpGuides from '../src/data/port-guides/fsharp.json'
@@ -312,9 +312,8 @@ describe('staged port guide links', () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', 'julia')
     vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-32')
     vi.stubEnv('LIBTMUX_DOCS_VERSION_KIND', 'pr')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', '{"julia":"v0.46.2"}')
     const page = stagedPortGuides('julia', juliaGuides).get('julia/concepts/queries/index.md')!
-    expect(page).toContain('[`snapshot`](/julia/pr-32/reference/')
+    expect(page).toContain('[`snapshot`](/pr-julia-32/reference/')
     expect(page).not.toMatch(/\/julia\/(?:latest|v0\.46\.2)\/reference\//)
   })
 
@@ -322,11 +321,10 @@ describe('staged port guide links', () => {
     vi.stubEnv('LIBTMUX_DOCS_PORT', selection === 'selected' ? 'julia' : 'ruby')
     vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-32')
     vi.stubEnv('LIBTMUX_DOCS_VERSION_KIND', 'pr')
-    vi.stubEnv('LIBTMUX_DOCS_PORT_DEFAULTS', '{"julia":"v0.46.2"}')
-    const version = selection === 'selected' ? 'pr-32' : 'v0.46.2'
+    const tree = portTree('julia', selection === 'selected' ? 'pr-32' : 'latest')
     for (const [module, product] of [['LibTmux', ''], ['LibTmuxMCP', 'mcp/'], ['LibTmuxWorkspace', 'workspace/']]) {
       const page = expandDocumenter(`\`\`\`@autodocs\nModules = [${module}]\n\`\`\``, 'docs/src/api.md')
-      expect(page).toBe(`Browse the [${module} API reference](/julia/${version}/${product}reference/).`)
+      expect(page).toBe(`Browse the [${module} API reference](/${tree}${product}reference/).`)
     }
   })
 
@@ -414,28 +412,41 @@ describe('staged port guide links', () => {
     expect(result).toContain('https://github.com/libtmux/libtmux-lua/blob/abc123/tests/runtime.lua')
   })
 
-  it('keeps registered documentation links inside the mounted site with their version and fragment', () => {
+  it('keeps registered documentation links inside the mounted site, without a language or version, with their fragment', () => {
     const result = rewriteLinks(
-      '[MCP](https://libtmux.org/en/dotnet/latest/mcp/#install)\n\n'
-        + '[server]: https://libtmux.org/en/dotnet/v0.1.0/reference/server/?view=all#parameters\n'
-        + '[workspace]: https://libtmux.org/en/csharp/latest/workspace/reference/libtmux-workspace-workspacebuildexception/\n'
-        + '[result]: https://libtmux.org/en/julia/latest/mcp/tools/run_operations/#mcp.tool.run_operations.output/anyOf/0/properties/atomic\n'
-        + '[foreign]: https://libtmux.org/en/not-a-port/latest/reference/\n',
+      '[MCP](https://libtmux.org/dotnet/mcp/#install)\n\n'
+        + '[server]: https://libtmux.org/en/dotnet/latest/reference/server/?view=all#parameters\n'
+        + '[workspace]: https://libtmux.org/csharp/v0.1.0-alpha.2/workspace/reference/libtmux-workspace-workspacebuildexception/\n'
+        + '[result]: https://libtmux.org/julia/mcp/tools/run_operations/#mcp.tool.run_operations.output/anyOf/0/properties/atomic\n'
+        + '[foreign]: https://libtmux.org/not-a-port/latest/reference/\n',
       'docs/mcp.md', 'guides/mcp', {}, 'libtmux/libtmux-powershell', 'abc123',
     )
-    expect(result).toContain('[MCP](/csharp/latest/mcp/#install)')
-    expect(result).toContain('[server]: /csharp/v0.1.0/reference/server/?view=all#parameters')
-    expect(result).toContain('[workspace]: /csharp/latest/workspace/reference/libtmux-workspace-workspacebuildexception/')
-    expect(result).toContain('[result]: /julia/latest/mcp/tools/run_operations/#mcp.tool.run_operations.output/anyOf/0/properties/atomic')
-    expect(result).toContain('[foreign]: https://libtmux.org/en/not-a-port/latest/reference/')
+    expect(result).toContain('[MCP](/csharp/mcp/#install)')
+    expect(result).toContain('[server]: /csharp/reference/server/?view=all#parameters')
+    expect(result).toContain('[workspace]: /csharp/workspace/reference/libtmux-workspace-workspacebuildexception/')
+    expect(result).toContain('[result]: /julia/mcp/tools/run_operations/#mcp.tool.run_operations.output/anyOf/0/properties/atomic')
+    expect(result).toContain('[foreign]: https://libtmux.org/not-a-port/latest/reference/')
+  })
+
+  it('drops the language from an old address of a shared page, and keeps its tmux version', () => {
+    const result = rewriteLinks(
+      '[policy](https://libtmux.org/en/meta/ai-policy/)\n\n'
+        + '[support](https://libtmux.org/en/tmux/guides/tmux-support/#versions)\n\n'
+        + '[manual](https://libtmux.org/en/tmux/3.7c/manual/)\n\n'
+        + '<p align="center"><a href="https://libtmux.org/en/erlang/latest/guides/">Guides</a> <a href="https://example.com/en/meta/">other</a></p>\n',
+      'README.md', 'guides/overview', {}, 'libtmux/libtmux-erlang', 'rev')
+    expect(result).toContain('(/meta/ai-policy/)')
+    expect(result).toContain('(/tmux/guides/tmux-support/#versions)')
+    expect(result).toContain('(/tmux/3.7c/manual/)')
+    expect(result).toContain('<a href="https://libtmux.org/erlang/guides/">Guides</a> <a href="https://example.com/en/meta/">other</a>')
   })
 
   it('preserves foreign, source, image and example URLs when correcting the old C# documentation slug', () => {
-    const source = '[foreign](https://example.org/en/dotnet/latest/mcp/)\n\n'
+    const source = '[foreign](https://example.org/dotnet/mcp/)\n\n'
       + '[source](https://github.com/libtmux/libtmux-dotnet/blob/main/docs/mcp.md)\n\n'
-      + '![image](https://libtmux.org/en/dotnet/latest/image.png)\n\n'
-      + '`https://libtmux.org/en/dotnet/latest/mcp/`\n\n'
-      + '```text\n[MCP](https://libtmux.org/en/dotnet/latest/mcp/)\n```\n'
+      + '![image](https://libtmux.org/dotnet/image.png)\n\n'
+      + '`https://libtmux.org/dotnet/mcp/`\n\n'
+      + '```text\n[MCP](https://libtmux.org/dotnet/mcp/)\n```\n'
     expect(rewriteLinks(source, 'docs/mcp.md', 'guides/mcp', {}, 'libtmux/libtmux-powershell', 'abc123'))
       .toBe(source)
   })
@@ -512,7 +523,7 @@ describe('staged port guide links', () => {
 
   it('links every native descriptor depth to its exact .NET enum constant', () => {
     const original = fsharpGuides.guides.find((guide) => guide.path === 'docs/fsharp/supported-query-fields.md')!.content
-    const root = '/pr-93/en/csharp/v0.0.0-alpha.18/reference/'
+    const root = '/pr-93/csharp/v0.0.0-alpha.18/reference/'
     const result = linkSnapshotDepths(original, csharpModel.symbols, root)
     const depths = [...original.matchAll(/^- Required depth: `([^`]+)`$/gm)].map((match) => match[1])
     expect(depths).toHaveLength(43)
@@ -536,7 +547,7 @@ describe('staged port guide links', () => {
     if (mode === 'wrong-kind') candidate.kind = 'property'
     if (mode === 'wrong-product') candidate.product = 'workspace'
     const symbols = mode === 'missing' ? [] : mode === 'duplicate' ? [candidate, candidate] : [candidate]
-    expect(() => linkSnapshotDepths('- Required depth: `Windows`\n', symbols, '/csharp/latest/reference/'))
+    expect(() => linkSnapshotDepths('- Required depth: `Windows`\n', symbols, '/csharp/reference/'))
       .toThrow('F# descriptor depth must resolve to one public .NET enum constant: LibTmux.SnapshotDepth.Windows')
   })
 
@@ -544,7 +555,7 @@ describe('staged port guide links', () => {
     const source = 'A `Windows` property.\n\n- Other property: `Windows`\n\n'
       + '```text\n- Required depth: `Windows`\n```\n\n'
       + '- Required depth: [`Windows`](https://example.org/depth)\n'
-    expect(linkSnapshotDepths(source, [], '/csharp/latest/reference/')).toBe(source)
+    expect(linkSnapshotDepths(source, [], '/csharp/reference/')).toBe(source)
     const artifact = structuredClone(fsharpGuides)
     const guide = artifact.guides.find((entry) => entry.path === 'docs/fsharp/queries.md')!
     guide.content += '\n- Required depth: `Windows`\n'
@@ -641,7 +652,7 @@ describe('staged port guide links', () => {
   it('extracts a centered title written as HTML and serves its badges locally', () => {
     const header = [
       '<div align="center">', '', '<h1>libtmux for Erlang</h1>', '',
-      '<p>', '  <a href="https://libtmux.org/en/erlang/"><img src="https://img.shields.io/badge/docs-libtmux.org-0b7285" alt="libtmux.org"></a>', '</p>', '',
+      '<p>', '  <a href="https://libtmux.org/erlang/"><img src="https://img.shields.io/badge/docs-libtmux.org-0b7285" alt="libtmux.org"></a>', '</p>', '',
       '</div>', '', 'Drive tmux from Erlang.', '',
     ].join('\n')
     const guides = Object.keys(stagedRoutesFor('erlang')).map((path) => ({

@@ -10,8 +10,6 @@ import { PAGE_TITLE_ID } from '../constants'
 import { buildTarget } from '../lib/versions'
 import CodeTabs from '../components/CodeTabs.astro'
 import { generateToC } from '../utils/generateToC'
-import { DEFAULT_LOCALE, localeSourcePath, type Locale } from '../i18n/locales'
-import type { LocaleStatus } from '../i18n/resolve'
 import PageToolbar from '../components/PageToolbar.astro'
 import SymbolName from '../components/api/SymbolName.astro'
 import PagePortSwitcher from '../components/PagePortSwitcher.astro'
@@ -33,7 +31,7 @@ import { productReferenceTree } from '../lib/product-api'
 import { referenceTree, apiTreeVersion } from '../lib/api-tree'
 import { searchApi, apiTreeHref } from '../lib/api-search'
 import { branding } from '../lib/branding'
-import { withRoot } from '../lib/site-root'
+import { withRoot, sourcePathOf } from '../lib/site-root'
 import { contentKind } from '../lib/docs-paths'
 import '../styles/content-pages.css'
 import { DOC_PRODUCTS, PORT_BY_SLUG, portPageUrl, referenceUrl, type DocProduct } from '../lib/ports'
@@ -92,16 +90,10 @@ interface Props {
    * main column takes the width the rail held. Prose keeps `--measure-prose`.
    */
   overview?: boolean
-  /** BCP-47 tag for this page. */
-  locale?: Locale
-  /** Locales this page genuinely exists in. */
-  locales?: string[]
-  /** This page's path with any locale prefix removed. */
+  /** The page's path in the root build, when it differs from `pagePath`. */
   sourcePath?: string
-  /** Overrides the computed canonical. A placeholder points at its English page. */
+  /** Overrides the computed canonical. */
   canonicalOverride?: string
-  /** Every locale's status for this page, for the locale switcher. */
-  localeStatuses?: Record<string, LocaleStatus>
   /** Forwarded to BaseLayout's machine-readable footer. */
   pageSource?: PageSource
   markdownIndex?: boolean
@@ -111,7 +103,7 @@ interface Props {
   /**
    * The page brings its own heading and layout.
    *
-   * A port's version root (`/ts/latest/`) wants this shell — the sidebar, the
+   * A port's root (`/ts/`) wants this shell — the sidebar, the
    * mobile drawer, the same three-column frame every page under it has — but
    * not the reading column: it is a landing page with a hero and a card grid,
    * not prose, and the `<article class="prose">` below would style the cards
@@ -160,11 +152,8 @@ const {
   headings = [],
   tableOfContents = true,
   overview = false,
-  locale = DEFAULT_LOCALE,
-  locales = [],
   sourcePath,
   canonicalOverride,
-  localeStatuses,
   pageSource,
   markdownIndex,
   markdown,
@@ -199,11 +188,11 @@ const pagePorts = requestedPagePorts ?? await pagePortsFor(sourcePath ?? pagePat
 // A product overview opens with one hero (record 0094): its logo, its title and one sentence.
 const heroBrand = overview && port ? branding(port, pagePath) : undefined
 const workspaceInternals = product === 'workspace' && pagePath.startsWith('workspace/internals/')
-const surfaces = port ? await getDocumentationSurfaces(port, version, locale) : []
+const surfaces = port ? await getDocumentationSurfaces(port, version) : []
 const selectedDocumentation = surfaces.length ? currentDocumentation(surfaces, currentPath) : undefined
 const selectedSection = selectedDocumentation?.section
 // A tmux page's sidebar links tmux releases; the build slug names a docs build.
-const sidebarNavigation = navigation ?? selectedSection?.items ?? await getSidebar(port, contextVersion, locale, product,
+const sidebarNavigation = navigation ?? selectedSection?.items ?? await getSidebar(port, contextVersion, product,
   /^meta(?:\/|$)/.test(pagePath) ? 'meta' : 'tmux')
 const libraryReference = port && API_MODELS[port] && (selectedSection?.id === 'reference' || /^api(?:\/|$)/.test(pagePath))
 const referenceInventory = libraryReference ? product ? productReferenceTree(API_MODELS[port!], product, version) : referenceTree(port!) : undefined
@@ -221,7 +210,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
   { name: DOC_PRODUCTS[product].label, url: portPageUrl(PORT_BY_SLUG[port], version, product) },
   ...(workspaceInternals ? [{ name: 'Internals', url: portPageUrl(PORT_BY_SLUG[port], version, 'workspace/internals') }] : []),
   ...(pagePath !== product ? [{ name: title, url: portPageUrl(PORT_BY_SLUG[port], version, pagePath) }] : []),
-] : await pageBreadcrumbs(title, pagePath, version, port, locale)), sidebarNavigation, currentPath)
+] : await pageBreadcrumbs(title, pagePath, version, port)), sidebarNavigation, currentPath)
 ---
 
 <BaseLayout
@@ -237,11 +226,8 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
   noindex={noindex}
   searchable={searchable}
   updated={updated}
-  locale={locale}
-  locales={locales}
   sourcePath={sourcePath}
   canonicalOverride={canonicalOverride}
-  localeStatuses={localeStatuses}
   breadcrumbs={breadcrumbs}
   pageSource={pageSource}
   markdownIndex={markdownIndex}
@@ -253,8 +239,8 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
     <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port} reserveLabelWidth />
   </div>}
   {port && statusProduct && <ProductNotice slot="status" port={port} product={statusProduct} />}
-  {hasContext && <DocumentationContext slot="context" port={port} version={contextVersion} locale={locale}
-    sourcePath={localeSourcePath(Astro.url.pathname, locale)} localeStatuses={localeStatuses} tableOfContents={tocItems.length > 0}
+  {hasContext && <DocumentationContext slot="context" port={port} version={contextVersion}
+    sourcePath={sourcePathOf(Astro.url.pathname)} tableOfContents={tocItems.length > 0}
     reference={documentationLayout === 'reference'}>
     <DocumentationNavigationButtons slot="navigation" tableOfContents={tocItems.length > 0} api={Boolean(apiNavigation)} />
   </DocumentationContext>}
@@ -268,7 +254,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
     <div class:list={['mobile-fallback', tocItems.length > 0 ? 'xl:hidden' : 'lg:hidden']} data-pagefind-ignore="all">
       {!apiNavigation && <details class="lg:hidden">
         <summary>Browse documentation</summary>
-        <Sidebar locale={locale} port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
+        <Sidebar port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
       </details>}
       {tocItems.length > 0 && <details>
         <summary>On this page</summary>
@@ -296,7 +282,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
           </svg>
         </button>
       </div>
-      <Sidebar locale={locale} port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
+      <Sidebar port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
     </div>
   </aside></>}
 
@@ -319,7 +305,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
       filters={[{ id: 'all', label: 'All' }, { id: 'types', label: port ? 'Types' : 'Sections' }, { id: 'members', label: port ? 'Members' : 'Commands' }]} />
       : <aside class="hidden w-64 shrink-0 lg:block" data-pagefind-ignore="all">
       <div data-documentation-scroll="desktop" class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
-        <Sidebar locale={locale} port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
+        <Sidebar port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
       </div>
     </aside>}
 

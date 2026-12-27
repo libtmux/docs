@@ -73,7 +73,7 @@ describe('the build\'s dangling report', () => {
     expect(names(own)).toEqual([])
     expect(rendered.code).toContain('https://github.com/clojure/clojure/blob/clojure-1.12.6/src/jvm/clojure/lang/ExceptionInfo.java')
     expect(rendered.code).toContain('https://github.com/clojure/core.async')
-    expect(rendered.code).toContain('/clojure/latest/reference/libtmux-core-snapshot/')
+    expect(rendered.code).toContain('/clojure/reference/libtmux-core-snapshot/')
     await (await processor).render('Use `libtmux.core/missing!`, `io.github.libtmux/missing-package` and `libtmux.docs.unknown`.', { frontmatter: { port: 'clojure' } })
     expect(names(own)).toEqual(['libtmux.core/missing!', 'io.github.libtmux/missing-package', 'libtmux.docs.unknown'])
   })
@@ -90,7 +90,7 @@ describe('the build\'s dangling report', () => {
     const rendered = await (await processor).render(text, { frontmatter: { port: 'clojure' } })
     expect(names(own)).toEqual([])
     // The sealed interface, not the ControlProtocol record of the same name.
-    expect(rendered.code).toContain('href="/java/latest/reference/io-github-libtmux-control-notification-notification/"')
+    expect(rendered.code).toContain('href="/java/reference/io-github-libtmux-control-notification-notification/"')
     expect(rendered.code).toContain('href="https://clojure.github.io/spec.alpha/clojure.spec.alpha-api.html"')
     expect(rendered.code).toContain('href="https://clojure.github.io/clojure/clojure.datafy-api.html#clojure.datafy/datafy"')
   })

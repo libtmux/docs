@@ -2,174 +2,29 @@
  * Viewer-request function for the libtmux.org CloudFront distribution.
  * Runtime: cloudfront-js-2.0.
  *
- * The order matters. The origin root is answered first and
- * alone; every other path is already below a locale. Shared prose redirects
- * into the tmux tree before the KVS lookup runs,
- * because both
- * bare forms it targets would otherwise be swallowed: `/py` has no extension,
- * so rule 3 would 301 it to `/py/` and stop; `/py/` ends in `/`, so rule 2
- * would append `index.html` and hand the origin a 403. Running the lookup
- * first is what makes "redirect to the default version" and "append
- * index.html" mutually exclusive for those two URIs. Rules 2 and 3 cannot
- * conflict with each other — one requires a trailing slash, the other
- * requires none — so their order is free.
- *
- * Swift's DocC output needs no fourth rule: `--transform-for-static-hosting`
- * writes a real index.html per route, so every DocC page is a genuine S3
- * object. An SPA fallback here would only paper over a non-static build.
+ * The site is one tree in English: shared pages at `/`, a port at `/<port>/`,
+ * tmux's documents at `/tmux/<version>/`. It used to sit below a language
+ * (`/en/go/latest/core/`) and give each port a folder per release. A link to
+ * an old address answers with its new one, in one hop.
  *
  * Stay under CloudFront Functions' 10 KB quota, which counts these comments.
  * Re-check `wc -c` after editing.
  */
-import cf from 'cloudfront'
 
-const kvsHandle = cf.kvs()
+/**
+ * Whether browsers may remember where an old address moved. They keep a
+ * permanent redirect for good, so it stays false until the new addresses
+ * have served for a week.
+ */
+const PERMANENT = false
 
-/** The locale the site is published under. Every page lives below it. */
-const DEFAULT_LOCALE = 'en'
-
-async function handler(event) {
-    const request = event.request
-    const uri = request.uri
-
-    // A Location built from //host or /\host is protocol-relative and leaves
-    // the site, so such a path goes to the origin unchanged and gets the 404.
-    if (/^\/[\/\\]/.test(uri)) {
-        return request
-    }
-
-    const parts = uri.split('/') // '/py/latest/' -> ['', 'py', 'latest', '']
-
-    // --- 0. The origin root. Every page is published under a locale, so the
-    // bare root is the one URL with nothing behind it.
-    //
-    // A fixed target, not negotiated on Accept-Language: a negotiated redirect
-    // may not be shared between readers, and this is the site's most linked
-    // URL. Cached as a mutable pointer (cache-policy.md), so changing the
-    // default locale takes effect within the edge TTL.
-    if (uri === '/') {
-        return {
-            statusCode: 302,
-            statusDescription: 'Found',
-            headers: {
-                location: { value: `/${DEFAULT_LOCALE}/` },
-                'cache-control': { value: 'public, max-age=0, s-maxage=300' },
-            },
-        }
-    }
-
-    // Canonical documentation routes precede the default-version lookup.
-    const moved = /^((?:\/pr-\d+)?\/[a-z]{2}(?:-[A-Za-z0-9]+)*)\/(dotnet|guides|topics|concepts|examples)(?=\/|\.md$|$)/.exec(uri)
-    if (moved) {
-        let target = moved[2] === 'dotnet'
-            ? `${moved[1]}/csharp${uri.slice(moved[0].length)}`
-            : `${moved[1]}/tmux/${uri.slice(moved[1].length + 1)}`
-        target = target.replace(/\/index\.html$/, '/')
-        const name = target.slice(target.lastIndexOf('/') + 1)
-        const dot = name.lastIndexOf('.')
-        const ext = dot === -1 ? '' : name.slice(dot + 1).toLowerCase()
-        if (!target.endsWith('/') && !ASSET_EXTENSIONS[ext]) target += '/'
-        const parameters = []
-        Object.keys(request.querystring || {}).forEach((key) => {
-            const item = request.querystring[key]
-            const values = item.multiValue || [item]
-            values.forEach((value) => parameters.push(`${key}=${value.value}`))
-        })
-        const query = parameters.join('&')
-        return {
-            statusCode: 301,
-            statusDescription: 'Moved Permanently',
-            headers: {
-                location: { value: `${target}${query ? `?${query}` : ''}` },
-                'cache-control': { value: 'public, max-age=86400' },
-            },
-        }
-    }
-
-    // --- 1. Bare port root under a locale: "/en/py" or "/en/py/" -> 302 to
-    // that port's current default version, looked up in the KVS.
-    //
-    // Anchored on the locale, so an unprefixed "/py" is not claimed by this
-    // rule and falls through to a 404. Ports live below a locale now; the
-    // short form belongs to nothing.
-    //
-    // The rest of the guard:
-    //   - parts[2] truthy:            there is a port segment at all.
-    //   - !parts[2].includes('.'):    excludes files that sit directly under
-    //     the locale — "/en/versions.json", "/en/404.html" — each of which
-    //     would otherwise pay for a lookup that can only miss.
-    //   - !parts[3]:                  nothing follows the port. "/en/py/latest"
-    //     already names a version and must get its own trailing slash from
-    //     rule 3, not be redirected to a different one.
-    if (parts[1] === DEFAULT_LOCALE && parts[2] && !parts[2].includes('.') && !parts[3]) {
-        try {
-            // Key shape "<slug>:default", value the alias slug it resolves
-            // to — mirrors versions.ts's `defaultVersion: Record<port, slug>`
-            // one-for-one. CI writes these with `update-keys --if-match` as
-            // part of publishing a build that changes a port's default.
-            const dest = await kvsHandle.get(`${parts[2]}:default`)
-            return {
-                statusCode: 302,
-                statusDescription: 'Found',
-                headers: {
-                    location: { value: `/${parts[1]}/${parts[2]}/${dest}/` },
-                    // A pointer to a pointer: never cache the redirect
-                    // itself, only the page it lands on (cache-policy.md).
-                    'cache-control': { value: 'no-store' },
-                },
-            }
-        } catch (_err) {
-            // kvsHandle.get() rejects both when the key is absent (this
-            // isn't a port slug — e.g. the locale root "/ja") and when the
-            // store itself is unreachable. Either way the right move is the
-            // same: fall through to the generic rules below rather than
-            // surfacing a 500 for what is, from the reader's side, an
-            // ordinary path.
-        }
-    }
-
-    // --- 2. Directory index: OAC's S3 REST origin has no built-in "/foo/"
-    // -> "/foo/index.html" rewrite (that behaviour belongs to the S3
-    // *website* endpoint, which OAC cannot front). Every generator in this
-    // build emits a real index.html per directory, so a plain rewrite (not
-    // a redirect — the URL the reader sees does not change) is enough.
-    if (uri.endsWith('/')) {
-        request.uri = `${uri}index.html`
-        return request
-    }
-
-    // --- 3. Page path without its trailing slash: redirect, don't rewrite.
-    // A rewrite would serve the same bytes at two URLs ("/py/latest" and
-    // "/py/latest/"); a redirect keeps exactly one canonical URL per page,
-    // which is what Seo.astro's canonical tag and the sitemap both assume.
-    //
-    // "Is this a file?" is decided by the extension, not by "contains a
-    // dot". Testing for a dot looks equivalent and is not: three kinds of
-    // real page carry one in their last segment — a version tag
-    // ("/py/v0.46.2"), a .NET type ("/csharp/latest/api/libtmux.client",
-    // 215 of them), and a locale-tagged path — and each was silently
-    // treated as a file, passed through, and 403'd at the origin. The
-    // allowlist below is every extension this build actually emits.
-    const lastSegment = uri.slice(uri.lastIndexOf('/') + 1)
-    const dot = lastSegment.lastIndexOf('.')
-    const ext = dot === -1 ? '' : lastSegment.slice(dot + 1).toLowerCase()
-    if (!ASSET_EXTENSIONS[ext]) {
-        return {
-            statusCode: 301,
-            statusDescription: 'Moved Permanently',
-            headers: {
-                location: { value: `${uri}/` },
-                'cache-control': { value: 'public, max-age=86400' },
-            },
-        }
-    }
-
-    return request
-}
+/** `/go/latest`, `/py/v0.46.2`: a port, then the release names it used to have a folder for. tmux keeps its versions. */
+const RELEASE = /^(\/(?!tmux\/|pr-)[a-z]+)(?:\/(?:latest|next|stable|v?\d+(?:\.(?:\d+|x))+[\w.+-]*))+(?=\/|$)/
 
 /**
  * Every extension the assembled tree emits. An object, not a Set: property
- * lookup is the cheapest membership test in this runtime.
+ * lookup is the cheapest membership test in this runtime. It stays above
+ * `handler`, which CloudFront calls before anything written after it exists.
  *
  * A missing extension is not cosmetic. `objects.inv` is how every external
  * Sphinx project resolves an intersphinx reference into this site; redirected
@@ -190,9 +45,70 @@ const ASSET_EXTENSIONS = {
     doccarchive: 1, inv: 1, buildinfo: 1, webmanifest: 1,
 }
 
+/** The address a request's page has, or null for one that would leave the site. */
+function addressOf(uri) {
+    let to = uri
+    // Repeated, because links were once written with the language twice.
+    const localized = /^(?:\/(?:en|ja))+(?=\/|$)(.*)$/.exec(uri)
+    if (localized) {
+        to = localized[1] || '/'
+        // `/en//example.com` must not become `//example.com`.
+        if (/^\/[\/\\]/.test(to)) return null
+        to = to.replace(/^\/dotnet(?=\/|$)/, '/csharp')
+            .replace(/^\/(guides|topics|concepts|examples)(?=\/|\.md$|$)/, '/tmux/$1')
+    }
+    to = to.replace(RELEASE, '$1')
+    return to === uri ? to : to.replace(/\/index\.html$/, '/')
+}
+
+function redirect(request, target, moved) {
+    const parameters = []
+    Object.keys(request.querystring || {}).forEach((key) => {
+        const item = request.querystring[key]
+        const values = item.multiValue || [item]
+        values.forEach((value) => parameters.push(`${key}=${value.value}`))
+    })
+    const query = parameters.join('&')
+    const temporary = moved && !PERMANENT
+    return {
+        statusCode: temporary ? 302 : 301,
+        statusDescription: temporary ? 'Found' : 'Moved Permanently',
+        headers: {
+            location: { value: `${target}${query ? `?${query}` : ''}` },
+            'cache-control': { value: temporary ? 'no-store' : 'public, max-age=86400' },
+        },
+    }
+}
+
+function handler(event) {
+    const request = event.request
+    const uri = request.uri
+
+    // A Location built from //host or /\host is protocol-relative and leaves
+    // the site, so such a path goes to the origin unchanged and gets the 404.
+    if (/^\/[\/\\]/.test(uri)) return request
+
+    const address = addressOf(uri)
+    if (address === null) return request
+
+    // A page's address ends in a slash. A redirect rather than a rewrite keeps
+    // one address per page, which is what the canonical tag and sitemap assume.
+    //
+    // "Is this a file?" is decided by the extension, not by "contains a dot":
+    // a tmux version ("/tmux/3.7c") and a .NET type name
+    // ("/csharp/api/libtmux.client") both carry one and are pages.
+    const name = address.slice(address.lastIndexOf('/') + 1)
+    const dot = name.lastIndexOf('.')
+    const ext = dot === -1 ? '' : name.slice(dot + 1).toLowerCase()
+    const target = address.endsWith('/') || ASSET_EXTENSIONS[ext] === 1 ? address : `${address}/`
+    if (target !== uri) return redirect(request, target, address !== uri)
+
+    // The bucket has no directory index of its own.
+    if (uri.endsWith('/')) request.uri = `${uri}index.html`
+    return request
+}
+
 /**
- * The rule each URL shape takes, traced by hand, lives in infra/README.md
- * under "Viewer-request rules". It is prose rather than a comment here
- * because CloudFront counts comments against this file's 10 KB source quota,
- * and the table is the largest thing in it.
+ * The rule each URL shape takes lives in infra/README.md under
+ * "Viewer-request rules", out of this file's 10 KB source quota.
  */

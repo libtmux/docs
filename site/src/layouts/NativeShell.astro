@@ -16,12 +16,12 @@ import ApiTree from '../components/api/ApiTree.astro'
 import { referencePageLinks } from '../lib/reference-page-links'
 import { equivalentDifferences } from '../lib/api-equivalents'
 import { PORT_BY_SLUG, PORTS, portHomeUrl } from '../lib/ports'
-import { defaultVersionFor } from '../lib/versions'
+import { linkedVersionFor } from '../lib/versions'
 import '../styles/native-sphinx.css'
 
 interface Props { context: NativeShellContext; page: NativePageContext }
 const { context, page } = Astro.props
-const { port, version, locale, base } = context
+const { port, version, base } = context
 const references = referencePageLinks()
 // Each equivalent carries what differs from this declaration, which the picker lists under its row.
 const symbols = Object.fromEntries(page.signatures.filter((id) => references.symbols[port]?.[id]).map((id) => {
@@ -31,7 +31,7 @@ const symbols = Object.fromEntries(page.signatures.filter((id) => references.sym
 const matches = symbols[page.signatures[0]] ?? []
 const entries = PORTS.map((entry) => ({
   port: entry.slug, name: entry.name,
-  home: { href: portHomeUrl(entry, entry.slug === port ? version : defaultVersionFor(entry.slug)), label: `Go to ${entry.name} home` },
+  home: { href: portHomeUrl(entry, entry.slug === port ? version : linkedVersionFor(entry.slug)), label: `Go to ${entry.name} home` },
   links: entry.slug === port ? [{ href: page.url }]
     : !page.path ? [{ href: references.indexes[entry.slug] }]
       : matches.filter((match, index, all) => match.port === entry.slug && all.findIndex((other) => other.href === match.href) === index),
@@ -60,12 +60,12 @@ const equivalents = { port, primary: page.signatures[0], symbols, indexes: page.
       document.documentElement.classList.remove('no-js');
       document.body.dataset.theme = document.documentElement.dataset.themeMode || 'auto';
     </script>
-    <SiteHeader documentationContext portSlug={port} version={version} locale={locale} sourcePath={page.sourcePath}>
+    <SiteHeader documentationContext portSlug={port} version={version}>
       <div slot="navigation" class="site-header-language">
         <PagePortSwitcher entries={entries} portSlug={port} reserveLabelWidth />
       </div>
     </SiteHeader>
-    <DocumentationContext port={port} version={version} locale={locale} sourcePath={page.sourcePath} reference>
+    <DocumentationContext port={port} version={version} sourcePath={page.sourcePath} reference>
       <DocumentationNavigationButtons slot="navigation" tableOfContents={page.hasTableOfContents} native api />
     </DocumentationContext>
     <PrereleaseNotice port={PORT_BY_SLUG[port]} />
@@ -79,7 +79,7 @@ const equivalents = { port, primary: page.signatures[0], symbols, indexes: page.
       filters={[{ id: 'all', label: 'All' }, { id: 'pages', label: 'Pages' }, { id: 'types', label: 'Types' }, { id: 'members', label: 'Members' }]} />
     <template data-native-boundary="sidebar-end"></template>
     <template data-native-boundary="footer-start"></template>
-    <SiteFooter locale={locale} source={page.source} markdownHref={page.markdownHref} llmsRoot={base} port={port} version={version}
+    <SiteFooter source={page.source} markdownHref={page.markdownHref} llmsRoot={base} port={port} version={version}
       githubUrl={`https://github.com/${context.source.repository}/tree/${context.source.sha}`} flush />
     <BackToTop />
     <SearchModal port={port} version={version} />

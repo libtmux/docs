@@ -7,7 +7,7 @@ import { pageHeads } from '../src/integrations/sitemap-heads'
 import { headVerdict } from '../src/lib/sitemap-heads'
 import { treePages, writePortSitemap } from '../../scripts/gen-port-sitemap.mjs'
 
-const URL_OF = 'https://libtmux.org/en/ts/latest/guides/panes/'
+const URL_OF = 'https://libtmux.org/ts/guides/panes/'
 const page = (head: string) => `<!doctype html><html><head>${head}</head><body><svg><title>inline</title></svg></body></html>`
 
 describe('what a page head says about its sitemap entry', () => {
@@ -22,8 +22,8 @@ describe('what a page head says about its sitemap entry', () => {
   it.each([
     ['noindex', '<meta name="robots" content="noindex, nofollow">', 'noindex'],
     ['a noindex written with single quotes', "<meta name='robots' content='noindex'>", 'noindex'],
-    ['a meta refresh', '<noscript><meta http-equiv="refresh" content="0;url=/en/"></noscript>', 'redirect'],
-    ['a canonical elsewhere', '<link rel="canonical" href="https://libtmux.org/en/ts/v0.1.0/guides/panes/">', 'canonical'],
+    ['a meta refresh', '<noscript><meta http-equiv="refresh" content="0;url=/"></noscript>', 'redirect'],
+    ['a canonical elsewhere', '<link rel="canonical" href="https://libtmux.org/pr-ts-12/guides/panes/">', 'canonical'],
   ])('keeps out a page with %s', (_name, head, reason) => {
     expect(headVerdict(page(head), URL_OF)).toEqual({ listed: false, reason })
   })
@@ -51,13 +51,13 @@ describe('a port tree sitemap', () => {
     }
     return dir
   }
-  const PUBLIC = 'https://libtmux.org/en/ts/latest/'
+  const PUBLIC = 'https://libtmux.org/ts/'
   const files = {
     'index.html': page(`<meta name="robots" content="index, follow"><link rel="canonical" href="${PUBLIC}">`),
     'guides/panes/index.html': page(`<link rel="canonical" href="${PUBLIC}guides/panes/">`),
     'api/topics/pane/index.html': page('<title>Native</title>'),
     'reference/index.html': page('<meta name="robots" content="noindex, nofollow">'),
-    'old/index.html': page('<noscript><meta http-equiv="refresh" content="0;url=/en/ts/latest/"></noscript>'),
+    'old/index.html': page('<noscript><meta http-equiv="refresh" content="0;url=/ts/"></noscript>'),
     'api/_static/page/index.html': page('<title>not a page</title>'),
     'pagefind/index.html': page('<title>not a page</title>'),
   }
@@ -98,15 +98,15 @@ describe('the build hook that records pages their own head excludes', () => {
       mkdirSync(join(dir, path), { recursive: true })
       writeFileSync(join(dir, path, 'index.html'), html)
     }
-    write('guides/panes', page('<link rel="canonical" href="https://libtmux.org/en/guides/panes/">'))
+    write('guides/panes', page('<link rel="canonical" href="https://libtmux.org/guides/panes/">'))
     write('search', page('<meta name="robots" content="noindex">'))
-    const heads = pageHeads('https://libtmux.org', '/en/')
+    const heads = pageHeads('https://libtmux.org', '/')
     const info = vi.fn()
     ;(heads.integration.hooks['astro:build:done'] as (input: unknown) => void)({
       dir: pathToFileURL(`${dir}/`), pages: [{ pathname: 'guides/panes/' }, { pathname: '/search/' }, { pathname: 'missing/' }], logger: { info },
     })
-    expect(heads.listed('https://libtmux.org/en/guides/panes/')).toBe(true)
-    expect(heads.listed('https://libtmux.org/en/search/')).toBe(false)
-    expect(heads.listed('https://libtmux.org/en/missing/')).toBe(true)
+    expect(heads.listed('https://libtmux.org/guides/panes/')).toBe(true)
+    expect(heads.listed('https://libtmux.org/search/')).toBe(false)
+    expect(heads.listed('https://libtmux.org/missing/')).toBe(true)
   })
 })

@@ -479,7 +479,7 @@ jobs:
           sparse-checkout: |
             scripts
             site/src/lib
-            site/src/i18n
+            site/src/data/tmux
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -488,35 +488,20 @@ jobs:
           path: _site
       - name: Exercise the publisher against the preview assembly
         env:
-          LOCALE: en
           BUCKET: reproduction
         run: |
           set -euo pipefail
           node scripts/publication-metadata.mjs
           cp scripts/publish-root.sh publish-root.sh
           cp scripts/large-json.sh large-json.sh
-          cp scripts/publish-default-versions.sh publish-default-versions.sh
-          mv "_site/$LOCALE" dist
+          mv _site dist
           mkdir bin
-          # Prints each call, and answers the two store reads the
-          # default-version publisher parses.
           cat > bin/aws <<'SH'
           #!/usr/bin/env bash
-          case "$2" in
-            describe-key-value-store) echo '{"ETag":"dry-run"}' ;;
-            list-keys) echo '{"Items":[]}' ;;
-            *) printf 'aws'; printf ' %q' "$@"; printf '\n' ;;
-          esac
+          printf 'aws'; printf ' %q' "$@"; printf '\n'
           SH
           chmod +x bin/aws
           PATH="$PWD/bin:$PATH" bash publish-root.sh
-
-      - name: Exercise the default-version publisher against the preview assembly
-        env:
-          KVS_ARN: reproduction
-        run: |
-          set -euo pipefail
-          PATH="$PWD/bin:$PATH" bash publish-default-versions.sh
 
   # Forks and no-preview PRs keep the audit and dry-run without AWS publication.
   publish-preview:

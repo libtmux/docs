@@ -6,10 +6,10 @@ import { installExternalLinks } from '../public/_shell/external-links.js'
 const disposals: (() => void)[] = []
 afterEach(() => disposals.splice(0).forEach((dispose) => dispose()))
 function page() {
-  const win = new Window({ url: 'https://libtmux.org/en/powershell/latest/reference/example/' })
+  const win = new Window({ url: 'https://libtmux.org/powershell/reference/example/' })
   win.document.body.innerHTML = `<a id="external" href="https://learn.microsoft.com/dotnet/api/example"><code>Example</code></a>
-    <a id="relative" href="/en/csharp/latest/reference/server/">Server</a>
-    <a id="absolute" href="https://libtmux.org/en/py/latest/">Python</a>
+    <a id="relative" href="/csharp/reference/server/">Server</a>
+    <a id="absolute" href="https://libtmux.org/py/">Python</a>
     <a id="fragment" href="#parameter">Parameter</a><a id="mail" href="mailto:example@example.com">Mail</a>
     <a id="protocol" href="//docs.python.org/3/" title="Python reference" aria-description="More detail">Python</a>`
   const dispose = installExternalLinks(win as unknown as typeof window)
@@ -49,7 +49,7 @@ describe('shared external link hints', () => {
     icon.querySelector('span')!.remove()
     await win.happyDOM.waitUntilComplete()
     expect(icon.hasAttribute('data-external-link-icon')).toBe(true)
-    icon.setAttribute('href', '/en/')
+    icon.setAttribute('href', '/')
     await win.happyDOM.waitUntilComplete()
     expect(icon.hasAttribute('data-external-link-icon')).toBe(false)
     expect(icon.hasAttribute('data-external-link')).toBe(false)
@@ -67,7 +67,7 @@ describe('shared external link hints', () => {
   it('handles changed hrefs and dynamically inserted links, and restores original metadata', async () => {
     const { doc, win, dispose } = page()
     const first = doc.getElementById('external')!
-    first.setAttribute('href', '/en/reference/')
+    first.setAttribute('href', '/reference/')
     const next = doc.createElement('a')
     next.href = 'https://example.com/documentation'
     next.textContent = 'Documentation'

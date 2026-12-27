@@ -18,7 +18,6 @@
         "site/test/field-table-pages.test.ts",
         "site/test/font-audit.test.ts",
         "site/test/install-line-width.test.ts",
-        "site/test/ja-translations.test.ts",
         "site/test/just-clean.test.ts",
         "site/test/jvm-layout-bundle.test.ts",
         "site/test/machine-readable.test.ts",
@@ -31,14 +30,12 @@
         "site/test/port-landing.test.ts",
         "site/test/port-metadata.test.ts",
         "site/test/publication-provenance.test.ts",
-        "site/test/publish-default-versions.test.ts",
         "site/test/publish-plan.test.ts",
         "site/test/publish-prefixes.test.ts",
         "site/test/published-inventory.test.ts",
         "site/test/release-state.test.ts",
         "site/test/source-links.test.ts",
         "site/test/stage-port-docs.test.ts",
-        "site/test/translation-state.test.ts",
         "site/test/versions.test.ts",
         "site/test/workspace-mentions.test.ts"
       ]

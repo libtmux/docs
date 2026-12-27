@@ -21,77 +21,22 @@ import { exampleHeadings as mcpExampleHeadings, mcpShowcase, toolHeadings as mcp
 import { mcpOpening, workspaceOpening } from '../../lib/product-copy'
 import { offersPicker, showcaseHeadings as workspaceHeadings, workspaceShowcase } from '../../lib/workspace-showcase'
 import { API_MODELS } from '../../lib/api-models'
-import { DEFAULT_LOCALE, LOCALE_LABEL, localeRoot, type Locale } from '../../i18n/locales'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, contributeLink, repoPath } from '../../i18n/contribute'
+import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, editLink, repoPath } from '../../lib/edit-links'
 import { isIndexSource, markdownPath } from '../../lib/markdown-twins'
-import { t } from '../../i18n/ui'
 import { SITE_ROOT, withRoot } from '../../lib/site-root'
 import { selectPortCards } from '../../lib/workspace-shared-slots'
 import { getDocumentationSurfaces } from '../../lib/documentation-navigation'
 import { productRows } from '../../lib/sidebar-head'
-import {
-  localeOf,
-  localeStatusesFor,
-  localesEnabled,
-  localesFor,
-  sourceIdOf,
-  translationState,
-} from '../../i18n/resolve'
 
 interface Props {
   entry: CollectionEntry<'docs'>
   version?: string
-  /** Set when this URL stands in for a translation that does not exist. */
-  placeholderLocale?: Locale
 }
 
-const { entry, placeholderLocale, version } = Astro.props as Props
+const { entry, version } = Astro.props as Props
 const { Content, headings } = await render(entry)
 
-// On a placeholder the entry IS the English source, so the locale is the one
-// this URL stands in for rather than the one the entry belongs to.
-const locale = placeholderLocale ?? localeOf(entry.id)
-const sourceId = placeholderLocale ? entry.id : sourceIdOf(entry.id)
-const pagePath = docsPath({ ...entry, id: sourceId })
-const all = await getCollection('docs')
-const source = all.find((e) => e.id === sourceId)
-const state = locale === DEFAULT_LOCALE ? 'translated' : translationState(entry, source)
-// Only locales that actually have this page. Advertising an alternate that
-// does not exist is worse than advertising none: it points a search engine,
-// and a reader, at a 404. A placeholder is not a translation, so it is not an
-// alternate either — the cluster names only what is really written.
-const locales = localesEnabled() ? await localesFor(sourceId) : [DEFAULT_LOCALE]
-const translations = locales.filter((l) => l !== locale)
-const localeStatuses = localesEnabled() ? await localeStatusesFor(sourceId) : { [DEFAULT_LOCALE]: 'translated' as const }
-// Another locale's tree, so it composes through that locale's root rather
-// than this build's — withRoot would have produced /ja/concepts/ for a page
-// that lives at /en/concepts/.
-const englishHref = `${localeRoot(DEFAULT_LOCALE)}${entry.data.port ? sourceId : tmuxProsePath(sourceId)}/`
-
-/*
- * A placeholder gets no table of contents. `headings` is the English entry's,
- * but a placeholder deliberately renders no <Content />, so each of those
- * anchors points into a body that is not on the page — a contents list for
- * nothing, and every heading link dead in both the sidebar copy and the
- * mobile drawer.
- */
-const showToc = placeholderLocale ? false : entry.data.tableOfContents
-
-/*
- * Where this page's reader becomes its translator.
- *
- * `entry` is the English source on a placeholder and the translation itself
- * on a translated page, and `translationPath` is idempotent for exactly that
- * reason. `exists` is the same fact the route already used to decide whether
- * to render a placeholder at all, rather than a second lookup that could
- * disagree with the first.
- */
-const contribute = entry.filePath && !entry.data.source
-  ? contributeLink(entry.filePath, locale, !placeholderLocale, {
-      title: headingTitle(entry.data),
-      description: entry.data.description,
-    })
-  : undefined
+const pagePath = docsPath(entry)
 
 // In a language build the shared prose IS that language's page: the remark
 // plugin has already dropped every other port's code fences, so it is
@@ -125,7 +70,7 @@ const directory = directoryPattern(cards.length)
  * and the two cannot drift. From 64rem the marked cards are not drawn; below it every card is (record 0097).
  */
 const homeSurface = port && (isCoreHome || isProductOverview)
-  ? (await getDocumentationSurfaces(port, version ?? buildTarget(process.env).version, locale)).find((surface) => surface.id === (entry.data.product ?? 'core'))
+  ? (await getDocumentationSurfaces(port, version ?? buildTarget(process.env).version)).find((surface) => surface.id === (entry.data.product ?? 'core'))
   : undefined
 const sidebarRows = port && homeSurface ? rowDestinations(productRows(port, homeSurface), Astro.url.pathname) : undefined
 const homeCards = sidebarRows
@@ -137,6 +82,7 @@ const isWorkspaceOverview = entry.data.product === 'workspace'
   && pagePath === 'workspace'
   && productIsAvailable
   && Boolean(port && hasPackageInstalls(PORT_BY_SLUG[port], 'workspace'))
+const all = await getCollection('docs')
 // How to obtain the command belongs beside the install picker, not in the page's status bar.
 const workspaceInstall = isWorkspaceOverview && port ? workspaceInstallGuidance(PORT_BY_SLUG[port]) : undefined
 const hasWorkspaceGuide = isWorkspaceOverview && all.some((page) => page.data.port === port
@@ -171,14 +117,13 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
   title={entry.data.title}
   documentTitle={entry.data.shortTitle}
   subtitle={entry.data.subtitle}
-  inventoryId={entry.data.inventoryId ?? sourceId}
+  inventoryId={entry.data.inventoryId ?? entry.id}
   inventoryAliases={entry.data.inventoryAliases}
-  inventoryExclude={Boolean(placeholderLocale)}
   description={entry.data.description}
   port={port}
   product={entry.data.product}
   version={version}
-  headings={placeholderLocale ? [] : [
+  headings={[
     ...(workspaceExamples && offersPicker(workspaceExamples) ? [{ depth: 2, slug: 'try-a-preset', text: 'Try a preset' }] : []),
     ...(workspaceExamples ? workspaceHeadings(workspaceExamples) : []),
     ...(mcpTools ? mcpExampleHeadings(mcpTools) : []),
@@ -189,92 +134,20 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
     ...(isProductApi ? [{ depth: 2, slug: 'generated-api', text: 'API declarations' }] : []),
   ]}
   pagePath={publicPagePath}
-  noindex={entry.data.noindex || Boolean(placeholderLocale)}
-  canonicalOverride={placeholderLocale ? englishHref : undefined}
+  noindex={entry.data.noindex}
   updated={entry.data.updated}
-  tableOfContents={showToc}
+  tableOfContents={entry.data.tableOfContents}
   overview={isCoreHome || isProductOverview}
-  locale={locale}
-  locales={placeholderLocale || entry.data.product || entry.data.route ? [] : locales}
-  sourcePath={entry.data.product || entry.data.route ? publicPagePath : port ? sourceId : tmuxProsePath(sourceId)}
-  localeStatuses={localeStatuses}
+  sourcePath={entry.data.product || entry.data.route ? publicPagePath : port ? entry.id : tmuxProsePath(entry.id)}
   pageSource={entry.data.source ?? (entry.filePath ? { repo: CONTRIBUTE_REPO, path: repoPath(entry.filePath), ref: CONTRIBUTE_BRANCH } : undefined)}
   markdownIndex={isIndexSource(entry.filePath)}
-  markdown={placeholderLocale ? { href: markdownPath(englishHref, isIndexSource(entry.filePath)) } : 'source'}
-  editHref={!placeholderLocale ? contribute?.href : undefined}
-  editLabel={t(locale, 'i18n.editPage')}
+  markdown="source"
+  editHref={entry.filePath && !entry.data.source ? editLink(entry.filePath) : undefined}
+  editLabel="Edit this page on GitHub"
 >
-  {!placeholderLocale && heroLead && <Fragment slot="hero-lead"><ProductIntro parts={heroLead} inline /></Fragment>}
-  {!placeholderLocale && productIntro && entry.data.product === 'workspace' && <Fragment slot="hero-credit"><ProductIntro parts={productIntro} /></Fragment>}
-  {
-    placeholderLocale && (
-      /*
-       * The whole page. No English body: a reader following a link here
-       * asked for this language, and handing them prose they did not ask for
-       * is what absence was chosen over. `data-pagefind-ignore` keeps it out
-       * of the index, so a search in this locale does not surface a stub.
-       */
-      <div data-pagefind-ignore class="rounded border border-amber-300 bg-amber-50 px-4 py-6 dark:border-amber-800 dark:bg-amber-950">
-        <p class="font-medium">{t(placeholderLocale, 'i18n.untranslated')}</p>
-        <p class="mt-2">
-          <a class="underline" href={englishHref} hreflang={DEFAULT_LOCALE} lang={DEFAULT_LOCALE}>
-            {t(placeholderLocale, 'i18n.readEnglish')}
-          </a>
-        </p>
-        <p class="mt-4 text-sm">
-          {contribute && (
-            <a class="underline" href={contribute.href} rel="noopener" target="_blank">
-              {t(placeholderLocale, 'i18n.startTranslation')}
-            </a>
-          )}
-        </p>
-        <p class="mt-1 text-sm">
-          <a class="underline" href={withRoot('/meta/translations/')}>
-            {t(placeholderLocale, 'i18n.coverageLink')}
-          </a>
-        </p>
-      </div>
-    )
-  }
-  {
-    !placeholderLocale && locale !== DEFAULT_LOCALE && (
-      <div class="locale-notice mb-6 rounded border border-amber-300 bg-amber-50 px-4 py-3 text-sm dark:border-amber-800 dark:bg-amber-950">
-        {state === 'stale' && (
-          <p class="font-medium">
-            {t(locale, 'i18n.stale')}: {t(locale, 'i18n.staleBody')}
-          </p>
-        )}
-        {entry.data.reviewed === false && <p>{t(locale, 'i18n.unreviewed')}</p>}
-        {source && (
-          <p class="mt-1">
-            <a class="underline" href={englishHref}>
-              {t(locale, 'i18n.readEnglish')}
-            </a>
-          </p>
-        )}
-        {contribute && (
-          <p class="mt-1">
-            <a class="underline" href={contribute.href} rel="noopener" target="_blank">
-              {t(locale, 'i18n.improveTranslation')}
-            </a>
-          </p>
-        )}
-      </div>
-    )
-  }
-  {
-    !placeholderLocale && locale === DEFAULT_LOCALE && translations.length > 0 && (
-      <p class="mb-6 text-sm opacity-80">
-        {t(locale, 'i18n.available')}:{' '}
-        {translations.map((l) => (
-          <a class="underline" href={`${localeRoot(l)}${publicPagePath}/`}>
-            {LOCALE_LABEL[l]}
-          </a>
-        ))}
-      </p>
-    )
-  }
-  {!placeholderLocale && packageSource && !isProductOverview && <p class="text-sm opacity-75">
+  {heroLead && <Fragment slot="hero-lead"><ProductIntro parts={heroLead} inline /></Fragment>}
+  {productIntro && entry.data.product === 'workspace' && <Fragment slot="hero-credit"><ProductIntro parts={productIntro} /></Fragment>}
+  {packageSource && !isProductOverview && <p class="text-sm opacity-75">
     <code>{packageSource.package}</code>{packageSource.version ? ` ${packageSource.version}` : ''} · <a href={`https://github.com/${packageSource.repo}/tree/${packageSource.revision}`}>Source</a>
   </p>}
   {/*
@@ -284,13 +157,13 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
     overview came to see the thing work first, and the installer follows it
     (record 0059), as it does in a product's panel on the port home.
   */}
-  {!placeholderLocale && productIntro && isMcpOverview && <ProductIntro parts={productIntro} />}
-  {!placeholderLocale && mcpTools && <McpShowcase showcase={mcpTools} part="example" />}
-  {!placeholderLocale && workspaceExamples && <WorkspacePicker showcase={workspaceExamples} />}
+  {productIntro && isMcpOverview && <ProductIntro parts={productIntro} />}
+  {mcpTools && <McpShowcase showcase={mcpTools} part="example" />}
+  {workspaceExamples && <WorkspacePicker showcase={workspaceExamples} />}
   {/* Under the picker: every preset again, in a closed disclosure. A port with one preset has no picker, and its example is drawn open here instead. */}
-  {!placeholderLocale && workspaceExamples && <WorkspaceShowcase showcase={workspaceExamples} />}
+  {workspaceExamples && <WorkspaceShowcase showcase={workspaceExamples} />}
   {/* The installer follows the demo (record 0059). */}
-  {!placeholderLocale && isMcpOverview && port && (
+  {isMcpOverview && port && (
     <>
       <h2 id="install">Install</h2>
       <p>
@@ -302,7 +175,7 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
       </div>
     </>
   )}
-  {!placeholderLocale && isWorkspaceOverview && port && (
+  {isWorkspaceOverview && port && (
     <>
       <h2 id="install">Install</h2>
       <p>Install the workspace package separately from the core library.</p>
@@ -312,17 +185,17 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
       </div>
     </>
   )}
-  {!placeholderLocale && isCoreHome && <CoreHome port={port!} version={version ?? buildTarget(process.env).version} cards={homeCards} />}
-  {!placeholderLocale && (isCoreHome ? <Content /> : (
+  {isCoreHome && <CoreHome port={port!} version={version ?? buildTarget(process.env).version} cards={homeCards} />}
+  {isCoreHome ? <Content /> : (
     <SectionBody cards={homeCards} directory={directory} introFirst={introFirst} pageKind={pageKind} port={port} version={version}>
       <Content />
     </SectionBody>
-  ))}
-  {!placeholderLocale && isWorkspaceOverview && !workspaceExamples && !hasWorkspaceGuide && (
+  )}
+  {isWorkspaceOverview && !workspaceExamples && !hasWorkspaceGuide && (
     <p class="mt-6 text-sm opacity-75" data-workspace-coming>Tested example workspace files for this port are coming.</p>
   )}
-  {!placeholderLocale && mcpTools && <McpShowcase showcase={mcpTools} part="tools" />}
-  {!placeholderLocale && entry.data.product && productIsAvailable && isProductApi &&
+  {mcpTools && <McpShowcase showcase={mcpTools} part="tools" />}
+  {entry.data.product && productIsAvailable && isProductApi &&
     <ProductApiIndex port={port!} product={entry.data.product} version={version ?? buildTarget(process.env).version} />}
 </DocsLayout>
 

@@ -69,7 +69,7 @@ const before = (index: number) => (index === 0 ? capability.tmuxBefore : steps[i
 const beforeText = capability.tmuxBefore.sessions.length === 0 ? 'No tmux server is running yet.' : 'tmux is running.'
 // A program that connects to a server its setup commands started has one before its first call.
 const beforeNote = capability.tmuxBefore.sessions.length === 0 ? 'tmux before the first call: no server is running.' : 'tmux before the first call: the server the setup commands started is running.'
-// A call's name and its returned type link to the API reference: this build's version on the port's own site, its default version elsewhere.
+// A call's name and its returned type link to the API reference: this build's tree on the port's own site, its published one elsewhere.
 const links = { version: process.env.LIBTMUX_DOCS_PORT === port ? buildTarget(process.env).version : undefined, code: shownViews.map((view) => homeProgram(example, view)).join('\n') }
 const valueVerbs = { yield: 'yielded', observation: 'recorded' } as const
 const callLinks = new Map(steps.map((step) => [step.label, callHref(port, step.label, links)]))

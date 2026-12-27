@@ -46,14 +46,14 @@ describe('the entry order (ParameterList, adoption step 6)', () => {
     const python = API_MODELS.py
     const base = symbolOf(python, 'libtmux.pane.Pane.capture_pane')
     const symbol = { ...base, signatures: base.signatures.map((signature) => ({ ...signature, raises: [{ type: 'ValueError', doc: 'bad' }] })) } as ApiSymbol
-    const index = new SymbolIndex(python.symbols, (entry) => `/en/py/latest/reference/${entry.slug}/`, 'py')
+    const index = new SymbolIndex(python.symbols, (entry) => `/py/reference/${entry.slug}/`, 'py')
     expect((await entry(symbol, { index, port: 'py' })).querySelector('dl.field-list > dt[id$=".errors"]')?.textContent).toBe('Raises')
   }, 60_000)
 
   it('shows the default of every port that records one, and none where nothing is recorded', async () => {
     const lua = API_MODELS.lua
     const symbol = lua.symbols.find((candidate) => candidate.signatures[0]?.params.some((param) => param.default !== undefined))!
-    const index = new SymbolIndex(lua.symbols, (entry) => `/en/lua/latest/reference/${entry.slug}/`, 'lua')
+    const index = new SymbolIndex(lua.symbols, (entry) => `/lua/reference/${entry.slug}/`, 'lua')
     const document = await entry(symbol, { index, port: 'lua' })
     const defaults = [...document.querySelectorAll('.api-parameter-default')]
     expect(defaults.length).toBeGreaterThan(0)

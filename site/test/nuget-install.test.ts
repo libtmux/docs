@@ -42,14 +42,6 @@ describe('NuGet installation recipes', () => {
     expect([port.installForms.release.code, port.installForms.prerelease.code]).toEqual([add, add])
   })
 
-  it.each(['csharp', 'fsharp'])('gives the selected historical %s release priority over the model and registry', (slug) => {
-    const commands = forms(slug, { LIBTMUX_DOCS_PORT: slug, LIBTMUX_DOCS_VERSION: 'v0.0.0-alpha.12' })
-    expect(commands[0].code).toContain('--version 0.0.0-alpha.12')
-    for (const command of commands) expect(command.code).toContain('0.0.0-alpha.12')
-    expect(commands[3].additionalBlocks?.[0].code).not.toContain('Version=')
-    expect(JSON.stringify(commands.map(({ code, additionalBlocks }) => ({ code, additionalBlocks })))).not.toContain('{version}')
-  })
-
   it('does not borrow a selected C# release for F# or mistake a maintenance branch for a package version', () => {
     expect(forms('fsharp', { LIBTMUX_DOCS_PORT: 'csharp', LIBTMUX_DOCS_VERSION: 'v0.0.0-alpha.12' })[0].code).toEqual(forms('fsharp', {})[0].code)
     expect(forms('fsharp', { LIBTMUX_DOCS_PORT: 'fsharp', LIBTMUX_DOCS_VERSION: 'v0.x' })[0].code).toEqual(forms('fsharp')[0].code)
@@ -78,7 +70,7 @@ const component = () => loadAstroTemplate('components/widgets/PackageInstall.ast
   modules: { '../../lib/api-models': { API_MODELS: models }, 'astro-expressive-code/components': { Code: () => '' } },
 })
 async function render(slug: string, saved?: string, ports = [slug]) {
-  const win = new Window({ url: `https://libtmux.org/en/${slug}/latest/` }); windows.push(win)
+  const win = new Window({ url: `https://libtmux.org/${slug}/` }); windows.push(win)
   if (saved) {
     win.localStorage.setItem(`libtmux-docs.package-install.manager.${slug}`, saved)
     win.document.documentElement.setAttribute(`data-pkg-manager-${slug}`, saved)

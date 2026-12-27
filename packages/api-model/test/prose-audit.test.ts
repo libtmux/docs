@@ -225,7 +225,7 @@ describe('a Java-only libtmux symbol on a JVM facade page', () => {
 
     it.each(['kotlin', 'scala', 'clojure'])('records the Java symbol as the %s page\'s backlink, and records nothing for a name Java lacks', (authoredPort) => {
       const mentioned = (body: string) => pageMentions({
-        body, portByLabel: {}, page: `/${authoredPort}/latest/guides/state/`, authoredPort, nativeTmux: false, resolver, models, authoredTarget: () => undefined,
+        body, portByLabel: {}, page: `/${authoredPort}/guides/state/`, authoredPort, nativeTmux: false, resolver, models, authoredTarget: () => undefined,
       }).targets
       expect(mentioned('Each call returns the real Java `PaneState` for the pane.\n')).toEqual([{ port: 'java', symbol: 'io.example.PaneState' }])
       expect(mentioned('Each call returns the real Java `Missing` for the pane.\n')).toEqual([])

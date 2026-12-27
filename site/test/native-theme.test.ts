@@ -10,14 +10,13 @@ const keys = ['color-scheme', 'theme', 'libtmux-theme']
 
 function page(storage: Record<string, string> = {}, system = 'light') {
   const window = new Window({
-    url: 'https://libtmux.org/en/py/latest/api/libtmux.session/',
+    url: 'https://libtmux.org/py/api/libtmux.session/',
     settings: { device: { prefersColorScheme: system } },
   })
   windows.push(window)
   for (const [key, value] of Object.entries(storage)) window.localStorage.setItem(key, value)
   const media = window.matchMedia('(prefers-color-scheme: dark)')
   window.matchMedia = () => media
-  window.fetch = (async () => ({ ok: true, json: async () => ({ schema: 1, ports: {}, defaultVersion: {} }) })) as unknown as typeof window.fetch
   return { window, media }
 }
 
@@ -63,7 +62,7 @@ describe('theme preference across Astro and native pages', () => {
     ['?port=unknown', 'missing', null],
   ])('resolves a homepage icon before paint: URL %s, saved %s', (query, saved, expected) => {
     const { window } = page(saved ? { 'libtmux-docs.package-install.port': saved } : {})
-    window.location.href = `https://libtmux.org/en/${query}`
+    window.location.href = `https://libtmux.org/${query}`
     window.document.documentElement.setAttribute('data-home-ports', 'py ruby lua')
     astro(window)
     expect(window.document.documentElement.getAttribute('data-home-selected-port')).toBe(expected)

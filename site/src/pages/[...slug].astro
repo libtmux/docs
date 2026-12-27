@@ -14,20 +14,18 @@ import { CAPABILITIES_ROUTE, capabilityPorts, recordingPorts } from '../lib/tmux
 import { mcpReferenceRoutes, type McpSection } from '../lib/mcp-reference'
 import { docsEntriesAvailable } from '../lib/page-port-links'
 import { docsRedirects, docsRoutePath, movedPageRedirects, redirectDestination, sourceGuideRedirects, workspaceRedirects } from '../lib/docs-paths'
-import { DEFAULT_LOCALE, localeRoot, type Locale } from '../i18n/locales'
-import { buildLocale, localeOf, placeholderPairs, sourceIdOf } from '../i18n/resolve'
 
-export async function getStaticPaths() {
+export const getStaticPaths = () => pathsFor(process.env.LIBTMUX_DOCS_PORT)
+
+/** The pages below one port's address, or the shared pages when no port is named. */
+export async function pathsFor(port: string | undefined) {
   const entries = await getCollection('docs')
-  const locale = buildLocale()
-  const port = process.env.LIBTMUX_DOCS_PORT
-  let defaults: Record<string, string> = {}
-  try { defaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}') } catch { /* Local defaults are latest. */ }
-  const prose = docsEntriesAvailable(entries.filter((entry) => localeOf(entry.id) === locale), port)
+  // A port writes everything below its own address, so the root build leaves those pages to it.
+  const prose = docsEntriesAvailable(entries, port).filter((entry) => port || !entry.data.port)
   const real = prose
     .map((entry) => ({
-      params: { slug: docsRoutePath({ ...entry, id: sourceIdOf(entry.id) }, port, defaults) },
-      props: { entry, version: entry.data.port && !port ? (defaults[entry.data.port] ?? 'latest') : undefined },
+      params: { slug: docsRoutePath(entry, port) },
+      props: { entry },
     }))
   const moved = movedPageRedirects(port).map(({ path, target }) => ({ params: { slug: path }, props: { redirect: target } }))
   const global = !port ? [
@@ -35,42 +33,32 @@ export async function getStaticPaths() {
     { params: { slug: 'mcp/tools' }, props: { globalPage: 'tools' } },
   ] : []
   // The tmux capabilities page: a Core Library page in each port build that has an entry, and the comparison of the ports
-  // under tmux in the root build. The other locales link the English page, so they build none.
-  const capabilities = locale !== DEFAULT_LOCALE ? [] : port
+  // under tmux in the root build.
+  const capabilities = port
     ? capabilityPorts().includes(port) ? [{ params: { slug: CAPABILITIES_ROUTE.port }, props: { capabilities: { port } } }] : []
     : recordingPorts().length ? [{ params: { slug: CAPABILITIES_ROUTE.root }, props: { capabilities: {} } }] : []
-  const reference = locale === DEFAULT_LOCALE ? productApiRoutes(API_MODELS, port, defaults, buildTarget(process.env).version)
-    .map(({ path, model, symbol, version }) => ({ params: { slug: path }, props: { modelPort: model.port, symbolId: symbol.id, version } })) : []
-  const protocol = locale === DEFAULT_LOCALE ? mcpReferenceRoutes(port, defaults, buildTarget(process.env).version)
-    .map(({ path, port: mcpPort, ...props }) => ({ params: { slug: path }, props: { ...props, mcpPort } })) : []
-  if (locale === DEFAULT_LOCALE) {
-    const reserved = [...global, ...capabilities, ...reference, ...protocol].map((route) => route.params.slug)
-    const redirects = [
-      ...docsRedirects(prose.map((entry) => ({ ...entry, id: sourceIdOf(entry.id) })), port, defaults, reserved),
-      ...sourceGuideRedirects(port, defaults),
-      ...workspaceRedirects([...real, ...reference].map((route) => route.params.slug)),
-      ...productApiRedirects(API_MODELS, port, defaults, buildTarget(process.env).version),
-    ]
-      .map(({ path, target }) => ({ params: { slug: path }, props: { redirect: target } }))
-    const routes = [...real, ...global, ...capabilities, ...reference, ...protocol, ...redirects, ...moved]
-    const paths = routes.map((route) => route.params.slug)
-    const duplicates = paths.filter((path, index) => paths.indexOf(path) !== index)
-    if (duplicates.length) throw new Error(`Duplicate generated documentation routes: ${[...new Set(duplicates)].join(', ')}`)
-    return routes
-  }
-  const placeholders = (await placeholderPairs())
-    .filter((pair) => pair.locale === locale)
-    .map(({ sourceId }) => ({
-      params: { slug: docsRoutePath({ ...entries.find((entry) => entry.id === sourceId)!, id: sourceId }, port, defaults) },
-      props: { entry: entries.find((entry) => entry.id === sourceId)!, placeholderLocale: locale },
-    }))
-  return [...real, ...global, ...placeholders, ...moved]
+  const reference = productApiRoutes(API_MODELS, port, buildTarget(process.env).version)
+    .map(({ path, model, symbol, version }) => ({ params: { slug: path }, props: { modelPort: model.port, symbolId: symbol.id, version } }))
+  const protocol = mcpReferenceRoutes(port, buildTarget(process.env).version)
+    .map(({ path, port: mcpPort, ...props }) => ({ params: { slug: path }, props: { ...props, mcpPort } }))
+  const reserved = [...global, ...capabilities, ...reference, ...protocol].map((route) => route.params.slug)
+  const redirects = [
+    ...docsRedirects(prose, port, reserved),
+    ...sourceGuideRedirects(port),
+    ...workspaceRedirects([...real, ...reference].map((route) => route.params.slug)),
+    ...productApiRedirects(API_MODELS, port, buildTarget(process.env).version),
+  ]
+    .map(({ path, target }) => ({ params: { slug: path }, props: { redirect: target } }))
+  const routes = [...real, ...global, ...capabilities, ...reference, ...protocol, ...redirects, ...moved]
+  const paths = routes.map((route) => route.params.slug)
+  const duplicates = paths.filter((path, index) => paths.indexOf(path) !== index)
+  if (duplicates.length) throw new Error(`Duplicate generated documentation routes: ${[...new Set(duplicates)].join(', ')}`)
+  return routes
 }
 
 interface Props {
   redirect?: string
   entry?: CollectionEntry<'docs'>
-  placeholderLocale?: Locale
   globalPage?: string
   capabilities?: { port?: string }
   version?: string
@@ -81,12 +69,10 @@ interface Props {
   section?: McpSection
   itemSlug?: string
 }
-const { entry, placeholderLocale, globalPage, capabilities, version, modelPort, symbolId, mcpPort, section, itemSlug, redirect } = Astro.props
+const { entry, globalPage, capabilities, version, modelPort, symbolId, mcpPort, section, itemSlug, redirect } = Astro.props
 const model = modelPort ? API_MODELS[modelPort] : undefined
 const symbol = model && symbolId ? apiSymbolById(model, symbolId) : undefined
-const destination = globalPage === 'tmux' && buildLocale() !== DEFAULT_LOCALE
-  ? `${localeRoot(DEFAULT_LOCALE)}tmux/`
-  : redirect !== undefined ? redirectDestination(import.meta.env.BASE_URL, redirect) : undefined
+const destination = redirect !== undefined ? redirectDestination(import.meta.env.BASE_URL, redirect) : undefined
 ---
 
-{destination ? <RedirectPage destination={destination} title="the documentation" /> : globalPage === 'tmux' ? <TmuxOverview /> : globalPage === 'tools' ? <McpTools /> : capabilities ? <CapabilitiesPage port={capabilities.port} /> : mcpPort ? <ProtocolReference port={mcpPort} section={section!} itemSlug={itemSlug} version={version!} /> : model && symbol ? <ProductApiPage model={model} symbol={symbol} version={version!} /> : entry && <DocPage entry={entry} version={version} placeholderLocale={placeholderLocale} />}
+{destination ? <RedirectPage destination={destination} title="the documentation" /> : globalPage === 'tmux' ? <TmuxOverview /> : globalPage === 'tools' ? <McpTools /> : capabilities ? <CapabilitiesPage port={capabilities.port} /> : mcpPort ? <ProtocolReference port={mcpPort} section={section!} itemSlug={itemSlug} version={version!} /> : model && symbol ? <ProductApiPage model={model} symbol={symbol} version={version!} /> : entry && <DocPage entry={entry} version={version} />}

@@ -18,7 +18,7 @@ const ID = 'reference-link-preview'
 
 let win: Window
 beforeEach(() => {
-  win = new Window({ url: `${ORIGIN}/en/ts/latest/guides/` })
+  win = new Window({ url: `${ORIGIN}/ts/guides/` })
   vi.stubGlobal('document', win.document)
 })
 afterEach(async () => {
@@ -81,12 +81,12 @@ describe('one card, two renderers', () => {
     expect(inside(shell)).toBe(inside(expanded))
     expect(shell.querySelector('[data-preview-title]')!.textContent).toBe(preview.title)
     expect(shell.querySelector('[data-preview-expand]')!.getAttribute('aria-expanded')).toBe('true')
-    paint(shell, preview, { id: ID, context: 'Inherited from Base.', href: `${ORIGIN}/en/x/#member` })
+    paint(shell, preview, { id: ID, context: 'Inherited from Base.', href: `${ORIGIN}/x/#member` })
     const context = win.document.createElement('span')
-    context.innerHTML = cardHtml(previewCard(preview, { id: ID, context: 'Inherited from Base.', href: `${ORIGIN}/en/x/#member` }))
+    context.innerHTML = cardHtml(previewCard(preview, { id: ID, context: 'Inherited from Base.', href: `${ORIGIN}/x/#member` }))
     expect(inside(shell)).toBe(inside(context))
     expect(shell.querySelector('[data-preview-detail]')!.textContent).toContain('Inherited from Base.')
-    expect(shell.querySelector('[data-preview-open]')!.getAttribute('href')).toBe(`${ORIGIN}/en/x/#member`)
+    expect(shell.querySelector('[data-preview-open]')!.getAttribute('href')).toBe(`${ORIGIN}/x/#member`)
   })
 
   it('paints each slot in the element the card already has', async () => {
@@ -96,7 +96,7 @@ describe('one card, two renderers', () => {
     const [, preview] = (await payloads())[0]
     paint(shell, preview, { id: ID })
     expect(PREVIEW_SLOTS.map((slot) => shell.querySelector(`[data-preview-${slot}]`))).toEqual(before)
-    paint(shell, { schema: 1, title: 'Bare', description: 'No signature, kind or footer.', href: '/en/x/' }, { id: ID })
+    paint(shell, { schema: 1, title: 'Bare', description: 'No signature, kind or footer.', href: '/x/' }, { id: ID })
     expect(PREVIEW_SLOTS.map((slot) => shell.querySelector(`[data-preview-${slot}]`))).toEqual(before)
     // Nothing of the first card survives in the slots that the second leaves empty.
     for (const slot of ['kind', 'signature', 'footer', 'expand', 'detail']) expect(shell.querySelector(`[data-preview-${slot}]`)!.hasAttribute('hidden'), slot).toBe(true)
@@ -202,10 +202,10 @@ describe('a declaration with no summary', () => {
     const shell = await paintedCard(await named('declaration with nothing under its name'))
     const summary = shell.querySelector('[data-preview-description]')!
     expect(summary.hasAttribute('hidden')).toBe(true)
-    paint(shell, { schema: 1, title: 'Next', description: 'Has a summary.', href: '/en/x/' }, { id: ID })
+    paint(shell, { schema: 1, title: 'Next', description: 'Has a summary.', href: '/x/' }, { id: ID })
     expect(summary.hasAttribute('hidden')).toBe(false)
     expect(summary.textContent).toBe('Has a summary.')
-    paint(shell, { schema: 1, title: 'Inherited', description: '', href: '/en/x/' }, { id: ID, context: 'Inherited from Base.' })
+    paint(shell, { schema: 1, title: 'Inherited', description: '', href: '/x/' }, { id: ID, context: 'Inherited from Base.' })
     expect(summary.hasAttribute('hidden')).toBe(true)
     expect(shell.querySelector('[data-preview-detail]')!.textContent).toBe('Inherited from Base.')
   })
@@ -214,7 +214,7 @@ describe('a declaration with no summary', () => {
 describe('the header chip and the marks in the body', () => {
   const KINDS = ['class', 'struct', 'enum', 'interface', 'trait', 'function', 'method', 'command', 'property', 'attribute', 'constant', 'key', 'option', 'exception', 'prompt',
     'resource-template', 'format', 'tool', 'resource', 'hook', 'typealias', 'module', 'union', 'cmdlet']
-  const cardOf = (kind: string, extra: Partial<LinkPreview> = {}): LinkPreview => ({ schema: 1, title: 'Name', kind, description: 'Summary.', href: '/en/x/', ...extra })
+  const cardOf = (kind: string, extra: Partial<LinkPreview> = {}): LinkPreview => ({ schema: 1, title: 'Name', kind, description: 'Summary.', href: '/x/', ...extra })
 
   it('is the legend chip a heading carries, for every kind', { timeout: 30_000 }, async () => {
     const badge = await loadAstroTemplate('components/api/ApiBadge.astro')
@@ -252,8 +252,8 @@ describe('the header chip and the marks in the body', () => {
 
   const withRefs = (kind: string | undefined): LinkPreview => cardOf('method', {
     description: 'Creates a detached Session and returns it. Fails with Error when the name is taken.',
-    descriptionParts: ['Creates a detached ', { text: 'Session', href: '/en/rs/latest/reference/session/', kind: 'struct' }, ' and returns it. Fails with ',
-      { text: 'Error', href: '/en/rs/latest/reference/error/', kind },  ' when the name is taken.'],
+    descriptionParts: ['Creates a detached ', { text: 'Session', href: '/rs/reference/session/', kind: 'struct' }, ' and returns it. Fails with ',
+      { text: 'Error', href: '/rs/reference/error/', kind },  ' when the name is taken.'],
   })
 
   it('writes a named type as the mark of its kind and a link, as prose does', async () => {
@@ -261,7 +261,7 @@ describe('the header chip and the marks in the body', () => {
     const shell = await staticCard(withRefs('enum'))
     const links = [...shell.querySelectorAll('[data-preview-description] a')]
     expect(links.map((link) => link.textContent)).toEqual(['SSession', 'EError'])
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/en/rs/latest/reference/session/', '/en/rs/latest/reference/error/'])
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/rs/reference/session/', '/rs/reference/error/'])
     const mark = links[0].querySelector('.api-nav__kind')!
     // The compact mark of the badge component, plus what prose adds to a mark that leads a link.
     win.document.body.innerHTML = await renderAstroTemplate(badge, { props: { label: 'struct', variant: 'kind', value: 'struct', compact: true } })
@@ -302,17 +302,17 @@ describe('the header chip and the marks in the body', () => {
       '/\r/evil.test', '\\evil.test', '\t/evil.test', '/\t\\evil.test']
     for (const href of offSite) {
       // The control for the check: the browser's own reading of the address, from an origin of its own, is off that origin.
-      if (href.startsWith('/')) expect(new URL(href, 'https://libtmux.org/en/ts/').origin, JSON.stringify(href)).not.toBe('https://libtmux.org')
+      if (href.startsWith('/')) expect(new URL(href, 'https://libtmux.org/ts/').origin, JSON.stringify(href)).not.toBe('https://libtmux.org')
       const preview = cardOf('method', { description: 'See Session.', descriptionParts: ['See ', { text: 'Session', href, kind: 'struct' }, '.'] })
       const shell = await staticCard(preview)
       expect(shell.querySelectorAll('[data-preview-description] a'), href).toHaveLength(0)
       expect(shell.querySelector('[data-preview-description]')!.textContent, href).toBe('See Session.')
     }
-    for (const href of ['/en/rs/latest/reference/server/', '/rs/latest/reference/server/#libtmux.Server.new_session', '/a/../b/', '/%5C%5Cevil.test']) {
+    for (const href of ['/rs/reference/server/', '/rs/reference/server/#libtmux.Server.new_session', '/a/../b/', '/%5C%5Cevil.test']) {
       const shell = await staticCard(cardOf('method', { description: 'See Session.', descriptionParts: ['See ', { text: 'Session', href, kind: 'struct' }, '.'] }))
       expect(shell.querySelector('[data-preview-description] a')?.getAttribute('href'), href).toBe(href)
     }
-    const disagree = await staticCard(cardOf('method', { description: 'Plain words.', descriptionParts: ['Other ', { text: 'words', href: '/en/x/', kind: 'struct' }] }))
+    const disagree = await staticCard(cardOf('method', { description: 'Plain words.', descriptionParts: ['Other ', { text: 'words', href: '/x/', kind: 'struct' }] }))
     expect(disagree.querySelector('[data-preview-description]')!.textContent).toBe('Plain words.')
     expect(disagree.querySelectorAll('[data-preview-description] a')).toHaveLength(0)
     const malformed = await staticCard(cardOf('method', { description: 'Plain.', descriptionParts: [42, { text: 'x' }] as unknown as LinkPreview['descriptionParts'] }))
@@ -338,8 +338,8 @@ describe('the header chip and the marks in the body', () => {
 
 describe('what a card holds', () => {
   it('keeps the close control first and the way to the page last, so that Tab reaches them in that order', async () => {
-    const shell = await staticCard({ schema: 1, title: 'Name', kind: 'method', description: 'See Session.', href: '/en/x/',
-      descriptionParts: ['See ', { text: 'Session', href: '/en/rs/latest/reference/session/', kind: 'struct' }, '.'], footer: ['libtmux', 'Server'] })
+    const shell = await staticCard({ schema: 1, title: 'Name', kind: 'method', description: 'See Session.', href: '/x/',
+      descriptionParts: ['See ', { text: 'Session', href: '/rs/reference/session/', kind: 'struct' }, '.'], footer: ['libtmux', 'Server'] })
     const reachable = [...shell.querySelectorAll('button, a[href]')].filter((element) => !element.closest('[hidden]') && !element.hasAttribute('hidden'))
     expect(reachable.map((element) => element.getAttribute('data-preview-close') !== null ? 'close' : element.getAttribute('data-preview-open') !== null ? 'open' : 'mention'))
       .toEqual(['close', 'mention', 'open'])
@@ -359,7 +359,7 @@ describe('what a card holds', () => {
     const token = (content: string) => ({ content, light: { color: '#A626A4', fontStyle: 0 }, dark: { color: '#F97583', fontStyle: 0 } })
     const lines = Array.from({ length: 40 }, (_, index) => `case_${index}`)
     const signature = `enum {\n${lines.join('\n')}\n}`
-    const huge = { schema: 1 as const, title: 'enum', kind: 'enum', description: '', signature, signatureLanguage: 'c', href: '/en/c/', signatureHighlight: {
+    const huge = { schema: 1 as const, title: 'enum', kind: 'enum', description: '', signature, signatureLanguage: 'c', href: '/c/', signatureHighlight: {
       language: 'c', light: { foreground: '#24292E', background: '#FFFFFF' }, dark: { foreground: '#E1E4E8', background: '#24292E' },
       lines: signature.split('\n').map((line) => [token(line)]) } }
     const kept = `${signature.split('\n').slice(0, PREVIEW_SIGNATURE_LINES).join('\n')}\n…`
@@ -388,7 +388,7 @@ describe('what a card holds', () => {
 
   it('draws a highlighted declaration from the payload alone and a malformed one as plain text', async () => {
     const token = (content: string, color: string) => ({ content, light: { color, fontStyle: 0 }, dark: { color: '#F97583', fontStyle: 1 } })
-    const base = { schema: 1 as const, title: 'T', description: '', signature: 'final class T', href: '/en/x/' }
+    const base = { schema: 1 as const, title: 'T', description: '', signature: 'final class T', href: '/x/' }
     const good = { ...base, signatureHighlight: { language: 'java', light: { foreground: '#24292E', background: '#FFFFFF' }, dark: { foreground: '#E1E4E8', background: '#24292E' },
       lines: [[token('final class ', '#A626A4'), token('T', '#032F62')]] } }
     const code = (await staticCard(good)).querySelector<HTMLElement>('[data-preview-signature]')!

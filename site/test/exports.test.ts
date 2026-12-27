@@ -38,19 +38,19 @@ describeIfAssembled('published exports', () => {
 
     it('keeps crawlers out of previews, demos and the search index', () => {
       const body = readProduction('robots.txt')
-      for (const path of ['/pr-', '/en/demo', '/en/pagefind/', '/ja/demo', '/ja/pagefind/']) {
+      for (const path of ['/pr-', '/demo', '/pagefind/']) {
         expect(body, `Disallow: ${path}`).toMatch(new RegExp(`^Disallow:\\s*${path}`, 'm'))
       }
     })
   })
 
   describe('sitemap', () => {
-    /** The files the English index names, split into the shell's and each port tree's own. */
+    /** The files the index names, split into the shell's and each port tree's own. tmux's tree has one too. */
     const named = () => {
-      const index = readProduction('en/sitemap-index.xml')
+      const index = readProduction('sitemap-index.xml')
       const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname.replace(/^\//, ''))
-      const port = files.filter((file) => PORTS.some((p) => file.startsWith(`en/${p.slug}/`)))
-      return { files, port, shell: files.filter((file) => !port.includes(file)) }
+      const port = files.filter((file) => PORTS.some((p) => file.startsWith(`${p.slug}/`)))
+      return { files, port, shell: files.filter((file) => !file.includes('/')) }
     }
 
     it('indexes the shell sitemap, and each one exists', () => {
@@ -59,11 +59,9 @@ describeIfAssembled('published exports', () => {
       for (const file of shell) expect(existsSync(productionPath(file)), `${file} referenced by the index`).toBe(true)
     })
 
-    it('names every port tree\'s own sitemap, and the assembly wrote each default tree\'s', () => {
+    it('names every port tree\'s own sitemap, and the assembly wrote each', () => {
       const { port } = named()
-      // A port's default is its newest release tag, or `latest` while it has none.
-      const defaults = JSON.parse(read('versions.json')).defaultVersion as Record<string, string>
-      expect(port.sort()).toEqual(PORTS.map((p) => `en/${p.slug}/${defaults[p.slug] ?? 'latest'}/sitemap-0.xml`).sort())
+      expect(port.sort()).toEqual(PORTS.map((p) => `${p.slug}/sitemap-0.xml`).sort())
       // A preview builds no port sitemaps: its trees are noindex.
       if (PREVIEW_PREFIX) return
       for (const file of port) expect(existsSync(publishedPath(file)), `${file} referenced by the index`).toBe(true)
@@ -78,11 +76,8 @@ describeIfAssembled('published exports', () => {
     })
 
     it.runIf(Boolean(PREVIEW_PREFIX))('keeps the audited preview out of indexes', () => {
-      for (const locale of ['en', 'ja']) {
-        expect(has(`${PREVIEW_PREFIX}/${locale}/sitemap-index.xml`)).toBe(false)
-        const html = readPublished(`${PREVIEW_PREFIX}/${locale}/index.html`)
-        expect(html).toMatch(/<meta name="robots" content="noindex, nofollow"/)
-      }
+      expect(has(`${PREVIEW_PREFIX}/sitemap-index.xml`)).toBe(false)
+      expect(readPublished(`${PREVIEW_PREFIX}/index.html`)).toMatch(/<meta name="robots" content="noindex, nofollow"/)
     })
   })
 
@@ -137,7 +132,7 @@ describeIfAssembled('published exports', () => {
 
     it.each(API_MODEL_PORTS)('advertises real $name reference sections and declaration links', async (port) => {
       const reference = manifest().pages.find((page: { url: string; section: string }) =>
-        page.section === 'API reference' && new RegExp(`/${port.slug}/[^/]+/reference/$`).test(new URL(page.url).pathname))
+        page.section === 'API reference' && new RegExp(`/${port.slug}/reference/$`).test(new URL(page.url).pathname))
       expect(reference).toBeDefined()
       expect(reference.title).toBe('API reference')
       const root = new URL(reference.url).pathname.replace(/^\//, '')
@@ -186,18 +181,16 @@ describeIfAssembled('published exports', () => {
   })
 
   describe('native shell assets', () => {
-    for (const version of ['latest', 'v0.46.2']) {
-      it.skipIf(!has(`${SITE_PREFIX}py/${version}/api/api/libtmux.session/index.html`))(
-        `${version} uses compiled shared chrome and the native palette adapter`, () => {
-          const html = read(`py/${version}/api/api/libtmux.session/index.html`)
-          expect(html).toContain('data-native-shell=')
-          expect(html).toMatch(/href="[^"]*\/_astro\/[^"]+\.css"/)
-          expect(html).toMatch(/<script[^>]*src="[^"]*\/_astro\/DocumentationScript\./)
-          expect(html).not.toMatch(/<script[^>]*src="[^"]*(?:\/_shell\/shell\.js|\/spa-nav\.js)/)
-          expect(html).not.toContain('data-native-shell-export')
-        },
-      )
-    }
+    it.skipIf(!has(`${SITE_PREFIX}py/api/api/libtmux.session/index.html`))(
+      'uses compiled shared chrome and the native palette adapter', () => {
+        const html = read('py/api/api/libtmux.session/index.html')
+        expect(html).toContain('data-native-shell=')
+        expect(html).toMatch(/href="[^"]*\/_astro\/[^"]+\.css"/)
+        expect(html).toMatch(/<script[^>]*src="[^"]*\/_astro\/DocumentationScript\./)
+        expect(html).not.toMatch(/<script[^>]*src="[^"]*(?:\/_shell\/shell\.js|\/spa-nav\.js)/)
+        expect(html).not.toContain('data-native-shell-export')
+      },
+    )
   })
 
   describe('native navigation manifest', () => {
@@ -206,7 +199,7 @@ describeIfAssembled('published exports', () => {
       expect(manifest.schema).toBe(1)
       expect(Object.keys(manifest.indexes).sort()).toEqual(PORTS.map((port) => port.slug).sort())
       expect(manifest.symbols.py['libtmux.Session.windows']).toEqual(expect.arrayContaining([
-        expect.objectContaining({ port: 'ts', href: expect.stringMatching(/\/ts\/[^/]+\/reference\/session-session-windows\/$/) }),
+        expect.objectContaining({ port: 'ts', href: expect.stringMatching(/\/ts\/reference\/session-session-windows\/$/) }),
       ]))
       const targets = new Set([
         ...Object.values(manifest.indexes as Record<string, string>),
@@ -221,27 +214,7 @@ describeIfAssembled('published exports', () => {
     })
   })
 
-  describe('hreflang', () => {
-    it('is a complete cluster wherever it appears, including x-default', () => {
-      // A partial cluster is worse than none: a page that advertises `ja` but
-      // not `x-default` tells a crawler the site has no fallback.
-      for (const page of [`${SITE_PREFIX}index.html`, `${SITE_PREFIX}concepts/index.html`, `${PREVIEW_PREFIX}/ja/index.html`]) {
-        if (!has(page)) continue
-        const html = readPublished(page)
-        const tags = [...html.matchAll(/<link\b[^>]*hreflang="([^"]+)"/g)].map((m) => m[1])
-        if (tags.length === 0) continue
-        expect(tags, `${page} advertises a default`).toContain('x-default')
-        expect(new Set(tags).size, `${page} has no duplicate hreflang`).toBe(tags.length)
-      }
-    })
-
-    it('points every alternate at a page that exists', () => {
-      const html = read('index.html')
-      const hrefs = [...html.matchAll(/<link[^>]+hreflang="[^"]+"[^>]+href="([^"]+)"/g)].map((m) => m[1])
-      for (const href of hrefs) {
-        const path = new URL(href, 'https://libtmux.org').pathname.replace(/^\//, '')
-        expect(has(join(path, 'index.html')) || has(path || 'index.html'), href).toBe(true)
-      }
-    })
+  it('names no translation of a page', () => {
+    for (const page of ['index.html', 'tmux/concepts/index.html']) expect(read(page), page).not.toMatch(/\bhreflang=/)
   })
 })

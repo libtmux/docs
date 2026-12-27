@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { buildLocale } from '../src/i18n/locales'
 import { below } from '../src/lib/breakpoints'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 import { parseHtml } from './header-page'
@@ -18,17 +17,16 @@ const real = [
 ]
 let layout: unknown
 beforeAll(async () => {
-  layout = await loadAstroTemplate('layouts/BaseLayout.astro', { real, modules: { '../i18n/resolve': { buildLocale } } })
+  layout = await loadAstroTemplate('layouts/BaseLayout.astro', { real })
 })
 afterEach(() => vi.unstubAllEnvs())
 
 async function page(path: string, slots: Record<string, string> = {}, portSlug = 'go') {
-  vi.stubEnv('LIBTMUX_DOCS_BASE', '/en/')
+  vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
   vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-  vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
   const html = await renderAstroTemplate(layout, {
     url: `https://libtmux.org${path}`,
-    props: { title: 'Documentation', pagePath: 'guides/panes', portSlug, locale: 'en', pageSource: { repo: 'libtmux/docs', ref: 'main', path: 'x.md' } },
+    props: { title: 'Documentation', pagePath: 'guides/panes', portSlug, pageSource: { repo: 'libtmux/docs', ref: 'main', path: 'x.md' } },
     slots: { default: '<main>Page content</main>', ...slots },
   })
   return parseHtml(html, `https://libtmux.org${path}`).document
@@ -53,14 +51,14 @@ function ruleIn(query: string, selector: string) {
 
 describe('header Menu button', () => {
   it('is marked as overflow under a ContextStrip, where its panel holds nothing the bar lacks from 48rem', async () => {
-    const withStrip = await page('/en/go/latest/guides/panes/', { context: '<div data-context-probe></div>' })
+    const withStrip = await page('/go/guides/panes/', { context: '<div data-context-probe></div>' })
     expect(withStrip.querySelector('details.site-header__menu')!.classList.contains('site-header__menu--overflow')).toBe(true)
-    const without = await page('/en/go/latest/search/')
+    const without = await page('/go/search/')
     expect(without.querySelector('details.site-header__menu')!.classList.contains('site-header__menu--overflow')).toBe(false)
   })
 
   it('keeps its panel in the document, so the first-paint hold still has its target', async () => {
-    const doc = await page('/en/go/latest/guides/panes/', { context: '<div data-context-probe></div>' })
+    const doc = await page('/go/guides/panes/', { context: '<div data-context-probe></div>' })
     expect(doc.querySelector('#site-header-panel')).not.toBeNull()
     expect(doc.querySelector('link[rel="expect"]')!.getAttribute('href')).toBe('#site-header-panel')
   })
@@ -73,7 +71,7 @@ describe('header Menu button', () => {
 
 describe('header search', () => {
   it('announces its shortcut and draws the key cap for sighted readers only', async () => {
-    const doc = await page('/en/go/latest/guides/panes/')
+    const doc = await page('/go/guides/panes/')
     const search = doc.querySelector('a.site-header__search')!
     expect(search.getAttribute('aria-keyshortcuts')).toBe('Control+K Meta+K')
     const cap = search.querySelector('kbd.site-header__search-hint')!
@@ -85,7 +83,7 @@ describe('header search', () => {
 
 describe('release notice on phones', () => {
   it('has a short line, the sentence and a disclosure that opens without a script', async () => {
-    const doc = await page('/en/go/latest/guides/panes/')
+    const doc = await page('/go/guides/panes/')
     const notice = doc.querySelector('[data-prerelease-notice]')!
     expect(notice.querySelector('.prerelease-notice__lead')!.textContent).toBe('APIs may change.')
     expect(notice.querySelector('.prerelease-notice__full')!.textContent).toContain('Published as an early release; APIs may still change between releases.')
@@ -119,11 +117,11 @@ describe('release notice on phones', () => {
 })
 
 describe('programming-language label', () => {
-  it('names the header picker for what it chooses, apart from the translation-language picker', async () => {
+  it('names the header picker for what it chooses', async () => {
     const picker = await loadAstroTemplate('components/PagePortSwitcher.astro')
-    vi.stubEnv('LIBTMUX_DOCS_BASE', '/en/')
+    vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     const doc = parseHtml(await renderAstroTemplate(picker, {
-      props: { entries: [{ port: 'go', name: 'Go', links: [{ href: '/en/go/latest/' }] }], portSlug: 'go' },
+      props: { entries: [{ port: 'go', name: 'Go', links: [{ href: '/go/' }] }], portSlug: 'go' },
     })).document
     expect(doc.querySelector('summary')!.getAttribute('aria-label')).toBe('Go: choose a programming language or tmux documentation')
   })

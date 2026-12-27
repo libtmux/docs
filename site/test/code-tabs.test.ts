@@ -18,7 +18,7 @@ describe('code tabs', () => {
   const windows: Window[] = []
 
   const load = (stored?: string) => {
-    window = new Window({ url: 'https://libtmux.org/en/code-tabs-probe/' })
+    window = new Window({ url: 'https://libtmux.org/code-tabs-probe/' })
     windows.push(window)
     document = window.document as unknown as Document
     if (stored) window.localStorage.setItem('libtmux-code-tab', stored)

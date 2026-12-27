@@ -206,7 +206,7 @@ describe('the landing page markup', () => {
     expect([...panel.querySelectorAll('article.mcp-turn')].every((item) => item.querySelector('details.mcp-result pre'))).toBe(true)
     expect(panel.querySelector('.mcp-turn--answer samp')!.textContent).toMatch(/2 passed/)
     const hrefs = [...panel.querySelectorAll('.landing-links a')].map((link) => link.getAttribute('href'))
-    expect(hrefs).toContain('/rs/latest/mcp/#tools-by-tier')
+    expect(hrefs).toContain('/rs/mcp/#tools-by-tier')
     expect(hrefs).toContain(showcase.toolsHref)
   })
 
@@ -419,7 +419,7 @@ describe('the landing page markup', () => {
     for (const slug of ['ts', 'go']) {
       const document = await render(slug)
       const hrefs = [...document.querySelectorAll('[data-landing-panel="workspace"] .landing-links a')].map((link) => link.getAttribute('href'))
-      expect(hrefs, slug).toContain(`/${slug}/latest/workspace/#example-workspaces`)
+      expect(hrefs, slug).toContain(`/${slug}/workspace/#example-workspaces`)
       expect(hrefs.some((href) => href!.includes('try-a-preset')), slug).toBe(false)
     }
   })
@@ -450,7 +450,7 @@ describe('the landing page markup', () => {
     const panel = window.document.querySelector('[data-landing-panel="workspace"]')!
     expect(panel.querySelector('[data-landing-example]')).toBeNull()
     expect(panel.querySelector('[data-package-install]')).not.toBeNull()
-    expect(panel.querySelector('a[href="/swift/latest/workspace/"]')).not.toBeNull()
+    expect(panel.querySelector('a[href="/swift/workspace/"]')).not.toBeNull()
     expect(panel.querySelector('[data-landing-excerpt]'), 'the excerpt stays behind its link').not.toBeNull()
   })
 
@@ -467,7 +467,7 @@ describe('the landing page markup', () => {
     const document = await render('powershell')
     expect(document.querySelector('[data-landing-panel="mcp"]')).toBeNull()
     expect(document.querySelector('[data-landing-product][value="mcp"]')).toBeNull()
-    expect(document.querySelector('a[href$="/guides/mcp/"], a[href$="/powershell/latest/mcp/"]')).toBeNull()
+    expect(document.querySelector('a[href$="/guides/mcp/"], a[href$="/powershell/mcp/"]')).toBeNull()
     expect(document.querySelector('[data-landing-panel="workspace"]')).not.toBeNull()
   })
 
@@ -487,7 +487,7 @@ describe('the landing page markup', () => {
     const document = await render('julia')
     expect(document.querySelector('[data-landing-panel="mcp"] [data-landing-excerpt]')).toBeNull()
     expect(document.querySelector('[data-landing-panel="mcp"] [data-mcp-install]')!.getAttribute('data-mcp-install')).toBe('julia')
-    expect(document.querySelector('[data-landing-panel="mcp"] a[href="/julia/latest/mcp/"]')).not.toBeNull()
+    expect(document.querySelector('[data-landing-panel="mcp"] a[href="/julia/mcp/"]')).not.toBeNull()
   })
 })
 
@@ -496,7 +496,6 @@ describe('the version root of a port', () => {
 
   async function renderRoot(slug: string) {
     vi.stubEnv('LIBTMUX_DOCS_PORT', slug)
-    vi.stubEnv('LIBTMUX_DOCS_LOCALE', 'en')
     vi.stubEnv('LIBTMUX_DOCS_VERSION', 'latest')
     const page = await loadAstroTemplate('pages/index.astro', {
       real: ['components/PortLanding.astro', 'components/DocCard.astro', ...REAL],
@@ -504,20 +503,19 @@ describe('the version root of a port', () => {
       modules: {
         'astro-expressive-code/components': { Code },
         'astro:content': { getCollection: async () => [], render: async () => ({}) },
-        '../i18n/resolve': { ALL_TRANSLATED: {}, buildLocale: () => 'en', localesFor: async () => ['en'] },
         '../lib/documentation-navigation': { getDocumentationSurfaces: async () => [] },
       },
     })
     const window = openWindow()
-    window.document.body.innerHTML = await renderAstroTemplate(page, { url: `https://libtmux.org/en/${slug}/latest/` })
+    window.document.body.innerHTML = await renderAstroTemplate(page, { url: `https://libtmux.org/${slug}/` })
     return window.document as unknown as Document
   }
 
   it('keeps Haskell landing links within the registered public documentation', async () => {
     const document = await renderRoot('haskell')
     const targets = [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].map((link) => link.getAttribute('href')!)
-    expect(targets.some((href) => /\/haskell\/latest\/guides\/$/.test(href))).toBe(true)
-    expect(targets.filter((href) => /\/haskell\/latest\/(examples|topics|concepts)\//.test(href))).toEqual([])
+    expect(targets.some((href) => /\/haskell\/guides\/$/.test(href))).toBe(true)
+    expect(targets.filter((href) => /\/haskell\/(examples|topics|concepts)\//.test(href))).toEqual([])
     const links = JSON.parse(document.querySelector('[data-core-showcase]')!.getAttribute('data-link-targets')!) as { href: string }[]
     expect(links, 'the Core panel repeats no documentation link under its player').toEqual([])
   })
@@ -580,7 +578,7 @@ describe('the product panels of a port page', () => {
  * handler is caught here.
  */
 describe('the selector script', () => {
-  const PAGE = 'https://libtmux.org/en/go/latest/'
+  const PAGE = 'https://libtmux.org/go/'
   const component = readFileSync(new URL('../src/components/PortLanding.astro', import.meta.url), 'utf8')
   const script = /<script>([\s\S]*?)<\/script>/.exec(component)![1]!
   const address = readFileSync(new URL('../src/lib/landing-selection.ts', import.meta.url), 'utf8')
@@ -643,7 +641,7 @@ describe('the selector script', () => {
     window.history.pushState({}, '', PAGE)
     window.dispatchEvent(new window.Event('popstate'))
     expect(chosen(window), 'an address with no product is the first').toEqual(['core'])
-    window.history.pushState({}, '', 'https://libtmux.org/en/go/latest/guides/?product=mcp')
+    window.history.pushState({}, '', 'https://libtmux.org/go/guides/?product=mcp')
     window.dispatchEvent(new window.Event('popstate'))
     expect(chosen(window), 'another page is not this selector\'s to restore').toEqual(['core'])
 
@@ -652,7 +650,7 @@ describe('the selector script', () => {
     control.dispatchEvent(new control.Event('popstate'))
     expect(chosen(control), 'control: no popstate listener').toEqual(['core'])
     const unguarded = await mount(PAGE, (source) => without(source, /\n      if \(location\.pathname !== path\) return/, ''))
-    unguarded.history.pushState({}, '', 'https://libtmux.org/en/go/latest/guides/?product=mcp')
+    unguarded.history.pushState({}, '', 'https://libtmux.org/go/guides/?product=mcp')
     unguarded.dispatchEvent(new unguarded.Event('popstate'))
     expect(chosen(unguarded), 'control: no same-page guard').toEqual(['mcp'])
   })
@@ -675,7 +673,7 @@ describe('the selector script', () => {
   })
 
   describe('beside the preset picker', () => {
-    const TS = 'https://libtmux.org/en/ts/latest/'
+    const TS = 'https://libtmux.org/ts/'
     const shown = (window: Window) => dom(window).querySelector('libtmux-workspace-picker')!.getAttribute('data-selected')
     const reachable = (window: Window) => [...dom(window).querySelectorAll<HTMLElement>('[data-preset]')].filter((panel) => !panel.inert).map((panel) => panel.dataset.preset)
     const pick = (window: Window, id: string) => dom(window).querySelector<HTMLElement>(`[data-preset-option="${id}"]`)!
@@ -760,7 +758,7 @@ describe('the product named in the address across a client-routed navigation', (
   // On a first load the landing's inline script checks the tab; a client-routed visit is swapped in from a
   // parsed page, so ThemeScript checks the tab on that page before it replaces the live one.
   it.each(['mcp', 'workspace'])('checks the %s tab on the incoming page, as a first load does', async (product) => {
-    const window = openWindow({ url: 'https://libtmux.org/en/go/latest/reference/' })
+    const window = openWindow({ url: 'https://libtmux.org/go/reference/' })
     const source = readFileSync(new URL('../src/components/ThemeScript.astro', import.meta.url), 'utf8')
     const bundled = /<script>([\s\S]*?)<\/script>/.exec(source)![1]!
     window.eval(transpileModule(bundled, { compilerOptions: { target: ScriptTarget.ES2022 } }).outputText)
@@ -768,7 +766,7 @@ describe('the product named in the address across a client-routed navigation', (
     const checked = () => [...next.querySelectorAll('input[data-landing-product]')].filter((input) => input.hasAttribute('checked')).map((input) => input.getAttribute('value'))
     expect(checked()).toEqual(['core'])
     const event = new window.Event('astro:before-swap')
-    Object.assign(event, { newDocument: next, to: new URL(`https://libtmux.org/en/go/latest/?product=${product}`) })
+    Object.assign(event, { newDocument: next, to: new URL(`https://libtmux.org/go/?product=${product}`) })
     window.document.dispatchEvent(event)
     expect(checked()).toEqual([product])
   })

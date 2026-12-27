@@ -163,15 +163,15 @@ describe('the tools a showcase groups', () => {
   })
 
   it('links each tool to the reference page the site publishes for it', async () => {
-    const routes = new Set(mcpReferenceRoutes(undefined, {}, 'latest').map((route) => route.path))
+    const routes = new Set(PORTS.flatMap((port) => mcpReferenceRoutes(port, 'latest').map((route) => `${port}/${route.path}`)))
     for (const port of PORTS) {
       for (const group of (await showcase(port)).groups) {
         for (const tool of group.tools) {
-          expect(tool.href, `${port} ${tool.name}`).toBe(`/${port}/latest/mcp/tools/${tool.name}/`)
+          expect(tool.href, `${port} ${tool.name}`).toBe(`/${port}/mcp/tools/${tool.name}/`)
           expect(routes.has(tool.href.replace(/^\/|\/$/g, '')), tool.href).toBe(true)
         }
       }
-      expect((await showcase(port)).toolsHref).toBe(`/${port}/latest/mcp/tools/`)
+      expect((await showcase(port)).toolsHref).toBe(`/${port}/mcp/tools/`)
     }
   })
 
@@ -329,11 +329,10 @@ describe('the overview page', () => {
     expect(example, 'the example comes before install').toBeLessThan(install)
     expect(install).toBeLessThan(page.indexOf('<SectionBody cards='))
     expect(page.indexOf('<SectionBody cards='), 'the tool grid follows the prose').toBeLessThan(tools)
-    expect(page).toContain('!placeholderLocale && mcpTools && <McpShowcase')
   })
 
   it('lists the table of contents in the order the page draws: example, install, prose, tools', () => {
-    const order = ['mcpExampleHeadings(mcpTools)', "slug: 'install'", '...headings,', 'mcpToolHeadings(mcpTools)'].map((needle) => page.indexOf(needle, page.indexOf('headings={placeholderLocale')))
+    const order = ['mcpExampleHeadings(mcpTools)', "slug: 'install'", '...headings,', 'mcpToolHeadings(mcpTools)'].map((needle) => page.indexOf(needle, page.indexOf('headings={[')))
     expect(order.every((at) => at > 0), 'every list is in the headings prop').toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
@@ -362,7 +361,7 @@ describe('the showcase section', () => {
   /** A call row's tool and arguments. */
   const parseCall = (row: Element) => ({ tool: row.querySelector('.mcp-call__tool code')!.textContent!, arguments: JSON.parse(row.querySelector('.mcp-call__args')!.textContent!) })
   async function section(port: string, shown?: McpShowcase) {
-    const win = new Window({ url: 'https://libtmux.org/en/' })
+    const win = new Window({ url: 'https://libtmux.org/' })
     windows.push(win)
     win.document.body.innerHTML = await renderAstroTemplate(await component, { props: { showcase: shown ?? await showcase(port) } })
     return win.document as unknown as Document
@@ -381,14 +380,14 @@ describe('the showcase section', () => {
       expect(row.querySelector('.mcp-tierrow__what')!.textContent, id).toBe(tier.summary)
       const link = row.querySelector('a')!
       // The Tools index reads `?tier=`, the address the tool pages' badges use.
-      expect(link.getAttribute('href'), id).toBe(`/ts/latest/mcp/tools/?tier=${id}`)
+      expect(link.getAttribute('href'), id).toBe(`/ts/mcp/tools/?tier=${id}`)
       expect(link.textContent!.replace(/\s+/g, ' ').trim(), id).toContain(`${tools.filter((tool) => toolTier(tool) === id).length} tools`)
     }
     expect(rows.reduce((sum, row) => sum + Number(/^\d+/.exec(row.querySelector('a')!.textContent!.trim())![0]), 0)).toBe(tools.length)
     expect(document.querySelector('.mcp-tool, .mcp-tool__name')).toBeNull()
     const listed = document.querySelector('.mcp-tiers')!.textContent!
     for (const tool of tools) expect(listed, tool.name).not.toContain(tool.name)
-    expect(document.querySelector('a[href="/ts/latest/mcp/tools/"]')?.textContent).toBe('Browse every tool')
+    expect(document.querySelector('a[href="/ts/mcp/tools/"]')?.textContent).toBe('Browse every tool')
   })
 
   it('shows a server that declares no toolsets as one row, "Tools (N)", with no badge', async () => {
@@ -400,7 +399,7 @@ describe('the showcase section', () => {
     expect(rows).toHaveLength(1)
     const link = rows[0]!.querySelector('a')!
     expect(link.textContent!.replace(/\s+/g, ' ').trim()).toMatch(new RegExp(`^Tools \\(${onDisk('ruby').protocol.tools.length}\\)`))
-    expect(link.getAttribute('href')).toBe('/ruby/latest/mcp/tools/')
+    expect(link.getAttribute('href')).toBe('/ruby/mcp/tools/')
     expect(document.body.textContent).not.toContain('LIBTMUX_TOOLSETS')
   })
 
@@ -409,7 +408,7 @@ describe('the showcase section', () => {
     expect(document.querySelector('.mcp-turn--user p')?.textContent).toBe(EXAMPLES.rs!.prompt)
     const calls = [...document.querySelectorAll('.mcp-call')].map(parseCall)
     expect(calls).toEqual(EXAMPLES.rs!.steps.map((step) => ({ tool: step.tool, arguments: step.arguments })))
-    expect(document.querySelector('.mcp-call a')?.getAttribute('href')).toBe('/rs/latest/mcp/tools/create_session/')
+    expect(document.querySelector('.mcp-call a')?.getAttribute('href')).toBe('/rs/mcp/tools/create_session/')
   })
 
   it('shows each call under its caption, and the id in a caption is the one in the call', async () => {
@@ -805,7 +804,7 @@ describe('a recording made at an earlier revision', () => {
       const component = await loadAstroTemplate('components/mcp/McpReplay.astro', { real: ['components/replay/TmuxScreen.astro', 'components/replay/ReplayControls.astro'], modules: {
         'astro-expressive-code/components': { Code: createComponent((_result: unknown, props: { code: string }) => renderTemplate`<pre>${props.code}</pre>`) },
       } })
-      const win = new Window({ url: 'https://libtmux.org/en/' })
+      const win = new Window({ url: 'https://libtmux.org/' })
       windows.push(win)
       win.document.body.innerHTML = await renderAstroTemplate(component, { props: { example: built('ts', snapshot, transcript).example!, portName: 'TypeScript' } })
       return win.document.body.textContent!.replace(/\s+/g, ' ')

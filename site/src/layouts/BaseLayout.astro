@@ -1,13 +1,11 @@
 ---
-import { buildLocale } from '../i18n/resolve'
-import { localeSourcePath } from '../i18n/locales'
 import { ClientRouter } from 'astro:transitions'
 import type { InventoryPage } from '../lib/inventory-targets'
 import { tmuxInventoryVersion } from '../lib/inventory-links'
 import BackToTop from '../components/BackToTop.astro'
 import Seo from '../components/Seo.astro'
 import BrandIcons from '../components/BrandIcons.astro'
-import { pageBrand } from '../lib/ports'
+import { portTree, pageBrand } from '../lib/ports'
 import SiteFooter from '../components/SiteFooter.astro'
 import PrereleaseNotice from '../components/PrereleaseNotice.astro'
 import SiteHeader from '../components/SiteHeader.astro'
@@ -17,14 +15,11 @@ import SearchModal from '../components/SearchModal.astro'
 import LinkPreview from '../components/LinkPreview.astro'
 import { pageSection, ROOT_PORT } from '../lib/search-state'
 import { buildTarget } from '../lib/versions'
-import type { VersionEntry } from '../lib/versions'
-import { withPortRoot, withRoot } from '../lib/site-root'
+import { withRoot } from '../lib/site-root'
 import { PORT_BY_SLUG, portSourceUrl, releaseMaturity } from '../lib/ports'
 import { registryFor } from '../lib/registry'
 import { markdownPath, type PageSource } from '../lib/markdown-twins'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, repoPath } from '../i18n/contribute'
-import type { Locale } from '../i18n/locales'
-import type { LocaleStatus } from '../i18n/resolve'
+import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, repoPath } from '../lib/edit-links'
 
 /**
  * The one page shell. Everything the site renders goes through here —
@@ -59,19 +54,10 @@ interface Props {
    * and links its Markdown, docs.json and llms files.
    */
   bare?: boolean
-  /**
-   * BCP-47 tag for this page. Drives <html lang> and the hreflang cluster. A static
-   * page that names none is in the tree it is built into, as `Seo` reads it.
-   */
-  locale?: string
-  /** Locales this page genuinely exists in — never the full LOCALES list. */
-  locales?: string[]
-  /** This page's path with any locale prefix removed. Drives hreflang. */
+  /** The page's path in the root build, when it differs from `pagePath`. */
   sourcePath?: string
-  /** Overrides the computed canonical. A placeholder points at its English page. */
+  /** Overrides the computed canonical. */
   canonicalOverride?: string
-  /** Every locale's status for this page, for the locale switcher. */
-  localeStatuses?: Record<string, string>
   breadcrumbs?: { name: string; url?: string }[]
   /** The file this page is rendered from. Defaults to the route's own `.astro` file. */
   pageSource?: PageSource
@@ -80,8 +66,7 @@ interface Props {
   /**
    * Who writes this page's Markdown twin: a `.md` route built from the page's
    * source, or the post-build conversion of the rendered page, the default. A
-   * page whose twin another build writes, such as a placeholder's English
-   * original, passes its `href`.
+   * page whose twin another build writes passes its `href`.
    */
   markdown?: 'source' | 'rendered' | { href: string }
   /** The repository behind the footer's GitHub icon, when it is not the page's source or port. */
@@ -105,11 +90,8 @@ const {
   searchable = true,
   updated,
   bare = false,
-  locale = buildLocale(),
-  locales = [],
   sourcePath,
   canonicalOverride,
-  localeStatuses,
   breadcrumbs,
   pageSource,
   markdownIndex,
@@ -128,14 +110,6 @@ const pagePath = requestedPagePath ?? (routePath === portSlug ? '' : routePath)
 const target = buildTarget(process.env)
 if (requestedVersion) target.version = requestedVersion
 
-// Until the manifest is fetched client-side, treat this build's own version
-// as the entry we know about. The switcher replaces this at runtime.
-const versionEntry: VersionEntry = {
-  slug: target.version,
-  label: target.version,
-  kind: target.kind,
-  supported: true,
-}
 // Which of the site's sections this page is in, as a search filter, or none; native pages get the same value from the build.
 const section = pageSection(pagePath)
 
@@ -143,18 +117,12 @@ const routePort = portSlug ?? (process.env.LIBTMUX_DOCS_PORT || undefined) ?? (p
 const navPort = routePort ? PORT_BY_SLUG[routePort]?.slug : undefined
 const tmux = !portSlug && !navPort && /^tmux(?:\/|$)/.test(pagePath)
 const brand = pageBrand(navPort, pagePath)
-let portDefaults: Record<string, string> = {}
-try {
-  portDefaults = JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')
-} catch { /* Unconfigured builds use each port's latest tree. */ }
-const defaultVersion = portDefaults[portSlug ?? ''] ?? process.env.LIBTMUX_DOCS_DEFAULT_VERSION ?? 'latest'
-const navVersion = process.env.LIBTMUX_DOCS_PORT ? target.version : (portDefaults[navPort ?? ''] ?? 'latest')
-const localePagePath = localeSourcePath(Astro.url.pathname, buildLocale())
+const navVersion = process.env.LIBTMUX_DOCS_PORT ? target.version : 'latest'
 
 /*
  * The machine-readable footer: this page's source file, its Markdown twin,
  * and the docs.json and llms files of the narrowest tree it belongs to, its
- * port and version when it has one and otherwise this locale.
+ * port and version when it has one and otherwise the site.
  *
  * A page that names no source is attributed to its route file. Resolving the
  * route pattern against the files that exist fails the build for a route this
@@ -168,7 +136,7 @@ const source: PageSource = pageSource ?? { repo: CONTRIBUTE_REPO, path: repoPath
 const markdownHref = typeof markdown === 'object'
   ? markdown.href
   : markdownPath(Astro.url.pathname, markdownIndex ?? Astro.url.pathname === buildBase)
-const versionRoot = portSlug ? withPortRoot(`/${portSlug}/${target.version}/`) : undefined
+const versionRoot = portSlug ? withRoot(`/${portTree(portSlug, target.version)}`) : undefined
 // A port's demo or landing page sits outside its version tree, where no
 // per-version llms files or objects.inv exist.
 const inVersionTree = Boolean(versionRoot && Astro.url.pathname.startsWith(versionRoot))
@@ -202,7 +170,7 @@ const inventoryPage: InventoryPage = {
 ---
 
 <!doctype html>
-<html lang={locale} data-reference-previews data-theme={brand.language} data-brand={brand.language} data-brand-variant={brand.variant} data-shell-base={buildBase}
+<html lang="en" data-reference-previews data-theme={brand.language} data-brand={brand.language} data-brand-variant={brand.variant} data-shell-base={buildBase}
   data-home-ports={homeLauncher ? Object.keys(PORT_BY_SLUG).join(' ') : undefined}
   data-home-brands={homeBrands ? JSON.stringify(homeBrands) : undefined}>
   <head>
@@ -232,12 +200,8 @@ const inventoryPage: InventoryPage = {
       brandPort={navPort}
       repository={githubRepo}
       version={target.version}
-      defaultVersion={defaultVersion}
-      locale={locale}
-      locales={locales}
-      sourcePath={sourcePath}
       canonicalOverride={canonicalOverride}
-      versionEntry={versionEntry}
+      kind={target.kind}
       noindex={noindex}
       updated={updated}
       breadcrumbs={breadcrumbs}
@@ -263,9 +227,6 @@ const inventoryPage: InventoryPage = {
           portSlug={navPort}
           version={navVersion}
           pagePath={sourcePath ?? pagePath}
-          locale={locale as Locale}
-          sourcePath={localePagePath}
-          localeStatuses={(process.env.LIBTMUX_DOCS_PORT ? { en: 'translated' } : localeStatuses ?? { en: 'translated' }) as Record<string, LocaleStatus>}
         >
           <slot name="header-navigation" slot="navigation" />
         </SiteHeader>
@@ -291,7 +252,7 @@ const inventoryPage: InventoryPage = {
       {section && <div data-pagefind-filter={`section:${section}`} hidden></div>}
       <slot />
     </div>
-    <SiteFooter locale={locale as Locale} source={source} markdownHref={markdownHref} llmsRoot={llmsRoot} port={inVersionTree ? portSlug : undefined} version={inVersionTree ? target.version : undefined} pagePath={pagePath} githubUrl={githubUrl} flush={flush} compact={bare} />
+    <SiteFooter source={source} markdownHref={markdownHref} llmsRoot={llmsRoot} port={inVersionTree ? portSlug : undefined} version={inVersionTree ? target.version : undefined} pagePath={pagePath} githubUrl={githubUrl} flush={flush} compact={bare} />
     <BackToTop />
     <SearchModal port={navPort} version={navVersion} />
     <LinkPreview />

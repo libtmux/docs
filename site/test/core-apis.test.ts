@@ -34,7 +34,7 @@ describe('the APIs a showcase example uses', () => {
       const used = apisUsed('rs', bindings, code, 'latest', `rs/${id}`)
       expect(used.shown.length + used.more).toBe(bindings.length)
       expect(used.shown.every((item) => /^libtmux(?:_core|\.tokio)\./.test(item.id))).toBe(true)
-      expect(used.shown.every((item) => item.href.includes(`/rs/latest/reference/${item.id.replaceAll('.', '-').toLowerCase()}/`))).toBe(true)
+      expect(used.shown.every((item) => item.href.includes(`/rs/reference/${item.id.replaceAll('.', '-').toLowerCase()}/`))).toBe(true)
     } finally {
       API_MODELS.rs = release
     }
@@ -61,9 +61,9 @@ describe('the APIs a showcase example uses', () => {
       API_MODELS.rs = { port: 'rs', revision: model.revision, symbols: model.symbols } as unknown as ApiModel
       expect(QUICKSTARTS.rs!.complete!.sourceRevision).toBe(model.revision)
       const code = model.programs[id as keyof typeof model.programs]?.code ?? programs('rs')[id]!
-      const used = apisUsed('rs', CORE_APIS.rs![id]!, code, '0.4.8', `rs/${id}`)
+      const used = apisUsed('rs', CORE_APIS.rs![id]!, code, 'pr-12', `rs/${id}`)
       expect(used.shown.length + used.more).toBe(CORE_APIS.rs![id]!.length)
-      expect(used.shown.every((item) => item.href.startsWith('/rs/0.4.8/reference/'))).toBe(true)
+      expect(used.shown.every((item) => item.href.startsWith('/pr-rs-12/reference/'))).toBe(true)
       // The release shares the native layout: shared types under libtmux_core, the client under libtmux::tokio.
       expect(used.shown.every((item) => /^libtmux(?:_core|\.tokio)\./.test(item.id))).toBe(true)
     } finally { API_MODELS.rs = previous }
@@ -87,8 +87,8 @@ describe('the APIs a showcase example uses', () => {
         .toMatchObject({ id: 'libtmux_core.SplitPane', label: 'SplitOptions' })
       expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', 'latest')).toThrow(/never uses SplitOptions/)
       API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.release.revision, symbols: NATIVE_RUST.release.symbols } as unknown as ApiModel
-      expect(apisUsed('rs', choices, 'use libtmux::tokio::SplitOptions;', '0.4.8').shown[0]?.id).toBe('libtmux_core.SplitPane')
-      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', '0.4.8')).toThrow(/never uses SplitOptions/)
+      expect(apisUsed('rs', choices, 'use libtmux::tokio::SplitOptions;', 'pr-12').shown[0]?.id).toBe('libtmux_core.SplitPane')
+      expect(() => apisUsed('rs', choices, 'use libtmux_core::SplitPane;', 'pr-12')).toThrow(/never uses SplitOptions/)
     } finally { API_MODELS.rs = previous }
   })
 
@@ -122,8 +122,8 @@ describe('the APIs a showcase example uses', () => {
     expect(used.shown.length + used.more).toBe(ids.length)
     expect(used.shown.length).toBeLessThanOrEqual(MAX_APIS)
     expect(used.shown.map((item) => item.at)).toEqual([...used.shown.map((item) => item.at)].sort((a, b) => a - b))
-    for (const item of used.shown) expect(item.href, item.id).toContain(`/${port}/latest/reference/`)
-    expect(used.moreHref).toBe(`/${port}/latest/reference/`)
+    for (const item of used.shown) expect(item.href, item.id).toContain(`/${port}/reference/`)
+    expect(used.moreHref).toBe(`/${port}/reference/`)
   })
 
   it('selects the pinned navigation program when the quickstart uses an older library', () => {
@@ -241,7 +241,7 @@ describe('the Core player\'s links', () => {
       for (const step of capability.steps) {
         const href = callHref(port, step.label, { code })
         if (!href) unlinked.add(step.label)
-        else expect(href, `${port} ${step.label}`).toMatch(/^\/[a-z]+\/latest\/reference\/.+\/$/)
+        else expect(href, `${port} ${step.label}`).toMatch(/^\/[a-z]+\/reference\/.+\/$/)
       }
     }
     // Rust's quickstart selects its window through WindowLink.select, which the model holds, not the retired Window.select.
@@ -249,29 +249,29 @@ describe('the Core player\'s links', () => {
   })
 
   it('takes the API a program writes the namespace of, else the one with none, and links nothing it cannot tell apart', () => {
-    expect(callHref('ruby', 'Server#new_session')).toBe('/ruby/latest/reference/libtmux-server-new_session/')
+    expect(callHref('ruby', 'Server#new_session')).toBe('/ruby/reference/libtmux-server-new_session/')
     expect(callHref('ruby', 'Server#new_session', { code: 'server = LibTmux::Async::Server.start' })).toMatch(/async/)
     expect(callHref('go', 'NewServer'), 'tmux.NewServer and tmuxtest.NewServer, and a program that names neither').toBeUndefined()
     expect(callHref('go', 'NewServer', { code: 'tmuxtest.NewServer(t)' })).toBe(callHref('go', 'tmuxtest.NewServer'))
-    expect(callHref('go', 'tmux.NewServer')).toBe('/go/latest/reference/tmux-newserver/')
+    expect(callHref('go', 'tmux.NewServer')).toBe('/go/reference/tmux-newserver/')
   })
 
   it('reads overloads as one call, and the overload a Swift label names as that one', () => {
-    expect(callHref('elixir', 'Server.new')).toBe('/elixir/latest/reference/libtmux-server-new-1/')
-    expect(callHref('swift', 'Snapshot.windows(of:)')).toBe('/swift/latest/reference/snapshot-windows(of-)/')
+    expect(callHref('elixir', 'Server.new')).toBe('/elixir/reference/libtmux-server-new-1/')
+    expect(callHref('swift', 'Snapshot.windows(of:)')).toBe('/swift/reference/snapshot-windows(of-)/')
     expect(callHref('swift', 'Snapshot.windows(ofPanes:)')).not.toBe(callHref('swift', 'Snapshot.windows(of:)'))
     expect(callHref('swift', 'Server.select(Pane)')).toBe(callHref('swift', 'Server.select(WindowLink)'))
   })
 
   it('finds a wrapper\'s and a module\'s calls in the library it is built on', () => {
-    expect(callHref('fsharp', 'Server.CreateOwnedAsync')).toBe('/csharp/latest/reference/libtmux-server-createownedasync/')
-    expect(callHref('fsharp', 'Query.list')).toBe('/fsharp/latest/reference/libtmux-fsharp-query-list/')
-    expect(callHref('powershell', 'New-TmuxServer')).toBe('/powershell/latest/reference/libtmux-new-tmuxserver/')
-    expect(callHref('powershell', 'Window.RenameAsync')).toBe('/csharp/latest/reference/libtmux-window-renameasync/')
+    expect(callHref('fsharp', 'Server.CreateOwnedAsync')).toBe('/csharp/reference/libtmux-server-createownedasync/')
+    expect(callHref('fsharp', 'Query.list')).toBe('/fsharp/reference/libtmux-fsharp-query-list/')
+    expect(callHref('powershell', 'New-TmuxServer')).toBe('/powershell/reference/libtmux-new-tmuxserver/')
+    expect(callHref('powershell', 'Window.RenameAsync')).toBe('/csharp/reference/libtmux-window-renameasync/')
     const current = API_MODELS.rs!
     try {
       API_MODELS.rs = { port: 'rs', revision: NATIVE_RUST.release.revision, symbols: NATIVE_RUST.release.symbols } as unknown as ApiModel
-      expect(callHref('rs', 'Server.new_session', { version: '0.4.8' }), 'the version of the build').toMatch(/^\/rs\/0\.4\.8\//)
+      expect(callHref('rs', 'Server.new_session', { version: 'pr-12' }), 'the version of the build').toMatch(/^\/pr-rs-12\//)
     } finally {
       API_MODELS.rs = current
     }

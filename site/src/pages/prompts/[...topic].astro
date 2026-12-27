@@ -15,9 +15,9 @@ import { tmuxProsePath } from '../../lib/docs-paths'
  *
  * One rest route rather than an index page beside a dynamic one, the shape
  * `reference/[...slug].astro` already uses. A plain `index.astro` is static, so
- * Astro emits it in all fourteen builds with no way to opt out, and every
- * port+version tree would carry a `/py/latest/prompts/` index linking topic
- * pages that only the root build writes.
+ * Astro emits it in every build with no way to opt out, and every port's
+ * tree would carry a `/py/prompts/` index linking topic pages that only the
+ * root build writes.
  *
  * Each page opens on the widget with its own topic selected, so a reader lands
  * on something copyable rather than on a description of something copyable.
@@ -88,7 +88,7 @@ const breadcrumbs = [
             install line was composed from, and a SHA-256 of the published
             bytes, so a stored result can say which prompt produced it.
           </p>
-          <div class="mt-4"><Code code="$ curl https://libtmux.org/en/prompts/py/session-switcher.txt" lang="console" frame="none" /></div>
+          <div class="mt-4"><Code code="$ curl https://libtmux.org/prompts/py/session-switcher.txt" lang="console" frame="none" /></div>
         </section>
       </main>
     </BaseLayout>

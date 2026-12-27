@@ -4,8 +4,8 @@ import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, statSync, w
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Resolver, parentInventory, pageMentions, pageSlug } from '../packages/api-model/src/index.ts'
-import { isLocale } from '../site/src/i18n/locales.ts'
 import { isTmuxProse } from '../site/src/lib/docs-paths.ts'
+import { linkedVersionFor } from '../site/src/lib/versions.ts'
 import { tmuxKeysInProse } from '../site/src/lib/tmux-keys.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -15,7 +15,7 @@ const modelDir = join(root, 'site/src/data/api')
 const out = join(root, 'site/src/data/mentions.json')
 const check = process.argv.includes('--check')
 
-const { PORTS: PORT_DEFS } = await import(`file://${resolve(root, 'site/src/lib/ports.ts')}`)
+const { PORTS: PORT_DEFS, portTree } = await import(`file://${resolve(root, 'site/src/lib/ports.ts')}`)
 const PORTS = PORT_DEFS.map((p) => p.slug)
 const { KNOWN_PORTS, resolvePortBody, resolvePortContent } = await import(`file://${resolve(root, 'site/src/lib/workspace-shared-slots.ts')}`)
 
@@ -33,7 +33,7 @@ if (!modelList.length) {
 const models = Object.fromEntries(modelList.map((model) => [model.port, model]))
 const resolver = new Resolver(modelList)
 for (const port of PORT_DEFS) {
-  const dependencies = [...(port.parentLibrary ? [port.parentLibrary.slug] : []), ...(port.apiDependencies ?? [])]
+  const dependencies = [...(port.parentLibrary ? [port.parentLibrary.slug] : []), ...(port.apiDependencies ?? [])].filter((dependency) => models[dependency])
   for (const dependency of dependencies) resolver.addInventory('Library API', '', parentInventory(models[dependency],
     (symbol) => `/reference/${dependency}/${symbol.slug}/`), [port.slug])
 }
@@ -57,11 +57,6 @@ function frontmatterValue(source, key) {
   try { return JSON.parse(value) } catch { return value.replace(/^['"]|['"]$/g, '') }
 }
 
-function versionOf(port) {
-  if (port === process.env.LIBTMUX_DOCS_PORT) return process.env.LIBTMUX_DOCS_VERSION || 'latest'
-  try { return JSON.parse(process.env.LIBTMUX_DOCS_PORT_DEFAULTS || '{}')[port] ?? 'latest' } catch { return 'latest' }
-}
-
 // Authored destinations carry ownership even when their labels are ambiguous.
 // Protocol, source and external links do not become language-API backlinks.
 const authoredTargets = new Map()
@@ -71,7 +66,7 @@ for (const model of modelList) {
     const product = symbol.product && symbol.product !== 'core' && symbol.apiScope !== 'internal'
       ? `${symbol.product}/` : ''
     const target = { port: model.port, symbol: symbol.id }
-    authoredTargets.set(`/${model.port}/${versionOf(model.port)}/${product}reference/${slug}/`, target)
+    authoredTargets.set(`/${portTree(model.port, linkedVersionFor(model.port))}${product}reference/${slug}/`, target)
     if (!product) authoredTargets.set(`/reference/${model.port}/${slug}/`, target)
   }
 }
@@ -82,7 +77,6 @@ function authoredTarget(href, page) {
     const url = new URL(href, `https://libtmux.org${page}`)
     if (!['http:', 'https:'].includes(url.protocol) || url.host !== 'libtmux.org') return undefined
     const parts = decodeURIComponent(url.pathname).split('/').filter(Boolean)
-    if (isLocale(parts[0])) parts.shift()
     return authoredTargets.get(`/${parts.join('/')}/`)
   } catch { return undefined }
 }
@@ -93,8 +87,8 @@ function pageOf(file, source) {
   const path = rel.endsWith('/index') ? rel.slice(0, -'/index'.length) : rel
   const route = frontmatterValue(source, 'route')
   const port = frontmatterValue(source, 'port')
-  if (route && port) return `/${port}/${versionOf(port)}/${route}/`
-  return `/${path.replace(/^ports\/([^/]+)\//, (_, slug) => `${slug}/${versionOf(slug)}/`)}/`
+  if (route && port) return `/${portTree(port, linkedVersionFor(port))}${route}/`
+  return `/${path.replace(/^ports\/([^/]+)\//, (_, slug) => portTree(slug, linkedVersionFor(slug)))}/`
 }
 
 /** The heading a page carries, so a backlink can be labelled. */
@@ -168,9 +162,6 @@ const dangling = []
 
 const realEntries = globSync('**/*.{md,mdx}', { cwd: contentDir })
   .sort()
-  // Translations describe the same symbols as the page they translate, so a
-  // backlink to both is one destination listed twice.
-  .filter((file) => !file.startsWith('ja/'))
   .map((file) => ({ file, source: readFileSync(join(contentDir, file), 'utf8') }))
 
 const realFiles = new Set(realEntries.map((entry) => entry.file))
