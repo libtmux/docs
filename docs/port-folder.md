@@ -43,6 +43,15 @@ One copy of this repository serves one port at a time.
 To see an API change, build the port as its workflow does. See
 [With the docs action](ci.md#with-the-docs-action).
 
+## Keep the port's own checks off the pages
+
+A port's checks that read all Markdown under `docs/` find the site's pages too.
+Leave `docs/pages` out of them: a page links by web address, so a check for
+files in the repository calls its links broken, and its examples are not
+registered with the port's test suite.
+
+A test that reads `docs.yml` changes together with that workflow.
+
 ## Settings
 
 ```toml
