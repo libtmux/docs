@@ -115,4 +115,12 @@ describe('source commits', () => {
     citeLastChanges(tree, shallow)
     expect(read('a.html')).toBe(`${blob(head, 'src/a.go')} o/r@${head.slice(0, 12)}`)
   })
+
+  it('runs on the finished pages, before the search bundle and the record of their digests', () => {
+    const build = readFileSync(new URL('../../scripts/build-site.sh', import.meta.url), 'utf8')
+    const last = build.slice(build.lastIndexOf('\nif [ -f "$scratch/build-inputs.json" ]; then'))
+    const order = ['source-commits.mjs"', 'port-docs.mjs" pack', 'search-bundle.mjs"', 'publication-provenance.mjs" record'].map((part) => last.indexOf(part))
+    expect(order[0]).toBeGreaterThan(-1)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
 })
