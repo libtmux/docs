@@ -243,3 +243,10 @@ describe('docs action: publishing', { timeout: 30_000 }, () => {
     expect(readFileSync(join(directory, 'summary/page.md'), 'utf8')).toContain('https://libtmux.org/go/')
   })
 })
+
+it('leaves npm nothing to build, so npx can run the documentation command straight from GitHub', () => {
+  const { bin, scripts } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+  expect(bin).toEqual({ 'libtmux-docs': 'scripts/libtmux-docs.mjs' })
+  // Any of these makes npm install the development packages, whose `catalog:` versions only pnpm can read.
+  for (const name of ['preinstall', 'install', 'postinstall', 'prepack', 'prepare', 'build']) expect(scripts).not.toHaveProperty(name)
+})

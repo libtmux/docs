@@ -40,7 +40,7 @@ requirements.
 Build the Astro shell:
 
 ```console
-$ pnpm build
+$ pnpm build:astro
 ```
 
 Assemble the shell, port documentation, reference pages, and search index

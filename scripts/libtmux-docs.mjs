@@ -4,14 +4,15 @@
  *
  *   npx github:libtmux/docs dev [PORT] [--docs DIR] [--listen N] [--offline]
  *
+ * or, with a clone of this repository, `node ../docs/scripts/libtmux-docs.mjs dev`.
+ *
  * Run in the port's checkout. Pages, data and overrides come from its docs folder, and a change to any of them shows in
  * the browser. The API reference and everything else a build makes from the port's source come from what the port last
  * published, so this needs none of the port's own toolchain. PORT is needed only where docs/libtmux-docs.toml describes
  * several. --offline uses the published data an earlier run kept.
  */
 import { spawn, spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, watch } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, watch } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,23 +21,25 @@ const here = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const cache = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'libtmux-docs')
 const fail = (message) => { console.error(`libtmux-docs: ${message}`); process.exit(1) }
 
-/** Node does not read TypeScript inside node_modules, and Astro builds in its own folder, so an installed copy moves out. */
-function unpacked() {
-  if (!here.includes(`${sep}node_modules${sep}`)) return here
-  const hash = createHash('sha256')
-  const add = (directory) => {
-    for (const entry of readdirSync(directory, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-      const path = join(directory, entry.name)
-      if (entry.isDirectory()) { if (entry.name !== 'node_modules') add(path) } else hash.update(path.slice(here.length)).update(readFileSync(path))
-    }
-  }
-  add(here)
-  const target = join(cache, hash.digest('hex').slice(0, 16))
-  if (!existsSync(target)) {
-    const partial = `${target}.${process.pid}`
-    cpSync(here, partial, { recursive: true, filter: (path) => !path.slice(here.length).includes('node_modules') })
-    renameSync(partial, target)
-  }
+/**
+ * npm leaves the lockfile out, Node reads no TypeScript inside node_modules, and Astro builds in its own folder. So a
+ * copy that npm installed fetches the whole of its commit, once.
+ */
+async function unpacked() {
+  const at = here.lastIndexOf(`${sep}node_modules${sep}`)
+  if (at < 0) return here
+  const { packages } = JSON.parse(readFileSync(join(here.slice(0, at), 'node_modules/.package-lock.json'), 'utf8'))
+  const resolved = packages[here.slice(at + 1).replaceAll(sep, '/')]?.resolved
+  const [, repository, commit] = /github\.com[/:]([^#]+?)(?:\.git)?#([0-9a-f]{40})$/.exec(resolved ?? '') ?? fail(`npm does not say which commit it installed: ${resolved}`)
+  const target = join(cache, commit)
+  if (existsSync(target)) return target
+  const partial = `${target}.${process.pid}`
+  mkdirSync(partial, { recursive: true })
+  const response = await fetch(`https://codeload.github.com/${repository}/tar.gz/${commit}`)
+  if (!response.ok) fail(`could not download ${repository} at ${commit}: HTTP ${response.status}`)
+  const { status } = spawnSync('tar', ['-xzf', '-', '--strip-components=1', '-C', partial], { input: Buffer.from(await response.arrayBuffer()), stdio: ['pipe', 'inherit', 'inherit'] })
+  if (status !== 0) fail('could not unpack the site')
+  renameSync(partial, target)
   return target
 }
 
@@ -53,7 +56,7 @@ const [command, ...rest] = process.argv.slice(2)
 const option = (name, fallback) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : fallback)
 if (command !== 'dev') fail('usage: libtmux-docs dev [PORT] [--docs DIR] [--listen N] [--offline]')
 
-const root = unpacked()
+const root = await unpacked()
 install(root)
 const { lay, readConfig } = await import(join(root, 'scripts/port-docs.mjs'))
 const docs = resolve(option('--docs', 'docs'))

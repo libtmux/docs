@@ -19,18 +19,21 @@ source guides, MCP tool lists and tmux coverage.
 
 ## Work on a port's pages
 
-Run this in the port's checkout. It needs Node 24 or later, and none of the
-port's own toolchain:
+Run this in the port's checkout. It needs Node 24 or later, but neither a
+copy of this repository nor the port's own toolchain:
 
 ```console
-$ node ../docs/scripts/libtmux-docs.mjs dev
+$ npx github:libtmux/docs dev
 ```
 
 Name the port when the repository has several:
 
 ```console
-$ node ../docs/scripts/libtmux-docs.mjs dev kotlin
+$ npx github:libtmux/docs dev kotlin
 ```
+
+From a clone of this repository, `node ../docs/scripts/libtmux-docs.mjs dev`
+does the same with that clone's code.
 
 Pages, data, settings and overrides come from the folder, and an edit shows in
 the browser. The API reference, and everything about the other ports, comes from

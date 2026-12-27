@@ -805,7 +805,7 @@ the live check; pull requests never do.
 Build the Astro shell:
 
 ```console
-$ pnpm build
+$ pnpm build:astro
 ```
 
 Assemble the complete site into `_site/`:
