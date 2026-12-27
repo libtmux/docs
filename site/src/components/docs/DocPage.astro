@@ -21,7 +21,7 @@ import { exampleHeadings as mcpExampleHeadings, mcpShowcase, toolHeadings as mcp
 import { mcpOpening, workspaceOpening } from '../../lib/product-copy'
 import { offersPicker, showcaseHeadings as workspaceHeadings, workspaceShowcase } from '../../lib/workspace-showcase'
 import { API_MODELS } from '../../lib/api-models'
-import { CONTRIBUTE_BRANCH, CONTRIBUTE_REPO, editLink, repoPath } from '../../lib/edit-links'
+import { editLink, pageFile } from '../../lib/edit-links'
 import { isIndexSource, markdownPath } from '../../lib/markdown-twins'
 import { SITE_ROOT, withRoot } from '../../lib/site-root'
 import { selectPortCards } from '../../lib/workspace-shared-slots'
@@ -139,7 +139,7 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
   tableOfContents={entry.data.tableOfContents}
   overview={isCoreHome || isProductOverview}
   sourcePath={entry.data.product || entry.data.route ? publicPagePath : port ? entry.id : tmuxProsePath(entry.id)}
-  pageSource={entry.data.source ?? (entry.filePath ? { repo: CONTRIBUTE_REPO, path: repoPath(entry.filePath), ref: CONTRIBUTE_BRANCH } : undefined)}
+  pageSource={entry.data.source ?? (entry.filePath ? pageFile(entry.filePath) : undefined)}
   markdownIndex={isIndexSource(entry.filePath)}
   markdown="source"
   editHref={entry.filePath && !entry.data.source ? editLink(entry.filePath) : undefined}

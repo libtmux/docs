@@ -22,13 +22,13 @@ export function rawSourceUrl(source: PageSource): string | undefined {
   return source.workingCopy ? undefined : `https://github.com/${source.repo}/raw/${source.ref}/${source.path}`
 }
 
-/** A generated API page's source: its declaration, else the extracted model. */
+/** A generated API page's source: its declaration, else what the page is made from. A port's model is not kept in Git, so its generator stands for it. */
 export function symbolSource(model: ApiModel | SourceApiModel, symbol?: ApiSymbol): PageSource {
   const repo = symbol?.source.repo ?? model.repo
   const ref = symbol?.source.revision ?? model.revision
   return symbol?.source.file && !model.generatedSources?.[symbol?.source.file] && repo && ref
     ? { repo, path: symbol?.source.file, ref }
-    : { repo: CONTRIBUTE_REPO, path: 'port' in model ? `site/src/data/api/${model.port}.json` : `site/src/data/${model.project}/api/${model.version}.json`, ref: CONTRIBUTE_BRANCH }
+    : { repo: CONTRIBUTE_REPO, path: 'port' in model ? 'scripts/gen-api-model.mjs' : `site/src/data/${model.project}/api/${model.version}.json`, ref: CONTRIBUTE_BRANCH }
 }
 
 /**

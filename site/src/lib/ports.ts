@@ -265,6 +265,8 @@ export interface Port {
   workspaceCliRun?: string
   /** False for a port whose capabilities.json names things its API reference does not list, so no page can be made of it. */
   capabilityPage?: false
+  /** The branch a reader edits the port's pages on, when it is not `master`. */
+  defaultBranch?: string
   /** Whether companion products exist for this language port. */
   productAvailability?: Partial<Record<DocProduct, ProductAvailability>>
   /** Native product descriptions where the generic CLI wording does not apply. */
