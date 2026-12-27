@@ -31,17 +31,31 @@ inputs:
     required: false
     default: "false"
   role-arn:
-    description: AWS role that may write the port's folder. Needed to publish.
+    description: AWS role that may write the port's folder. Needed to publish to AWS.
     required: false
     default: ""
   bucket:
-    description: S3 bucket the site is served from. Needed to publish.
+    description: S3 bucket the site is served from. Needed to publish to AWS.
     required: false
     default: ""
   aws-region:
     description: AWS region of the bucket.
     required: false
     default: us-east-1
+  cloudflare-worker:
+    description: >-
+      Name of the Cloudflare Worker that serves the port, to publish there
+      instead of AWS or as well. The Worker must already exist.
+    required: false
+    default: ""
+  cloudflare-api-token:
+    description: Token that may deploy that Worker.
+    required: false
+    default: ""
+  cloudflare-account-id:
+    description: Cloudflare account the Worker is in.
+    required: false
+    default: ""
   site:
     description: Address the site is served from.
     required: false
@@ -91,6 +105,7 @@ runs:
         INPUT_PUBLISH: ${{ inputs.publish }}
         INPUT_ROLE_ARN: ${{ inputs.role-arn }}
         INPUT_BUCKET: ${{ inputs.bucket }}
+        INPUT_CLOUDFLARE_WORKER: ${{ inputs.cloudflare-worker }}
         INPUT_SITE: ${{ inputs.site }}
       run: node "$ACTION_PATH/scripts/docs-action.mjs" plan
 
@@ -137,14 +152,14 @@ runs:
       run: bash "$ACTION_PATH/scripts/docs-action.sh" build
 
     - name: Sign in to AWS as this port
-      if: steps.plan.outputs.publish == 'true'
+      if: steps.plan.outputs.publish == 'true' && inputs.bucket != ''
       uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
       with:
         role-to-assume: ${{ inputs.role-arn }}
         aws-region: ${{ inputs.aws-region }}
 
     - name: Publish the site
-      if: steps.plan.outputs.publish == 'true'
+      if: steps.plan.outputs.publish == 'true' && inputs.bucket != ''
       shell: bash
       env:
         ACTION_PATH: ${{ steps.action.outputs.path }}
@@ -153,3 +168,16 @@ runs:
         URL: ${{ steps.plan.outputs.url }}
         BUCKET: ${{ inputs.bucket }}
       run: bash "$ACTION_PATH/scripts/docs-action.sh" publish
+
+    - name: Publish the site to Cloudflare
+      if: steps.plan.outputs.publish == 'true' && inputs.cloudflare-worker != ''
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        TREE: ${{ steps.build.outputs.tree }}
+        PREFIX: ${{ steps.plan.outputs.prefix }}
+        SITE: ${{ inputs.site }}
+        WORKER: ${{ inputs.cloudflare-worker }}
+        CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" cloudflare

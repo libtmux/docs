@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The work action.yml does once docs-action.mjs has decided what a run is: `lay` puts the port's docs folder, and what
-# the other ports published, where the site reads them, `prepare` records the inputs and runs the port's own export, `build` builds the port's tree from its checkout, and `publish` puts that tree in the port's folder.
+# the other ports published, where the site reads them, `prepare` records the inputs and runs the port's own export, `build` builds the port's tree from its checkout, `publish` puts that tree in the port's folder, and `cloudflare` gives it to the port's Worker.
 set -euo pipefail
 scripts=$(cd "$(dirname "$0")" && pwd)
 
@@ -83,8 +83,15 @@ publish() {
   echo "Published <$URL>" >> "$GITHUB_STEP_SUMMARY"
 }
 
+cloudflare() {
+  local missing="$RUNNER_TEMP/404.html" page=()
+  if curl -fsS --retry 3 --max-time 60 -o "$missing" "$SITE/404.html"; then page=(--not-found "$missing")
+  else echo "::warning::Could not read $SITE/404.html; an address with no page answers without one"; fi
+  node "$scripts/publish-cloudflare.mjs" "$WORKER" "$TREE" --prefix "$PREFIX" "${page[@]}"
+}
+
 case "${1:-}" in
-  lay | prepare | build | publish) "$1" ;;
+  lay | prepare | build | publish | cloudflare) "$1" ;;
   fetch) fetch "${@:2}" ;;
-  *) echo 'usage: docs-action.sh lay|prepare|build|publish' >&2; exit 2 ;;
+  *) echo 'usage: docs-action.sh lay|prepare|build|publish|cloudflare' >&2; exit 2 ;;
 esac

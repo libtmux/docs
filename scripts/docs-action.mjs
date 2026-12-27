@@ -27,7 +27,10 @@ export function plan(env) {
   if (publish) {
     if (env.GITHUB_REPOSITORY !== repo) fail(`only ${repo} publishes ${port}`)
     if (/^pull_request/.test(env.GITHUB_EVENT_NAME)) fail('a pull request builds the site; it does not publish it')
-    if (!env.INPUT_ROLE_ARN || !env.INPUT_BUCKET) fail('publishing needs role-arn and bucket')
+    const worker = env.INPUT_CLOUDFLARE_WORKER
+    if (!env.INPUT_ROLE_ARN !== !env.INPUT_BUCKET) fail('publishing to AWS needs role-arn and bucket')
+    if (!env.INPUT_BUCKET && !worker) fail('publishing needs role-arn and bucket, or cloudflare-worker')
+    if (worker && !/^[a-z0-9][a-z0-9-]*$/.test(worker)) fail(`'${worker}' is not a Worker's name`)
     if (dirty) fail(`${source} has uncommitted changes, so no commit describes what would be published`)
   }
   return { port, prefix: port, url: `${env.INPUT_SITE}/${port}/`, publish, source, 'source-sha': sha, 'docs-sha': env.ACTION_REF }

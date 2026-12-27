@@ -318,6 +318,36 @@ published record then names. It publishes only from the port's own repository,
 from a clean checkout, and never from a pull request. It checks the built tree
 before it signs in to AWS.
 
+#### Publish to Cloudflare
+
+A port can go to a Cloudflare Worker instead of AWS, or to both. Name the
+Worker, and give the action a token that may deploy it:
+
+```yaml
+      - uses: libtmux/docs@<sha>
+        with:
+          port: go
+          publish: ${{ github.event_name != 'pull_request' }}
+          cloudflare-worker: libtmux-org-go
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+```
+
+The Worker must already exist and have its address, `libtmux.org/go/*`. The
+action only deploys to it, so the token can be limited to that one Worker with
+the `Individual Workers Editor` role. A `cf` sign-in cannot create such a
+token; an API token that may write account tokens can.
+
+`scripts/publish-cloudflare.mjs` sends the files that Cloudflare does not hold,
+then deploys them all at once. It differs from publishing to AWS in three ways:
+
+- A Worker holds 20,000 files on Cloudflare's free plan and 100,000 on its paid
+  one. The largest port has about 14,500.
+- A file may be 25 MiB. A larger `.json` or `.inv` file is stored compressed;
+  any other is left out, with a warning.
+- A deploy removes the files of the one before it, so a page that was open
+  during the deploy may ask for a script or style that is gone.
+
 A port on this path needs a different trust rule. An action runs inside the
 port's job, so its token does not name `reusable-deploy.yml`. The role must
 admit the port's repository, its `docs` environment and its default branch or

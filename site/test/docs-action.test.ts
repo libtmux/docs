@@ -37,7 +37,7 @@ function plan(source: string, env: Record<string, string> = {}) {
     encoding: 'utf8', timeout: 20_000, env: {
       PATH: process.env.PATH, GITHUB_OUTPUT: output, GITHUB_REPOSITORY: 'libtmux/libtmux-go', GITHUB_EVENT_NAME: 'push',
       ACTION_REF: COMMIT, INPUT_PORT: 'go', INPUT_PATH: source, INPUT_PUBLISH: 'false', INPUT_SITE: 'https://libtmux.org',
-      INPUT_ROLE_ARN: '', INPUT_BUCKET: '', ...env,
+      INPUT_ROLE_ARN: '', INPUT_BUCKET: '', INPUT_CLOUDFLARE_WORKER: '', ...env,
     },
   })
   const outputs = Object.fromEntries(readFileSync(output, 'utf8').split('\n').filter(Boolean).map((line) => line.split(/=(.*)/s).slice(0, 2)))
@@ -69,6 +69,16 @@ describe('docs action: what a run builds and where it goes', { timeout: 30_000 }
     expect(result.status).toBe(1)
     expect(result.stderr).toMatch(message)
     expect(result.outputs).toEqual({})
+  })
+
+  it('publishes to AWS, to a Cloudflare Worker, or to both', () => {
+    const { directory } = checkout('libtmux/libtmux-go')
+    const worker = { INPUT_PUBLISH: 'true', INPUT_CLOUDFLARE_WORKER: 'docs-go' }
+    expect(plan(directory, worker).status).toBe(0)
+    expect(plan(directory, { ...publishing, ...worker }).status).toBe(0)
+    expect(plan(directory, { INPUT_PUBLISH: 'true' }).stderr).toMatch(/publishing needs role-arn and bucket, or cloudflare-worker/)
+    expect(plan(directory, { ...worker, INPUT_BUCKET: 'docs-test' }).stderr).toMatch(/role-arn and bucket/)
+    expect(plan(directory, { ...worker, INPUT_CLOUDFLARE_WORKER: '../root' }).stderr).toMatch(/not a Worker's name/)
   })
 
   it('refuses to build one port from another port\'s checkout', () => {
@@ -218,7 +228,9 @@ describe('docs action: the steps', () => {
     expect(at('docs-action.sh" build')).toBeGreaterThan(at('docs-action.sh" prepare'))
     expect(at('configure-aws-credentials')).toBeGreaterThan(at('docs-action.sh" build'))
     expect(at('docs-action.sh" publish')).toBeGreaterThan(at('configure-aws-credentials'))
-    for (const step of steps.slice(at('configure-aws-credentials'))) expect(step).toContain("if: steps.plan.outputs.publish == 'true'")
+    for (const step of steps.slice(at('configure-aws-credentials'))) expect(step).toContain("if: steps.plan.outputs.publish == 'true' && inputs.")
+    expect(at('docs-action.sh" cloudflare')).toBeGreaterThan(at('docs-action.sh" build'))
+    expect(steps.filter((step) => step.includes('inputs.cloudflare-api-token'))).toHaveLength(1)
     expect(readFileSync(join(root, 'scripts/docs-action.sh'), 'utf8')).toMatch(/build-site\.sh[\s\S]*docs-action\.mjs" verify/)
   })
 })
