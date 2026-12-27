@@ -539,6 +539,28 @@ A port that cannot be read also fails the run, after the others are checked.
 The capability examples in `example-sources.json`, the tmux evidence and the MCP
 data are not checked.
 
+## Time limits
+
+A job that hangs holds everything queued behind it: `deploy-shell.yml` and most
+ports' publish jobs run one at a time and keep every waiting run. GitHub ends a
+job after six hours by default, so each job sets `timeout-minutes` at about
+twice its longest normal run, and at least 10. `site/test/workflow-limits.test.ts`
+fails for a job without one. `test` is the exception until its time on the
+one-copy layout is known.
+
+The AWS sign-in step has limits of its own, because
+`aws-actions/configure-aws-credentials` sets none by default. A call that
+gets no answer in 30 seconds fails and is tried again, and the step ends after
+five minutes.
+
+A limit counts running time only. A job waiting for a runner is cancelled after
+24 hours. A job that calls a reusable workflow cannot set a limit, so a port's
+publish job takes the one in `reusable-deploy.yml` at the commit it pins.
+
+A publish that reaches its limit leaves the pages it had uploaded beside the
+older ones. Run it again: the sync uploads what is missing. A port's
+`build-provenance.json` goes up last, so it still names the previous build.
+
 ## Secrets this scheme expects
 
 | Secret | Used by | Scope | Storage level |

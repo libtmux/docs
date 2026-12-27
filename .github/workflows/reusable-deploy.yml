@@ -94,6 +94,8 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # A preview without a port is a copy of the whole site.
+    timeout-minutes: ${{ inputs.port == '' && 120 || 15 }}
     environment: ${{ inputs.environment }}
     steps:
       # Every port slug plus the bucket-root reservations. Every port calls
@@ -279,6 +281,8 @@ jobs:
         with:
           role-to-assume: ${{ secrets.role-arn }}
           aws-region: ${{ inputs.aws-region }}
+          aws-client-timeout-ms: 30000
+          action-timeout-s: 300
 
       - name: Configure S3 transfer concurrency
         run: |

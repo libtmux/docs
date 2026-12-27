@@ -79,6 +79,7 @@ env:
 jobs:
   identity:
     runs-on: ubuntu-slim
+    timeout-minutes: 10
     outputs:
       source-ref: ${{ steps.identity.outputs.source_ref }}
       matrix: ${{ steps.family.outputs.matrix }}
