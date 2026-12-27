@@ -313,11 +313,11 @@ describe('port publisher contract', () => {
     expect(shell).not.toMatch(/^  (pull_request|build-preview|publish-preview|check-publish-preview):/m)
   })
 
-  it('deletes a closed pull request\'s preview on pull_request, for the pull requests that publish one', () => {
+  it('deletes a closed pull request\'s preview on pull_request, for the pull requests that can have one', () => {
     const code = previewCleanup.replace(/^\s*#.*$/gm, '')
     expect(code).toMatch(/^on:\n  pull_request:\n    types: \[closed\]\n  workflow_dispatch:\n/m)
     expect(code).not.toMatch(/pull_request_target|workflow_run|actions\/checkout/)
-    // The same guard as publish-preview: a fork never gets a preview, and its run gets no credentials.
+    // A fork never gets a preview, and its run gets no credentials.
     expect(code).toContain("if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository")
     expect(code).toContain('environment: docs-preview-cleanup')
     // A dispatched delete names its pull request the way a closed one does, in the publish's queue and the prefix.
@@ -328,26 +328,23 @@ describe('port publisher contract', () => {
     expect(code).toContain('aws s3 rm "s3://$BUCKET/pr-$PR/" --recursive')
   })
 
-  it('publishes only the same-run artifact that passed both the audit and publisher dry-run', () => {
-    const matrix = testWorkflow.slice(testWorkflow.indexOf('  browser-matrix:'), testWorkflow.indexOf('  test:'))
-    const audit = testWorkflow.slice(testWorkflow.indexOf('  test:'), testWorkflow.indexOf('  check-publish-preview:'))
-    const check = testWorkflow.slice(testWorkflow.indexOf('  check-publish-preview:'), testWorkflow.indexOf('  publish-preview:'))
-    const publish = testWorkflow.slice(testWorkflow.indexOf('  publish-preview:'))
+  it('audits and dry-runs a pull request\'s preview without publishing it', () => {
+    const audit = job(testWorkflow, 'test')
+    const check = job(testWorkflow, 'check-publish-preview')
     expect(audit.indexOf('name: test-all')).toBeLessThan(audit.indexOf('name: Upload audited preview'))
     expect(audit).toContain('preview-artifact-id: ${{ steps.preview-artifact.outputs.artifact-id }}')
     expect(check).toContain('needs: test')
     expect(check).toContain('artifact-ids: ${{ needs.test.outputs.preview-artifact-id }}')
     expect(check).toContain('digest-mismatch: error')
-    expect(publish).toContain('needs: [test, check-publish-preview, browser-matrix]')
-    expect(publish).toContain('artifact-id: ${{ needs.test.outputs.preview-artifact-id }}')
-    expect(publish).toContain('github.event.pull_request.head.repo.full_name == github.repository')
-    expect(publish).toMatch(/github\.event\.pull_request\.head\.repo\.full_name == github\.repository &&\s+!contains\(github\.event\.pull_request\.labels\.\*\.name, 'no-preview'\)/)
-    expect(matrix + audit + check).not.toContain('labels.*.name')
-    expect(publish).toContain('environment: docs-preview')
     expect(testWorkflow).toContain("format('deploy-shell-pr-{0}', github.event.pull_request.number)")
-    expect((matrix + audit + check).replace(/^\s*#.*$/gm, '')).not.toMatch(/id-token:|secrets\.|continue-on-error|always\(\)|run-id:|github-token:/)
+    // No job of this workflow may reach AWS, so a pull request cannot upload anything.
+    const code = testWorkflow.replace(/^\s*#.*$/gm, '')
+    expect(code).not.toMatch(/id-token:|secrets\.|environment:|configure-aws-credentials|reusable-deploy\.yml|run-id:|github-token:/)
+    expect(audit + check + job(testWorkflow, 'browser-matrix')).not.toMatch(/continue-on-error|always\(\)/)
     expect(testWorkflow + shell).not.toMatch(/pull_request_target:|workflow_run:/)
-    expect(publish).not.toMatch(/continue-on-error|always\(\)/)
+  })
+
+  it('publishes a preview only from the exact artifact ID it was given', () => {
     const download = reusable.slice(reusable.indexOf('      # Without github-token'), reusable.indexOf("      - if: inputs.port == '' && inputs.version-kind != 'pr'"))
     expect(download).toContain('artifact-ids: ${{ inputs.artifact-id }}')
     expect(download).toContain('digest-mismatch: error')

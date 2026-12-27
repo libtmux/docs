@@ -950,11 +950,9 @@ Then open `/go/guides/capturing-output/?panels=1`.
 
 ## Pull requests
 
-Apply the `no-preview` label before pushing a revision that needs CI validation
-while publication awaits approval. CI still builds and audits the artifact and
-runs the publisher dry run; the label holds the preview publishing job.
-The guard reads the triggering event's labels. Adding the label later does
-not stop an existing run.
+CI builds and audits a preview of the site for every pull request and runs the
+publisher against it, but uploads nothing. To read the pages,
+[build them locally](#building-and-previewing).
 
 Keep commits focused on one topic. Explain the problem, resulting behavior,
 and verification, including failures or skipped checks. Keep unrelated

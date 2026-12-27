@@ -1,7 +1,7 @@
 name: test
 
-# The publication audit builds the PR preview once. Its immutable artifact
-# passes the publisher dry-run before a same-repository PR may publish it.
+# The publication audit builds the PR preview once, and its immutable artifact
+# passes the publisher dry-run. Nothing here uploads it: no job has credentials.
 # Pushes keep the production assembly audit; deploy-shell owns production.
 
 on:
@@ -502,25 +502,3 @@ jobs:
           SH
           chmod +x bin/aws
           PATH="$PWD/bin:$PATH" bash publish-root.sh
-
-  # Forks and no-preview PRs keep the audit and dry-run without AWS publication.
-  publish-preview:
-    needs: [test, check-publish-preview, browser-matrix]
-    if: |
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      !contains(github.event.pull_request.labels.*.name, 'no-preview')
-    permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/reusable-deploy.yml
-    with:
-      path-prefix: pr-${{ github.event.pull_request.number }}
-      artifact: preview-dist
-      artifact-id: ${{ needs.test.outputs.preview-artifact-id }}
-      version-kind: pr
-      environment: docs-preview
-    secrets:
-      role-arn: ${{ secrets.LIBTMUX_DOCS_PREVIEW_ROLE_ARN }}
-      bucket: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-      distribution: ${{ secrets.LIBTMUX_DOCS_DISTRIBUTION }}

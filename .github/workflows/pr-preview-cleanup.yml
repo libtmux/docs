@@ -1,7 +1,7 @@
 name: pr-preview-cleanup
 
-# Deletes pr-<n>/ when a same-repository pull request closes. Only those get a
-# preview (test.yml's publish-preview job); a fork's run gets no credentials.
+# Deletes pr-<n>/ when a same-repository pull request closes. Only those can
+# have a preview; a fork's run gets no credentials.
 # GitHub runs no pull_request workflow for a pull request closed while it has
 # a merge conflict: dispatch this workflow with its number instead.
 #

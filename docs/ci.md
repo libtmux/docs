@@ -413,44 +413,37 @@ $ pnpm test:publication --preview pr-42
 ```
 
 The successful `test` job uploads `preview-dist` and passes its immutable
-artifact ID to `check-publish-preview` and `publish-preview`. Both downloads
-are confined to the same workflow run and fail on a digest mismatch. A missing
-or replaced artifact cannot fall back to another artifact with the same name.
-Publication depends on the audit and both publisher dry-runs succeeding.
-The privileged job treats the artifact as files to publish; it executes no
-script from that artifact. The scripts it does run, such as
-`scripts/large-json.sh`, come from `job.workflow_sha`, which for a preview is
-the pull request's merge commit: the same code that supplies the workflow
-file, so they grant the pull request nothing its workflow could not.
+artifact ID to `check-publish-preview`, which runs the publisher against it with
+a stand-in for the AWS CLI. The download is confined to the same workflow run
+and fails on a digest mismatch. A missing or replaced artifact cannot fall back
+to another artifact with the same name.
 
-`publish-preview` calls `reusable-deploy.yml` with `version-kind: pr`, the
-artifact ID, and no `port`. Its exclusive prefix is `pr-<n>/`. Only callers from `libtmux/docs` or `tony/libtmux-docs` may omit
-`port`. Port callers retain their source and artifact provenance checks.
+No job in this workflow has OIDC, secrets or a GitHub Environment, so a PR
+uploads nothing, whether it comes from a fork or not. There is no
+`workflow_run` handoff or checkout of PR code under `pull_request_target`.
 
-Fork PRs run the same audit and dry-run with read-only repository access,
-no OIDC and no secrets. Only a head in the same repository may enter the
-`docs-preview` environment and publish. There is no `workflow_run` handoff
-or checkout of PR code under `pull_request_target`.
+`reusable-deploy.yml` can still publish this repository's preview at `pr-<n>/`:
+with `version-kind: pr`, an artifact ID and no `port`. Only callers from
+`libtmux/docs` or `tony/libtmux-docs` may omit `port`. Port callers retain
+their source and artifact provenance checks.
 
 The PR workflow shares `deploy-shell-pr-<n>` concurrency with preview cleanup.
-A superseding PR commit cancels the old audit/preview; production publication
+A superseding PR commit cancels the old audit; production publication
 keeps its separate serialized, non-cancelling queue in `deploy-shell.yml`.
 
 ## `pr-preview-cleanup.yml`
 
 Deletes `pr-<n>/` when a same-repository PR closes. A fork PR never gets a
-preview, and its run gets no OIDC token or secrets, so the job skips it with
-the same guard as `publish-preview`. GitHub runs no `pull_request` workflow
-for a PR closed while it has a merge conflict; dispatch the workflow with that
-PR's number to delete its preview.
+preview, and its run gets no OIDC token or secrets, so the job skips it. GitHub
+runs no `pull_request` workflow for a PR closed while it has a merge conflict;
+dispatch the workflow with that PR's number to delete its preview.
 
 It triggers on `pull_request: types: [closed]`, because GitHub refuses to
 start this job on `pull_request_target` (#508). It reads only the PR number,
 validated as numeric before use, and checks out nothing. An unmerged PR runs
 its own copy of the workflow, so the boundary is the cleanup role, which can
 only list and delete under `pr-*`. It shares its concurrency group
-(`deploy-shell-pr-<n>`) with `publish-preview`, so a preview publish in flight
-can't race a close event and leave stale files behind.
+(`deploy-shell-pr-<n>`) with the PR's own run.
 
 It runs under its own `docs-preview-cleanup` environment, and the cleanup
 role trusts only that environment's subject claim.
@@ -553,11 +546,11 @@ data are not checked.
 | `LIBTMUX_DOCS_BUCKET` | every workflow above | bucket name, not prefix-scoped | repo or org |
 | `LIBTMUX_DOCS_DISTRIBUTION` | shell publication; optional and unused by the port publisher | one CloudFront distribution | repo or org |
 | `LIBTMUX_DOCS_ROLE_ARN` | `deploy-shell.yml`'s `publish-root` (direct job, may be Environment-scoped); each port's own `docs.yml` (passed through a `uses:` job, must be repo/org) | production write role, scoped to that caller's own prefix(es) | see "Used by" |
-| `LIBTMUX_DOCS_PREVIEW_ROLE_ARN` | `test.yml`'s `publish-preview` (passed through a `uses:` job) | scoped to `pr-*/` only | repo or org |
+| `LIBTMUX_DOCS_PREVIEW_ROLE_ARN` | a caller that publishes previews (passed through a `uses:` job) | scoped to `pr-*/` only | repo or org |
 | `LIBTMUX_DOCS_PREVIEW_CLEANUP_ROLE_ARN` | `pr-preview-cleanup.yml` (direct job, may be Environment-scoped) | scoped to `pr-*/` delete only | repo, org, or the `docs-preview-cleanup` Environment |
 
 Any secret that flows through a `uses:`/`secrets:` pass-through — every
-secret named in the "Opting in" recipe above, and `publish-preview`'s inputs
+secret named in the "Opting in" recipe above, and the preview role
 — must live at the repository or organization level, never on a GitHub
 Environment: the job doing the passing can't declare `environment:`, so an
 Environment-scoped secret resolves empty at that point (see "Opting in a
