@@ -129,8 +129,8 @@ does.
 For each port, in this order, which follows `scripts/build-site.sh`:
 
 1. Run the port's native exporter first if `scripts/gen-api-model.mjs` marks
-   it `nativeArtifact`. The port's own `docs.yml` and the `native` job in
-   `.github/workflows/port-heads.yml` give the commands.
+   it `nativeArtifact`. The port's export step in
+   `.github/workflows/port-docs.yml` gives the command.
 2. Regenerate the model with `node scripts/gen-api-model.mjs --port <port>`,
    then again with `--nav`.
 3. For a port with `site/src/data/port-guides/<port>.json`, restage its
