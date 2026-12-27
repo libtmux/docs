@@ -366,8 +366,7 @@ describe('port publisher contract', () => {
 
   it('retains fresh production root renders before output checks on preview audits', () => {
     expect(publicationAudit).toContain("step 'production root renders'")
-    expect(publicationAudit).toContain('LIBTMUX_DOCS_VERSION=latest LIBTMUX_DOCS_VERSION_KIND=trunk')
-    expect(publicationAudit).toContain('--outDir "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE"')
+    expect(publicationAudit).toMatch(/LIBTMUX_DOCS_OUT_DIR="\$LIBTMUX_DOCS_TEST_PRODUCTION_SITE" LIBTMUX_DOCS_ROOT=\/ \\\n\s+\.\/scripts\/build-site\.sh --part root --ports ruby /)
     expect(publicationAudit.indexOf("step 'production root renders'")).toBeLessThan(publicationAudit.indexOf("step 'output tests'"))
     expect(publicationAudit).toContain("echo 'missing production root render'")
   })

@@ -365,16 +365,10 @@ if [[ -n "$preview" ]]; then
     LIBTMUX_DOCS_VERSION_KIND=pr ./scripts/build-site.sh
 
   # Production robots, sitemaps and indexing must still render on a PR.
-  # One root render covers those contracts without rebuilding ports.
+  # The shared pages and one port with both products cover those contracts.
   step 'production root renders'
-  (
-    flock -x 9
-    (cd site && LIBTMUX_DOCS_PORT='' \
-      LIBTMUX_DOCS_BASE=/ LIBTMUX_DOCS_ROOT=/ \
-      LIBTMUX_DOCS_VERSION=latest LIBTMUX_DOCS_VERSION_KIND=trunk \
-      LIBTMUX_DOCS_SKIP_PAGEFIND=true pnpm exec astro build \
-      --outDir "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE")
-  ) 9>.build.lock
+  LIBTMUX_DOCS_OUT_DIR="$LIBTMUX_DOCS_TEST_PRODUCTION_SITE" LIBTMUX_DOCS_ROOT=/ \
+    ./scripts/build-site.sh --part root --ports ruby --skip-pagefind
 else
   ./scripts/build-site.sh
 fi
