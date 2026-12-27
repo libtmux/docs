@@ -2,6 +2,7 @@ name: test
 
 # The publication audit builds the PR preview once, and its immutable artifact
 # passes the publisher dry-run. Nothing here uploads it: no job has credentials.
+# A maintainer can publish it for a few days with preview.yml.
 # Pushes keep the production assembly audit; deploy-shell owns production.
 
 on:
@@ -471,7 +472,8 @@ jobs:
           path: _site/pr-${{ github.event.pull_request.number }}/
           compression-level: 1
           if-no-files-found: error
-          retention-days: 1
+          # preview.yml publishes this when a maintainer asks for it.
+          retention-days: 7
 
   # No credentials or OIDC in the audit or dry-run, including fork PRs.
   check-publish-preview:

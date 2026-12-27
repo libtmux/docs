@@ -12,6 +12,7 @@ import { CLOUDFRONT_LIMIT, excluded, expectLargeJsonGzipped, recordedCommands, r
 const reusable = readFileSync(new URL('../../.github/workflows/reusable-deploy.yml', import.meta.url), 'utf8')
 const shell = readFileSync(new URL('../../.github/workflows/deploy-shell.yml', import.meta.url), 'utf8')
 const testWorkflow = readFileSync(new URL('../../.github/workflows/test.yml', import.meta.url), 'utf8')
+const preview = readFileSync(new URL('../../.github/workflows/preview.yml', import.meta.url), 'utf8')
 const previewCleanup = readFileSync(new URL('../../.github/workflows/pr-preview-cleanup.yml', import.meta.url), 'utf8')
 const publicationAudit = readFileSync(new URL('../../scripts/test-all.sh', import.meta.url), 'utf8')
 const publishRoot = readFileSync(new URL('../../scripts/publish-root.sh', import.meta.url), 'utf8')
@@ -65,19 +66,13 @@ describe('port publisher contract', () => {
     }
   }
 
-  it.each([...new Set(PORTS.map((port) => port.repo)), 'unknown/docs', ''])('rejects an empty port from %s before selecting an artifact or AWS credentials', (repository) => {
+  it.each([...new Set(PORTS.map((port) => port.repo)), 'libtmux/docs', 'unknown/docs', ''])('rejects an empty port from %s before selecting an artifact or AWS credentials', (repository) => {
     const result = validatePrefix(repository)
     expect(result.status, result.stderr).toBe(1)
     expect(result.stderr).toContain('must supply a port and its publication provenance')
     expect(result.environment).toBe('')
     expect(reusable.indexOf('Validate path-prefix')).toBeLessThan(reusable.indexOf('uses: actions/download-artifact'))
     expect(reusable.indexOf('Validate path-prefix')).toBeLessThan(reusable.indexOf('uses: aws-actions/configure-aws-credentials'))
-  })
-
-  it.each(['libtmux/docs', 'tony/libtmux-docs'])('retains the shared preview contract for %s', (repository) => {
-    const result = validatePrefix(repository)
-    expect(result.status, result.stderr).toBe(0)
-    expect(result.environment).toBe('PREFIX=pr-42\n')
   })
 
   it.each(PORTS)('passes $slug through to its required provenance validation', ({ repo, slug }) => {
@@ -96,10 +91,6 @@ describe('port publisher contract', () => {
       expect(result.status, prefix).toBe(1)
       expect(result.environment).toBe('')
     }
-    const shared = validatePrefix('libtmux/docs', '', slug)
-    expect(shared.status, shared.stderr).toBe(1)
-    expect(shared.stderr).toContain('only this repository\'s preview at pr-N')
-    expect(shared.environment).toBe('')
   })
 
   it('accepts a port root only for that port\'s trunk', () => {
@@ -313,19 +304,21 @@ describe('port publisher contract', () => {
     expect(shell).not.toMatch(/^  (pull_request|build-preview|publish-preview|check-publish-preview):/m)
   })
 
-  it('deletes a closed pull request\'s preview on pull_request, for the pull requests that can have one', () => {
+  it('deletes a preview when its pull request closes, when its time is up, or on request', () => {
     const code = previewCleanup.replace(/^\s*#.*$/gm, '')
-    expect(code).toMatch(/^on:\n  pull_request:\n    types: \[closed\]\n  workflow_dispatch:\n/m)
-    expect(code).not.toMatch(/pull_request_target|workflow_run|actions\/checkout/)
+    expect(code).toMatch(/^on:\n  pull_request:\n    types: \[closed\]\n  schedule:\n    - cron: '[^']+'\n  workflow_dispatch:\n/m)
+    expect(code).not.toMatch(/pull_request_target|workflow_run/)
+    // The scripts come from the default branch, never from the pull request that closed.
+    expect(code.match(/uses: actions\/checkout@/g)).toHaveLength(2)
+    expect(code.match(/ref: \$\{\{ github\.event\.repository\.default_branch \}\}/g)).toHaveLength(2)
     // A fork never gets a preview, and its run gets no credentials.
-    expect(code).toContain("if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository")
-    expect(code).toContain('environment: docs-preview-cleanup')
-    // A dispatched delete names its pull request the way a closed one does, in the publish's queue and the prefix.
-    const number = '${{ github.event.pull_request.number || inputs.pr }}'
-    expect(code).toContain(`group: deploy-shell-pr-${number}`)
-    expect(code).toContain(`PR: ${number}`)
-    expect(code).toContain('[[ -z "$PR" || ! "$PR" =~ ^[0-9]+$ ]]')
-    expect(code).toContain('aws s3 rm "s3://$BUCKET/pr-$PR/" --recursive')
+    const remove = job(previewCleanup, 'delete')
+    expect(remove).toContain('github.event.pull_request.head.repo.full_name == github.repository')
+    expect(job(previewCleanup, 'find')).toContain("if: github.event_name == 'schedule'")
+    expect(code.match(/environment: docs-preview-cleanup$/gm)).toHaveLength(2)
+    expect(remove).toContain('group: site-preview-${{ matrix.pr }}')
+    expect(remove).toContain("FORCE: ${{ github.event_name == 'workflow_dispatch' }}")
+    expect(remove).toContain('node scripts/site-preview.mjs clean')
   })
 
   it('audits and dry-runs a pull request\'s preview without publishing it', () => {
@@ -344,22 +337,55 @@ describe('port publisher contract', () => {
     expect(testWorkflow + shell).not.toMatch(/pull_request_target:|workflow_run:/)
   })
 
-  it('publishes a preview only from the exact artifact ID it was given', () => {
-    const download = reusable.slice(reusable.indexOf('      # Without github-token'), reusable.indexOf("      - if: inputs.port == '' && inputs.version-kind != 'pr'"))
-    expect(download).toContain('artifact-ids: ${{ inputs.artifact-id }}')
-    expect(download).toContain('digest-mismatch: error')
-    expect(download).not.toMatch(/^\s*(name|run-id|github-token|repository):/m)
-    expect(reusable.indexOf('Validate preview artifact identity')).toBeLessThan(reusable.indexOf('uses: aws-actions/configure-aws-credentials'))
+  it('publishes a preview only when a maintainer starts it, from the audited build', () => {
+    const code = preview.replace(/^\s*#.*$/gm, '')
+    expect(/^on:\n((?: .*\n|\n)+)/m.exec(code)![1].match(/^ {2}\w+/gm)).toEqual(['  workflow_dispatch'])
+    // The role check runs in a job that cannot reach AWS, and the upload waits for it.
+    const request = job(preview, 'request')
+    expect(request).toContain('node scripts/site-preview.mjs request')
+    expect(request).not.toMatch(/id-token|secrets\.|environment:/)
+    const publish = job(preview, 'publish')
+    expect(publish).toMatch(/^ {4}needs: request$/m)
+    expect(publish).toContain('name: docs-preview')
+    expect(publish).toContain('group: site-preview-${{ inputs.pr }}')
+    expect(publish).toContain('artifact-ids: ${{ needs.request.outputs.artifact-id }}')
+    expect(publish).toContain('run-id: ${{ needs.request.outputs.run-id }}')
+    expect(publish).toContain('digest-mismatch: error')
+    expect(publish.indexOf('site-preview.mjs current')).toBeGreaterThan(publish.indexOf('download-artifact@'))
+    expect(publish.indexOf('site-preview.mjs current')).toBeLessThan(publish.indexOf('configure-aws-credentials@'))
+    expect(code).not.toMatch(/continue-on-error|always\(\)/)
+    // Inputs reach a script through its environment, never as its text.
+    for (const [, body] of code.matchAll(/run: \|\n((?: {10}[^\n]*\n|\n)*)/g)) expect(body).not.toContain('${{')
+    // The build must outlive the longest wait for someone to ask for it.
+    expect(job(testWorkflow, 'test')).toMatch(/name: preview-dist\n[\s\S]*?retention-days: 7\n/)
   })
 
-  it.each(['', '0', '-1', '12,13', '12other', '12\n', '12\nMARKER=1', '17'])(
-    'validates one immutable preview artifact ID: %j', (id) => {
-      const body = /- name: Validate preview artifact identity[\s\S]*?        run: \|\n((?: {10}[^\n]*\n|\n)*)/.exec(reusable)![1].replace(/^ {10}/gm, '')
-      const result = spawnSync('bash', ['-c', body], { encoding: 'utf8', env: { ...process.env, ARTIFACT_ID: id } })
-      expect(result.status).toBe(id === '17' ? 0 : 1)
-      if (id !== '17') expect(result.stderr).toContain('requires one audited artifact ID from this run')
-    },
-  )
+  it('uploads a preview\'s expiry before its pages, inside its own folder', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-preview-upload-'))
+    try {
+      cpSync(new URL('../../scripts/large-json.sh', import.meta.url), join(directory, 'scripts/large-json.sh'), { recursive: true })
+      writeFileSync(join(directory, 'scripts/site-preview.mjs'), `console.log('emptied', process.argv[2], process.env.PR)`)
+      writeSized(join(directory, 'dist/index.html'), 1_000)
+      writeSized(join(directory, 'dist/targets.json'), CLOUDFRONT_LIMIT + 1)
+      const result = spawnSync('bash', ['-c', stepBody(preview, 'Upload the preview')], {
+        cwd: directory, encoding: 'utf8', timeout: 20_000, env: recordingAws(directory, {
+          BUCKET: 'docs-test', PR: '42', HEAD: 'b'.repeat(40), RUN_ID: '7', EXPIRES: '1800000000', RUNNER_TEMP: directory,
+        }),
+      })
+      expect(result.status, result.stderr).toBe(0)
+      expect(result.stdout).toContain('emptied empty 42')
+      const calls = recordedCommands(directory).filter((args) => args[0] === 's3')
+      const written = calls.map((args) => args.find((value) => value.startsWith('s3://'))!)
+      expect(written[0]).toBe('s3://docs-test/pr-42/_preview/expires-1800000000.json')
+      expect(written.length).toBeGreaterThan(2)
+      expect(written.every((key) => key.startsWith('s3://docs-test/pr-42/'))).toBe(true)
+      expect(calls.every((args) => args.includes('public, max-age=0, s-maxage=300'))).toBe(true)
+      expect(JSON.parse(readFileSync(join(directory, 'expires.json'), 'utf8'))).toEqual({
+        pullRequest: 42, head: 'b'.repeat(40), run: 7, expires: '2027-01-15T08:00:00Z',
+      })
+      expect(expectLargeJsonGzipped(directory, 'dist', 's3://docs-test/pr-42', 'public, max-age=0, s-maxage=300')).toEqual(['targets.json'])
+    } finally { rmSync(directory, { recursive: true, force: true }) }
+  })
 
   it('retains fresh production root renders before output checks on preview audits', () => {
     expect(publicationAudit).toContain("step 'production root renders'")
