@@ -45,6 +45,8 @@ interface DocsManifest {
 
 const products = ['mcp', 'workspace'] as const
 const primaryPorts = PORTS.filter((port) => !port.parentLibrary)
+/** The ports in the production tree: every one, or in a preview audit the one `test-all.sh` renders. */
+const productionPorts = new Set(primaryPorts.map((port) => port.slug).filter((slug) => existsSync(productionPath(slug))))
 // Read authored and staged routes only when the assembled-output checks run.
 let sourcePages: Map<string, DocsPage[]> | undefined
 function portPages(port: string): DocsPage[] {
@@ -970,6 +972,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
   })
 
   it('names itself as canonical on every page and loads the shared search index', async () => {
+    expect([...productionPorts], 'ports in the production tree').toEqual(PREVIEW_PREFIX ? ['ruby'] : primaryPorts.map((port) => port.slug))
     for (const page of pages()) {
       const html = pageHtml(page.path)
       const links = tags(html, 'link')
@@ -977,7 +980,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       expect(canonical && attribute(canonical, 'href'), page.path).toBe(urlFor(page.path).href)
       const robotsTag = tags(html, 'meta').find((tag) => attribute(tag, 'name') === 'robots')
       expect(robotsTag && attribute(robotsTag, 'content'), page.path).toBe(PREVIEW_PREFIX ? 'noindex, nofollow' : 'index, follow')
-      if (PREVIEW_PREFIX) {
+      if (PREVIEW_PREFIX && productionPorts.has(page.port)) {
         const production = readFileSync(productionPath(page.path, 'index.html'), 'utf8')
         const meta = tags(production, 'meta').find((tag) => attribute(tag, 'name') === 'robots')
         expect(meta && attribute(meta, 'content'), `${page.path} production indexing`).toBe('index, follow')
@@ -998,13 +1001,13 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
     const index = JSON.parse(read('docs.json')) as DocsManifest
     const llms = read('llms.txt')
     const sitemapFiles = [...readFileSync(productionPath('sitemap-index.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname)
-    // The shell's own sitemaps list these pages. A port tree's sitemap is written by the assembly, and a
-    // preview's production render has no port trees, so only the files that exist are read.
+    // Each port's tree has its own sitemap. A preview's production render has one port's.
     const sitemap = sitemapFiles.filter((path) => existsSync(productionPath(path))).map((path) => readFileSync(productionPath(path), 'utf8')).join('\n')
     for (const page of pages()) {
       const url = urlFor(page.path).href
       expect(index.pages.some((entry) => entry.url === url), `${url} in docs.json`).toBe(true)
       expect(llms, `${url} in llms.txt`).toContain(`](${url})`)
+      if (!productionPorts.has(page.port)) continue
       const productionUrl = `https://libtmux.org/${page.path}`
       expect(sitemap, `${productionUrl} in sitemap`).toContain(`<loc>${productionUrl}</loc>`)
       if (page.product === 'workspace' && page.port !== 'py' && page.section === 'internals/topics') {

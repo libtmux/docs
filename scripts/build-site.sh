@@ -19,7 +19,8 @@ Usage: scripts/build-site.sh [options]
   --ports p1,p2,...     Limit to these port slugs (default: all self-hosted
                          ports from site/src/lib/ports.ts)
   --part root|tmux      Build only the shared pages, or only tmux's manual, catalog and C
-                         reference; every port publishes its own tree
+                         reference; every port publishes its own tree. --ports adds
+                         those ports
   --skip-refs           Skip native reference renderers (selected-source MCP is required)
   --skip-shell          Skip building the root (requires --ports)
   --no-cache            Rebuild every shell even if its inputs are unchanged
@@ -75,7 +76,7 @@ done
 case "$part" in
   '') ;;
   # No slug is `-`, so every per-port loop matches nothing.
-  root | tmux) ports_filter='-' ;;
+  root | tmux) ports_filter="${ports_filter:--}" ;;
   *) printf 'build-site: --part is root or tmux, not %s\n' "$part" >&2; exit 1 ;;
 esac
 export LIBTMUX_DOCS_PART="$part"

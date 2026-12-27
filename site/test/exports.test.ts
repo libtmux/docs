@@ -45,12 +45,12 @@ describeIfAssembled('published exports', () => {
   })
 
   describe('sitemap', () => {
-    /** The files the index names, split into the shell's and each port tree's own. */
+    /** The files the index names, split into the shell's and each port tree's own. tmux's tree has one too. */
     const named = () => {
       const index = readProduction('sitemap-index.xml')
       const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname.replace(/^\//, ''))
       const port = files.filter((file) => PORTS.some((p) => file.startsWith(`${p.slug}/`)))
-      return { files, port, shell: files.filter((file) => !port.includes(file)) }
+      return { files, port, shell: files.filter((file) => !file.includes('/')) }
     }
 
     it('indexes the shell sitemap, and each one exists', () => {

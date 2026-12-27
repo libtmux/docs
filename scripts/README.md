@@ -91,8 +91,8 @@ $ ./scripts/build-site.sh --skip-pagefind
 generation pass (comma-separated slugs from `site/src/lib/ports.ts`).
 `--part root` builds the shared pages and no port, and `--part tmux` only
 tmux's manual, catalog and C reference: the two builds this repository
-publishes. `--skip-refs` builds
-only the shell and search index. `--skip-pagefind` skips the final
+publishes. With either, `--ports` adds the ports it names. `--skip-refs`
+builds only the shell and search index. `--skip-pagefind` skips the final
 indexing pass, useful while iterating on everything before it.
 
 Port CI binds the tree it publishes to one source checkout. All identity inputs
