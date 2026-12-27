@@ -32,12 +32,19 @@ export interface TreeMember {
   slug: string
 }
 
+/** What a declaration holds that no row shows: its prose, and the commit and lines it is at. */
+const UNSHOWN = new Set(['doc', 'revision', 'extractedRevision', 'line', 'endLine', 'sites', 'relatedLinks'])
 const treeVersions = new WeakMap<ApiModelBase, string>()
-/** Invalidate saved rows when their schema, declarations, ordering or dependency URLs change. */
+/**
+ * Invalidate saved rows when their schema, declarations, ordering or dependency URLs change, and at no other time:
+ * every reference page carries this version, so each of them is published again with it.
+ */
 export function apiTreeVersion(model: ApiModelBase & { port?: string }, tree: TreeBucket[], hrefs?: Record<string, string>): string {
   let version = treeVersions.get(model)
   if (!version) {
-    version = `${model.port === 'haskell' ? 3 : 2}:${createHash('sha256').update(JSON.stringify([model, tree, hrefs, mentions])).digest('hex').slice(0, 20)}`
+    const rows = JSON.stringify([model.symbols, tree, hrefs, [...membersByTypeFor(model.port ?? '', model)]],
+      (key, value) => UNSHOWN.has(key) ? undefined : value)
+    version = `${model.port === 'haskell' ? 3 : 2}:${createHash('sha256').update(rows).digest('hex').slice(0, 20)}`
     treeVersions.set(model, version)
   }
   return version
