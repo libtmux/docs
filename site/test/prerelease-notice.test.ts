@@ -84,6 +84,17 @@ describe('bare pages', () => {
     expect(await preview('libtmux/docs')).toContain('data-github="https://github.com/libtmux/docs/"')
     expect(await preview()).toMatch(/data-github="https:\/\/github\.com\/[^"]+\/tree\/[^"]+\/libtmux-kotlin"/)
   })
+
+  // Every page carries this link. One that named a commit would change them all with each change to the source.
+  it('open the branch from the latest docs, and the commit under review from a preview', async () => {
+    const sha = 'a'.repeat(40)
+    vi.stubEnv('LIBTMUX_DOCS_SOURCE_SHA', sha)
+    const folder = 'data-github="https://github.com/libtmux/libtmux-java/tree/'
+    expect(await render('/kotlin/reference/', 'reference', 'kotlin', false, 'libtmux/libtmux-java', 'kotlin')).toContain(`${folder}master/libtmux-kotlin"`)
+    vi.stubEnv('LIBTMUX_DOCS_VERSION', 'pr-7')
+    vi.stubEnv('LIBTMUX_DOCS_VERSION_KIND', 'pr')
+    expect(await render('/pr-kotlin-7/reference/', 'reference', 'kotlin', false, 'libtmux/libtmux-java', 'kotlin')).toContain(`${folder}${sha}/libtmux-kotlin"`)
+  })
 })
 
 describe('prerelease notice ownership', () => {

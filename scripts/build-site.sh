@@ -1239,6 +1239,8 @@ if [ -f "$scratch/build-inputs.json" ]; then
   # Resolved state is in no commit, so the tree carries the copy it was built from.
   [ -z "${LIBTMUX_DOCS_REGISTRY:-}" ] ||
     cp "$LIBTMUX_DOCS_REGISTRY" "$site_out/$own_tree/registry.json"
+  # Every page is written. The record below is the one file that names the commit built here.
+  node "$script_dir/source-commits.mjs" "$site_out/$own_tree" "$source_checkout"
   if [ "$kind" = trunk ]; then
     # What the shared pages need of this port: its data, and the text search indexes.
     node "$script_dir/port-docs.mjs" pack "$LIBTMUX_DOCS_PORT" "$site_out/$own_tree/port-data.json.gz"

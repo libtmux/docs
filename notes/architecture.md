@@ -97,6 +97,12 @@ Every published tree carries `build-provenance.json`: the source and docs
 revisions it was built from, and the digest of each file. There is no list of
 versions to keep in step with the trees.
 
+Its pages cite source at the last commit that changed the cited file or folder,
+where the content is the same as in the build. A page therefore stays the same,
+and is not uploaded again, until something it cites changes.
+`scripts/source-commits.mjs` moves the citations once every page is written, so
+generators and components name the commit being built.
+
 ## How the shared pages know what the ports contain
 
 A trunk build of a port writes `port-data.json.gz`, `search.ndjson.gz`,
