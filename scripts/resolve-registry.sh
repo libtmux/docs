@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Resolve the package registry state a deploy builds from.
 #
-# https://libtmux.org/registry.json is the last state the shell deploy resolved.
+# The site's registry.json is the last state the shell deploy resolved.
 # gen-registry.mjs keeps its entry for every probe that fails, so an outage
 # leaves what the site already says. When that copy cannot be fetched or read,
 # the committed file takes its place.
@@ -22,7 +22,7 @@ readable() {
 }
 
 if ! curl -fsS --retry 3 --max-time 30 \
-    https://libtmux.org/registry.json -o "$published" || ! readable; then
+    "${LIBTMUX_DOCS_SITE:-https://libtmux.org}/registry.json" -o "$published" || ! readable; then
   echo "::notice::No readable published registry; falling back to the committed file"
   cp "$scripts/../site/src/data/registry.json" "$published"
 fi

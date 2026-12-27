@@ -154,7 +154,7 @@ describe('port publisher contract', () => {
       writeFileSync(join(directory, 'curl'), deployed ? `#!/bin/sh\nprintf '%s' "$DEPLOYED" > deployed.json\n` : '#!/bin/sh\nexit 22\n', { mode: 0o755 })
       const result = spawnSync('bash', ['-c', /- id: ports\n[\s\S]*? {8}run: \|\n((?: {10}[^\n]*\n|\n)*)/.exec(shell)![1].replace(/^ {10}/gm, '')], {
         cwd: directory, encoding: 'utf8', env: { ...process.env, PATH: `${directory}:${process.env.PATH}`, GITHUB_OUTPUT: join(directory, 'output'),
-          GITHUB_STEP_SUMMARY: join(directory, 'summary'), TREES: trees({ docs: 'c', trees: { go: 'a', 'tmux/latest': 'b' } }), DEPLOYED: trees(deployed ?? {}) },
+          GITHUB_STEP_SUMMARY: join(directory, 'summary'), LIBTMUX_DOCS_SITE: 'https://libtmux.org', TREES: trees({ docs: 'c', trees: { go: 'a', 'tmux/latest': 'b' } }), DEPLOYED: trees(deployed ?? {}) },
       })
       expect(result.status, result.stderr).toBe(0)
       expect(readFileSync(join(directory, 'output'), 'utf8')).toBe(`changed=${Boolean(changed)}\n`)
@@ -477,6 +477,51 @@ describe('preview publisher check', () => {
   })
 })
 
+describe('where the shared pages are published', () => {
+  const production = 'arn:aws:iam::123456789012:role/libtmux-org-root-publisher'
+
+  it.each([
+    ['main', 'publish-root', production, 'live-bucket'],
+    ['main', 'publish-tmux', production, 'live-bucket'],
+    ['docs-action', 'publish-root', 'arn:aws:iam::123456789012:role/libtmux-org-dev-root-publisher', 's3.dev.libtmux.org'],
+    ['docs-action', 'publish-tmux', 'arn:aws:iam::123456789012:role/libtmux-org-dev-root-publisher', 's3.dev.libtmux.org'],
+  ])('sends %s\'s %s to its own bucket, with that bucket\'s role', (branch, name, role, bucket) => {
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-shell-target-'))
+    try {
+      const result = spawnSync('bash', ['-euo', 'pipefail', '-c', stepBody(job(shell, name), 'Choose the bucket and its role')], {
+        encoding: 'utf8', timeout: 5000, env: { PATH: process.env.PATH, GITHUB_REF: `refs/heads/${branch}`, GITHUB_OUTPUT: join(directory, 'output'), ROLE: production, BUCKET: 'live-bucket' },
+      })
+      expect(result.status, result.stderr).toBe(0)
+      expect(readFileSync(join(directory, 'output'), 'utf8')).toBe(`role=${role}\nbucket=${bucket}\n`)
+      expect(result.stdout.replaceAll('::add-mask::123456789012', '')).not.toContain('123456789012')
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('reads and writes no address of the live site on the test branch', () => {
+    expect(shell).toContain("LIBTMUX_DOCS_SITE: https://${{ github.ref == 'refs/heads/docs-action' && 'dev.libtmux.org' || 'libtmux.org' }}")
+    expect(shell.replaceAll(/^ *#.*$/gm, '')).not.toContain('https://libtmux.org')
+    expect(shell.match(/secrets\.LIBTMUX_DOCS_(?:ROLE_ARN|BUCKET)/g), 'only the steps that choose read them').toHaveLength(4)
+    expect(stepText(shell, 'Invalidate the entry points')).toContain("if: github.ref != 'refs/heads/docs-action'")
+  })
+
+  it('needs approval for the live site alone, and never makes one site wait for the other', () => {
+    for (const name of ['publish-root', 'publish-tmux']) {
+      expect(job(shell, name)).toContain("environment: ${{ github.ref != 'refs/heads/docs-action' && 'docs' || '' }}")
+    }
+    expect(shell).toContain("group: deploy-shell${{ github.ref == 'refs/heads/docs-action' && '-test' || '' }}")
+  })
+
+  it.each([['publish-root', 'dist'], ['publish-tmux', 'dist']])('gives Cloudflare\'s test site the files of %s, after Amazon\'s', (name) => {
+    const body = job(shell, name), step = stepText(body, 'Publish them to the Cloudflare test site')
+    expect(step).toContain("if: github.ref == 'refs/heads/docs-action'")
+    expect(step).toContain('publisher/scripts/publish-cloudflare.mjs --shared libtmux-org-cf-dev dist')
+    expect(body.indexOf('bash publish-root.sh')).toBeLessThan(body.indexOf(step))
+    expect(shell.match(/secrets\.CLOUDFLARE_API_TOKEN/g)).toHaveLength(2)
+  })
+})
+
 describe('shell publish', () => {
   // The headers publish-root.sh sets, and the date they last changed. A file
   // skip-unchanged proves unchanged is not uploaded, so a new header reaches
@@ -505,6 +550,14 @@ function job(workflow: string, name: string): string {
   const start = workflow.indexOf(`\n  ${name}:\n`)
   expect(start, `${name} job`).toBeGreaterThan(-1)
   const end = workflow.slice(start + 1).search(/\n {2}[a-z][a-z-]*:\n/)
+  return end === -1 ? workflow.slice(start) : workflow.slice(start, start + 1 + end)
+}
+
+// A step's text, from its name to the next step or job.
+function stepText(workflow: string, name: string): string {
+  const start = workflow.indexOf(`- name: ${name}\n`)
+  expect(start, `the step '${name}'`).toBeGreaterThan(-1)
+  const end = workflow.slice(start + 1).search(/\n {6}- |\n {2}[a-z#]/)
   return end === -1 ? workflow.slice(start) : workflow.slice(start, start + 1 + end)
 }
 

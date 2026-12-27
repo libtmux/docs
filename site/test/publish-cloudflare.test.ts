@@ -16,11 +16,11 @@ afterEach(() => {
 })
 
 type Manifest = Record<string, { hash: string, size: number }>
-interface Seen { manifest: Manifest, files: Map<string, { type: string, body: Buffer }>, uploadTokens: string[], metadata?: any, code?: string, calls: string[] }
+interface Seen { manifest: Manifest, files: Map<string, { type: string, body: Buffer }>, uploadTokens: string[], metadata?: any, code?: string, calls: string[], deployed: [worker: string, addresses: string[]][] }
 
 /** Cloudflare's side of a deploy: it asks for every file once, two at a time, unless told it has them. */
 async function cloudflare({ holds = false, refuse = 0, busy = '' } = {}): Promise<{ url: string, seen: Seen }> {
-  const seen: Seen = { manifest: {}, files: new Map(), uploadTokens: [], calls: [] }
+  const seen: Seen = { manifest: {}, files: new Map(), uploadTokens: [], calls: [], deployed: [] }
   const server = createServer(async (request, response) => {
     const chunks: Buffer[] = []
     for await (const chunk of request) chunks.push(chunk as Buffer)
@@ -38,6 +38,7 @@ async function cloudflare({ holds = false, refuse = 0, busy = '' } = {}): Promis
         return answer(429, null)
       }
       seen.manifest = JSON.parse(body.toString()).manifest
+      seen.files.clear()
       const hashes = [...new Set(Object.values(seen.manifest).map(({ hash }) => hash))], buckets = []
       while (hashes.length) buckets.push(hashes.splice(0, 2))
       return answer(200, { jwt: 'session', buckets: holds ? [] : buckets })
@@ -51,6 +52,7 @@ async function cloudflare({ holds = false, refuse = 0, busy = '' } = {}): Promis
     const deploy = await form()
     seen.metadata = JSON.parse(await (deploy.get('metadata') as File).text())
     seen.code = await (deploy.get('worker.mjs') as File).text()
+    seen.deployed.push([path.split('/').at(-1)!, Object.keys(seen.manifest).sort()])
     answer(200, {})
   })
   servers.push(server)
@@ -169,6 +171,43 @@ describe('publishing a folder to a Cloudflare Worker', { timeout: 30_000 }, () =
     expect(result.output).toMatch(/::error::.*403/)
     expect(result.output).not.toContain(TOKEN)
     expect(seen.calls).toHaveLength(1)
+  })
+
+  describe('the shared pages, which one Worker cannot hold', () => {
+    const missing = () => join(tree({ '404.html': 'gone' }), '404.html')
+
+    it('gives each file to the Worker whose address answers for it, the home page last', async () => {
+      const { url, seen } = await cloudflare()
+      const files = ['index.html', '404.html', 'tmux/index.html', '_astro/a.css', 'pagefind/pagefind.js', 'pagefind/fragment/en_0a.pf_fragment', 'pagefind/fragment/en_7b.pf_fragment', 'pagefind/fragment/en_f1.pf_fragment']
+      const result = await publish(url, ['--shared', 'docs', tree(Object.fromEntries(files.map((file) => [file, file]))), '--not-found', missing()])
+      expect(result.status, result.output).toBe(0)
+      expect(seen.deployed).toEqual([
+        ['docs-search-0-6', ['/404.html', '/pagefind/fragment/en_0a.pf_fragment']],
+        ['docs-search-7-d', ['/404.html', '/pagefind/fragment/en_7b.pf_fragment']],
+        ['docs-root', ['/404.html', '/_astro/a.css', '/index.html', '/pagefind/fragment/en_f1.pf_fragment', '/pagefind/pagefind.js', '/tmux/index.html']],
+      ])
+    })
+
+    it('publishes tmux\'s versions, and the styles they share, without touching the other pages', async () => {
+      const { url, seen } = await cloudflare()
+      const files = ['tmux/latest/index.html', 'tmux/latest/reference/c-client/index.html', 'tmux/latest/reference/c-event/index.html', 'tmux/latest/reference/c-format/index.html', 'tmux/3.2a/index.html', 'tmux/_astro/a.css']
+      const result = await publish(url, ['--shared', 'docs', tree(Object.fromEntries(files.map((file) => [file, file]))), '--not-found', missing()])
+      expect(result.status, result.output).toBe(0)
+      expect(seen.deployed).toEqual([
+        ['docs-tmux-latest', ['/404.html', '/tmux/latest/index.html', '/tmux/latest/reference/c-client/index.html']],
+        ['docs-tmux-latest-reference', ['/404.html', '/tmux/latest/reference/c-event/index.html', '/tmux/latest/reference/c-format/index.html']],
+        ['docs-tmux-3-2a', ['/404.html', '/tmux/3.2a/index.html', '/tmux/_astro/a.css']],
+      ])
+    })
+
+    // A deploy removes what the Worker held, so these few files would replace every shared page.
+    it('sends nothing when a tmux version has no Worker of its own', async () => {
+      const { url, seen } = await cloudflare()
+      const result = await publish(url, ['--shared', 'docs', tree({ 'tmux/latest/index.html': 'x', 'tmux/9.9/index.html': 'x' }), '--not-found', missing()])
+      expect(result.status).toBe(1)
+      expect(result.output).toMatch(/::error::.*tmux\/9\.9\/index\.html.*infra\/cloudflare-workers\.json/)
+      expect(seen.calls).toEqual([])
+    })
   })
 
   it.each([['CLOUDFLARE_API_TOKEN'], ['CLOUDFLARE_ACCOUNT_ID']])('needs %s', async (name) => {

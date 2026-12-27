@@ -3,7 +3,10 @@
  * Publish a folder to a Cloudflare Worker that already exists: publish-cloudflare.mjs WORKER FOLDER [--prefix PORT]
  * [--not-found 404.html]. The files answer below PREFIX, and infra/'s viewer function answers the rest.
  *
- * It needs a token that may deploy this one Worker. Addresses belong to whoever creates the Worker, so nothing here
+ * The shared pages are more files than one Worker holds. publish-cloudflare.mjs --shared SITE FOLDER spreads them over
+ * the Workers in infra/cloudflare-workers.json, each named SITE-<name>, and leaves alone those it has no files for.
+ *
+ * It needs a token that may deploy those Workers. Addresses belong to whoever creates the Worker, so nothing here
  * asks for them. Cloudflare says which files it lacks, so a second run sends only what changed.
  */
 import { createHash } from 'node:crypto'
@@ -68,14 +71,39 @@ async function call(method, path, token, body) {
   }
 }
 
+/** The files of each shared Worker. The most specific address wins, as in Cloudflare's routes. */
+function spread({ manifest, files }, site) {
+  const addresses = Object.entries(JSON.parse(infra('cloudflare-workers.json')))
+    .flatMap(([name, patterns]) => patterns.map((pattern) => ({ name, start: `/${pattern.slice(0, -1)}` })))
+  const parts = new Map()
+  for (const [address, file] of Object.entries(manifest)) {
+    const { name } = addresses.filter(({ start }) => address.startsWith(start)).sort((a, b) => b.start.length - a.start.length)[0]
+    if (!parts.has(name)) parts.set(name, {})
+    parts.get(name)[address] = file
+  }
+  const missing = manifest['/404.html']
+  // A deploy removes what the Worker held, so a build without the home page must not reach the Worker that has it.
+  const stray = Object.keys(parts.get('root') ?? {}).find((address) => address !== '/404.html')
+  if (!manifest['/index.html']) {
+    if (stray) fail(`${stray} has no Worker of its own; give it one in infra/cloudflare-workers.json`)
+    parts.delete('root')
+  }
+  const order = [...new Set(addresses.map(({ name }) => name))].filter((name) => parts.has(name))
+  return order.map((name) => ({ worker: `${site}-${name}`, files, manifest: { ...missing && { '/404.html': missing }, ...parts.get(name) } }))
+}
+
 async function main() {
-  const { values, positionals: [worker, folder] } = parseArgs({ allowPositionals: true, options: { prefix: { type: 'string' }, 'not-found': { type: 'string' } } })
-  if (!worker || !folder) fail('usage: publish-cloudflare.mjs WORKER FOLDER [--prefix PORT] [--not-found 404.html]')
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { shared: { type: 'string' }, prefix: { type: 'string' }, 'not-found': { type: 'string' } } })
+  const [worker, folder] = values.shared ? [values.shared, ...positionals] : positionals
+  if (!worker || !folder) fail('usage: publish-cloudflare.mjs (WORKER FOLDER [--prefix PORT] | --shared SITE FOLDER) [--not-found 404.html]')
   const secret = (name) => process.env[name] || fail(`${name} is not set`)
   const token = secret('CLOUDFLARE_API_TOKEN'), account = `/accounts/${secret('CLOUDFLARE_ACCOUNT_ID')}`
-  const script = `${account}/workers/scripts/${worker}`, started = Date.now()
+  const listed = list(folder.replace(/\/+$/, ''), values.prefix, values['not-found'])
+  for (const part of values.shared ? spread(listed, worker) : [{ worker, ...listed }]) await deploy(part, token, account)
+}
 
-  const { manifest, files } = list(folder.replace(/\/+$/, ''), values.prefix, values['not-found'])
+async function deploy({ worker, manifest, files }, token, account) {
+  const script = `${account}/workers/scripts/${worker}`, started = Date.now()
   const session = await call('POST', `${script}/assets-upload-session`, token, () => new Blob([JSON.stringify({ manifest })], { type: 'application/json' }))
   // Nothing to send leaves the session's own token as the proof; otherwise the last upload answers with it.
   const queue = [...session.buckets ?? []], sent = queue.flat().length
