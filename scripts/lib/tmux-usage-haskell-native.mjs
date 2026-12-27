@@ -26,9 +26,10 @@ function namesEffect(signatures, declared) {
 }
 
 /**
- * Exclude Cabal packaging file lists (`extra-doc-files`, `extra-source-files`)
- * and the compilers a release was tried with (`tested-with`) from byte
- * qualification so CI/doc-asset edits in `.cabal` do not look like native code
+ * Exclude what a package says about itself (`homepage`, `description`), its
+ * packaging file lists (`extra-doc-files`, `extra-source-files`) and the
+ * compilers a release was tried with (`tested-with`) from byte qualification
+ * so prose, CI and doc-asset edits in `.cabal` do not look like native code
  * changes, while keeping all compiled stanzas covered.
  */
 export function qualifiedSourceBytes(path, text) {
@@ -36,7 +37,7 @@ export function qualifiedSourceBytes(path, text) {
   const lines = text.split(/\r?\n/)
   const kept = []
   for (let i = 0; i < lines.length; i++) {
-    if (/^(?:extra-(?:doc|source)-files|tested-with)\s*:/i.test(lines[i])) {
+    if (/^(?:homepage|description|extra-(?:doc|source)-files|tested-with)\s*:/i.test(lines[i])) {
       while (i + 1 < lines.length && (/^[ \t]/.test(lines[i + 1])
         || (lines[i + 1] === '' && i + 2 < lines.length && /^[ \t]/.test(lines[i + 2])))) {
         i++
