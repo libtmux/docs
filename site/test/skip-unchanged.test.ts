@@ -1,8 +1,8 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { collectPrefixQueries, remoteObjects, unchanged } from '../../scripts/skip-unchanged.mjs'
+import { collectPrefixQueries, mark, remoteObjects, unchanged } from '../../scripts/skip-unchanged.mjs'
 
 const md5 = 'd41d8cd98f00b204e9800998ecf8427e'
 const file = { path: 'rs/index.html', size: 10, md5 }
@@ -29,6 +29,32 @@ describe('skip-unchanged', () => {
   })
 
   // Each query is a process, and a tree has a folder per page: listing them one by one took most of an hour.
+  it('dates a changed file now, so sync sends it even when a later build published in between', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'libtmux-skip-unchanged-'))
+    try {
+      for (const name of ['same.html', 'changed.html']) {
+        writeFileSync(join(dir, name), 'x')
+        utimesSync(join(dir, name), 1000, 1000)
+      }
+      const before = Date.now() - 1000
+      mark(dir, [{ path: 'same.html' }, { path: 'changed.html' }], ['same.html'])
+      expect(statSync(join(dir, 'same.html')).mtimeMs).toBe(0)
+      expect(statSync(join(dir, 'changed.html')).mtimeMs).toBeGreaterThan(before)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('gives every upload the same transfer settings', () => {
+    const root = new URL('../..', import.meta.url).pathname
+    const files = ['.github/workflows/deploy-shell.yml', '.github/workflows/preview.yml', '.github/workflows/reusable-deploy.yml']
+    const blocks = files.flatMap((name) => readFileSync(join(root, name), 'utf8').match(/(?: *aws configure set default\.s3\..*\n)+/g)!
+      .map((block) => block.trim().split(/\n\s*/)))
+    expect(blocks).toHaveLength(4)
+    // AWS's newer client ignores a queue size, and opens ten connections unless it is given a bandwidth to reach.
+    for (const block of blocks) expect(block).toEqual(['preferred_transfer_client crt', 'target_bandwidth 30Gb/s', 'max_concurrent_requests 64', 'multipart_threshold 64MB'].map((setting) => `aws configure set default.s3.${setting}`))
+  })
+
   it('lists each top folder once, and only the ones this build holds', () => {
     const dir = mkdtempSync(join(tmpdir(), 'libtmux-skip-unchanged-'))
     try {
