@@ -496,7 +496,7 @@ describe('shell publish', () => {
     const skip = shell.indexOf('node skip-unchanged.mjs --dir dist')
     expect(skip).toBeGreaterThan(-1)
     expect(skip).toBeLessThan(shell.indexOf('run: bash publish-root.sh'))
-    expect(shell).toContain('cp scripts/{publish-root.sh,large-json.sh,skip-unchanged.mjs} .')
+    expect(shell).toContain('cp scripts/{publish-root.sh,large-json.sh,skip-unchanged.mjs,aws-config} .')
   })
 })
 
@@ -613,7 +613,7 @@ describe('large JSON publication wiring', () => {
   // to carry the library along.
   it('ships large-json.sh wherever publish-root.sh is copied', () => {
     expect(publishRoot).toContain('large-json.sh')
-    expect(shell.match(/cp scripts\/\{publish-root\.sh,large-json\.sh,skip-unchanged\.mjs\} \./g)).toHaveLength(2)
+    expect(shell.match(/cp scripts\/\{publish-root\.sh,large-json\.sh,skip-unchanged\.mjs,aws-config\} \./g)).toHaveLength(2)
     expect(testWorkflow).toContain('cp scripts/large-json.sh large-json.sh')
     const artifact = shell.slice(shell.lastIndexOf('name: publication-tools', shell.indexOf('  check-publish:')), shell.indexOf('  check-publish:'))
     expect(artifact).toMatch(/^\s+publish-root\.sh$/m)

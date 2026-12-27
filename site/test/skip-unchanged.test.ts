@@ -47,10 +47,22 @@ describe('skip-unchanged', () => {
 
   it('gives every upload the same transfer settings', () => {
     const root = new URL('../..', import.meta.url).pathname
-    const files = ['.github/workflows/deploy-shell.yml', '.github/workflows/preview.yml', '.github/workflows/reusable-deploy.yml', 'scripts/docs-action.sh']
-    const text = files.map((name) => readFileSync(join(root, name), 'utf8')).join('')
-    expect(text.match(/AWS_CONFIG_FILE=.*scripts\/aws-config/g)).toHaveLength(5)
-    expect(text).not.toContain('aws configure set')
+    const files = ['.github/workflows/deploy-shell.yml', '.github/workflows/preview.yml', '.github/workflows/reusable-deploy.yml']
+    const uploads = files.flatMap((name) => {
+      const workflow = readFileSync(join(root, name), 'utf8')
+      expect(workflow).not.toContain('aws configure set')
+      return workflow.split(/\n(?= {2}[a-z][a-z-]*:\n)/).filter((job) => job.includes('AWS_CONFIG_FILE=')).map((job) => ({ workflow, job }))
+    })
+    expect(uploads).toHaveLength(4)
+    // The AWS client says nothing about a settings file that is not there, and opens ten connections.
+    for (const { workflow, job } of uploads) {
+      const path = /AWS_CONFIG_FILE=\$PWD\/([^"]+)/.exec(job)![1]!
+      const fromCheckout = job.includes('uses: actions/checkout') && /(?:^|\/)scripts\/aws-config$/.test(path)
+      const fromArtifact = [...job.matchAll(/name: ([a-z-]+)\n/g)].some(([, artifact]) =>
+        new RegExp(`upload-artifact@[^\\n]+\\n +with:\\n +name: ${artifact}\\n +path: \\|\\n(?: {12}.*\\n)* {12}${path}\\n`).test(workflow))
+      expect(fromCheckout || fromArtifact, `${/ {2}([a-z-]+):/.exec(job)![1]} has no ${path}`).toBe(true)
+    }
+    expect(readFileSync(join(root, 'scripts/docs-action.sh'), 'utf8')).toContain('AWS_CONFIG_FILE="$scripts/aws-config"')
     // AWS's newer client ignores a queue size, and opens ten connections unless it is given a bandwidth to reach.
     const settings = readFileSync(join(root, 'scripts/aws-config'), 'utf8')
     for (const setting of ['preferred_transfer_client = crt', 'target_bandwidth = 30Gb/s', 'max_concurrent_requests = 64', 'multipart_threshold = 64MB']) expect(settings).toContain(`\n  ${setting}\n`)
