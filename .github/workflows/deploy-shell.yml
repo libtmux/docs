@@ -50,6 +50,7 @@ jobs:
   registry:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-slim
+    timeout-minutes: 10
     outputs:
       changed: ${{ steps.resolve.outputs.changed == 'true' || steps.ports.outputs.changed == 'true' }}
     steps:
@@ -108,6 +109,7 @@ jobs:
       (github.event_name != 'schedule' || needs.registry.outputs.changed == 'true')
     needs: [registry]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
 
@@ -179,6 +181,7 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: [build]
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -206,6 +209,7 @@ jobs:
     needs: [build, check-publish]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     environment: docs
     permissions:
       contents: read
@@ -224,6 +228,8 @@ jobs:
         with:
           role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
           aws-region: us-east-1
+          aws-client-timeout-ms: 30000
+          action-timeout-s: 300
 
       - name: Configure S3 transfer concurrency
         run: |
@@ -292,6 +298,7 @@ jobs:
   build-tmux:
     if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -362,6 +369,7 @@ jobs:
   publish-tmux:
     needs: [build-tmux]
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     environment: docs
     permissions:
       contents: read
@@ -375,6 +383,8 @@ jobs:
         with:
           role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
           aws-region: us-east-1
+          aws-client-timeout-ms: 30000
+          action-timeout-s: 300
 
       - name: Configure S3 transfer concurrency
         run: |

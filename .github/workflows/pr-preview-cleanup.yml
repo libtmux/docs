@@ -33,12 +33,15 @@ jobs:
   cleanup:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     environment: docs-preview-cleanup
     steps:
       - uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.LIBTMUX_DOCS_PREVIEW_CLEANUP_ROLE_ARN }}
           aws-region: us-east-1
+          aws-client-timeout-ms: 30000
+          action-timeout-s: 300
 
       - name: Delete pr-<n>/
         env:
