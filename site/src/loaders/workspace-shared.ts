@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { glob } from 'astro/loaders'
 import type { Loader, LoaderContext } from 'astro/loaders'
 import { parseFrontmatter } from '@astrojs/markdown-remark'
+import { docsEntryAvailable, type DocsPage } from '../lib/docs-paths.ts'
 import { PORTS } from '../lib/ports.ts'
 import { KNOWN_PORTS, resolvePortBody, resolvePortData } from '../lib/workspace-shared-slots.ts'
 
@@ -85,10 +86,34 @@ function frontmatterBlock(data: Record<string, unknown>): string {
  * plus one synthetic entry per port for each shared workspace page under
  * `src/content/_workspace-shared`.
  */
+/** The part of an entry type that Astro's `glob()` renders a page with; Astro does not export its type. */
+interface EntryType {
+  getRenderFunction?: (config: unknown) => Promise<(entry: Pick<DocsPage, 'id' | 'data'>, options: unknown) => Promise<unknown>>
+}
+
+/**
+ * One port's build reads every port's pages, for the titles and addresses its links need, but publishes only its own and
+ * the shared ones. Rendering the rest took longer than rendering the port. Stored pages are kept from one build to the
+ * next, so their digest names the port they were rendered for.
+ */
+function publishedPagesOnly(context: LoaderContext, port: string): LoaderContext {
+  const { entryTypes } = context as LoaderContext & { entryTypes: Map<string, EntryType> }
+  const types = [...entryTypes].map(([extension, type]): [string, EntryType] => [extension, type.getRenderFunction ? {
+    ...type,
+    getRenderFunction: async (config) => {
+      const render = await type.getRenderFunction!(config)
+      return async (entry, options) => (docsEntryAvailable(entry, port) ? render(entry, options) : undefined)
+    },
+  } : type])
+  return { ...context, entryTypes: new Map(types), generateDigest: (data) => context.generateDigest(`${port}\0${typeof data === 'string' ? data : JSON.stringify(data)}`) } as LoaderContext
+}
+
 export function workspaceDocsLoader(): Loader {
   return {
     name: 'workspace-docs',
-    load: async (context: LoaderContext) => {
+    load: async (given: LoaderContext) => {
+      const buildPort = process.env.LIBTMUX_DOCS_PORT || undefined
+      const context = buildPort ? publishedPagesOnly(given, buildPort) : given
       // Astro's glob loader logs Markdown failures and keeps loading. Reject
       // invalid ownership before that catch can turn a broken page into a build.
       const docsDir = fileURLToPath(new URL(DOCS_BASE, context.config.root))
@@ -147,9 +172,9 @@ export function workspaceDocsLoader(): Loader {
               const id = ids[index]!
               const data = await context.parseData({ id, data: resolvePortData(frontmatter, port, PRODUCT), filePath: relFilePath })
               const resolvedBody = resolvePortBody(body, port)
-              const rendered = await context.renderMarkdown(frontmatterBlock(data) + resolvedBody, {
-                fileURL: pathToFileURL(file),
-              })
+              const rendered = docsEntryAvailable({ id, data }, buildPort)
+                ? await context.renderMarkdown(frontmatterBlock(data) + resolvedBody, { fileURL: pathToFileURL(file) })
+                : undefined
               if (version !== revision) return
               entries.push({ id, data, body: resolvedBody, filePath: relFilePath, digest: digests[index]!, rendered })
             }

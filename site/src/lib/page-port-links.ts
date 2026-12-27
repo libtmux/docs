@@ -2,8 +2,8 @@ import { symbolsForProduct, type ApiSymbol } from '@libtmux/api-model/reference'
 import { headingTitle } from './branding'
 import { API_MODELS, pageSlug, referenceHref } from './api-models'
 import { equivalentsFor } from './api-equivalents'
-import { DOC_PRODUCTS, PORT_BY_SLUG, PORTS, portHomeUrl, portPageUrl, productAvailable, productExcluded, referenceUrl } from './ports'
-import { docsPath, docsRoutePath, type DocsPage } from './docs-paths'
+import { DOC_PRODUCTS, PORTS, portHomeUrl, portPageUrl, productAvailable, productExcluded, referenceUrl } from './ports'
+import { docsEntryAvailable, docsPath, docsRoutePath, type DocsPage } from './docs-paths'
 import { productApiHref } from './product-api'
 import { MCP_REFERENCE, equivalentMcpObject, mcpObjectAt, type McpSection } from './mcp-reference'
 import { apiGlossary } from './api-glossary'
@@ -43,16 +43,6 @@ export interface PagePortLink {
   }[]
   /** A separate exit when this language has no equivalent page. */
   home?: { href: string; label: string }
-}
-
-/** Matches the port restriction used by the prose route. */
-export function docsEntryAvailable(entry: DocsPage, port?: string): boolean {
-  if (port && entry.data.supportedPorts && !entry.data.supportedPorts.includes(port)) return false
-  if (port && PORT_BY_SLUG[port]?.parentLibrary) {
-    if (entry.data.product) return false
-    return entry.data.port === port || (!entry.data.port && /^(concepts(?:\/|$)|notices$)/.test(entry.id))
-  }
-  return !port || !entry.data.port || entry.data.port === port
 }
 
 /** A port's authored page takes precedence over shared prose at the same URL. */

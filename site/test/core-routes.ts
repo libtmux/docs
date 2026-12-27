@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseFrontmatter } from '@astrojs/markdown-remark'
 import { docsPath, type DocsPage } from '../src/lib/docs-paths'
-import { docsEntryAvailable } from '../src/lib/page-port-links'
+import { docsEntryAvailable } from '../src/lib/docs-paths'
 import { SOURCE_GUIDE_PORTS, sourceGuidesFor, stagedSectionsFor } from '../src/lib/port-documentation'
 
 const root = fileURLToPath(new URL('../src/content/docs/', import.meta.url))

@@ -34,6 +34,8 @@ interface Props {
 }
 
 const { entry, version } = Astro.props as Props
+// The loader renders only the pages this build publishes; any other would come out empty.
+if (!entry.rendered && entry.filePath?.endsWith('.md')) throw new Error(`${entry.id} was not rendered for this build`)
 const { Content, headings } = await render(entry)
 
 const pagePath = docsPath(entry)

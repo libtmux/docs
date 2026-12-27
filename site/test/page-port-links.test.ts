@@ -3,7 +3,8 @@ import { Window } from 'happy-dom'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 
 vi.stubEnv('LIBTMUX_DOCS_ROOT', '/pr-42/')
-const { docsEntryAvailable, docsEntriesAvailable, pagePortLinks } = await import('../src/lib/page-port-links')
+const { docsEntriesAvailable, pagePortLinks } = await import('../src/lib/page-port-links')
+const { docsEntryAvailable } = await import('../src/lib/docs-paths')
 const { PORTS, PORT_BY_SLUG, portTree, productAvailable, productExcluded } = await import('../src/lib/ports')
 const { API_MODELS, publicApiSymbol } = await import('../src/lib/api-models')
 const { CONCEPTS } = await import('@libtmux/api-model/reference')

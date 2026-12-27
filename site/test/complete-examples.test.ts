@@ -13,9 +13,9 @@ import programs from './fixtures/program-examples.json'
 import { remarkPortCode, resolvePortCode } from '../src/plugins/remark-port-code.mjs'
 import { rehypeCodeTabs } from '../src/plugins/rehype-code-tabs.mjs'
 import { sessionLines } from '../src/plugins/ec-shell-prompt.mjs'
-import { docsEntryAvailable, pagePortLinks } from '../src/lib/page-port-links'
+import { pagePortLinks } from '../src/lib/page-port-links'
 import { tmuxCommandMentions } from '../src/lib/tmux-links'
-import { docsPath, docsRedirects, docsRoutePath } from '../src/lib/docs-paths'
+import { docsEntryAvailable, docsPath, docsRedirects, docsRoutePath } from '../src/lib/docs-paths'
 
 const readPage = (page: string) => readFileSync(new URL(`../src/content/docs/${page}.md`, import.meta.url), 'utf8')
 const parsePage = (page: string) => parseFrontmatter(readPage(page), { frontmatter: 'remove' })
