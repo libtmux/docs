@@ -540,6 +540,7 @@ export function run() {
   const generated = new Map()
   const selected = PORTS.filter((entry) => entry.slug in ROUTES && (!selectedPort || entry.slug === selectedPort)
     && (!wrappersOnly || entry.parentLibrary) && !(cached && entry.slug === publicationPort))
+  const waiting = selected.filter((port) => waitsForModel(port, publicationPort, { cached, fromSource })).map((port) => port.slug)
   if (refreshCache && !selectedPort) throw new Error('--refresh-cache requires one --port')
   for (const port of selected) {
     // A renderer unpacked for one port holds that port's guides alone.
@@ -574,7 +575,7 @@ export function run() {
       const content = `${JSON.stringify(stagingArtifact, null, 2)}\n`
       if (!existsSync(cachePath) || readFileSync(cachePath, 'utf8') !== content) writeFileSync(cachePath, content)
     }
-    if (waitsForModel(port, publicationPort, { cached, fromSource })) continue
+    if (waiting.includes(port.slug)) continue
     for (const [file, content] of stagedPortGuides(port.slug, stagingArtifact, model)) generated.set(file, content)
   }
 
@@ -584,6 +585,7 @@ export function run() {
     if (!existsSync(directory)) return
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const relative = posix.join(prefix, entry.name)
+      if (waiting.includes(relative)) continue
       if (entry.isDirectory()) walk(join(directory, entry.name), relative)
       else if (allOutputs || selected.some((port) => relative.startsWith(`${port.slug}/`))) {
         actual.set(relative, readFileSync(join(directory, entry.name), 'utf8'))
@@ -608,7 +610,7 @@ export function run() {
     }
   }
 
-  console.log(`stage-port-docs: ${[...generated.keys()].filter((file) => !file.startsWith(`${BADGE_DIRECTORY}/`)).length} guides from ${selected.map((port) => port.slug).join(',')}`)
+  console.log(`stage-port-docs: ${[...generated.keys()].filter((file) => !file.startsWith(`${BADGE_DIRECTORY}/`)).length} guides from ${selected.map((port) => port.slug).filter((slug) => !waiting.includes(slug)).join(',')}${waiting.length ? `; ${waiting.join(',')} once their API models are made` : ''}`)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run()

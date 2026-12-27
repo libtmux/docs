@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { stagedRoutesFor } from '../../scripts/stage-port-docs.mjs'
-import { PORTS } from '../src/lib/ports.ts'
+import { PORT_BY_SLUG, PORTS } from '../src/lib/ports.ts'
 import { LEAN_REVISION } from '../src/lib/lean-revisions.ts'
 import { SOURCE_GUIDE_PORTS } from '../src/lib/port-documentation.ts'
 
@@ -173,6 +173,12 @@ it.each(['ruby', 'lua', 'kotlin', 'ocaml', 'haskell'] as const)('stages other ca
     }
     const fresh = invoke('--port', slug, ...(fromSource ? ['--from-source'] : []))
     expect(fresh.status, fresh.stderr).toBe(0)
+    if (PORT_BY_SLUG[slug]!.parentLibrary) {
+      // A wrapper's guides link into API models the build has yet to make, so its last step stages them.
+      expect(existsSync(join(staged, slug))).toBe(false)
+      const last = invoke('--wrappers')
+      expect(last.status, last.stderr).toBe(0)
+    }
     const route = Object.values(stagedRoutesFor(slug))[0].route
     const rendered = join(staged, slug, route, 'index.md')
     expect(readFileSync(rendered, 'utf8')).toContain(`fresh-${slug}`)
