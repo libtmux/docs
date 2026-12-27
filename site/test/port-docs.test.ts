@@ -217,3 +217,10 @@ describe('the workflow that builds the shared pages', () => {
     expect(job.indexOf('port-docs.mjs lay')).toBeLessThan(job.search(reads))
   })
 })
+
+it('styles utility classes in port pages, which Tailwind would skip because Git ignores them', () => {
+  const ignored = readFileSync(new URL('../../.gitignore', import.meta.url), 'utf8').split('\n')
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8')
+  expect(ignored).toContain('site/src/content/docs/ports/')
+  expect(css).toContain('@source "../content/docs/ports";')
+})
