@@ -58,7 +58,9 @@ function addressOf(uri) {
             .replace(/^\/(guides|topics|concepts|examples)(?=\/|\.md$|$)/, '/tmux/$1')
     }
     to = to.replace(RELEASE, '$1')
-    return to === uri ? to : to.replace(/\/index\.html$/, '/')
+    if (to !== uri) to = to.replace(/\/index\.html$/, '/')
+    // A tmux version has no page of its own, so its address opens the manual.
+    return to.replace(/^(\/tmux\/(?:latest|\d+\.\d+\w*))\/?$/, '$1/manual/')
 }
 
 function redirect(request, target, moved) {
@@ -95,8 +97,8 @@ function handler(event) {
     // one address per page, which is what the canonical tag and sitemap assume.
     //
     // "Is this a file?" is decided by the extension, not by "contains a dot":
-    // a tmux version ("/tmux/3.7c") and a .NET type name
-    // ("/csharp/api/libtmux.client") both carry one and are pages.
+    // a .NET type name ("/csharp/api/libtmux.client") carries one and is a
+    // page.
     const name = address.slice(address.lastIndexOf('/') + 1)
     const dot = name.lastIndexOf('.')
     const ext = dot === -1 ? '' : name.slice(dot + 1).toLowerCase()

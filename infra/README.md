@@ -137,7 +137,7 @@ Cache-Control split.
 | `/py/` | rewrite to `/py/index.html` |
 | `/py` | 301 to `/py/` |
 | `/csharp/api/libtmux.client` | 301 with a trailing slash; `client` is not an asset extension |
-| `/tmux/3.7c` | 301 with a trailing slash; nor is `7c` |
+| `/tmux/3.7c/` | to `/tmux/3.7c/manual/`, because a tmux version has no page of its own |
 | `/py/reference/objects.inv` | passes through, which is how an external Sphinx project resolves intersphinx into this site |
 | `/py/api/.buildinfo` | passes through; a leading dot is a separator like any other |
 | `/robots.txt` | passes through |
