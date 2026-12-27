@@ -19,7 +19,7 @@ type Manifest = Record<string, { hash: string, size: number }>
 interface Seen { manifest: Manifest, files: Map<string, { type: string, body: Buffer }>, uploadTokens: string[], metadata?: any, code?: string, calls: string[] }
 
 /** Cloudflare's side of a deploy: it asks for every file once, two at a time, unless told it has them. */
-async function cloudflare({ holds = false, refuse = 0 } = {}): Promise<{ url: string, seen: Seen }> {
+async function cloudflare({ holds = false, refuse = 0, busy = '' } = {}): Promise<{ url: string, seen: Seen }> {
   const seen: Seen = { manifest: {}, files: new Map(), uploadTokens: [], calls: [] }
   const server = createServer(async (request, response) => {
     const chunks: Buffer[] = []
@@ -33,6 +33,10 @@ async function cloudflare({ holds = false, refuse = 0 } = {}): Promise<{ url: st
     seen.calls.push(`${request.method} ${path}`)
     if (path.endsWith('/assets-upload-session')) {
       if (refuse) return answer(refuse, null)
+      if (busy && seen.calls.length === 1) {
+        response.setHeader('retry-after', busy)
+        return answer(429, null)
+      }
       seen.manifest = JSON.parse(body.toString()).manifest
       const hashes = [...new Set(Object.values(seen.manifest).map(({ hash }) => hash))], buckets = []
       while (hashes.length) buckets.push(hashes.splice(0, 2))
@@ -73,6 +77,16 @@ function publish(url: string, args: string[], env: Record<string, string> = {}) 
     child.stdout.on('data', (data) => { output += data })
     child.stderr.on('data', (data) => { output += data })
     child.on('close', (status) => done({ status, output }))
+  })
+}
+
+/** The headers Cloudflare adds to an address. It drops a rule whose address has more than one `*`. */
+function headersFor(rules: string, address: string): string[] {
+  return rules.split(/\n(?=\/)/).flatMap((rule) => {
+    const [pattern, ...headers] = rule.split('\n').map((line) => line.trim()).filter(Boolean)
+    const parts = pattern!.split('*')
+    const applies = parts.length === 1 ? address === pattern : parts.length === 2 && address.startsWith(parts[0]!) && address.endsWith(parts[1]!)
+    return applies ? headers : []
   })
 }
 
@@ -123,7 +137,29 @@ describe('publishing a folder to a Cloudflare Worker', { timeout: 30_000 }, () =
     await publish(live.url, ['docs-go', tree({ 'index.html': 'x' })], { SITE: 'https://libtmux.org' })
     expect(trial.seen.metadata.assets.config._headers).toContain('X-Robots-Tag: noindex')
     expect(live.seen.metadata.assets.config._headers).not.toContain('noindex')
-    expect(live.seen.metadata.assets.config._headers).toMatch(/_astro\/\*\n {2}Cache-Control: public, max-age=31536000, immutable/)
+  })
+
+  it.each([['a port', ['--prefix', 'py'], '/py'], ['the shared pages', [], '']])('lets browsers keep the hashed assets of %s for a year', async (_, args, start) => {
+    const { url, seen } = await cloudflare()
+    await publish(url, ['docs-py', tree({ 'index.html': 'x', '_astro/app.js': 'a', 'api/_astro/api.js': 'b' }), ...args])
+    const rules = seen.metadata.assets.config._headers, year = 'Cache-Control: public, max-age=31536000, immutable'
+    for (const asset of ['/_astro/app.js', '/api/_astro/api.js']) expect(headersFor(rules, start + asset), asset).toContain(year)
+    expect(headersFor(rules, `${start}/index.html`)).not.toContain(year)
+  })
+
+  it('runs the redirects for a browser opening an old address, not only for other clients', async () => {
+    const { url, seen } = await cloudflare()
+    await publish(url, ['docs-go', tree({ 'index.html': 'x' })])
+    expect(seen.metadata.compatibility_flags).toContain('assets_navigation_has_no_effect')
+  })
+
+  it('waits as long as Cloudflare asks when it is busy', async () => {
+    const { url, seen } = await cloudflare({ busy: '1' }), started = Date.now()
+    const result = await publish(url, ['docs-go', tree({ 'index.html': 'x' })])
+    expect(result.status, result.output).toBe(0)
+    expect(seen.calls.filter((call) => call.endsWith('/assets-upload-session'))).toHaveLength(2)
+    expect(Date.now() - started).toBeGreaterThanOrEqual(1000)
+    expect(Date.now() - started).toBeLessThan(5000)
   })
 
   it('stops at a refusal without repeating the token', async () => {

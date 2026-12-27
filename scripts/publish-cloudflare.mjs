@@ -54,16 +54,17 @@ function list(folder, prefix, notFound) {
 /** One API call, repeated when Cloudflare is busy or the connection drops. `body` makes a fresh body for each try. */
 async function call(method, path, token, body) {
   for (let attempt = 1; ; attempt += 1) {
-    let status, answer = {}
+    let status, answer = {}, wait = 0
     try {
       const response = await fetch(base + path, { method, headers: { authorization: `Bearer ${token}` }, body: body(), signal: AbortSignal.timeout(120_000) })
       status = response.status
+      wait = 1000 * (Number(response.headers.get('retry-after')) || 0)
       answer = await response.json()
       if (response.ok && answer.success) return answer.result
     } catch (error) { status ??= error.name }
     const passing = typeof status === 'string' || status === 429 || status >= 500
     if (!passing || attempt === 7) fail(`Cloudflare refused ${path.split('/').at(-1)}: ${status} ${JSON.stringify(answer.errors ?? [])}`)
-    await sleep(status === 429 ? 5000 * attempt : 500 * 2 ** attempt)
+    await sleep(wait || (status === 429 ? 5000 * attempt : 500 * 2 ** attempt))
   }
 }
 
@@ -96,13 +97,17 @@ async function main() {
 
   // Only libtmux.org belongs in search engines; every other address is a copy of it.
   const robots = process.env.SITE === 'https://libtmux.org' ? '' : '/*\n  X-Robots-Tag: noindex\n'
+  // One rule for each folder of hashed files: Cloudflare drops a rule whose address has two wildcards.
+  const hashed = [...new Set(Object.keys(manifest).flatMap((address) => address.match(/^.*\/_astro\//)?.[0] ?? []))].sort()
   await call('PUT', script, token, () => {
     const form = new FormData()
     form.append('metadata', new Blob([JSON.stringify({
-      main_module: 'worker.mjs', compatibility_date: '2026-12-01', bindings: [{ type: 'assets', name: 'ASSETS' }],
+      main_module: 'worker.mjs', compatibility_date: '2026-12-01',
+      // Otherwise a browser opening an old address gets the 404 page, and the Worker that redirects it never runs.
+      compatibility_flags: ['assets_navigation_has_no_effect'], bindings: [{ type: 'assets', name: 'ASSETS' }],
       assets: { jwt: proof, config: {
         html_handling: 'auto-trailing-slash', not_found_handling: '404-page',
-        _headers: `${robots}/*/_astro/*\n  ${IMMUTABLE}\n/_astro/*\n  ${IMMUTABLE}\n`,
+        _headers: robots + hashed.map((folder) => `${folder}*\n  ${IMMUTABLE}\n`).join(''),
       } },
     })], { type: 'application/json' }))
     form.append('worker.mjs', new File([infra('cloudfront-function.js'), infra('cloudflare-worker.js')], 'worker.mjs', { type: 'application/javascript+module' }))
