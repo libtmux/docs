@@ -1044,6 +1044,9 @@ for (const [port, cfg] of Object.entries(PORTS)) {
         entries = Object.values(manifest.exports).flatMap((entry) => typeof entry === 'object' && entry.bun ? [resolve(unit.checkout, `packages/${product}`, entry.bun)] : [])
       } else if (port === 'rs') entries = [join(unit.checkout, `crates/tmux-${product}/src/lib.rs`)]
       scopeProductSymbols(symbols, { port, root: unit.checkout, entries, readSource: (file) => readFileSync(file, 'utf8') })
+      if (symbols.every((symbol) => symbol.apiScope === 'internal')) {
+        throw new Error(`gen-api-model: ${port} ${product} has ${symbols.length} declarations and exports none of them`)
+      }
     }
     // Native macro projections were read at the citation revision already.
     remapLines(unit.checkout, unit.symbols.flatMap((symbol) => citationSymbols.has(symbol)

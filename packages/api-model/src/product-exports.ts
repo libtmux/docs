@@ -63,7 +63,7 @@ export function scopeProductSymbols(symbols: ApiSymbol[], context: ExportContext
     } else if (context.port === 'java') {
       publicImport = new RegExp(`\\bpublic\\s+(?:(?:final|abstract|sealed|static)\\s+)*(?:class|record|interface|enum)\\s+${escape(symbol.name)}\\b`).test(source)
     } else if (context.port === 'py') {
-      publicImport = !symbol.name.startsWith('_') && !/^(?:logger|log)$/.test(symbol.name) && !/(?:^|\/)(?!__init__\.py$)_(?:[^/]+)(?:\/|\.py$)/.test(file)
+      publicImport = !symbol.name.startsWith('_') && !/^(?:logger|log)$/.test(symbol.name) && !/(?:^|\/)(?!__init__\.py$)_(?:[^/]+)(?:\/|\.py$)/.test(symbol.source.file)
     } else if (context.port === 'cxx') {
       publicImport = !/(?:^|::)detail(?:::|$)/.test(symbol.id)
     }
