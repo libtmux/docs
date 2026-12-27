@@ -7,7 +7,8 @@
 // re-uploaded the whole site: over 43,000 objects and fifteen minutes, nearly
 // all of them unchanged. Here a file whose MD5 and size match the
 // object's ETag and size gets an mtime of the epoch, which sync reads as older
-// and skips; anything else keeps its build mtime and is uploaded as before.
+// and skips; anything else is dated now and uploaded. Its build time would not
+// do: another build may have published since.
 // Deletion is untouched: `--delete` still removes what the build dropped.
 //
 // An ETag is the content MD5 only for a single-part upload without SSE-KMS.
@@ -135,6 +136,15 @@ export async function remoteObjects(bucket, prefix, directory, list = listPrefix
   return objects
 }
 
+/** Date the unchanged files so that sync skips them, and the others so that it sends them. */
+export function mark(directory, files, skipped) {
+  const skip = new Set(skipped), now = new Date()
+  for (const { path } of files) {
+    const time = skip.has(path) ? 0 : now
+    utimesSync(join(directory, path), time, time)
+  }
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2))
   const directory = resolve(options.dir)
@@ -142,7 +152,7 @@ async function main() {
   const files = localFiles(directory)
   const remote = await remoteObjects(options.bucket, options.prefix, directory)
   const skipped = unchanged(files, remote, options.prefix, options.policySince)
-  for (const path of skipped) utimesSync(join(directory, path), 0, 0)
+  mark(directory, files, skipped)
   process.stderr.write(`skip-unchanged: ${skipped.length} of ${files.length} file(s) unchanged, ${files.length - skipped.length} to upload\n`)
 }
 
