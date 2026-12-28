@@ -110,6 +110,22 @@ const note = (frame: Frame) => {
         </div>
       )}
       </div>
+      {recording && total > 1 && (
+        <div class="mcp-replay__more" data-mcp-more hidden={opening >= total}>
+          <span class="mcp-replay__more-info" data-mcp-more-info>
+            Next: <code>{example.steps[opening]?.tool.name ?? ''}</code> · {total - opening} more {total - opening === 1 ? 'step' : 'steps'}
+          </span>
+          <span class="mcp-replay__more-actions">
+            <button type="button" class="mcp-replay__more-btn mcp-replay__more-btn--primary" data-mcp-next>
+              <span>Next step</span>
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4" /></svg>
+            </button>
+            <button type="button" class="mcp-replay__more-btn" data-mcp-all>
+              <span>Show all {total}</span>
+            </button>
+          </span>
+        </div>
+      )}
     </div>
   </div>
   {recording && <ReplayControls start="Show tmux before the first call" at={opening} rest={opening > 0} marks={example.steps.map((step) => `Show the state after ${step.tool.name}`)} />}
@@ -127,6 +143,11 @@ const note = (frame: Frame) => {
     const chat = root.querySelector<HTMLElement>('[data-chat]')!
     const turns = [...root.querySelectorAll<HTMLElement>('[data-turn]')].filter((turn) => turn.dataset.turn !== 'prompt')
     const frames = [...root.querySelectorAll<HTMLElement>('[data-frame]')]
+    const more = root.querySelector<HTMLElement>('[data-mcp-more]')
+    const moreInfo = root.querySelector<HTMLElement>('[data-mcp-more-info]')
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-mcp-next]')
+    const allBtn = root.querySelector<HTMLButtonElement>('[data-mcp-all]')
+    const toolNames = turns.map((turn) => turn.querySelector('.mcp-call__tool code')?.textContent?.trim() ?? '')
     // A touch screen fires mouseenter on a tap and never mouseleave, so only a pointer that can hover previews.
     const canHover = window.matchMedia?.('(hover: hover)').matches ?? true
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -149,10 +170,25 @@ const note = (frame: Frame) => {
           else turn.removeAttribute('aria-current')
         })
         frames.forEach((frame) => { frame.toggleAttribute('data-off', Number(frame.dataset.frame) !== shown) })
+        if (more) {
+          const remaining = Math.max(0, total - step)
+          more.hidden = remaining === 0
+          if (moreInfo && remaining > 0) {
+            const nextTool = toolNames[step] ?? ''
+            const code = document.createElement('code')
+            code.textContent = nextTool
+            moreInfo.replaceChildren('Next: ', code, ` · ${remaining} more ${remaining === 1 ? 'step' : 'steps'}`)
+          }
+        }
         if (scroll) chat.scrollTo({ top: step <= 1 ? 0 : chat.scrollHeight, behavior: reduced ? 'auto' : 'smooth' })
       },
     })
     if (!player) return
+    nextBtn?.addEventListener('click', () => {
+      const current = player.state()
+      player.go(current.rest && current.step !== 1 ? 1 : current.step + 1)
+    })
+    allBtn?.addEventListener('click', () => player.go(total))
     // Below 36rem the resting turn's result opens closed, so its summary stays in view (record 0099); the page drew it closed already. A replay with no width yet (not laid out) keeps it open.
     const width = root.clientWidth
     if (width > 0 && width < 36 * parseFloat(getComputedStyle(root.ownerDocument.documentElement).fontSize)) root.querySelector('.mcp-result[data-rest]')?.removeAttribute('open')

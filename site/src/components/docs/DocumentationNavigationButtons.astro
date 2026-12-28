@@ -17,8 +17,9 @@ const SidebarControl = api ? 'button' : Control
       aria-expanded="false"
       class:list={['toolbar-button', api ? 'reference-sidebar-toggle' : !native && 'documentation-sidebar-toggle']}
     >
-      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="2.5" width="12" height="11" rx="1.5" />
+        <path d="M6 2.5v11" />
       </svg>
     </SidebarControl>
     {
@@ -39,8 +40,8 @@ const SidebarControl = api ? 'button' : Control
       )
     }
 <style>
-  .toolbar-button { display: flex; align-items: center; justify-content: center; flex: none; height: 2.25rem; width: 2.25rem; border-radius: .375rem; border: 1px solid var(--control-border); }
-  .toolbar-button:hover { background: var(--color-surface-hover); }
+  .toolbar-button { display: flex; align-items: center; justify-content: center; flex: none; height: 2rem; width: 2rem; border-radius: var(--radius-sm, 6px); border: 1px solid var(--border-subtle, var(--control-border)); background: var(--surface-subtle); color: var(--text-secondary); }
+  .toolbar-button:hover { background: var(--color-surface-hover); border-color: var(--border-strong); color: var(--text-color); }
   .toolbar-button:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
   @media (min-width: 64rem) { .documentation-sidebar-toggle { display: none; } }
   @media (min-width: 56rem) { .reference-sidebar-toggle { display: none; } }

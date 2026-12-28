@@ -39,6 +39,8 @@ interface Props {
   pagePath?: string
   /** Port slug when this page belongs to one. */
   portSlug?: string
+  /** Whether the page renders documentation context navigation inside the header bar. */
+  hasContext?: boolean
   /** Match the header and notice to the page's documentation frame. */
   documentationLayout?: 'prose' | 'reference'
   /** Resolve the homepage language choice before painting its launcher and logo. */
@@ -83,6 +85,7 @@ const {
   description,
   pagePath: requestedPagePath,
   portSlug,
+  hasContext = false,
   documentationLayout,
   homeLauncher = false,
   version: requestedVersion,
@@ -225,7 +228,7 @@ const inventoryPage: InventoryPage = {
     {
       !bare && (
         <SiteHeader
-          documentationContext={Astro.slots.has('context')}
+          documentationContext={hasContext || Astro.slots.has('context')}
           portSlug={navPort}
           version={navVersion}
           pagePath={sourcePath ?? pagePath}
