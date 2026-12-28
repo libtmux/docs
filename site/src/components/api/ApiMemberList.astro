@@ -80,7 +80,7 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
   <ul id={collapsible ? `${group.id}-list` : undefined} class="api-member-list mt-3">
     {group.members.map((m) => (
       <li data-member-kind={kindOf(m)} data-requires={requires?.(m).join(' ') || undefined}>
-        <span><ApiBadge label={kindOf(m)} variant="kind" value={kindOf(m)} compact preview={false} /><a class="api-member-link" href={hrefFor(m)}>{m.name}</a>{m.type && <span class="api-member-type">: <ApiType type={m.type} index={index} context={m} /></span>}{gates?.(m).map((feature) => <span class="api-feature-gate">needs {feature}</span>)}</span>
+        <span><ApiBadge label={kindOf(m)} variant="kind" value={kindOf(m)} compact preview={false} /><a class="api-member-link" href={hrefFor(m)} title={m.name}>{m.name}</a>{m.type && <span class="api-member-type">: <ApiType type={m.type} index={index} context={m} /></span>}{gates?.(m).map((feature) => <span class="api-feature-gate">needs {feature}</span>)}</span>
         {/* Hidden anchors follow the head: the mark's spacing, baseline and hover rules select `li > span:first-child`. */}
         {anchorsFor?.(m).map((id) => <span id={id} class="sr-only" />)}
         {(mixed || m.inheritedFrom) && <span class="api-member-badges">

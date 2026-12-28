@@ -524,7 +524,7 @@ export const SERVERS: Readonly<Record<string, ServerSpec>> = {
       return builtFromSource(
         'swift build --product libtmux-mcp',
         '/absolute/path/to/.build/debug/libtmux-mcp',
-        'Nothing publishes this server as a binary yet. The server takes no flags — which tmux it talks to is environment, so the client config is where you say so.',
+        'Nothing publishes this server as a binary yet. The server takes no flags; which tmux it talks to comes from the environment, so set it in the client config.',
       )
     },
   },

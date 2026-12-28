@@ -409,6 +409,9 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
 .api-parameter-signature { min-width: 0; }
 /* A parameter reads as its signature does: the name and the type names take their inks, and what surrounds them recedes. */
 /* The name is code: mono 14/22 at 600 (`param-name`), not a sans label, and not a chip. */
+.api-parameters:not(.mcp-parameters) .api-parameter-signature > strong {
+  margin-inline-end: 0.35ch;
+}
 .api-parameters:not(.mcp-parameters) .api-parameter-signature strong code {
   padding: 0;
   border: 0;
@@ -715,8 +718,7 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
   display: block;
 }
 
-.api-bases a[data-external-link]::after,
-.gp-sphinx-api-signature a[data-external-link]::after {
+html :is(.api-bases, .gp-sphinx-api-signature) a[data-external-link]:not([data-external-link-icon])::after {
   content: none;
   display: none;
 }
@@ -725,8 +727,10 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
   padding-block: 0.15rem;
 }
 
-.api-bases .api-symbol-link__name {
-  text-underline-offset: 0.18em;
+.api-bases .api-badge[data-link-preview]:not(:hover, :focus-visible) > .api-badge__label,
+.api-bases .api-badge[data-link-preview]:not(:hover, :focus-visible) .api-leg__wl,
+.api-bases a[data-link-preview]:not(:hover, :focus-visible) {
+  text-decoration-line: none;
 }
 
 .api-bases-label {
@@ -2094,8 +2098,8 @@ html[data-js] .api-member-group[data-collapsed] > h3 { border-bottom-color: tran
 @media screen {
   .api-member-budget[data-density='compact'] .api-member-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-    gap: 0.125rem 0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(13.25rem, 1fr));
+    gap: 0.125rem 0.625rem;
     padding: 0.5rem 0.75rem;
   }
   .api-member-budget[data-density='compact'] .api-member-list > li {
@@ -2116,6 +2120,7 @@ html[data-js] .api-member-group[data-collapsed] > h3 { border-bottom-color: tran
   }
   .api-member-budget[data-density='compact'] .api-member-link {
     min-width: 0;
+    font-size: 0.8125rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

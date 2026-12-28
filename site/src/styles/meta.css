@@ -137,6 +137,7 @@ html[data-theme-mode='dark'] .meta-scroll {
 
 .meta-scroll td:first-child {
   font-weight: 500;
+  white-space: nowrap;
 }
 
 /* Package names and module paths at the table's own 14px, wrapping anywhere. */

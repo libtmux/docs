@@ -82,6 +82,12 @@ html[data-player-expanded] {
   }
 }
 
+@media (min-height: 30rem) and (max-height: 60rem) {
+  .mcp-replay {
+    --mcp-stage: clamp(24rem, calc(100dvh - 28.5rem), 30rem);
+  }
+}
+
 /*
  * The markup is drawn at the payoff the script rests on, for every reader: the
  * calls up to it, its result open and the tmux after it. A page with no script
@@ -165,6 +171,7 @@ html:not([data-js]) .mcp-replay .mcp-frame[data-off] {
   padding: 0.55rem 1rem;
   border-top: 1px solid var(--border-subtle, var(--color-edge));
   background: var(--surface-elevated, var(--color-surface));
+  box-shadow: 0 -8px 12px -10px color-mix(in srgb, var(--text-color) 28%, transparent);
   font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--color-muted);
@@ -291,6 +298,25 @@ html:not([data-js]) .mcp-replay__more {
     min-height: 14rem;
     border-top: var(--mcp-edge) solid var(--color-edge);
     border-bottom: 0;
+  }
+
+  .mcp-replay__more {
+    flex-wrap: nowrap;
+    gap: 0.375rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .mcp-replay__more-info {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mcp-replay__more-btn {
+    height: 1.625rem;
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
   }
 
   .mcp-replay--requests .mcp-replay__chat {
@@ -459,7 +485,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 
 /* The site's inline-code chip, as the prose rule in global.css draws it (this sheet is `not-prose`): body weight at 0.875em, in the text colour. The extra class outranks `.mcp-replay code` below, which strips the chip from the call's own code. */
 .mcp-replay .mcp-turn--answer :is(code, samp) {
-  padding: 0.125rem 0.1875rem;
+  padding: 0.0625rem 0.125rem;
   border-radius: 0.25rem;
   background: var(--color-inline-code-background);
   font-family: var(--mcp-mono);
@@ -595,7 +621,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 .mcp-tmux__screen--empty {
   display: grid;
   place-items: center;
-  color: var(--color-muted);
+  color: var(--term-muted);
   font-size: 0.8125rem;
 }
 

@@ -1559,7 +1559,8 @@ main[tabindex='-1']:focus {
   .site-header__maturity { display: none; }
 }
 /* Suppress duplicate release-stage pill in header when a ProductNotice banner is already shown. */
-body:has(.product-notice) .site-header__maturity { display: none; }
+body:has(.product-notice) .site-header__maturity,
+body:has(.product-notice) .site-header .surface-current__badge { display: none; }
 @media (max-width: 24rem) {
   .prerelease-notice--collapsible .prerelease-notice__lead { display: none; }
 }

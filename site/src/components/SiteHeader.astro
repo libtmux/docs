@@ -44,7 +44,7 @@ const maturityLabel = unreleased ? 'Unreleased' : 'Early release'
       <slot name="navigation" />
     </div>
 
-    {!isTmux && (
+    {port && !isTmux && (
       <span
         class:list={['site-header__maturity', unreleased && 'site-header__maturity--unreleased']}
         title={unreleased ? `${port.packageName} has not been released yet; APIs may change.` : 'Published as an early release; APIs may still change between releases.'}
