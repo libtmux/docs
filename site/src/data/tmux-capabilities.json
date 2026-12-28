@@ -1,0 +1,3949 @@
+{
+  "schema": 1,
+  "generated": "scripts/gen-tmux-capabilities.mjs",
+  "tmux": {
+    "repo": "tmux/tmux",
+    "releases": [
+      "3.3a",
+      "3.4",
+      "3.5",
+      "3.5a",
+      "3.6",
+      "3.6a",
+      "3.6b",
+      "3.7",
+      "3.7a",
+      "3.7b",
+      "3.7c",
+      "3.7d",
+      "3.8",
+      "3.8a",
+      "next-3.9"
+    ]
+  },
+  "ports": {
+    "py": {
+      "repo": "tmux-python/libtmux",
+      "revision": "e15c1f6e175a7062ac2a93637bd9f5ceae4e780d",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "id": "send-keys-client",
+          "name": "Client key dispatch",
+          "summary": "Send input through an attached client's key table.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "libtmux.exc.VersionTooLow",
+          "apis": [
+            "libtmux.Pane.send_keys"
+          ],
+          "commands": [
+            {
+              "command": "send-keys",
+              "flags": [
+                "-K",
+                "-c"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "send-keys-repeat-format",
+          "name": "Formatted repeat count",
+          "summary": "Expand a tmux format for the number of repeats.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "libtmux.exc.VersionTooLow",
+          "apis": [
+            "libtmux.Pane.send_keys"
+          ],
+          "commands": [
+            {
+              "command": "send-keys",
+              "flags": [
+                "-N"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "send-keys-copy-mode-options",
+          "name": "Copy-mode search delimiter",
+          "summary": "Use -- before a search term that starts with a dash.",
+          "since": "3.6",
+          "handling": "fallback",
+          "apis": [
+            "libtmux.Pane.send_keys"
+          ],
+          "commands": [
+            {
+              "command": "send-keys",
+              "flags": [
+                "-X"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "run-shell-start-directory",
+          "name": "run-shell working directory",
+          "summary": "Start a run-shell job in a chosen directory.",
+          "since": "3.4",
+          "handling": "fallback",
+          "apis": [
+            "libtmux.Server.run_shell"
+          ],
+          "commands": [
+            {
+              "command": "run-shell",
+              "flags": [
+                "-c"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "run-shell-start-directory-format",
+          "name": "run-shell working directory formats",
+          "summary": "Expand a format in a run-shell job's working directory.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "libtmux.exc.LibTmuxException",
+          "apis": [
+            "libtmux.Server.run_shell"
+          ],
+          "commands": [
+            {
+              "command": "run-shell",
+              "flags": [
+                "-c"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "run-shell-show-stderr",
+          "name": "run-shell stderr",
+          "summary": "Show a run-shell job's standard error as well as its output.",
+          "since": "3.6",
+          "handling": "fallback",
+          "apis": [
+            "libtmux.Server.run_shell"
+          ],
+          "commands": [
+            {
+              "command": "run-shell",
+              "flags": [
+                "-E"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "run-shell-args",
+          "name": "run-shell job arguments",
+          "summary": "Pass extra arguments to a run-shell job.",
+          "since": "3.7",
+          "handling": "fallback",
+          "apis": [
+            "libtmux.Server.run_shell"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ]
+        },
+        {
+          "id": "run-shell-output-in-copy-mode",
+          "name": "run-shell output capture",
+          "summary": "Return a foreground run-shell command's output to the caller.",
+          "since": "3.5",
+          "handling": "refuse",
+          "error": "libtmux.exc.VersionTooLow",
+          "apis": [
+            "libtmux.Server.run_shell"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ]
+        },
+        {
+          "id": "list-keys-format",
+          "name": "Formatted key listing",
+          "summary": "Format each key binding with a caller-supplied template.",
+          "since": "3.7",
+          "handling": "fallback",
+          "apis": [
+            "libtmux.Server.list_keys"
+          ],
+          "commands": [
+            {
+              "command": "list-keys",
+              "flags": [
+                "-F"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capture-trim-blank-cells",
+          "name": "Trim blank capture cells",
+          "summary": "Drop trailing positions that hold no character from a capture.",
+          "since": "3.4",
+          "handling": "fallback",
+          "apis": [
+            "libtmux.Pane.capture_pane"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-T"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capture-mode-screen",
+          "name": "Capture the mode screen",
+          "summary": "Capture what a pane's active mode shows instead of the pane.",
+          "since": "3.6",
+          "handling": "fallback",
+          "apis": [
+            "libtmux.Pane.capture_pane"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-M"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capture-line-flags",
+          "name": "Capture line numbers, flags and hyperlinks",
+          "summary": "Prefix captured lines with their number or metadata flags, or keep hyperlinks.",
+          "since": "3.7",
+          "handling": "fallback",
+          "apis": [
+            "libtmux.Pane.capture_pane"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-F",
+                "-H",
+                "-L"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "paste-buffer-no-vis",
+          "name": "Paste raw bytes",
+          "summary": "Paste a buffer without tmux rewriting its control characters.",
+          "since": "3.7",
+          "handling": "fallback",
+          "apis": [
+            "libtmux.Pane.paste_buffer"
+          ],
+          "commands": [
+            {
+              "command": "paste-buffer",
+              "flags": [
+                "-S"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "floating-pane",
+          "name": "Floating panes",
+          "summary": "Create a floating pane with new-pane.",
+          "since": "3.7",
+          "handling": "refuse",
+          "error": "libtmux.exc.LibTmuxException",
+          "apis": [
+            "libtmux.Pane.new_pane"
+          ],
+          "commands": [
+            {
+              "command": "new-pane"
+            }
+          ]
+        }
+      ],
+      "workarounds": []
+    },
+    "ruby": {
+      "repo": "libtmux/libtmux-ruby",
+      "revision": "cf70dd4a8301460f64d8e0fa14ed5e875757b518",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "id": "owned-terminal-program",
+          "name": "Owned terminal program",
+          "summary": "Run literal argv in an owned terminal and retain its final screen on the bound daemon.",
+          "since": "3.7",
+          "handling": "refuse",
+          "error": "LibTmux::UnsupportedFeatureError",
+          "apis": [
+            "LibTmux.start_program",
+            "LibTmux.run_program",
+            "LibTmux::Server#start_program",
+            "LibTmux::Async.start_program",
+            "LibTmux::Async.run_program"
+          ],
+          "commands": []
+        },
+        {
+          "id": "control-mode",
+          "name": "Control mode",
+          "summary": "Attach a library-managed control client and stream events.",
+          "since": "3.7",
+          "handling": "refuse",
+          "error": "LibTmux::UnsupportedFeatureError",
+          "apis": [
+            "LibTmux::Server#open_control",
+            "LibTmux::Async::Server#open_control"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ]
+        },
+        {
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "summary": "Delete one paste buffer by name without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux::UnsupportedFeatureError",
+          "apis": [
+            "LibTmux::Server#delete_buffer",
+            "LibTmux::Async::Server#delete_buffer",
+            "LibTmux::Server#run",
+            "LibTmux::Server#run_group",
+            "LibTmux::Async::Server#run",
+            "LibTmux::Async::Server#run_group"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-rename",
+          "name": "Buffer rename",
+          "summary": "Rename a paste buffer without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux::UnsupportedFeatureError",
+          "apis": [
+            "LibTmux::Server#run",
+            "LibTmux::Server#run_group",
+            "LibTmux::Async::Server#run",
+            "LibTmux::Async::Server#run_group"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "layout-without-checksum",
+          "name": "Layouts without a checksum",
+          "summary": "Apply a layout string or a named layout that tmux validates before use.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux::UnsupportedFeatureError",
+          "apis": [
+            "LibTmux::Window#select_layout",
+            "LibTmux::Server#run",
+            "LibTmux::Server#run_group",
+            "LibTmux::Async::Server#run",
+            "LibTmux::Async::Server#run_group"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "summary": "Apply main-horizontal-mirrored and main-vertical-mirrored.",
+          "since": "3.5",
+          "handling": "refuse",
+          "error": "LibTmux::UnsupportedFeatureError",
+          "apis": [
+            "LibTmux::Window#select_layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-json",
+          "name": "JSON layout strings",
+          "summary": "Apply a layout saved in the JSON form tmux reports.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "LibTmux::UnsupportedFeatureError",
+          "apis": [
+            "LibTmux::Window#select_layout",
+            "LibTmux::Server#run",
+            "LibTmux::Server#run_group",
+            "LibTmux::Async::Server#run",
+            "LibTmux::Async::Server#run_group",
+            "LibTmux::ControlConnection#exchange",
+            "LibTmux::Async::ControlConnection#exchange"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "summary": "Ask an attached client's terminal for its clipboard with refresh-client -l.",
+          "since": "3.6a",
+          "handling": "refuse",
+          "error": "LibTmux::UnsupportedFeatureError",
+          "apis": [
+            "LibTmux::Server#run",
+            "LibTmux::Server#run_group",
+            "LibTmux::Async::Server#run",
+            "LibTmux::Async::Server#run_group",
+            "LibTmux::ControlConnection#exchange",
+            "LibTmux::Async::ControlConnection#exchange"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ]
+        }
+      ],
+      "workarounds": [
+        {
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane window naming",
+          "summary": "break-pane gets the new window wrong on exactly tmux 3.7; Pane#break_out names it again, and raw break-pane is refused. A nested break-pane is not checked and stops an exact 3.7 daemon: name every one with -n, which avoids the crash while 3.7 still ignores the name, or upgrade to 3.7a.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "repair",
+          "apis": [
+            "LibTmux::Pane#break_out",
+            "LibTmux::Server#run",
+            "LibTmux::Server#run_group",
+            "LibTmux::Async::Server#run",
+            "LibTmux::Async::Server#run_group",
+            "LibTmux::ControlConnection#exchange",
+            "LibTmux::Async::ControlConnection#exchange"
+          ],
+          "commands": [
+            {
+              "command": "break-pane"
+            }
+          ]
+        },
+        {
+          "id": "split-window-percent-size",
+          "name": "split-window -p",
+          "summary": "split-window -p is broken on tmux 3.4; use -l N%.",
+          "releases": [
+            "3.4"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "LibTmux::Server#run",
+            "LibTmux::Server#run_group",
+            "LibTmux::Async::Server#run",
+            "LibTmux::Async::Server#run_group"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "name-separators-rejected",
+          "name": "Colon and dot in names",
+          "summary": "tmux 3.7 rejects ':' and '.' in session and window names; the library refuses them before dispatch, typed or raw.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "LibTmux::Server#new_session",
+            "LibTmux::Async::Server#new_session",
+            "LibTmux::Session#new_window",
+            "LibTmux::Session#rename",
+            "LibTmux::Window#rename",
+            "LibTmux::Server#run",
+            "LibTmux::Server#run_group",
+            "LibTmux::Async::Server#run",
+            "LibTmux::Async::Server#run_group"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-s"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ]
+        }
+      ]
+    },
+    "lua": {
+      "repo": "libtmux/libtmux-lua",
+      "revision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "id": "owned-program",
+          "name": "Owned terminal programs",
+          "summary": "Start a terminal program and collect its output, status and cleanup.",
+          "since": "3.3a",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Server:start_program",
+            "libtmux.Server:run_program"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-e",
+                "-F",
+                "-P"
+              ]
+            },
+            {
+              "command": "if-shell",
+              "flags": [
+                "-F",
+                "-t"
+              ]
+            },
+            {
+              "command": "pipe-pane",
+              "flags": [
+                "-O",
+                "-t"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "control-mode",
+          "name": "Control mode observation",
+          "summary": "Server:observe attaches a library-managed control client and streams events.",
+          "since": "3.7",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Server:observe"
+          ],
+          "commands": [
+            {
+              "command": "attach-session",
+              "flags": [
+                "-E",
+                "-f",
+                "-t"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "summary": "Delete one paste buffer by name without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Server:delete_buffer",
+            "libtmux.Server:command",
+            "libtmux.Server:batch",
+            "libtmux.Server:group"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-rename",
+          "name": "Buffer rename",
+          "summary": "Rename a paste buffer without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Server:command",
+            "libtmux.Server:batch",
+            "libtmux.Server:group"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-n"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "layout-without-checksum",
+          "name": "Layouts without a checksum",
+          "summary": "Apply a layout string or a named layout that tmux validates before use.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Server:command",
+            "libtmux.Server:batch",
+            "libtmux.Server:group"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "summary": "Window:layout applies main-horizontal-mirrored and main-vertical-mirrored.",
+          "since": "3.5",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Window:layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-json",
+          "name": "JSON layouts",
+          "summary": "Window:layout applies a layout in the JSON form tmux reports.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Window:layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "capture-trim-blank-cells",
+          "name": "Trim blank cells in captures",
+          "summary": "Pane:capture stops each row at the last used cell.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Pane:capture",
+            "libtmux.Pane:capture_to_buffer"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-T"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capture-line-flags",
+          "name": "Line flags in captures",
+          "summary": "Pane:capture prefixes each captured row with its line flags.",
+          "since": "3.7",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Pane:capture",
+            "libtmux.Pane:capture_to_buffer"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-F"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "summary": "Ask an attached client's terminal for its clipboard with refresh-client -l.",
+          "since": "3.6a",
+          "handling": "refuse",
+          "error": "libtmux.Error",
+          "apis": [
+            "libtmux.Server:command",
+            "libtmux.Server:batch",
+            "libtmux.Server:group"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ]
+        }
+      ],
+      "workarounds": [
+        {
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane window naming",
+          "summary": "break-pane misnames the new window on exactly tmux 3.7; the raw command is refused, use Pane:break_out.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "libtmux.Server:command",
+            "libtmux.Server:batch",
+            "libtmux.Server:group"
+          ],
+          "commands": [
+            {
+              "command": "break-pane"
+            }
+          ]
+        },
+        {
+          "id": "break-out-rename-repair",
+          "name": "Pane:break_out window naming",
+          "summary": "Pane:break_out names the new window itself, which repairs break-pane's misnaming on exactly tmux 3.7.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "repair",
+          "apis": [
+            "libtmux.Pane:break_out"
+          ],
+          "commands": [
+            {
+              "command": "break-pane"
+            }
+          ]
+        },
+        {
+          "id": "split-window-percent-size",
+          "name": "split-window -p",
+          "summary": "split-window -p is broken on tmux 3.4; use -l N%.",
+          "releases": [
+            "3.4"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "libtmux.Server:command",
+            "libtmux.Server:batch",
+            "libtmux.Server:group"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "name-separators-rejected",
+          "name": "Colon and dot in names",
+          "summary": "tmux 3.7 rejects ':' and '.' in session and window names.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "libtmux.Server:new_session",
+            "libtmux.Session:new_window",
+            "libtmux.Session:rename",
+            "libtmux.Window:rename",
+            "libtmux.Server:command",
+            "libtmux.Server:batch",
+            "libtmux.Server:group"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-s"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ]
+        }
+      ]
+    },
+    "powershell": {
+      "repo": "libtmux/libtmux-powershell",
+      "revision": "495ac0d49c26cb313477fcf2e473bf4df28c2866",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "id": "control-mode",
+          "name": "Control mode",
+          "summary": "Attach a control client and stream events.",
+          "since": "3.7",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux\\Connect-TmuxControl",
+            "LibTmux\\Watch-TmuxEvent"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ]
+        },
+        {
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "summary": "Delete one paste buffer by name without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux\\Invoke-TmuxPaneCommand",
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-rename",
+          "name": "Buffer rename",
+          "summary": "Rename one paste buffer by name without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "layout-without-checksum",
+          "name": "Layouts without a checksum",
+          "summary": "Apply a layout string; earlier releases crash on one that is not a checksummed layout or a preset name. A malformed layout through Set-TmuxLayout is refused on every release as TmuxWindowException; this claim is the literal select-layout command below 3.4.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxUnsupportedOnReleaseException",
+          "apis": [
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain",
+            "LibTmux\\Invoke-TmuxControlCommand"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "summary": "Apply main-horizontal-mirrored and main-vertical-mirrored.",
+          "since": "3.5",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxUnsupportedOnReleaseException",
+          "apis": [
+            "LibTmux\\Set-TmuxLayout",
+            "LibTmux.Workspace\\Get-TmuxWorkspacePlan",
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain",
+            "LibTmux\\Invoke-TmuxControlCommand"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-json",
+          "name": "JSON layouts",
+          "summary": "Apply a layout in the JSON form that tmux reports.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxUnsupportedOnReleaseException",
+          "apis": [
+            "LibTmux\\Set-TmuxLayout",
+            "LibTmux.Workspace\\Get-TmuxWorkspacePlan",
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain",
+            "LibTmux\\Invoke-TmuxControlCommand"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "summary": "Ask the attached clients for their clipboard; earlier releases can end the server when a client leaves before its terminal answers.",
+          "since": "3.6a",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain",
+            "LibTmux\\Invoke-TmuxControlCommand"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ]
+        }
+      ],
+      "workarounds": [
+        {
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane without a name",
+          "summary": "break-pane without -n crashes tmux 3.7; the module refuses it.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain",
+            "LibTmux\\Invoke-TmuxControlCommand"
+          ],
+          "commands": [
+            {
+              "command": "break-pane",
+              "flags": [
+                "-n"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "split-window-percent-size",
+          "name": "split-window -p",
+          "summary": "split-window -p reads its value from -l on tmux 3.4; the module refuses it.",
+          "releases": [
+            "3.4"
+          ],
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain",
+            "LibTmux\\Invoke-TmuxControlCommand"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "name-separators-rejected",
+          "name": "Colon and period in names",
+          "summary": "tmux 3.7 rejects ':' and '.' in session and window names; the module refuses them. A session name with either is refused on every release as ArgumentException.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "error": "LibTmux.TmuxUnsupportedOnReleaseException",
+          "apis": [
+            "LibTmux\\New-TmuxSession",
+            "LibTmux\\New-TmuxWindow",
+            "LibTmux.Workspace\\Invoke-TmuxWorkspace",
+            "LibTmux\\Invoke-TmuxCommand",
+            "LibTmux\\Invoke-TmuxChain",
+            "LibTmux\\Invoke-TmuxControlCommand"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-n",
+                "-s"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "break-pane",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ]
+        }
+      ]
+    },
+    "julia": {
+      "repo": "libtmux/libtmux-julia",
+      "revision": "24090035e9586e6664e2179429dffb35240a42a8",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "apis": [
+            "LibTmux.open_control",
+            "LibTmux.observe_output",
+            "LibTmux.subscribe_format",
+            "LibTmux.notifications"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ],
+          "error": "LibTmux.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "control-mode",
+          "name": "Control mode",
+          "since": "3.7",
+          "summary": "Attach a library-managed control client and stream events."
+        },
+        {
+          "apis": [
+            "LibTmux.delete_buffer",
+            "LibTmux.load_buffer"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            },
+            {
+              "command": "load-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ],
+          "error": "LibTmux.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "since": "3.4",
+          "summary": "Delete one paste buffer by name without risking another buffer. paste_bytes and paste_text keep working below it by deleting their own staging buffer with paste-buffer -d."
+        },
+        {
+          "apis": [
+            "LibTmux.run_command",
+            "LibTmux.run_batch",
+            "LibTmux.run_group"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-n"
+              ]
+            }
+          ],
+          "error": "LibTmux.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "buffer-rename",
+          "name": "Buffer rename",
+          "since": "3.4",
+          "summary": "Rename a paste buffer without risking another buffer."
+        },
+        {
+          "apis": [
+            "LibTmux.run_command",
+            "LibTmux.run_batch",
+            "LibTmux.run_group"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "LibTmux.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "layout-without-checksum",
+          "name": "Layouts without a checksum",
+          "since": "3.4",
+          "summary": "Apply a layout string that opens like a dumped layout; tmux 3.3 and 3.3a stop on any other operand."
+        },
+        {
+          "apis": [
+            "LibTmux.run_command",
+            "LibTmux.run_batch",
+            "LibTmux.run_group"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ],
+          "error": "LibTmux.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "since": "3.6a",
+          "summary": "Ask an attached client's terminal for its clipboard with refresh-client -l. tmux 3.3a stops at once when the client's terminal has the Ms clipboard capability, such as xterm-256color or tmux-256color; 3.4 to 3.6 stop when the client leaves before its terminal answers."
+        },
+        {
+          "apis": [
+            "LibTmux.select_layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "LibTmux.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "since": "3.5",
+          "summary": "Apply the main-horizontal-mirrored and main-vertical-mirrored layouts."
+        },
+        {
+          "apis": [
+            "LibTmux.select_layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "LibTmux.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "layout-json",
+          "name": "JSON layout strings",
+          "since": "3.8",
+          "summary": "Apply a layout saved in the JSON form tmux reports. The library requires the 3.8 release, so 3.8 release candidates are refused although they accept it."
+        }
+      ],
+      "workarounds": [
+        {
+          "apis": [
+            "LibTmux.new_session",
+            "LibTmux.new_window",
+            "LibTmux.rename_session",
+            "LibTmux.rename_window"
+          ],
+          "commands": [
+            {
+              "command": "new-session"
+            },
+            {
+              "command": "new-window"
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ],
+          "handling": "refuse",
+          "id": "name-separators-rejected",
+          "name": "Colon and dot in names",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "tmux 3.7 rejects ':' and '.' in session and window names, so the library refuses them first."
+        },
+        {
+          "apis": [
+            "LibTmux.run_command",
+            "LibTmux.run_batch",
+            "LibTmux.run_group"
+          ],
+          "commands": [
+            {
+              "command": "break-pane",
+              "flags": [
+                "-n"
+              ]
+            }
+          ],
+          "handling": "refuse",
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane window naming",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "tmux 3.7 stops on a break-pane without a window name and ignores -n. The library refuses the nameless form in raw command lines and in break_pane, and break_pane renames the window afterwards."
+        }
+      ]
+    },
+    "haskell": {
+      "repo": "libtmux/libtmux-haskell",
+      "revision": "160a0e97a6f5dd0cdaf9613deec2b982abe6397b",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [],
+      "workarounds": []
+    },
+    "lean": {
+      "repo": "libtmux/libtmux-lean",
+      "revision": "6285b47a678fe6dbbae54d72684d10f2a638f1c4",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "summary": "Attach a managed control client to one session.",
+          "since": "3.3a",
+          "name": "Control mode",
+          "id": "control-mode",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.withControl",
+            "Tmux.Connection.withControlReport"
+          ]
+        },
+        {
+          "summary": "Turn off pane output for a control client.",
+          "since": "3.7",
+          "name": "Suppress pane output",
+          "id": "control-pane-off",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "flags": [
+                "-A"
+              ],
+              "command": "refresh-client"
+            }
+          ],
+          "apis": [
+            "Tmux.Control.setOutput"
+          ]
+        },
+        {
+          "summary": "Delete a buffer without falling back to the top buffer.",
+          "since": "3.4",
+          "name": "Delete a named buffer",
+          "id": "buffer-delete-named",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "flags": [
+                "-b"
+              ],
+              "command": "delete-buffer"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.deleteBuffer",
+            "Tmux.Connection.pasteText"
+          ]
+        },
+        {
+          "summary": "Rename an existing buffer by its exact name.",
+          "since": "3.4",
+          "name": "Rename a buffer",
+          "id": "buffer-rename",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "flags": [
+                "-b",
+                "-n"
+              ],
+              "command": "set-buffer"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.renameBuffer"
+          ]
+        },
+        {
+          "summary": "Recognize a missing checksum as invalid without sending it to an unsafe parser.",
+          "since": "3.4",
+          "name": "Missing layout checksum",
+          "id": "layout-without-checksum",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.applyLayout"
+          ]
+        },
+        {
+          "summary": "Place the main pane on the right or at the bottom.",
+          "since": "3.5",
+          "name": "Mirrored main layouts",
+          "id": "layout-mirrored-main",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.selectLayout"
+          ]
+        },
+        {
+          "summary": "Restore a window from a validated JSON layout.",
+          "since": "3.8",
+          "name": "Version 2 layouts",
+          "id": "layout-json",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.applyLayout"
+          ]
+        },
+        {
+          "summary": "End each captured row at its last used cell.",
+          "since": "3.4",
+          "name": "Trim unused cells",
+          "id": "capture-trim-blank-cells",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "flags": [
+                "-T"
+              ],
+              "command": "capture-pane"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.captureBytes",
+            "Tmux.Connection.captureText"
+          ]
+        },
+        {
+          "summary": "Prefix captured rows with their native line flags.",
+          "since": "3.7",
+          "name": "Capture line flags",
+          "id": "capture-line-flags",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "flags": [
+                "-F"
+              ],
+              "command": "capture-pane"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.captureBytes",
+            "Tmux.Connection.captureText"
+          ]
+        },
+        {
+          "summary": "Read the name of each key in a binding table.",
+          "since": "3.7",
+          "name": "Format key bindings",
+          "id": "list-keys-format",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "flags": [
+                "-F"
+              ],
+              "command": "list-keys"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.listKeys"
+          ]
+        },
+        {
+          "summary": "Override a border style on one pane.",
+          "since": "3.7",
+          "name": "Per-pane borders",
+          "id": "pane-border-style-per-pane",
+          "handling": "refuse",
+          "error": "Tmux.Error.unsupported",
+          "commands": [
+            {
+              "flags": [
+                "-p"
+              ],
+              "command": "set-option"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.setOption"
+          ]
+        }
+      ],
+      "workarounds": [
+        {
+          "summary": "Refuse to promise job output when tmux sends it to a pane.",
+          "releases": [
+            "3.3a",
+            "3.4"
+          ],
+          "name": "Job output",
+          "id": "run-shell-output-in-copy-mode",
+          "handling": "refuse",
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.runJob"
+          ]
+        },
+        {
+          "summary": "Refuse to move the pane when tmux can lose the new window name.",
+          "releases": [
+            "3.7"
+          ],
+          "name": "Break a pane into a window",
+          "id": "break-pane-misnames-windows",
+          "handling": "refuse",
+          "commands": [
+            {
+              "command": "break-pane"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.breakPane"
+          ]
+        },
+        {
+          "summary": "Refuse the native percentage flag that reads the wrong value.",
+          "releases": [
+            "3.4"
+          ],
+          "name": "Literal percentage flag",
+          "id": "split-window-percent-size",
+          "handling": "refuse",
+          "commands": [
+            {
+              "flags": [
+                "-p"
+              ],
+              "command": "split-window"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.raw"
+          ]
+        },
+        {
+          "summary": "Refuse session and window names with a colon or period on this release.",
+          "releases": [
+            "3.7"
+          ],
+          "name": "Names containing separators",
+          "id": "name-separators-rejected",
+          "handling": "refuse",
+          "commands": [
+            {
+              "flags": [
+                "-n",
+                "-s"
+              ],
+              "command": "new-session"
+            },
+            {
+              "flags": [
+                "-n"
+              ],
+              "command": "new-window"
+            },
+            {
+              "command": "rename-window"
+            },
+            {
+              "command": "rename-session"
+            }
+          ],
+          "apis": [
+            "Tmux.Connection.createSession",
+            "Tmux.Connection.newWindow",
+            "Tmux.Connection.renameSession",
+            "Tmux.Connection.renameWindow"
+          ]
+        }
+      ]
+    },
+    "ts": {
+      "repo": "libtmux/libtmux-ts",
+      "revision": "4739ae12ee6538429c0999ade354fe021e5594c8",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "id": "control-mode",
+          "name": "Control mode",
+          "summary": "Attach a library-managed control client and stream events.",
+          "since": "3.7",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "server.Server.watch",
+            "server.Server.connect"
+          ],
+          "commands": [
+            {
+              "command": "attach-session",
+              "flags": [
+                "-C"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "summary": "Delete one paste buffer by name without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "server.Server.deleteBuffer",
+            "server.Server.cmd",
+            "server.Server.pipeline",
+            "server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-rename",
+          "name": "Buffer rename",
+          "summary": "Rename a paste buffer without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "server.Server.setBuffer",
+            "server.Server.cmd",
+            "server.Server.pipeline",
+            "server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "layout-without-checksum",
+          "name": "Layouts without a checksum",
+          "summary": "Apply a layout string or a named layout that tmux validates before use.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "errors.TmuxTransportError",
+          "apis": [
+            "window.Window.selectLayout",
+            "server.Server.cmd",
+            "server.Server.pipeline",
+            "server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "summary": "Apply main-horizontal-mirrored and main-vertical-mirrored.",
+          "since": "3.5",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "window.Window.selectLayout",
+            "server.Server.validateLayouts"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-json",
+          "name": "JSON layout strings",
+          "summary": "Apply a layout saved in the JSON form tmux reports.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "window.Window.selectLayout",
+            "server.Server.validateLayouts"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "program-run",
+          "name": "Program runs",
+          "summary": "Run a program in a detached pane and learn of its exit from tmux; 3.7 through 3.7c keep a dead pane's pipe open.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "server.Server.spawn",
+            "server.Server.run"
+          ],
+          "commands": [
+            {
+              "command": "wait-for",
+              "flags": [
+                "-E",
+                "-F"
+              ]
+            },
+            {
+              "command": "respawn-pane",
+              "flags": [
+                "-k"
+              ]
+            },
+            {
+              "command": "pipe-pane",
+              "flags": [
+                "-O"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "format-monitor",
+          "name": "Format monitors",
+          "summary": "Sample a tmux format once a second and observe changes from an owned hook monitor.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "server.Server.createFormatMonitor",
+            "server.Server.showFormatMonitors"
+          ],
+          "commands": [
+            {
+              "command": "set-hook",
+              "flags": [
+                "-B",
+                "-T",
+                "-u"
+              ]
+            },
+            {
+              "command": "show-hooks",
+              "flags": [
+                "-B",
+                "-F"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "native-events",
+          "name": "Native event waits",
+          "summary": "Arm a waiter for a tmux event and fire user events with target attribution.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "server.Server.armEvent",
+            "server.Server.fireEvent"
+          ],
+          "commands": [
+            {
+              "command": "wait-for",
+              "flags": [
+                "-E",
+                "-F",
+                "-v",
+                "-l"
+              ]
+            },
+            {
+              "command": "set-hook",
+              "flags": [
+                "-E"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "pane-wait",
+          "name": "Pane waits",
+          "summary": "Wait for any pane's program to exit, or its shell's command to finish, through tmux's own events.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "pane.Pane.waitForExit",
+            "pane.Pane.waitForCommand"
+          ],
+          "commands": [
+            {
+              "command": "wait-for",
+              "flags": [
+                "-E",
+                "-F",
+                "-v"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capture-history-time",
+          "name": "Capture history-entry times",
+          "summary": "Read each physical pane row with the time it entered tmux scrollback.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "pane.Pane.captureRows"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-I"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "summary": "Ask an attached client's terminal for its clipboard with refresh-client -l.",
+          "since": "3.6a",
+          "handling": "refuse",
+          "error": "errors.VersionTooLowError",
+          "apis": [
+            "server.Server.cmd",
+            "server.Server.pipeline",
+            "server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ]
+        }
+      ],
+      "workarounds": [
+        {
+          "id": "run-shell-output-in-copy-mode",
+          "name": "run-shell output capture",
+          "summary": "tmux 3.3 through 3.4 send run-shell output to a pane's copy-mode buffer and exit zero; runShell refuses it.",
+          "releases": [
+            "3.3a",
+            "3.4"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "server.Server.runShell"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ]
+        },
+        {
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane window naming",
+          "summary": "tmux 3.7 accepts break-pane -n and ignores it, and crashes the server on a break-pane without -n; breakOut names the window afterwards and is refused when no name is given, and a raw argv without -n, or with -n and without -P, is refused.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "repair",
+          "apis": [
+            "pane.Pane.breakOut"
+          ],
+          "commands": [
+            {
+              "command": "break-pane",
+              "flags": [
+                "-n"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "split-window-percent-size",
+          "name": "split-window -p",
+          "summary": "split-window -p is broken on tmux 3.4; a raw argv using it is refused, write -l N%.",
+          "releases": [
+            "3.4"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "server.Server.cmd",
+            "server.Server.pipeline",
+            "server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "name-separators-rejected",
+          "name": "Colon and dot in names",
+          "summary": "tmux 3.7 rejects ':' and '.' in session and window names after partly running; a raw argv carrying one is refused.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "server.Server.cmd",
+            "server.Server.pipeline",
+            "server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-s"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ]
+        }
+      ]
+    },
+    "rs": {
+      "repo": "libtmux/libtmux-rs",
+      "revision": "7927ba91d7566a7613fa2910993ac7a46c9f73db",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "apis": [
+            "libtmux.blocking.control.ControlMode.attach",
+            "libtmux.tokio.control.ControlMode.attach",
+            "libtmux.blocking.control.ControlMode.attach_with_limits",
+            "libtmux.tokio.control.ControlMode.attach_with_limits",
+            "libtmux.blocking.Server.over_control_mode",
+            "libtmux.tokio.Server.over_control_mode",
+            "libtmux.blocking.control.ControlSender.run_plan",
+            "libtmux.tokio.control.ControlSender.run_plan"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "control-mode",
+          "name": "Control mode",
+          "since": "3.7",
+          "summary": "Attach a library-managed control client and stream events."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.control.ControlSender.mute_pane",
+            "libtmux.tokio.control.ControlSender.mute_pane"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-A"
+              ]
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "fallback",
+          "id": "control-pane-off",
+          "name": "Silence a pane in a control client",
+          "since": "3.7",
+          "summary": "mute_pane uses refresh-client -A off; earlier releases pause the pane instead."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.Server.delete_buffer",
+            "libtmux.tokio.Server.delete_buffer"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "since": "3.4",
+          "summary": "Delete one paste buffer by name. Before 3.4, a missing name deletes the most recent buffer."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.Server.set_buffer",
+            "libtmux.tokio.Server.set_buffer"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "buffer-rename",
+          "name": "Buffer rename",
+          "since": "3.4",
+          "summary": "Rename a paste buffer. Before 3.4, a missing name renames the most recent buffer."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.Window.select_layout",
+            "libtmux.tokio.Window.select_layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "libtmux_core.driver.Error.InvalidLayout",
+          "handling": "refuse",
+          "id": "layout-without-checksum",
+          "name": "Layouts without a checksum",
+          "since": "3.4",
+          "summary": "Apply a layout string or a named layout that tmux validates before use. An invalid string without a checksum ends the server on tmux 3.3 and 3.3a."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.Window.select_layout",
+            "libtmux.tokio.Window.select_layout",
+            "libtmux_core.Layout.MainHorizontalMirrored",
+            "libtmux_core.Layout.MainVerticalMirrored"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "since": "3.5",
+          "summary": "Apply main-horizontal-mirrored and main-vertical-mirrored."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.Window.select_layout",
+            "libtmux.tokio.Window.select_layout",
+            "libtmux_core.LayoutSpec.Saved"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "layout-json",
+          "name": "JSON layout strings",
+          "since": "3.8",
+          "summary": "Apply a layout saved in the JSON form tmux reports."
+        },
+        {
+          "apis": [
+            "libtmux_core.CaptureOptions.trim_blank_cells",
+            "libtmux.blocking.Pane.capture_with",
+            "libtmux.tokio.Pane.capture_with"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-T"
+              ]
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "capture-trim-blank-cells",
+          "name": "Capture without trailing blank cells",
+          "since": "3.4",
+          "summary": "Stop a capture at the last used cell instead of the pane width."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.Pane.capture_lines",
+            "libtmux.tokio.Pane.capture_lines"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-F"
+              ]
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "capture-line-flags",
+          "name": "Capture with line flags",
+          "since": "3.7",
+          "summary": "Read each captured row with its wrapped and cursor flags."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.Server.typed_key_bindings",
+            "libtmux.tokio.Server.typed_key_bindings"
+          ],
+          "commands": [
+            {
+              "command": "list-keys",
+              "flags": [
+                "-F"
+              ]
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "list-keys-format",
+          "name": "Typed key bindings",
+          "since": "3.7",
+          "summary": "Read key bindings through list-keys -F."
+        },
+        {
+          "apis": [
+            "libtmux_core.options.OptionSchema.required_version"
+          ],
+          "commands": [
+            {
+              "command": "set-option",
+              "flags": [
+                "-p"
+              ]
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "pane-border-style-per-pane",
+          "name": "Per-pane border styles",
+          "since": "3.7",
+          "summary": "Set pane-border-style and pane-active-border-style on one pane."
+        },
+        {
+          "apis": [
+            "libtmux_core.Command",
+            "libtmux.blocking.Server.run_plan",
+            "libtmux.tokio.Server.run_plan"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ],
+          "error": "libtmux_core.driver.Error.UnsupportedCapability",
+          "handling": "refuse",
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "since": "3.6a",
+          "summary": "Ask an attached client's terminal for its clipboard with refresh-client -l. Before 3.6a, the server exits when the client leaves or does not answer."
+        }
+      ],
+      "workarounds": [
+        {
+          "apis": [
+            "libtmux.blocking.Server.run_shell",
+            "libtmux.tokio.Server.run_shell"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ],
+          "handling": "refuse",
+          "id": "run-shell-output-in-copy-mode",
+          "name": "run-shell output capture",
+          "releases": [
+            "3.3a",
+            "3.4"
+          ],
+          "summary": "tmux 3.3 through 3.4 send run-shell output to a pane's copy-mode buffer and exit zero; libtmux refuses it."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.Pane.break_out",
+            "libtmux.tokio.Pane.break_out"
+          ],
+          "commands": [
+            {
+              "command": "break-pane"
+            }
+          ],
+          "handling": "refuse",
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane window naming",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "On tmux 3.7, break-pane can misname the new window or end the server without -n. libtmux refuses break-pane on that release."
+        },
+        {
+          "apis": [
+            "libtmux_core.Command",
+            "libtmux.blocking.Server.run_plan",
+            "libtmux.tokio.Server.run_plan"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p"
+              ]
+            }
+          ],
+          "handling": "refuse",
+          "id": "split-window-percent-size",
+          "name": "split-window -p",
+          "releases": [
+            "3.4"
+          ],
+          "summary": "On tmux 3.4, split-window -p reports an error without splitting the pane. Use -l N%."
+        },
+        {
+          "apis": [
+            "libtmux.blocking.Server.new_session",
+            "libtmux.tokio.Server.new_session",
+            "libtmux.blocking.Session.new_window",
+            "libtmux.tokio.Session.new_window",
+            "libtmux.blocking.Session.rename",
+            "libtmux.tokio.Session.rename",
+            "libtmux.blocking.Window.rename",
+            "libtmux.tokio.Window.rename"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-s"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ],
+          "handling": "refuse",
+          "id": "name-separators-rejected",
+          "name": "Colon and dot in names",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "Names containing ':' or '.' cause tmux 3.7 to refuse session or window creation."
+        }
+      ]
+    },
+    "go": {
+      "repo": "libtmux/libtmux-go",
+      "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "apis": [
+            "tmux.Session.RunProgram",
+            "tmux.Session.StartProgram"
+          ],
+          "commands": [
+            {
+              "command": "new-window"
+            },
+            {
+              "command": "respawn-pane"
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "program-argv",
+          "name": "Literal program arguments",
+          "since": "3.3a",
+          "summary": "Pass an executable and literal arguments to a terminal process."
+        },
+        {
+          "apis": [
+            "tmux.Session.RunProgram",
+            "tmux.Session.StartProgram"
+          ],
+          "commands": [
+            {
+              "command": "wait-for",
+              "flags": [
+                "-E",
+                "-F",
+                "-l",
+                "-w"
+              ]
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "program-lifetime",
+          "name": "Owned program lifetime",
+          "since": "3.8",
+          "summary": "Run a literal program and refuse owned input or destruction after its pane is respawned."
+        },
+        {
+          "apis": [
+            "tmux.Server.OpenControl",
+            "tmux.Session.OpenControl",
+            "tmux.Server.NewSessionConnection"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "control-mode",
+          "name": "Control mode",
+          "since": "3.7",
+          "summary": "Attach a library-owned control client and stream events."
+        },
+        {
+          "apis": [
+            "tmux.Server.Cmd",
+            "tmux.Connection.Call",
+            "tmux.ControlClient.Call",
+            "tmux.Server.RefreshClient",
+            "tmux.RefreshClientRequest.RequestClipboard"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "since": "3.6a",
+          "summary": "Ask a client for its clipboard; earlier releases exit the server when the client has a terminal or leaves unanswered."
+        },
+        {
+          "apis": [
+            "tmux.Window.NewPane",
+            "tmux.Pane.NewPane",
+            "tmux.NewPaneRequest"
+          ],
+          "commands": [
+            {
+              "command": "new-pane"
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "floating-pane",
+          "name": "Floating panes",
+          "since": "3.7",
+          "summary": "Create a floating pane with new-pane."
+        },
+        {
+          "apis": [
+            "tmux.Server.Cmd",
+            "tmux.Connection.Call",
+            "tmux.ControlClient.Call",
+            "tmux.Pane.CaptureToFile"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "since": "3.4",
+          "summary": "Delete one paste buffer by name without risking another buffer."
+        },
+        {
+          "apis": [
+            "tmux.Server.Cmd",
+            "tmux.Connection.Call",
+            "tmux.ControlClient.Call"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "buffer-rename",
+          "name": "Buffer rename",
+          "since": "3.4",
+          "summary": "Rename a paste buffer without risking another buffer."
+        },
+        {
+          "apis": [
+            "tmux.Window.SelectLayout",
+            "tmux.SelectLayoutRequest.Layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "since": "3.5",
+          "summary": "Select the main-horizontal-mirrored and main-vertical-mirrored presets."
+        },
+        {
+          "apis": [
+            "tmux.Window.SelectLayout",
+            "tmux.SelectLayoutRequest.Layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "layout-json",
+          "name": "JSON layouts",
+          "since": "3.8",
+          "summary": "Select a layout given in the JSON shape tmux reports from window_layout."
+        },
+        {
+          "apis": [
+            "tmux.CapturePaneRequest.ModeScreen"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-M"
+              ]
+            }
+          ],
+          "handling": "fallback",
+          "id": "capture-mode-screen",
+          "name": "Capture the mode screen",
+          "since": "3.6",
+          "summary": "Capture what a pane's active mode shows instead of the pane itself."
+        },
+        {
+          "apis": [
+            "tmux.CapturePaneRequest.Hyperlinks",
+            "tmux.CapturePaneRequest.LineNumbers",
+            "tmux.CapturePaneRequest.LineFlags"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-F",
+                "-H",
+                "-L"
+              ]
+            }
+          ],
+          "handling": "fallback",
+          "id": "capture-line-flags",
+          "name": "Capture line numbers, flags and hyperlinks",
+          "since": "3.7",
+          "summary": "Prefix captured lines with their number or metadata flags, or keep hyperlinks."
+        },
+        {
+          "apis": [
+            "tmux.RunShellRequest.StartDirectory"
+          ],
+          "commands": [
+            {
+              "command": "run-shell",
+              "flags": [
+                "-c"
+              ]
+            }
+          ],
+          "handling": "fallback",
+          "id": "run-shell-start-directory",
+          "name": "run-shell working directory",
+          "since": "3.4",
+          "summary": "Start a run-shell job in a chosen directory."
+        },
+        {
+          "apis": [
+            "tmux.RunShellRequest.ShowStderr"
+          ],
+          "commands": [
+            {
+              "command": "run-shell",
+              "flags": [
+                "-E"
+              ]
+            }
+          ],
+          "handling": "fallback",
+          "id": "run-shell-show-stderr",
+          "name": "run-shell stderr",
+          "since": "3.6",
+          "summary": "Show a run-shell job's standard error as well as its output."
+        },
+        {
+          "apis": [
+            "tmux.RunShellRequest.Args"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ],
+          "handling": "fallback",
+          "id": "run-shell-args",
+          "name": "run-shell job arguments",
+          "since": "3.7",
+          "summary": "Pass extra arguments to a run-shell job."
+        },
+        {
+          "apis": [
+            "tmux.PasteBufferRequest.NoVis"
+          ],
+          "commands": [
+            {
+              "command": "paste-buffer",
+              "flags": [
+                "-S"
+              ]
+            }
+          ],
+          "handling": "fallback",
+          "id": "paste-buffer-no-vis",
+          "name": "Paste raw bytes",
+          "since": "3.7",
+          "summary": "Paste a buffer without tmux rewriting its control characters."
+        },
+        {
+          "apis": [
+            "tmux.Server.OpenControl",
+            "tmux.Session.OpenControl",
+            "tmux.Server.NewSessionConnection"
+          ],
+          "commands": [
+            {
+              "command": "attach-session",
+              "flags": [
+                "-f"
+              ]
+            }
+          ],
+          "handling": "fallback",
+          "id": "control-no-detach-on-destroy",
+          "name": "Control clients survive session destruction",
+          "since": "3.6",
+          "summary": "Keep a library-owned control client attached when its session is destroyed."
+        },
+        {
+          "apis": [
+            "tmux.CapturePaneRequest.TrimTrailing",
+            "tmux.Pane.Capture"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-T"
+              ]
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "capture-trim-blank-cells",
+          "name": "Trim blank capture cells",
+          "since": "3.4",
+          "summary": "Drop trailing positions that hold no character from a capture."
+        },
+        {
+          "apis": [
+            "tmux.Server.ListKeys",
+            "tmux.ListKeysRequest.Format"
+          ],
+          "commands": [
+            {
+              "command": "list-keys",
+              "flags": [
+                "-F"
+              ]
+            }
+          ],
+          "error": "tmux.VersionTooLowError",
+          "handling": "refuse",
+          "id": "list-keys-format",
+          "name": "Formatted key listing",
+          "since": "3.7",
+          "summary": "Format each key binding with a caller-supplied template."
+        }
+      ],
+      "workarounds": [
+        {
+          "apis": [
+            "tmux.Server.RunShell"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ],
+          "handling": "refuse",
+          "id": "run-shell-output-in-copy-mode",
+          "name": "run-shell output lands in copy mode",
+          "releases": [
+            "3.3a",
+            "3.4"
+          ],
+          "summary": "Foreground run-shell output goes to the pane's copy mode instead of the client, so the call is refused."
+        },
+        {
+          "apis": [
+            "tmux.Pane.BreakPane",
+            "tmux.BreakPaneRequest.Name",
+            "tmux.Server.Cmd",
+            "tmux.Connection.Call",
+            "tmux.ControlClient.Call"
+          ],
+          "commands": [
+            {
+              "command": "break-pane"
+            }
+          ],
+          "handling": "repair",
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane misnames windows",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "break-pane without a name crashes or misnames the new window; a typed call names it first and repairs the result, a raw one is refused. A break-pane nested in if-shell or run-shell -C is not read, so on exact 3.7 name every nested or key-bound break-pane, or upgrade to 3.7a."
+        },
+        {
+          "apis": [
+            "tmux.Server.Cmd",
+            "tmux.Connection.Call",
+            "tmux.ControlClient.Call"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p"
+              ]
+            }
+          ],
+          "handling": "refuse",
+          "id": "split-window-percent-size",
+          "name": "split-window percentage size",
+          "releases": [
+            "3.4"
+          ],
+          "summary": "A literal split-window -p fails with a size error; typed percentage requests convert it."
+        },
+        {
+          "apis": [
+            "tmux.Server.Cmd",
+            "tmux.Connection.Call",
+            "tmux.ControlClient.Call"
+          ],
+          "commands": [
+            {
+              "command": "select-layout",
+              "flags": [
+                "-o"
+              ]
+            }
+          ],
+          "handling": "refuse",
+          "id": "select-layout-invalid-string",
+          "name": "select-layout kills the server",
+          "releases": [
+            "3.3a"
+          ],
+          "summary": "A layout operand tmux cannot parse, or -o, exits the server; typed requests validate the layout and a literal command that could reach the parser is refused."
+        },
+        {
+          "apis": [
+            "tmux.Server.Cmd",
+            "tmux.Connection.Call",
+            "tmux.ControlClient.Call",
+            "tmux.Server.NewSession",
+            "tmux.Session.NewWindow",
+            "tmux.Session.Rename",
+            "tmux.Window.Rename"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-n",
+                "-s"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ],
+          "handling": "refuse",
+          "id": "name-separators-rejected",
+          "name": "Colon and period in names",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "A window or session name holding a colon or period is rejected, so the call is refused before any effect."
+        }
+      ]
+    },
+    "java": {
+      "repo": "libtmux/libtmux-java",
+      "revision": "4ad7f36f896f7af0b1c262bde64ab4f0af181fd3",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "apis": [
+            "io.github.libtmux.Server.Server.control",
+            "io.github.libtmux.control.ControlClient.ControlClient.attach",
+            "io.github.libtmux.control.ControlClient.ControlClient.attachUnfenced"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "control-mode",
+          "name": "Control mode",
+          "since": "3.7",
+          "summary": "Attach a library-managed control client and stream events."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Buffers.Buffers.delete",
+            "io.github.libtmux.Server.Server.cmd",
+            "io.github.libtmux.Server.Server.run",
+            "io.github.libtmux.Server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "since": "3.4",
+          "summary": "Delete one paste buffer by name without risking another buffer."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Server.Server.cmd",
+            "io.github.libtmux.Server.Server.run",
+            "io.github.libtmux.Server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "buffer-rename",
+          "name": "Named buffer rename",
+          "since": "3.4",
+          "summary": "Rename one paste buffer by name without risking another buffer."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Server.Server.cmd",
+            "io.github.libtmux.Server.Server.run",
+            "io.github.libtmux.Server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "layout-without-checksum",
+          "name": "Layout errors without a checksum",
+          "since": "3.4",
+          "summary": "select-layout reports a layout string that lacks the leading checksum instead of ending the server."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Window.Window.selectLayout",
+            "io.github.libtmux.Layout.Layout.requireSupported"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "since": "3.5",
+          "summary": "Apply main-horizontal-mirrored and main-vertical-mirrored with select-layout."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Window.Window.selectLayout",
+            "io.github.libtmux.Layouts.Layouts.require"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "layout-json",
+          "name": "JSON layouts",
+          "since": "3.8",
+          "summary": "Apply a layout in the JSON form that tmux reports."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Pane.Pane.capture",
+            "io.github.libtmux.CaptureSpec.CaptureSpec.Builder.trimmingTrailingSpace"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-T"
+              ]
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "capture-trim-blank-cells",
+          "name": "Trim blank cells from a capture",
+          "since": "3.4",
+          "summary": "Stop a capture at the last used cell with capture-pane -T."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Pane.Pane.capture",
+            "io.github.libtmux.CaptureSpec.CaptureSpec.Builder.fromModeScreen"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-M"
+              ]
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "capture-mode-screen",
+          "name": "Capture the mode screen",
+          "since": "3.6",
+          "summary": "Capture what a pane's mode, such as copy mode, is showing with capture-pane -M."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Pane.Pane.capture",
+            "io.github.libtmux.CaptureSpec.CaptureSpec.Builder.withHyperlinks",
+            "io.github.libtmux.CaptureSpec.CaptureSpec.Builder.withLineNumbers"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-H",
+                "-L"
+              ]
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "capture-line-flags",
+          "name": "Capture hyperlinks and line numbers",
+          "since": "3.7",
+          "summary": "Capture hyperlinks and line numbers with capture-pane -H and -L."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Server.Server.cmd",
+            "io.github.libtmux.Server.Server.run",
+            "io.github.libtmux.Server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ],
+          "error": "io.github.libtmux.exception.UnsupportedFeatureException.UnsupportedFeatureException",
+          "handling": "refuse",
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "since": "3.6a",
+          "summary": "Ask a client's terminal for its clipboard with refresh-client -l. On 3.3a the server exits when a client attached from xterm or tmux-256color receives it, and on 3.4 to 3.6 it exits when the client leaves before its terminal answers."
+        }
+      ],
+      "workarounds": [
+        {
+          "apis": [
+            "io.github.libtmux.Shell.Shell.capturing"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ],
+          "handling": "refuse",
+          "id": "run-shell-output-in-copy-mode",
+          "name": "run-shell output goes to the pane",
+          "releases": [
+            "3.3a",
+            "3.4"
+          ],
+          "summary": "With no target pane, run-shell sends job output to a pane's view mode instead of the command's own output, so Shell.capturing refuses."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Pane.Pane.breakOut",
+            "io.github.libtmux.Server.Server.cmd",
+            "io.github.libtmux.Server.Server.run",
+            "io.github.libtmux.Server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "break-pane",
+              "flags": [
+                "-n"
+              ]
+            }
+          ],
+          "handling": "repair",
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane misnames the window",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "On 3.7, break-pane gives the new window the default name when -n is given, and a break with no name can end the server, so Pane.breakOut names the window afterwards and a literal or unnamed break is refused."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Pane.Pane.split",
+            "io.github.libtmux.Window.Window.split",
+            "io.github.libtmux.Server.Server.cmd",
+            "io.github.libtmux.Server.Server.run",
+            "io.github.libtmux.Server.Server.batch"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p"
+              ]
+            }
+          ],
+          "handling": "refuse",
+          "id": "split-window-percent-size",
+          "name": "split-window -p reads -l",
+          "releases": [
+            "3.4"
+          ],
+          "summary": "On 3.4, split-window -p reads its value from -l, so a literal -p is refused and the typed split sends the percentage with -l."
+        },
+        {
+          "apis": [
+            "io.github.libtmux.Server.Server.newSession",
+            "io.github.libtmux.Session.Session.newWindow",
+            "io.github.libtmux.Session.Session.rename",
+            "io.github.libtmux.Window.Window.rename"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-s"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ],
+          "handling": "refuse",
+          "id": "name-separators-rejected",
+          "name": "Names with a colon or a period",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "On 3.7, new-session, new-window, rename-session and rename-window reject a name that contains a colon or a period, so the library refuses it first."
+        }
+      ]
+    },
+    "csharp": {
+      "repo": "libtmux/libtmux-dotnet",
+      "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "id": "control-mode",
+          "name": "Control mode",
+          "summary": "Attach a library-managed control client and stream events.",
+          "since": "3.7",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux.Server.EnterControlModeAsync"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ]
+        },
+        {
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "summary": "Delete one paste buffer by name without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux.TmuxBuffers.DeleteAsync",
+            "LibTmux.Pane.RunAsync"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-rename",
+          "name": "Buffer rename",
+          "summary": "Rename one paste buffer by name without risking another buffer.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux.Server.ExecuteCommandAsync"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "layout-without-checksum",
+          "name": "Layouts without a checksum",
+          "summary": "Apply a layout string; earlier releases crash on one that is not a checksummed layout or a preset name. A malformed layout through the typed call is refused on every release as TmuxWindowException; this claim is the raw select-layout command below 3.4.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxUnsupportedOnReleaseException",
+          "apis": [
+            "LibTmux.Server.ExecuteCommandAsync"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "summary": "Apply main-horizontal-mirrored and main-vertical-mirrored.",
+          "since": "3.5",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxUnsupportedOnReleaseException",
+          "apis": [
+            "LibTmux.Window.SelectLayoutAsync"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "layout-json",
+          "name": "JSON layouts",
+          "summary": "Apply a layout in the JSON form that tmux reports.",
+          "since": "3.8",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxUnsupportedOnReleaseException",
+          "apis": [
+            "LibTmux.Window.SelectLayoutAsync"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ]
+        },
+        {
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "summary": "Ask the attached clients for their clipboard; earlier releases can end the server when a client leaves before its terminal answers.",
+          "since": "3.6a",
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux.Server.ExecuteCommandAsync"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capture-trim-blank-cells",
+          "name": "Capture without blank cells",
+          "summary": "Stop a capture at the last used cell; earlier releases omit the flag.",
+          "since": "3.4",
+          "handling": "fallback",
+          "apis": [
+            "LibTmux.CapturePaneRequest.TrimTrailingSpaces"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-T"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "capture-line-flags",
+          "name": "Capture line flags",
+          "summary": "Prefix each captured row with its line flags; earlier releases omit the flag.",
+          "since": "3.7",
+          "handling": "fallback",
+          "apis": [
+            "LibTmux.CapturePaneRequest.LineFlags"
+          ],
+          "commands": [
+            {
+              "command": "capture-pane",
+              "flags": [
+                "-F"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "list-keys-format",
+          "name": "Format key bindings",
+          "summary": "Render key bindings with a format; earlier releases omit the format.",
+          "since": "3.7",
+          "handling": "fallback",
+          "apis": [
+            "LibTmux.TmuxKeys.GetAllAsync"
+          ],
+          "commands": [
+            {
+              "command": "list-keys",
+              "flags": [
+                "-F"
+              ]
+            }
+          ]
+        }
+      ],
+      "workarounds": [
+        {
+          "id": "run-shell-output-in-copy-mode",
+          "name": "Foreground run-shell output",
+          "summary": "A foreground run-shell naming no pane shows its output in a view-mode pane; the library refuses it.",
+          "releases": [
+            "3.3a",
+            "3.4"
+          ],
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux.Server.RunShellAsync"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ]
+        },
+        {
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane without a name",
+          "summary": "break-pane without -n crashes tmux 3.7; the library refuses it.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux.Pane.BreakAsync"
+          ],
+          "commands": [
+            {
+              "command": "break-pane",
+              "flags": [
+                "-n"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "split-window-percent-size",
+          "name": "split-window -p",
+          "summary": "split-window -p reads its value from -l on tmux 3.4; the library refuses it.",
+          "releases": [
+            "3.4"
+          ],
+          "handling": "refuse",
+          "error": "LibTmux.TmuxVersionTooLowException",
+          "apis": [
+            "LibTmux.Server.ExecuteCommandAsync"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "name-separators-rejected",
+          "name": "Colon and period in names",
+          "summary": "tmux 3.7 rejects ':' and '.' in session and window names; the library refuses them. The typed session calls refuse them on every release as ArgumentException.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "error": "LibTmux.TmuxUnsupportedOnReleaseException",
+          "apis": [
+            "LibTmux.NewWindowRequest.Name",
+            "LibTmux.Window.RenameAsync",
+            "LibTmux.Server.ExecuteCommandAsync"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-s"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ]
+        }
+      ]
+    },
+    "cxx": {
+      "repo": "libtmux/libtmux-cxx",
+      "revision": "c24483697c34613dfd66ddb390aabdca12366807",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "apis": [
+            "libtmux::Connection::connect",
+            "libtmux::Server::control",
+            "libtmux::Server::control_with_options"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ],
+          "error": "libtmux::ProtocolError",
+          "handling": "refuse",
+          "id": "control-mode",
+          "name": "Control mode",
+          "since": "3.7",
+          "summary": "Attach a library-managed control client and stream events."
+        },
+        {
+          "apis": [
+            "libtmux::Server::over_control"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ],
+          "error": "libtmux::CommandFailure",
+          "handling": "refuse",
+          "id": "control-transport",
+          "name": "Control-backed Server transport",
+          "since": "3.7",
+          "summary": "Run supported typed Server commands over held-open control clients."
+        },
+        {
+          "apis": [
+            "libtmux::Buffer::remove"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            },
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ],
+          "error": "libtmux::CommandFailure",
+          "handling": "refuse",
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "since": "3.4",
+          "summary": "Delete or rename one paste buffer by name without risking another buffer."
+        },
+        {
+          "apis": [
+            "libtmux::Server::validate_layouts",
+            "libtmux::Window::select_layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "libtmux::CommandFailure",
+          "handling": "refuse",
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "since": "3.5",
+          "summary": "Apply main-horizontal-mirrored and main-vertical-mirrored."
+        },
+        {
+          "apis": [
+            "libtmux::Server::validate_layouts",
+            "libtmux::Window::select_layout"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "libtmux::CommandFailure",
+          "handling": "refuse",
+          "id": "layout-json",
+          "name": "JSON layout strings",
+          "since": "3.8",
+          "summary": "Apply a layout saved in the JSON form tmux reports."
+        },
+        {
+          "apis": [],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ],
+          "error": "libtmux::CommandFailure",
+          "handling": "refuse",
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "since": "3.6a",
+          "summary": "Ask an attached client for its clipboard with refresh-client -l."
+        }
+      ],
+      "workarounds": [
+        {
+          "apis": [
+            "libtmux::Pane::break_out"
+          ],
+          "commands": [
+            {
+              "command": "break-pane"
+            }
+          ],
+          "handling": "repair",
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane window naming",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "break-pane gets the new window wrong on exactly tmux 3.7; Pane::break_out names the window and repairs it."
+        },
+        {
+          "apis": [
+            "libtmux::Server::new_session",
+            "libtmux::Session::new_window",
+            "libtmux::Session::rename",
+            "libtmux::Window::rename"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-s",
+                "-n"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ],
+          "handling": "refuse",
+          "id": "name-separators-rejected",
+          "name": "Colon and dot in names",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "tmux 3.7 rejects ':' and '.' in session and window names after partly running."
+        }
+      ]
+    },
+    "swift": {
+      "repo": "libtmux/libtmux-swift",
+      "revision": "e28b31d25dd9f3efcb7536de7930414f29b36e10",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "apis": [
+            "Server.withControlMode(attachingTo:_:)",
+            "Server.connected(attachingTo:_:)",
+            "Server.using(_:_:)"
+          ],
+          "commands": [
+            {
+              "command": "attach-session"
+            }
+          ],
+          "error": "TmuxError.unsupportedTmuxVersion(reported:required:operation:)",
+          "handling": "refuse",
+          "id": "control-mode",
+          "name": "Control mode",
+          "since": "3.7",
+          "summary": "Attach a library-managed control client and stream events."
+        },
+        {
+          "apis": [
+            "Server.deleteBuffer(named:)"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ],
+          "error": "TmuxError.unsupportedTmuxVersion(reported:required:operation:)",
+          "handling": "refuse",
+          "id": "buffer-delete-named",
+          "name": "Named buffer deletion",
+          "since": "3.4",
+          "summary": "Delete one paste buffer by name without risking another buffer."
+        },
+        {
+          "apis": [
+            "Server.run(_:)"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ],
+          "error": "TmuxError.unsupportedTmuxVersion(reported:required:operation:)",
+          "handling": "refuse",
+          "id": "buffer-rename",
+          "name": "Named buffer rename",
+          "since": "3.4",
+          "summary": "Rename one paste buffer without risking another buffer."
+        },
+        {
+          "apis": [
+            "Server.run(_:)",
+            "ControlSession.send(_:)"
+          ],
+          "commands": [
+            {
+              "command": "refresh-client",
+              "flags": [
+                "-l"
+              ]
+            }
+          ],
+          "error": "TmuxError.unsupportedTmuxVersion(reported:required:operation:)",
+          "handling": "refuse",
+          "id": "clipboard-query",
+          "name": "Clipboard query",
+          "since": "3.6a",
+          "summary": "Ask an attached client for its clipboard with refresh-client -l."
+        },
+        {
+          "apis": [
+            "Server.selectLayout(_:_:)",
+            "Server.run(_:)"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "TmuxError.unsupportedTmuxVersion(reported:required:operation:)",
+          "handling": "refuse",
+          "id": "layout-without-checksum",
+          "name": "Layout string without a checksum",
+          "since": "3.4",
+          "summary": "select-layout reports a layout that lacks its checksum as invalid."
+        },
+        {
+          "apis": [
+            "Server.selectLayout(_:_:)",
+            "Server.validateLayouts(_:)"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "TmuxError.invocationFailed(reason:)",
+          "handling": "refuse",
+          "id": "layout-mirrored-main",
+          "name": "Mirrored main layouts",
+          "since": "3.5",
+          "summary": "Apply main-horizontal-mirrored and main-vertical-mirrored."
+        },
+        {
+          "apis": [
+            "Server.selectLayout(_:_:)",
+            "Server.validateLayouts(_:)",
+            "Server.run(_:)",
+            "ControlSession.send(_:)"
+          ],
+          "commands": [
+            {
+              "command": "select-layout"
+            }
+          ],
+          "error": "TmuxError.invocationFailed(reason:)",
+          "handling": "refuse",
+          "id": "layout-json",
+          "name": "JSON layouts",
+          "since": "3.8",
+          "summary": "Apply a layout in the JSON form that tmux reports."
+        }
+      ],
+      "workarounds": [
+        {
+          "apis": [
+            "Server.breakPane(_:from:named:)"
+          ],
+          "commands": [
+            {
+              "command": "break-pane",
+              "flags": [
+                "-n"
+              ]
+            }
+          ],
+          "handling": "repair",
+          "id": "break-pane-misnames-windows",
+          "name": "break-pane names windows wrongly on 3.7",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "break-pane gives the new window the default name when -n is given and fails when it is not; breakPane passes a name, and a raw command is refused."
+        },
+        {
+          "apis": [
+            "Server.run(_:)"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p"
+              ]
+            }
+          ],
+          "handling": "refuse",
+          "id": "split-window-percent-size",
+          "name": "split-window -p reads -l on 3.4",
+          "releases": [
+            "3.4"
+          ],
+          "summary": "split-window -p takes its value from -l, so a raw -p is refused."
+        },
+        {
+          "apis": [
+            "Server.newSession(named:startDirectory:windowName:width:height:)",
+            "Server.newWindow(in:named:startDirectory:)",
+            "Server.rename(_:to:)"
+          ],
+          "commands": [
+            {
+              "command": "new-session",
+              "flags": [
+                "-n",
+                "-s"
+              ]
+            },
+            {
+              "command": "new-window",
+              "flags": [
+                "-n"
+              ]
+            },
+            {
+              "command": "rename-session"
+            },
+            {
+              "command": "rename-window"
+            }
+          ],
+          "handling": "refuse",
+          "id": "name-separators-rejected",
+          "name": "Names with a colon or period on 3.7",
+          "releases": [
+            "3.7"
+          ],
+          "summary": "new-session, new-window, rename-session and rename-window reject a name containing ':' or '.', so the library refuses one before it is sent."
+        }
+      ]
+    },
+    "php": {
+      "repo": "libtmux/libtmux-php",
+      "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "id": "pane-output",
+          "name": "Observe pane output",
+          "summary": "Read pane output as it is written. The tmux client and server must be the same release: 3.7, 3.7a or 3.8.",
+          "since": "3.7",
+          "clientDaemonPairs": [
+            [
+              "3.7",
+              "3.7"
+            ],
+            [
+              "3.7a",
+              "3.7a"
+            ],
+            [
+              "3.8",
+              "3.8"
+            ]
+          ],
+          "handling": "refuse",
+          "error": "LibTmux\\Exception\\UnsupportedFeature",
+          "apis": [
+            "LibTmux\\Server::watchOutput"
+          ],
+          "commands": [
+            {
+              "command": "attach-session",
+              "flags": [
+                "-E",
+                "-f"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-delete-named",
+          "name": "Delete a named buffer",
+          "summary": "Remove the requested paste buffer by name.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux\\Exception\\UnsupportedFeature",
+          "apis": [
+            "LibTmux\\Server::raw",
+            "LibTmux\\Server::batch"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-rename",
+          "name": "Rename a named buffer",
+          "summary": "Rename the requested paste buffer by name.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux\\Exception\\UnsupportedFeature",
+          "apis": [
+            "LibTmux\\Server::raw",
+            "LibTmux\\Server::batch"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ]
+        }
+      ],
+      "workarounds": [
+        {
+          "id": "run-shell-output-in-copy-mode",
+          "name": "Native shell output",
+          "summary": "Refuse shell output on releases that redirect it into a pane.",
+          "releases": [
+            "3.3a",
+            "3.4"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "LibTmux\\Server::raw",
+            "LibTmux\\Server::batch"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ]
+        },
+        {
+          "id": "break-pane-misnames-windows",
+          "name": "Break a pane into a window",
+          "summary": "Refuse a break on the release that misnames the new window.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "LibTmux\\Server::raw",
+            "LibTmux\\Server::batch"
+          ],
+          "commands": [
+            {
+              "command": "break-pane"
+            }
+          ]
+        },
+        {
+          "id": "split-window-percent-size",
+          "name": "Split by percentage",
+          "summary": "Encode the split percentage in the portable size form.",
+          "releases": [
+            "3.4"
+          ],
+          "handling": "repair",
+          "apis": [
+            "LibTmux\\PaneTarget::splitHorizontal"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p",
+                "-l"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

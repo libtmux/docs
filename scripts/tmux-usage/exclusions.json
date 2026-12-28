@@ -1,0 +1,483 @@
+{
+  "schemaVersion": 1,
+  "exclusions": [
+    {
+      "port": "csharp",
+      "revision": "872f001215c61998b31e806c0e11e7060b780c37",
+      "owner": "Server",
+      "names": [
+        "FindSessionAsync"
+      ],
+      "commands": [
+        "list-sessions"
+      ],
+      "why": "Only the name overload of FindSessionAsync lists sessions, for a name that starts with $. The F# Server.tryFindSession passes a SessionId, whose overload reads one row with display-message; tryFindSessionByName's own claim records the listing.",
+      "evidence": [
+        {
+          "at": "src/LibTmux/Server.Identity.cs",
+          "has": [
+            "if (name.StartsWith('$'))"
+          ]
+        },
+        {
+          "at": "src/LibTmux/Server.Identity.cs",
+          "has": [
+            "await RelationReader.ListAsync(owner, \"list-sessions\", [], cancellationToken)"
+          ]
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "(id: SessionId)"
+          ]
+        },
+        {
+          "at": "src/LibTmux.FSharp/Hierarchy.fs",
+          "has": [
+            "server.FindSessionAsync(id,"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "py",
+      "owner": "Pane",
+      "names": [
+        "send_keys"
+      ],
+      "commands": [
+        "list-commands",
+        "run-shell"
+      ],
+      "why": "send_keys asks the daemon for its version with run-shell -C only for client dispatch, a Format repeat count or a search term that starts with a dash; a default call does not send it. list-commands is the command run-shell -C runs.",
+      "evidence": [
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "if use_client or isinstance(repeat, Format):"
+          ],
+          "within": "send_keys"
+        },
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "daemon = self.server._get_daemon()"
+          ],
+          "within": "send_keys"
+        },
+        {
+          "at": "src/libtmux/pane.py",
+          "has": [
+            "daemon = daemon or self.server._get_daemon()"
+          ],
+          "within": "send_keys"
+        },
+        {
+          "at": "src/libtmux/server.py",
+          "has": [
+            "\"list-commands -F '#{pid}-#{client_pid}-#{version}' send-keys\","
+          ],
+          "within": "_get_daemon"
+        }
+      ]
+    },
+    {
+      "port": "ruby",
+      "owner": "Pane",
+      "names": [
+        "capture"
+      ],
+      "commands": [
+        "list-commands"
+      ],
+      "why": "capture asks list-commands whether tmux knows a flag only when trim_trailing or mode_screen is set; a default capture does not send it.",
+      "evidence": [
+        {
+          "at": "gems/libtmux/lib/libtmux/entity.rb",
+          "has": [
+            "next unless enabled"
+          ]
+        },
+        {
+          "at": "gems/libtmux/lib/libtmux/entity.rb",
+          "has": [
+            "require_command_flag"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ruby",
+      "owner": "Pane",
+      "names": [
+        "copy_mode"
+      ],
+      "commands": [
+        "list-commands"
+      ],
+      "why": "copy_mode asks list-commands whether tmux knows a flag only when one of those flags is set; a default copy_mode does not send it.",
+      "evidence": [
+        {
+          "at": "gems/libtmux/lib/libtmux/operations.rb",
+          "has": [
+            "next unless enabled"
+          ]
+        },
+        {
+          "at": "gems/libtmux/lib/libtmux/operations.rb",
+          "has": [
+            "server.__send__(:require_command_flag, \"copy-mode\", flag, budget: budget)"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "owner": "Pane",
+      "names": [
+        "wait_for_text"
+      ],
+      "commands": [
+        "display-message"
+      ],
+      "why": "wait_for_text asks display-message for the session name only when the wait was not given one.",
+      "evidence": [
+        {
+          "at": "src/wait.cpp",
+          "has": [
+            "if (!wait.session_known)"
+          ]
+        },
+        {
+          "at": "src/wait.cpp",
+          "has": [
+            "\"display-message\""
+          ],
+          "within": "perform"
+        }
+      ]
+    },
+    {
+      "port": "cxx",
+      "owner": "Server",
+      "names": [
+        "session"
+      ],
+      "commands": [
+        "list-sessions"
+      ],
+      "why": "session lists every session only in its Windows build, which talks to psmux; elsewhere it reads the one session with describe.",
+      "evidence": [
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "auto owned = sessions();"
+          ],
+          "within": "session"
+        },
+        {
+          "at": "src/server.cpp",
+          "has": [
+            "return detail::describe<Session>(backend_, target);"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "go",
+      "owner": "Pane",
+      "names": [
+        "BreakPane"
+      ],
+      "commands": [
+        "rename-window"
+      ],
+      "why": "BreakPane renames the window afterwards only on the tmux release that ignores the name and when the request names one.",
+      "evidence": [
+        {
+          "at": "tmux/pane_relocate.go",
+          "has": [
+            "isBroken37 && request.Name != \"\""
+          ]
+        },
+        {
+          "at": "tmux/pane_relocate.go",
+          "has": [
+            "ctx, \"rename-window\","
+          ]
+        }
+      ]
+    },
+    {
+      "port": "go",
+      "owner": "Server",
+      "names": [
+        "OpenNotifications"
+      ],
+      "commands": [
+        "refresh-client"
+      ],
+      "why": "OpenNotifications arms the pause hold with refresh-client only when PauseAfter is positive.",
+      "evidence": [
+        {
+          "at": "tmux/notification_stream.go",
+          "has": [
+            "options.PauseAfter > 0"
+          ]
+        },
+        {
+          "at": "tmux/notification_stream.go",
+          "has": [
+            "armPause("
+          ],
+          "within": "OpenNotifications"
+        }
+      ]
+    },
+    {
+      "port": "julia",
+      "names": [
+        "open_control"
+      ],
+      "commands": [
+        "wait-for"
+      ],
+      "why": "The connection releases a wait-for signal from its cleanup worker, in the :release phase, and not as part of opening it.",
+      "evidence": [
+        {
+          "at": "src/control.jl",
+          "has": [
+            "phase === :release"
+          ]
+        },
+        {
+          "at": "src/control.jl:1027",
+          "has": [
+            "\"wait-for\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "java",
+      "revision": "a0ecbc16da00140e2520462d478a2af470878272",
+      "owner": "Pane",
+      "names": [
+        "breakOut"
+      ],
+      "commands": [
+        "rename-window"
+      ],
+      "why": "breakOut renames the window afterwards only on the tmux release that ignores the name.",
+      "evidence": [
+        {
+          "at": "libtmux/src/main/java/io/github/libtmux/Pane.java",
+          "has": [
+            "BREAK_PANE_NAMING_BROKEN"
+          ],
+          "within": "breakNamed"
+        },
+        {
+          "at": "libtmux/src/main/java/io/github/libtmux/Pane.java",
+          "has": [
+            "\"rename-window\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "java",
+      "except": [
+        "a0ecbc16da00140e2520462d478a2af470878272"
+      ],
+      "owner": "Pane",
+      "names": [
+        "breakOut"
+      ],
+      "commands": [
+        "rename-window"
+      ],
+      "why": "breakOut renames the window afterwards only on the tmux release that ignores the name.",
+      "evidence": [
+        {
+          "at": "libtmux/src/main/java/io/github/libtmux/Pane.java",
+          "has": [
+            "if (Capabilities.BREAK_PANE_MISNAMES_WINDOWS.affects(running)) {"
+          ],
+          "within": "breakNamed"
+        },
+        {
+          "at": "libtmux/src/main/java/io/github/libtmux/Pane.java",
+          "has": [
+            "\"rename-window\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "owner": "Pane",
+      "names": [
+        "exitCopyMode"
+      ],
+      "commands": [
+        "copy-mode"
+      ],
+      "why": "exitCopyMode calls setCopyMode with active false, which sends send-keys -X cancel; the copy-mode branch is for entering.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/shell.ts",
+          "has": [
+            "if (active)"
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/shell.ts",
+          "has": [
+            "\"copy-mode\""
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/pane.ts",
+          "has": [
+            "setCopyMode(runtimeForHandle(this), this.id, false)"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "ts",
+      "owner": "Pane",
+      "names": [
+        "enterCopyMode"
+      ],
+      "commands": [
+        "send-keys"
+      ],
+      "why": "enterCopyMode calls setCopyMode with active true, which returns after copy-mode; the send-keys -X cancel branch is for leaving.",
+      "evidence": [
+        {
+          "at": "packages/libtmux/src/_internal/operations/shell.ts",
+          "has": [
+            "\"copy-mode\""
+          ]
+        },
+        {
+          "at": "packages/libtmux/src/_internal/operations/shell.ts",
+          "has": [
+            "return;"
+          ],
+          "within": "setCopyMode"
+        },
+        {
+          "at": "packages/libtmux/src/pane.ts",
+          "has": [
+            "setCopyMode(runtimeForHandle(this), this.id, true)"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "rs",
+      "owner": "Pane",
+      "names": [
+        "send_key_names"
+      ],
+      "commands": [
+        "if-shell"
+      ],
+      "why": "send_key_names checks a key in the daemon locale with if-shell only for a Unicode key name on tmux 3.3a, the one supported release before 3.4; a default call sends only send-keys.",
+      "evidence": [
+        {
+          "at": "crates/libtmux/src/tokio/pane.rs",
+          "has": [
+            "let locale_version = if unicode.peek().is_some() {"
+          ],
+          "within": "send_key_names"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/pane.rs",
+          "has": [
+            "let locale_version = if unicode.peek().is_some() {"
+          ],
+          "within": "send_key_names"
+        },
+        {
+          "at": "crates/libtmux/src/tokio/internal/core.rs",
+          "has": [
+            "Ok(version.needs_key_locale_probe().then_some(version))"
+          ],
+          "within": "key_locale_version"
+        },
+        {
+          "at": "crates/libtmux/src/blocking/internal/core.rs",
+          "has": [
+            "Ok(version.needs_key_locale_probe().then_some(version))"
+          ],
+          "within": "key_locale_version"
+        },
+        {
+          "at": "crates/libtmux-core/src/version.rs",
+          "has": [
+            "const UNICODE_FALLBACK: ReleaseVersion = ReleaseVersion::new(3, 4, ReleaseSuffix::FINAL);"
+          ],
+          "within": "needs_key_locale_probe"
+        },
+        {
+          "at": "crates/libtmux-core/src/version.rs",
+          "has": [
+            "pub const MIN_SUPPORTED: ReleaseVersion = ReleaseVersion::new(3, 3, ReleaseSuffix::PATCH_A);"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "owner": "Server",
+      "names": [
+        "raw"
+      ],
+      "commands": [
+        "run-shell",
+        "set-buffer"
+      ],
+      "why": "raw sends the command its caller names; RawCommand::validate only rewrites the arguments of these two.",
+      "evidence": [
+        {
+          "at": "src/Server.php",
+          "has": [
+            "RawCommand::validate($arguments)"
+          ],
+          "within": "raw"
+        },
+        {
+          "at": "src/Transport/RawCommand.php",
+          "has": [
+            "return ['run-shell', '--'"
+          ],
+          "within": "validate"
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "owner": "Server",
+      "names": [
+        "queryPanes"
+      ],
+      "commands": [
+        "list-panes"
+      ],
+      "why": "queryPanes prepares a query and sends nothing; PaneQuery::fetch sends it.",
+      "evidence": [
+        {
+          "at": "src/PlansQueries.php",
+          "has": [
+            "new PaneQuery($this->fetchPanes(...))"
+          ],
+          "within": "queryPanes"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+{
+  "py": {
+    "mcp": {
+      "missing": "No Python program that embeds the MCP server is an example its CI runs. The CI-run code, tests/test_window_tools.py in libtmux-mcp, is a pytest module that takes its server and session from the mcp_server and mcp_session fixtures, so an excerpt of it does not stand alone. The port must supply a standalone program that its CI runs."
+    },
+    "workspace": {
+      "file": "src/tmuxp/workspace/builder/classic.py",
+      "lang": "python",
+      "from": ">>> import yaml",
+      "to": "=    True",
+      "ci": {
+        "workflow": ".github/workflows/tests.yml",
+        "command": "uv run py.test"
+      }
+    }
+  },
+  "ruby": {
+    "mcp": {
+      "missing": "No standalone Ruby program that embeds the MCP server is an example its CI runs. The CI-run program, examples/mcp_protocol.rb, runs inside the repository's Example.run harness, which supplies its server and async scope, so an excerpt of it does not stand alone. The port must supply a standalone program that its CI runs."
+    },
+    "workspace": {
+      "file": "examples/api/workspace_apply.rb",
+      "lang": "ruby",
+      "from": "require \"libtmux\"",
+      "to": "=  end",
+      "ci": {
+        "workflow": ".github/workflows/compatibility.yml",
+        "command": "bundle exec scripts/matrix"
+      }
+    }
+  },
+  "powershell": {
+    "workspace": {
+      "file": "examples/Guides.ps1",
+      "lang": "powershell",
+      "from": "$workspace = LibTmux.Workspace\\Import-TmuxWorkspace -Yaml @'",
+      "to": "='@",
+      "ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "command": "eng/Test.ps1 -Suite Documentation"
+      }
+    }
+  },
+  "julia": {
+    "mcp": {
+      "missing": "No Julia program that starts or calls the MCP server is an example its CI runs. The CI-run Julia test, packages/LibTmuxMCP/test/tools.jl, calls the private LibTmuxMCP._invoke_tool through a helper, and the only CI-run client of the installed launcher is a Python script, packages/LibTmuxMCP/test/product_client.py."
+    },
+    "workspace": {
+      "file": "packages/LibTmuxWorkspace/examples/owned_load.jl",
+      "lang": "julia",
+      "from": "config = validate(",
+      "to": "@assert result.status == :complete",
+      "ci": {
+        "workflow": ".github/workflows/julia.yml",
+        "command": "scripts/check-matrix/check-matrix.jl run"
+      }
+    }
+  },
+  "lisp": {
+    "workspace": {
+      "file": "examples/workspace.lisp",
+      "lang": "lisp",
+      "from": "(defun apply-workspace-document",
+      "to": "(ws:apply-workspace client workspace",
+      "ci": {
+        "workflow": ".github/workflows/tests.yml",
+        "command": "mise run archive-examples"
+      }
+    }
+  },
+  "ts": {
+    "mcp": {
+      "file": "examples/mcp-agent/mcp-agent.ts",
+      "lang": "typescript",
+      "from": "export async function connectAgent",
+      "to": "=}",
+      "ci": {
+        "workflow": ".github/workflows/typescript.yml",
+        "command": "bun ../scripts/tmux_isolation/check-tmux-isolation.ts bun run test"
+      }
+    },
+    "workspace": {
+      "file": "examples/workspace/workspace.ts",
+      "lang": "typescript",
+      "from": "export const DEVELOPMENT_WORKSPACE",
+      "to": "=}",
+      "ci": {
+        "workflow": ".github/workflows/typescript.yml",
+        "command": "bun ../scripts/tmux_isolation/check-tmux-isolation.ts bun run test"
+      }
+    }
+  },
+  "rs": {
+    "mcp": {
+      "file": "crates/tmux-mcp/examples/readonly.rs",
+      "lang": "rust",
+      "from": "::Server;",
+      "to": "=}",
+      "ci": {
+        "workflow": ".github/workflows/verify.yml",
+        "command": "just examples"
+      }
+    },
+    "workspace": {
+      "missing": "No Rust program that builds a workspace is an example its CI runs without the repository's test server. The CI-run program, crates/tmux-workspace/examples/build.rs, starts its tmux through libtmux::test::TestServer, which a reader's program does not have. The port must supply a standalone program that its CI runs."
+    }
+  },
+  "go": {
+    "mcp": {
+      "file": "mcp/examples/agent-workflow/main.go",
+      "lang": "go",
+      "from": "func connect(",
+      "to": "=}",
+      "ci": {
+        "workflow": ".github/workflows/tests.yml",
+        "command": "scripts/test-module/run_tests.py"
+      }
+    },
+    "workspace": {
+      "file": "workspace/examples/build-workspace/main.go",
+      "lang": "go",
+      "from": "// document is a workspace file.",
+      "to": "=`",
+      "more": [
+        {
+          "from": "Parse refuses a field it does not know",
+          "to": "=\t}"
+        },
+        {
+          "from": "directory, err := os.MkdirTemp(",
+          "to": "=\t}"
+        },
+        {
+          "from": "server, err := tmux.NewServer(",
+          "to": "=\t}"
+        },
+        {
+          "from": "session, err := workspace.Build(ctx, server, parsed)",
+          "to": "=\t}"
+        }
+      ],
+      "ci": {
+        "workflow": ".github/workflows/tests.yml",
+        "command": "scripts/test-module/run_tests.py"
+      }
+    }
+  },
+  "java": {
+    "mcp": {
+      "file": "examples/src/main/java/io/github/libtmux/examples/ServeTmuxOverMcp.java",
+      "lang": "java",
+      "from": "ServerConfig config = ServerConfig.builder()",
+      "to": "=        }",
+      "ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "command": "./gradlew :libtmux-mcp:test check"
+      }
+    },
+    "workspace": {
+      "missing": "No standalone Java program that builds a workspace is an example its CI runs. The CI-run code, WorkspaceBuilderTest in libtmux-workspace, is a JUnit test that receives its Server from the test framework, so an excerpt of it does not stand alone. The port must supply a standalone program that its CI runs."
+    }
+  },
+  "csharp": {
+    "mcp": {
+      "missing": "No standalone C# program that connects to the MCP server is an example its CI runs. The CI-run fragments, examples/LibTmux.Examples/Snippets/Mcp.cs, read LIBTMUX_MCP_COMMAND, which only the example harness sets, and use server and ct values that harness declares. The port must supply a standalone program that its CI runs."
+    },
+    "workspace": {
+      "file": "src/LibTmux.Workspace.Cli/README.md",
+      "lang": "yaml",
+      "from": "session_name: myproject",
+      "to": "=      - npm run dev",
+      "ci": {
+        "workflow": ".github/workflows/dotnet-tmux.yml",
+        "command": "LibTmux.Workspace.Cli.Tests.dll"
+      }
+    }
+  },
+  "cxx": {
+    "mcp": {
+      "missing": "No C++ program that uses the MCP consumer is an example its CI runs. The CI-run code, apps/mcp/tests/mcp_test.cpp, is a gtest suite built on the repository's ScopedTmuxServer, so an excerpt of it does not stand alone. The port must supply a standalone program that its CI runs."
+    },
+    "workspace": {
+      "missing": "No C++ program that loads a workspace is an example its CI runs. The only CI-run code that holds a workspace file, examples/workspace/tests/tmuxp_test.cpp, is a gtest suite, and the file it holds is a string in that test. The port must supply a standalone program that its CI runs."
+    }
+  },
+  "perl": {
+    "workspace": {
+      "file": "examples/workspace.pl",
+      "lang": "perl",
+      "from": "my $workspace = LibTmux::Workspace->new(",
+      "to": "->{skipped}->@* == 1;",
+      "ci": {
+        "workflow": ".github/workflows/scaffold.yml",
+        "command": "perl scripts/compatibility/compatibility.pl --installed \"$prefix\""
+      }
+    }
+  },
+  "swift": {
+    "mcp": {
+      "file": "Examples/Sources/ExampleCode/MCPEmbedding.swift",
+      "lang": "swift",
+      "from": "public func useEmbeddedTools(on server: Server)",
+      "to": "=}",
+      "ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "command": "Scripts/swift-test --package-path Examples"
+      }
+    },
+    "workspace": {
+      "file": "Examples/Sources/ExampleCode/Workspaces.swift",
+      "lang": "swift",
+      "from": "public func describeAWorkspaceInSwift()",
+      "to": "=}",
+      "ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "command": "Scripts/swift-test --package-path Examples"
+      }
+    }
+  },
+  "ocaml": {
+    "workspace": {
+      "file": "examples/showcase_graph.ml",
+      "lang": "ocaml",
+      "from": "let config =",
+      "to": "| Error error -> failwith (Format.asprintf \"%a\" Config.pp_error error)",
+      "ci": {
+        "workflow": ".github/workflows/ocaml.yml",
+        "command": "opam exec -- python3 test/showcase_test.py"
+      },
+      "more": [
+        {
+          "from": "let plan =",
+          "to": "let operation = get (Workspace.submit_bootstrap ~binary plan) in"
+        },
+        {
+          "from": "let receipt = get (Workspace.await operation) in",
+          "to": "let initial = List.hd (Iarray.get receipt.steps 0).created in"
+        }
+      ]
+    }
+  }
+}

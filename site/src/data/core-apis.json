@@ -1,0 +1,325 @@
+{
+  "rs": {
+    "typed-graph": [
+      "libtmux.tokio.Server",
+      "libtmux.tokio.Server.builder",
+      "libtmux.tokio.ServerBuilder.build",
+      "libtmux.tokio.Server.new_session",
+      "libtmux.tokio.Server.inspect_session",
+      "libtmux.tokio.Session.active_window",
+      "libtmux.tokio.Window.rename",
+      "libtmux.tokio.Window.active_pane",
+      "libtmux.tokio.Pane.split",
+      [
+        {
+          "id": "libtmux_core.SplitPane",
+          "alias": "libtmux.tokio.SplitOptions"
+        }
+      ],
+      "libtmux_core.SplitDirection",
+      "libtmux.tokio.Session.new_window",
+      "libtmux.tokio.Pane.send_line",
+      "libtmux.tokio.Pane.wait_for_text",
+      "libtmux_core.PaneWait",
+      "libtmux.tokio.Pane.select",
+      "libtmux.tokio.Window.link",
+      "libtmux.tokio.WindowLink.select",
+      "libtmux.tokio.Server.sessions",
+      "libtmux.tokio.Session.name",
+      "libtmux.tokio.Session.windows",
+      "libtmux.tokio.Window.name",
+      "libtmux.tokio.Window.index",
+      "libtmux.tokio.Window.panes",
+      "libtmux.tokio.Pane.id",
+      "libtmux.tokio.Pane.window",
+      "libtmux.tokio.Window.session",
+      "libtmux.tokio.Server.kill",
+      "libtmux.tokio.Server.shutdown"
+    ],
+    "create-windows": [
+      "libtmux.tokio.Server",
+      "libtmux.tokio.Server.try_with_temporary",
+      "libtmux_core.NewSession",
+      "libtmux.tokio.Server.new_session",
+      "libtmux.tokio.Server.inspect_session",
+      "libtmux.tokio.Session.new_window",
+      "libtmux_core.NewWindow",
+      "libtmux.tokio.Window.split",
+      "libtmux_core.SplitPane",
+      "libtmux_core.SplitDirection",
+      "libtmux.tokio.Pane.split",
+      "libtmux.tokio.Session.windows",
+      "libtmux.tokio.Window.panes",
+      "libtmux.tokio.Server.panes"
+    ],
+    "send-keys": [
+      "libtmux.tokio.Server",
+      "libtmux.tokio.Server.try_with_temporary",
+      "libtmux_core.NewSession",
+      "libtmux.tokio.Server.new_session",
+      "libtmux.tokio.Server.inspect_session",
+      "libtmux.tokio.Session.panes",
+      "libtmux.tokio.Pane.wait_for_text",
+      "libtmux_core.PaneWait",
+      "libtmux.tokio.Pane.send_keys",
+      "libtmux.tokio.Pane.send_key_names",
+      "libtmux.tokio.Pane.wait_until"
+    ]
+  },
+  "ruby": {
+    "typed-graph": [
+      "LibTmux::Server",
+      "LibTmux::Server.start",
+      "LibTmux::Server#new_session",
+      "LibTmux::Session#snapshot",
+      "LibTmux::SessionSnapshot#current_window",
+      "LibTmux::Server#window",
+      "LibTmux::Window#rename",
+      "LibTmux::Window#snapshot",
+      "LibTmux::WindowSnapshot#active_pane",
+      "LibTmux::Server#pane",
+      "LibTmux::Pane#split",
+      "LibTmux::Session#new_window",
+      "LibTmux::Pane#send_text",
+      "LibTmux::Pane#send_keys",
+      "LibTmux::Pane#capture",
+      "LibTmux::CommandResult#stdout",
+      "LibTmux::Pane#select",
+      "LibTmux::Session#list_window_links",
+      "LibTmux::WindowLink#window",
+      "LibTmux::WindowLink#select",
+      "LibTmux::Server#snapshot",
+      "LibTmux::Snapshot#sessions",
+      "LibTmux::SessionSnapshot#window_links",
+      "LibTmux::WindowLinkSnapshot#window",
+      "LibTmux::WindowSnapshot#panes",
+      "LibTmux::Snapshot#resolve",
+      "LibTmux::PaneSnapshot#window",
+      "LibTmux::WindowSnapshot#window_links",
+      "LibTmux::WindowLinkSnapshot#session",
+      "LibTmux::Server#close"
+    ],
+    "create-windows": [
+      "LibTmux::Server",
+      "LibTmux::Server.start",
+      "LibTmux::Server#new_session",
+      "LibTmux::Session#new_window",
+      "LibTmux::Window#snapshot",
+      "LibTmux::WindowSnapshot#name",
+      "LibTmux::Session#list_windows"
+    ],
+    "send-keys": [
+      "LibTmux::Server",
+      "LibTmux::Server.start",
+      "LibTmux::Server#new_session",
+      "LibTmux::CreationReceipt#pane",
+      "LibTmux::Pane#send_text",
+      "LibTmux::Pane#send_keys",
+      "LibTmux::Pane#capture",
+      [
+        "LibTmux::CommandResult#text",
+        "LibTmux::CommandResult#stdout"
+      ],
+      "LibTmux::Pane#snapshot",
+      "LibTmux::PaneSnapshot#dead_status"
+    ],
+    "watch": [
+      "LibTmux::Server#open_control",
+      "LibTmux::ControlConnection#subscribe",
+      "LibTmux::Session#list_windows",
+      "LibTmux::Window#rename",
+      "LibTmux::ControlSubscription#next",
+      "LibTmux::ControlEvent#raw"
+    ],
+    "move-windows": [
+      "LibTmux::Session#list_window_links",
+      "LibTmux::WindowLink#move",
+      "LibTmux::WindowLink#index",
+      "LibTmux::WindowLink#window"
+    ],
+    "set-layouts": [
+      "LibTmux::Window#split",
+      "LibTmux::Window#select_layout",
+      "LibTmux::Window#snapshot",
+      "LibTmux::WindowSnapshot#panes",
+      "LibTmux::PaneSnapshot#width"
+    ],
+    "run-applications": [
+      "LibTmux::Server#wait_for",
+      "LibTmux::Pane#snapshot",
+      "LibTmux::PaneSnapshot#dead_status",
+      "LibTmux::Pane#capture",
+      "LibTmux::CommandResult#text"
+    ]
+  },
+  "go": {
+    "typed-graph": [
+      "tmux.NewServer",
+      "tmux.ServerOptions",
+      "tmux.Server.NewSession",
+      "tmux.NewSessionRequest",
+      "tmux.Server.Kill",
+      "tmux.Session.ResolveActiveWindow",
+      "tmux.Window.Rename",
+      "tmux.Window.ResolveActivePane",
+      "tmux.Pane.Split",
+      "tmux.SplitPaneRequest",
+      "tmux.PaneDirectionRight",
+      "tmux.Session.NewWindow",
+      "tmux.NewWindowRequest",
+      "tmux.Pane.SendKeys",
+      "tmux.SendKeysRequest",
+      "tmux.Pane.Select",
+      "tmux.PaneSelectRequest",
+      "tmux.Window.Select",
+      "tmux.Server.Snapshot",
+      "tmux.Snapshot.Sessions",
+      "tmux.Session.Name",
+      "tmux.Session.Windows",
+      "tmux.Window.Name",
+      "tmux.Window.Index",
+      "tmux.Window.Panes",
+      "tmux.Pane.ID",
+      "tmux.Snapshot.PaneByID",
+      "tmux.Pane.Window",
+      "tmux.Window.Session"
+    ],
+    "watch": [
+      "tmux.NewServer",
+      "tmux.ServerOptions",
+      "tmux.Server.NewSession",
+      "tmux.NewSessionRequest",
+      "tmux.Session.Kill",
+      "tmux.Session.OpenNotifications",
+      "tmux.NotificationOptions",
+      "tmux.NotificationStream.Close",
+      "tmux.Session.Rename",
+      "tmux.NotificationStream.Next",
+      "tmux.ControlNotification.Kind",
+      "tmux.ControlNotificationSessionRenamed",
+      "tmux.NotificationStream.Subscribe",
+      "tmux.SubscriptionRequest",
+      "tmux.Session.NewWindow",
+      "tmux.NewWindowRequest",
+      "tmux.ControlNotification.Subscription"
+    ],
+    "run-applications": [
+      "tmux.NewServer",
+      "tmux.ServerOptions",
+      "tmux.Server.NewSession",
+      "tmux.NewSessionRequest",
+      "tmux.Session.Kill",
+      [
+        "tmux.Session.RunProgram",
+        "tmux.Session.Run"
+      ],
+      "tmux.RunOptions",
+      [
+        "tmux.Session.StartProgram",
+        "tmux.Session.Start"
+      ],
+      [
+        "tmux.Running.Wait",
+        "tmux.Running.StreamTo"
+      ],
+      "tmux.Running.Kill"
+    ]
+  },
+  "ocaml": {
+    "typed-graph": [
+      "Libtmux.Snapshot.sessions",
+      "Libtmux.Session.window_links",
+      "Libtmux.Window_link.window",
+      "Libtmux.Window.panes",
+      "Libtmux_unix.Client.capture",
+      "Libtmux_unix.Client.create_session",
+      "Libtmux_unix.Client.link_window"
+    ],
+    "watch": [
+      "Libtmux_eio.Client.connect",
+      "Libtmux_eio.Client.subscribe",
+      "Libtmux_eio.Subscription.wait_for_bytes",
+      "Libtmux_eio.Client.send_text"
+    ],
+    "send-keys": [
+      "Libtmux_unix.Client.send_text",
+      "Libtmux_unix.Client.send_keys",
+      "Libtmux_unix.Client.wait_for_text"
+    ],
+    "rename-windows": [
+      "Libtmux_unix.Client.rename_window",
+      "Libtmux.Snapshot.find_window",
+      "Libtmux.Window.name"
+    ],
+    "create-windows": [
+      "Libtmux_unix.Client.create_window",
+      "Libtmux.Snapshot.find_window"
+    ],
+    "move-windows": [
+      "Libtmux_unix.Client.move_window_at",
+      "Libtmux.Window.links",
+      "Libtmux.Window_link.index",
+      "Libtmux.Query.exactly_one"
+    ],
+    "set-layouts": [
+      "Libtmux_unix.Client.split_pane",
+      "Libtmux_unix.Client.select_layout",
+      "Libtmux.Pane.width"
+    ]
+  },
+  "haskell": {
+    "typed-graph": [
+      "LibTmux.Server#v:withOwnedServer",
+      "LibTmux.Server#v:defaultOwnedServerConfig",
+      "LibTmux.Server#v:createSession",
+      "LibTmux.Creation#v:defaultSessionOptions",
+      "LibTmux.Creation#v:ShellCommand",
+      "LibTmux.Server#v:capture",
+      "LibTmux.Server#v:renameSession",
+      "LibTmux.Server#v:renameWindow",
+      "LibTmux.Server#v:setPaneTitle",
+      "LibTmux.Snapshot#v:lookupSession",
+      "LibTmux.Snapshot#v:lookupWindow",
+      "LibTmux.Snapshot#v:lookupPane",
+      "LibTmux.Snapshot#v:labelText"
+    ]
+  },
+  "lean": {
+    "typed-graph": [
+      "Tmux.Connection",
+      "Tmux.Connection.snapshot",
+      "Tmux.Connection.oneWindowRef",
+      "Tmux.Selection.one",
+      "Tmux.Connection.createSession",
+      "Tmux.Connection.linkWindow",
+      "Tmux.Selection.filter",
+      "Tmux.Connection.paneRef",
+      "Tmux.Connection.setPaneTitle",
+      "Tmux.Connection.killPane",
+      "Tmux.withPrivateServer"
+    ]
+  },
+  "lua": {
+    "typed-graph": [
+      "libtmux.Server:new_session",
+      "libtmux.Session:new_window",
+      "libtmux.Pane:split"
+    ],
+    "watch": [
+      "libtmux.Server:observe",
+      "libtmux.Observation:watch_pane"
+    ],
+    "send-keys": [
+      "libtmux.Pane:send_text",
+      "libtmux.Pane:send_keys",
+      "libtmux.Pane:wait_for_text"
+    ],
+    "rename-windows": [
+      "libtmux.Window:rename"
+    ],
+    "create-windows": [
+      "libtmux.Session:new_window",
+      "libtmux.Window:snapshot"
+    ]
+  }
+}

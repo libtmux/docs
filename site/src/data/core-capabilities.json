@@ -1,0 +1,898 @@
+{
+  "rs": {
+    "create-windows": {
+      "file": [
+        "crates/libtmux-tokio/examples/api_creation.rs",
+        "crates/libtmux/examples/api_creation.rs"
+      ],
+      "lang": "rust",
+      "ci": {
+        "workflow": ".github/workflows/verify.yml",
+        "job": "test",
+        "command": "just examples"
+      },
+      "checkedBy": [
+        {
+          "file": [
+            "crates/libtmux-tokio/examples/api_creation.rs",
+            "crates/libtmux/examples/api_creation.rs"
+          ],
+          "contains": "\"expected four panes on server\""
+        },
+        {
+          "file": [
+            "scripts/run-examples/run_examples.py",
+            "scripts/run-examples.sh"
+          ],
+          "contains": [
+            "libtmux | api_creation | tokio,query | | | creation: 2 windows, 4 panes",
+            "libtmux-tokio | api_creation | query | | | creation: 2 windows, 4 panes",
+            "libtmux  | api_creation | query | | | creation: 2 windows, 4 panes"
+          ]
+        },
+        {
+          "file": "justfile",
+          "contains": [
+            "examples:\n    uv run scripts/run-examples/run_examples.py",
+            "examples:\n    bash scripts/run-examples.sh"
+          ]
+        },
+        {
+          "file": "justfile",
+          "contains": [
+            "api-examples examples example-tables",
+            "script-env examples example-tables"
+          ]
+        },
+        {
+          "file": [
+            "scripts/run-examples/run_examples.py",
+            "scripts/run-examples.sh"
+          ],
+          "contains": [
+            "expected and expected not in out.read_text(errors=\"replace\")",
+            "row.expect not in out.read_text(errors=\"replace\")",
+            "! grep -qF \"$expect\" \"$out\""
+          ]
+        },
+        {
+          "file": [
+            "scripts/run-examples/run_examples.py",
+            "scripts/run-examples.sh"
+          ],
+          "contains": [
+            "return code == 0",
+            "return child.returncode == 0",
+            "set -euo pipefail"
+          ]
+        }
+      ]
+    },
+    "send-keys": {
+      "file": [
+        "crates/libtmux-tokio/examples/api_input.rs",
+        "crates/libtmux/examples/api_input.rs"
+      ],
+      "lang": "rust",
+      "ci": {
+        "workflow": ".github/workflows/verify.yml",
+        "job": "test",
+        "command": "just examples"
+      },
+      "checkedBy": [
+        {
+          "file": [
+            "crates/libtmux-tokio/examples/api_input.rs",
+            "crates/libtmux/examples/api_input.rs"
+          ],
+          "contains": [
+            "lines.iter().any(|line| line == \"C-c is text\")",
+            "lines.iter().any(|line| line.as_bytes() == b\"C-c is text\")"
+          ]
+        },
+        {
+          "file": [
+            "scripts/run-examples/run_examples.py",
+            "scripts/run-examples.sh"
+          ],
+          "contains": [
+            "libtmux | api_input | tokio,query | | | input: C-c is text",
+            "libtmux-tokio | api_input | query | | | input: C-c is text",
+            "libtmux  | api_input | query | | | input: C-c is text"
+          ]
+        },
+        {
+          "file": "justfile",
+          "contains": [
+            "examples:\n    uv run scripts/run-examples/run_examples.py",
+            "examples:\n    bash scripts/run-examples.sh"
+          ]
+        },
+        {
+          "file": "justfile",
+          "contains": [
+            "api-examples examples example-tables",
+            "script-env examples example-tables"
+          ]
+        },
+        {
+          "file": [
+            "scripts/run-examples/run_examples.py",
+            "scripts/run-examples.sh"
+          ],
+          "contains": [
+            "expected and expected not in out.read_text(errors=\"replace\")",
+            "row.expect not in out.read_text(errors=\"replace\")",
+            "! grep -qF \"$expect\" \"$out\""
+          ]
+        },
+        {
+          "file": [
+            "scripts/run-examples/run_examples.py",
+            "scripts/run-examples.sh"
+          ],
+          "contains": [
+            "return code == 0",
+            "return child.returncode == 0",
+            "set -euo pipefail"
+          ]
+        }
+      ]
+    }
+  },
+  "ruby": {
+    "create-windows": {
+      "file": "examples/api/new_window.rb",
+      "lang": "ruby",
+      "ci": {
+        "workflow": ".github/workflows/compatibility.yml",
+        "job": "cell",
+        "step": "Run the complete cell",
+        "planOutput": "run_cells",
+        "command": "bundle exec scripts/matrix/matrix"
+      },
+      "checkedBy": [
+        {
+          "file": "examples/manifest.json",
+          "contains": "\"output\": \"window: logs\\nsession windows: 2\\n\""
+        },
+        {
+          "file": "scripts/matrix/matrix",
+          "contains": "\"scripts/check\", \"outer\""
+        },
+        {
+          "file": "scripts/check",
+          "contains": "system(*command) || exit($?.exitstatus || 1)"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": "assert status.success?, \"installed example"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": [
+            "entry.dig(\"api\", \"output\")",
+            "assert_equal expected.b, output.b"
+          ]
+        }
+      ]
+    },
+    "send-keys": {
+      "file": "examples/api/capture.rb",
+      "lang": "ruby",
+      "ci": {
+        "workflow": ".github/workflows/compatibility.yml",
+        "job": "cell",
+        "step": "Run the complete cell",
+        "planOutput": "run_cells",
+        "command": "bundle exec scripts/matrix/matrix"
+      },
+      "checkedBy": [
+        {
+          "file": "examples/api/capture.rb",
+          "contains": [
+            "raise \"CLI exited with status #{status}\" unless status == 0",
+            "raise \"CLI did not greet Ada\" unless greeting"
+          ]
+        },
+        {
+          "file": "examples/manifest.json",
+          "contains": [
+            "\"minimum_tmux\": \"3.6\"",
+            "\"output\": \"Hello, Ada!\\n\""
+          ]
+        },
+        {
+          "file": "scripts/matrix/matrix",
+          "contains": "\"scripts/check\", \"outer\""
+        },
+        {
+          "file": "scripts/check",
+          "contains": "system(*command) || exit($?.exitstatus || 1)"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": "assert status.success?, \"installed example"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": [
+            "entry.dig(\"api\", \"output\")",
+            "assert_equal expected.b, output.b"
+          ]
+        }
+      ]
+    },
+    "watch": {
+      "file": "examples/api/control.rb",
+      "lang": "ruby",
+      "requires": "control-mode",
+      "ci": {
+        "workflow": ".github/workflows/compatibility.yml",
+        "job": "cell",
+        "step": "Run the complete cell",
+        "planOutput": "run_cells",
+        "command": "bundle exec scripts/matrix/matrix"
+      },
+      "checkedBy": [
+        {
+          "file": "examples/manifest.json",
+          "contains": "\"output\": \"reply: ready\\nevent: %window-renamed @0 renamed\\n\""
+        },
+        {
+          "file": "scripts/matrix/matrix",
+          "contains": "\"scripts/check\", \"outer\""
+        },
+        {
+          "file": "scripts/check",
+          "contains": "system(*command) || exit($?.exitstatus || 1)"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": "assert status.success?, \"installed example"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": [
+            "entry.dig(\"api\", \"output\")",
+            "assert_equal expected.b, output.b"
+          ]
+        }
+      ]
+    },
+    "move-windows": {
+      "file": "examples/api/move_window.rb",
+      "lang": "ruby",
+      "ci": {
+        "workflow": ".github/workflows/compatibility.yml",
+        "job": "cell",
+        "step": "Run the complete cell",
+        "planOutput": "run_cells",
+        "command": "bundle exec scripts/matrix/matrix"
+      },
+      "checkedBy": [
+        {
+          "file": "examples/manifest.json",
+          "contains": "\"output\": \"Window @0 is at index 7\\n\""
+        },
+        {
+          "file": "scripts/matrix/matrix",
+          "contains": "\"scripts/check\", \"outer\""
+        },
+        {
+          "file": "scripts/check",
+          "contains": "system(*command) || exit($?.exitstatus || 1)"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": "assert status.success?, \"installed example"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": [
+            "entry.dig(\"api\", \"output\")",
+            "assert_equal expected.b, output.b"
+          ]
+        }
+      ]
+    },
+    "set-layouts": {
+      "file": "examples/api/select_layout.rb",
+      "lang": "ruby",
+      "ci": {
+        "workflow": ".github/workflows/compatibility.yml",
+        "job": "cell",
+        "step": "Run the complete cell",
+        "planOutput": "run_cells",
+        "command": "bundle exec scripts/matrix/matrix"
+      },
+      "checkedBy": [
+        {
+          "file": "examples/manifest.json",
+          "contains": "\"output\": \"Pane widths: 40, 40\\n\""
+        },
+        {
+          "file": "scripts/matrix/matrix",
+          "contains": "\"scripts/check\", \"outer\""
+        },
+        {
+          "file": "scripts/check",
+          "contains": "system(*command) || exit($?.exitstatus || 1)"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": "assert status.success?, \"installed example"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": [
+            "entry.dig(\"api\", \"output\")",
+            "assert_equal expected.b, output.b"
+          ]
+        }
+      ]
+    },
+    "run-applications": {
+      "file": "examples/api/run_to_exit.rb",
+      "lang": "ruby",
+      "ci": {
+        "workflow": ".github/workflows/compatibility.yml",
+        "job": "cell",
+        "step": "Run the complete cell",
+        "planOutput": "run_cells",
+        "command": "bundle exec scripts/matrix/matrix"
+      },
+      "checkedBy": [
+        {
+          "file": "examples/manifest.json",
+          "contains": [
+            "\"minimum_tmux\": \"3.6\"",
+            "\"output\": \"Exit 7: Missing résumé\\n\""
+          ]
+        },
+        {
+          "file": "scripts/matrix/matrix",
+          "contains": "\"scripts/check\", \"outer\""
+        },
+        {
+          "file": "scripts/check",
+          "contains": "system(*command) || exit($?.exitstatus || 1)"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": "assert status.success?, \"installed example"
+        },
+        {
+          "file": "test/support/installed_gems.rb",
+          "contains": [
+            "entry.dig(\"api\", \"output\")",
+            "assert_equal expected.b, output.b"
+          ]
+        }
+      ]
+    }
+  },
+  "go": {
+    "watch": {
+      "file": "examples/control-mode-subscribe/main.go",
+      "lang": "go",
+      "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
+      "requires": "control-mode",
+      "ci": {
+        "workflow": ".github/workflows/tests.yml",
+        "job": "test",
+        "step": "Vet and test ${{ matrix.group.name }}",
+        "command": "python3 \"$GITHUB_WORKSPACE/scripts/test-module/run_tests.py\" \"$mod\" -race -count=1 -coverpkg=./... -coverprofile=\"$GITHUB_WORKSPACE/coverage/coverage-$slug.out\"",
+        "where": "examples",
+        "planOutput": "test-groups",
+        "events": [
+          "push"
+        ],
+        "matrix": {
+          "output": "test-groups",
+          "axis": "group",
+          "cell": {
+            "modules": "examples"
+          }
+        }
+      },
+      "checkedBy": [
+        {
+          "file": "examples/control-mode-subscribe/output.txt",
+          "contains": "heard the rename"
+        },
+        {
+          "file": "examples/control-mode-subscribe/example_test.go",
+          "contains": "exampletest.Server(t, runChecked)"
+        },
+        {
+          "file": "scripts/ci-plan/ci_plan.py",
+          "contains": "ALL_MODULES = (\".\", \"examples\", \"workspace\", \"mcp\", \"benchmarks\", \"internal/tools\")"
+        },
+        {
+          "file": "examples/internal/exampletest/exampletest.go",
+          "contains": "t.Fatalf(\"run() error = %v; printed so far:\\n%s\", err, printed)"
+        },
+        {
+          "file": "examples/internal/exampletest/exampletest.go",
+          "contains": "MatchesFile(t, printed, \"output.txt\")"
+        }
+      ]
+    },
+    "run-applications": {
+      "file": "examples/run-to-completion/main.go",
+      "lang": "go",
+      "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
+      "requires": "program-lifetime",
+      "ci": {
+        "workflow": ".github/workflows/tests.yml",
+        "job": "test",
+        "step": "Vet and test ${{ matrix.group.name }}",
+        "command": "python3 \"$GITHUB_WORKSPACE/scripts/test-module/run_tests.py\" \"$mod\" -race -count=1 -coverpkg=./... -coverprofile=\"$GITHUB_WORKSPACE/coverage/coverage-$slug.out\"",
+        "where": "examples",
+        "planOutput": "test-groups",
+        "events": [
+          "push"
+        ],
+        "matrix": {
+          "output": "test-groups",
+          "axis": "group",
+          "cell": {
+            "modules": "examples"
+          }
+        }
+      },
+      "checkedBy": [
+        {
+          "file": "examples/run-to-completion/output.txt",
+          "contains": "exited 3"
+        },
+        {
+          "file": "examples/run-to-completion/example_test.go",
+          "contains": "printed != want"
+        },
+        {
+          "file": "scripts/ci-plan/ci_plan.py",
+          "contains": "ALL_MODULES = (\".\", \"examples\", \"workspace\", \"mcp\", \"benchmarks\", \"internal/tools\")"
+        },
+        {
+          "file": "examples/internal/exampletest/exampletest.go",
+          "contains": "t.Fatalf(\"run() error = %v; printed so far:\\n%s\", err, printed)"
+        }
+      ]
+    }
+  },
+  "ocaml": {
+    "typed-graph": {
+      "file": "examples/showcase_graph.ml",
+      "lang": "ocaml",
+      "tmux": "3.3+",
+      "ci": {
+        "workflow": ".github/workflows/ocaml.yml",
+        "job": "native",
+        "step": "Execute the standalone showcase programs",
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
+      },
+      "checkedBy": [
+        {
+          "file": "test/showcase_test.py",
+          "contains": "assert process.returncode == 0 and not error"
+        },
+        {
+          "file": "test/showcase_test.py",
+          "contains": "entry[\"expected_stdout_line\"].encode() in output.splitlines()"
+        },
+        {
+          "file": "examples/showcase.json",
+          "contains": "graph: 2 sessions, 2 windows, 3 links, 2 panes"
+        }
+      ]
+    },
+    "watch": {
+      "file": "examples/showcase_watch.ml",
+      "lang": "ocaml",
+      "tmux": "3.3+",
+      "ci": {
+        "workflow": ".github/workflows/ocaml.yml",
+        "job": "native",
+        "step": "Execute the standalone showcase programs",
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
+      },
+      "checkedBy": [
+        {
+          "file": "test/showcase_test.py",
+          "contains": "assert process.returncode == 0 and not error"
+        },
+        {
+          "file": "test/showcase_test.py",
+          "contains": "entry[\"expected_stdout_line\"].encode() in output.splitlines()"
+        },
+        {
+          "file": "examples/showcase.json",
+          "contains": "observed: changed"
+        }
+      ]
+    },
+    "send-keys": {
+      "file": "examples/showcase_send_keys.ml",
+      "lang": "ocaml",
+      "tmux": "3.3+",
+      "ci": {
+        "workflow": ".github/workflows/ocaml.yml",
+        "job": "native",
+        "step": "Execute the standalone showcase programs",
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
+      },
+      "checkedBy": [
+        {
+          "file": "test/showcase_test.py",
+          "contains": "assert process.returncode == 0 and not error"
+        },
+        {
+          "file": "test/showcase_test.py",
+          "contains": "entry[\"expected_stdout_line\"].encode() in output.splitlines()"
+        },
+        {
+          "file": "examples/showcase.json",
+          "contains": "sent: literal: $HOME; #{pane_id}"
+        }
+      ]
+    },
+    "rename-windows": {
+      "file": "examples/showcase_rename_window.ml",
+      "lang": "ocaml",
+      "tmux": "3.3+",
+      "ci": {
+        "workflow": ".github/workflows/ocaml.yml",
+        "job": "native",
+        "step": "Execute the standalone showcase programs",
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
+      },
+      "checkedBy": [
+        {
+          "file": "test/showcase_test.py",
+          "contains": "assert process.returncode == 0 and not error"
+        },
+        {
+          "file": "test/showcase_test.py",
+          "contains": "entry[\"expected_stdout_line\"].encode() in output.splitlines()"
+        },
+        {
+          "file": "examples/showcase.json",
+          "contains": "renamed: editor-main"
+        }
+      ]
+    },
+    "create-windows": {
+      "file": "examples/showcase_create_window.ml",
+      "lang": "ocaml",
+      "tmux": "3.3+",
+      "ci": {
+        "workflow": ".github/workflows/ocaml.yml",
+        "job": "native",
+        "step": "Execute the standalone showcase programs",
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
+      },
+      "checkedBy": [
+        {
+          "file": "test/showcase_test.py",
+          "contains": "assert process.returncode == 0 and not error"
+        },
+        {
+          "file": "test/showcase_test.py",
+          "contains": "entry[\"expected_stdout_line\"].encode() in output.splitlines()"
+        },
+        {
+          "file": "examples/showcase.json",
+          "contains": "created: logs"
+        }
+      ]
+    },
+    "move-windows": {
+      "file": "examples/showcase_move_window.ml",
+      "lang": "ocaml",
+      "tmux": "3.3+",
+      "ci": {
+        "workflow": ".github/workflows/ocaml.yml",
+        "job": "native",
+        "step": "Execute the standalone showcase programs",
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
+      },
+      "checkedBy": [
+        {
+          "file": "test/showcase_test.py",
+          "contains": "assert process.returncode == 0 and not error"
+        },
+        {
+          "file": "test/showcase_test.py",
+          "contains": "entry[\"expected_stdout_line\"].encode() in output.splitlines()"
+        },
+        {
+          "file": "examples/showcase.json",
+          "contains": "moved: build at 7"
+        }
+      ]
+    },
+    "set-layouts": {
+      "file": "examples/showcase_layout.ml",
+      "lang": "ocaml",
+      "tmux": "3.3+",
+      "ci": {
+        "workflow": ".github/workflows/ocaml.yml",
+        "job": "native",
+        "step": "Execute the standalone showcase programs",
+        "command": "opam exec -- python3 test/showcase_test.py",
+        "events": [
+          "push"
+        ]
+      },
+      "checkedBy": [
+        {
+          "file": "test/showcase_test.py",
+          "contains": "assert process.returncode == 0 and not error"
+        },
+        {
+          "file": "test/showcase_test.py",
+          "contains": "entry[\"expected_stdout_line\"].encode() in output.splitlines()"
+        },
+        {
+          "file": "examples/showcase.json",
+          "contains": "layout: 3 horizontal panes"
+        }
+      ]
+    }
+  },
+  "lua": {
+    "watch": {
+      "file": "examples/api/watch_pane.lua",
+      "lang": "lua",
+      "revision": "d8266f22bb7ddace64b597fc35899ab72c71cf9f",
+      "setup": "examples/api/README.md",
+      "tmux": "3.7+",
+      "ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "validate",
+        "step": "Run the ${{ matrix.gate }} gate",
+        "command": "luajit scripts/check/check.lua \"$CI_GATE\" --lua \"$TEST_LUA\" --nvim \".cache/toolchains/nvim-$CI_NVIM/bin/nvim\" 2>&1 | tee .cache/ci/check.log",
+        "matrix": {
+          "output": "matrix",
+          "cell": {
+            "name": "Outer current",
+            "gate": "outer",
+            "tmux": "3.8"
+          }
+        }
+      },
+      "checkedBy": [
+        {
+          "file": "examples/api/manifest.json",
+          "contains": "\"file\": \"examples/api/watch_pane.lua\",\n      \"description\": \"Stream a pane's output from a control-mode observation and wait for typed text to arrive.\",\n      \"min_tmux\": \"3.7\",\n      \"stdout\": \"output: watched\\n\"\n    }"
+        },
+        {
+          "file": "scripts/check/gates.lua",
+          "contains": "{ \"mid\", \"integration\", \"package\", \"types\" }"
+        },
+        {
+          "file": "scripts/check/gates.lua",
+          "contains": "{ ctx.luajit, \"scripts/package/main.lua\", \"--lua\", ctx.lua }"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "check_release(work, rocks, lua, rt, cache, options.output, options.public_tag, opts)"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "M.complete_api_examples(prefix, rt.version, lua, work, opts)"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "if code ~= 0 then\n        refuse("
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "if output ~= example.stdout then"
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "contains": "defaults:\n      run:\n        shell: bash"
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "contains": "CI_GATE: ${{ matrix.gate }}"
+        }
+      ]
+    },
+    "send-keys": {
+      "file": "examples/api/send_keys.lua",
+      "lang": "lua",
+      "revision": "d8266f22bb7ddace64b597fc35899ab72c71cf9f",
+      "setup": "examples/api/README.md",
+      "ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "validate",
+        "step": "Run the ${{ matrix.gate }} gate",
+        "command": "luajit scripts/check/check.lua \"$CI_GATE\" --lua \"$TEST_LUA\" --nvim \".cache/toolchains/nvim-$CI_NVIM/bin/nvim\" 2>&1 | tee .cache/ci/check.log",
+        "matrix": {
+          "output": "matrix",
+          "cell": {
+            "name": "Outer current",
+            "gate": "outer",
+            "tmux": "3.8"
+          }
+        }
+      },
+      "checkedBy": [
+        {
+          "file": "examples/api/manifest.json",
+          "contains": "\"file\": \"examples/api/send_keys.lua\",\n      \"description\": \"Send literal text and press Enter in a pane.\",\n      \"stdout\": \"lua input ready\\n\"\n    }"
+        },
+        {
+          "file": "scripts/check/gates.lua",
+          "contains": "{ \"mid\", \"integration\", \"package\", \"types\" }"
+        },
+        {
+          "file": "scripts/check/gates.lua",
+          "contains": "{ ctx.luajit, \"scripts/package/main.lua\", \"--lua\", ctx.lua }"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "check_release(work, rocks, lua, rt, cache, options.output, options.public_tag, opts)"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "M.complete_api_examples(prefix, rt.version, lua, work, opts)"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "if code ~= 0 then\n        refuse("
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "if output ~= example.stdout then"
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "contains": "defaults:\n      run:\n        shell: bash"
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "contains": "CI_GATE: ${{ matrix.gate }}"
+        }
+      ]
+    },
+    "rename-windows": {
+      "file": "examples/api/refresh.lua",
+      "lang": "lua",
+      "revision": "d8266f22bb7ddace64b597fc35899ab72c71cf9f",
+      "setup": "examples/api/README.md",
+      "ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "validate",
+        "step": "Run the ${{ matrix.gate }} gate",
+        "command": "luajit scripts/check/check.lua \"$CI_GATE\" --lua \"$TEST_LUA\" --nvim \".cache/toolchains/nvim-$CI_NVIM/bin/nvim\" 2>&1 | tee .cache/ci/check.log",
+        "matrix": {
+          "output": "matrix",
+          "cell": {
+            "name": "Outer current",
+            "gate": "outer",
+            "tmux": "3.8"
+          }
+        }
+      },
+      "checkedBy": [
+        {
+          "file": "examples/api/manifest.json",
+          "contains": "\"file\": \"examples/api/refresh.lua\",\n      \"description\": \"Read a window again after tmux renamed it, keeping the record read before.\",\n      \"stdout\": \"editor build\\n\"\n    }"
+        },
+        {
+          "file": "scripts/check/gates.lua",
+          "contains": "{ \"mid\", \"integration\", \"package\", \"types\" }"
+        },
+        {
+          "file": "scripts/check/gates.lua",
+          "contains": "{ ctx.luajit, \"scripts/package/main.lua\", \"--lua\", ctx.lua }"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "check_release(work, rocks, lua, rt, cache, options.output, options.public_tag, opts)"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "M.complete_api_examples(prefix, rt.version, lua, work, opts)"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "if code ~= 0 then\n        refuse("
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "if output ~= example.stdout then"
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "contains": "defaults:\n      run:\n        shell: bash"
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "contains": "CI_GATE: ${{ matrix.gate }}"
+        }
+      ]
+    },
+    "create-windows": {
+      "file": "examples/api/new_window.lua",
+      "lang": "lua",
+      "revision": "d8266f22bb7ddace64b597fc35899ab72c71cf9f",
+      "setup": "examples/api/README.md",
+      "ci": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "validate",
+        "step": "Run the ${{ matrix.gate }} gate",
+        "command": "luajit scripts/check/check.lua \"$CI_GATE\" --lua \"$TEST_LUA\" --nvim \".cache/toolchains/nvim-$CI_NVIM/bin/nvim\" 2>&1 | tee .cache/ci/check.log",
+        "matrix": {
+          "output": "matrix",
+          "cell": {
+            "name": "Outer current",
+            "gate": "outer",
+            "tmux": "3.8"
+          }
+        }
+      },
+      "checkedBy": [
+        {
+          "file": "examples/api/manifest.json",
+          "contains": "\"file\": \"examples/api/new_window.lua\",\n      \"description\": \"Create a named window in a particular session.\",\n      \"stdout\": \"window: logs\\n\"\n    }"
+        },
+        {
+          "file": "scripts/check/gates.lua",
+          "contains": "{ \"mid\", \"integration\", \"package\", \"types\" }"
+        },
+        {
+          "file": "scripts/check/gates.lua",
+          "contains": "{ ctx.luajit, \"scripts/package/main.lua\", \"--lua\", ctx.lua }"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "check_release(work, rocks, lua, rt, cache, options.output, options.public_tag, opts)"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "M.complete_api_examples(prefix, rt.version, lua, work, opts)"
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "if code ~= 0 then\n        refuse("
+        },
+        {
+          "file": "scripts/package/package.lua",
+          "contains": "if output ~= example.stdout then"
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "contains": "defaults:\n      run:\n        shell: bash"
+        },
+        {
+          "file": ".github/workflows/ci.yml",
+          "contains": "CI_GATE: ${{ matrix.gate }}"
+        }
+      ]
+    }
+  }
+}
