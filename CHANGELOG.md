@@ -11,3 +11,8 @@
   to open the type, or compare `Selection.one` with `Selection.one?`
   to see how each handles an empty result. You can look up names as
   written after `open Tmux`. Long names wrap on phones. (#467)
+- Install tmux with mise or in GitHub Actions from
+  [/mise-tmux/](https://libtmux.org/mise-tmux/) and
+  [/setup-tmux/](https://libtmux.org/setup-tmux/). Both can read one
+  `mise.toml`. In the language picker, find them under Tools, and press
+  Enter to open the entry whose name you typed. (#577)

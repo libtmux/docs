@@ -64,8 +64,8 @@ export function docsPath(entry: DocsPage): string {
   return entry.id.slice(prefix.length)
 }
 
-/** Infer library references only outside the native tmux prose routes and the tools' pages. */
-export function isTmuxProse(entry: DocsPage, buildPort?: string): boolean {
+/** Whether a shared page is tmux's own prose or a tool's. Its names belong to tmux or the tool, so none links to a library symbol. */
+export function isTmuxOrToolProse(entry: DocsPage, buildPort?: string): boolean {
   if (entry.data.port || (buildPort && !PORT_BY_SLUG[buildPort]?.parentLibrary)) return false
   const route = tmuxProsePath(docsPath(entry))
   if (toolOf(route)) return true

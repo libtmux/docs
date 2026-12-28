@@ -24,6 +24,10 @@ tools a project names in its `mise.toml`. The plugin needs mise 2026.11.13 or
 newer on Linux or macOS, on `amd64` or `arm64`. tmux 3.8 installs as a prebuilt
 binary, so you need no compiler.
 
+Without the plugin, mise installs `tmux` 3.6a and newer from
+[tmux/tmux-builds](https://github.com/tmux/tmux-builds). The plugin adds older
+releases, previews, build flags, patches, commits and forks.
+
 ## Pin a tmux release
 
 Add the plugin and a tmux version to your project's `mise.toml`:
@@ -61,18 +65,28 @@ $ mise use vfox:libtmux/mise-tmux@3.8
 ```
 
 `vfox:` tells mise to install a plugin from the GitHub repository that follows
-it. That name is now in the file, so your teammates get the same plugin:
+it. mise asks whether to install this community plugin and preselects `No`, so
+choose `Yes`. The name is now in the file, and your teammates get the same
+plugin:
 
 ```toml title="mise.toml"
 [tools]
 "vfox:libtmux/mise-tmux" = "3.8"
 ```
 
-The other examples on these pages use the name `tmux`, which needs the
-`[plugins]` entry.
+Their first `mise install` asks the same question. An image build has no terminal
+to answer in, so pass `--yes` there:
+
+```console
+$ mise install --yes
+```
+
+With the [`[plugins]` entry](#pin-a-tmux-release), mise does not ask. The other
+examples on these pages use its name, `tmux`.
 
 ## Pin or update the plugin
 
+These steps are for the `[plugins]` entry, which names the plugin `tmux`.
 Options and defaults may change before mise-tmux 1.0. To stay on one version of
 the plugin, add its tag to the address:
 

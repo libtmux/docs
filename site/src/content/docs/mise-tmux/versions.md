@@ -8,6 +8,9 @@ sidebar:
 tableOfContents: true
 ---
 
+The examples on this page need the
+[`[plugins]` entry](/mise-tmux/#pin-a-tmux-release) in `mise.toml`.
+
 A version is a release such as `3.8`, the rolling `preview` build, a git ref or
 a name you choose for a build of your own. List the releases that the plugin
 knows:
@@ -18,8 +21,8 @@ $ mise ls-remote tmux
 
 | Version | How it installs |
 | --- | --- |
-| `3.6a`, `3.6b`, `3.7a`, `3.7b`, `3.7c`, `3.8` | Prebuilt binary from [tmux/tmux-builds](https://github.com/tmux/tmux-builds) |
-| Newer than `3.8`, such as `3.8a` | Prebuilt binary from tmux/tmux-builds, or built from the release's source until there is one |
+| `3.6a`, `3.6b`, `3.7a`, `3.7b`, `3.7c`, `3.8`, `3.8a` | Prebuilt binary from [tmux/tmux-builds](https://github.com/tmux/tmux-builds) |
+| Newer than `3.8a` | Prebuilt binary from tmux/tmux-builds, or built from the release's source until there is one |
 | `preview` | Prebuilt binary of upstream `master` |
 | `3.0a`, `3.1c`, `3.2a`, `3.3`, `3.3a`, `3.4`, `3.5`, `3.5a`, `3.6`, `3.7` | Built from the release's source |
 | Git refs, patches and local checkouts | Built from source |
@@ -101,8 +104,10 @@ beside the stock release that `base` names:
 [tools.tmux]
 version = "3.8-patched"
 base = "3.8"
-patches = ["./patches/fix.patch"]
+patches = ["{{ config_root }}/patches/fix.patch"]
 ```
+
+`{{ config_root }}` is the directory of `mise.toml`.
 
 ## Build a commit, branch or pull request
 
@@ -113,12 +118,13 @@ $ mise install tmux@rev:ce276a1d26271725d8164967cccba4ed11fe2bec
 ```
 
 `git_ref` gives such a build a name. This one is
-[pull request 4912](https://github.com/tmux/tmux/pull/4912):
+[pull request 5615](https://github.com/tmux/tmux/pull/5615), which adds the
+Kitty keyboard protocol:
 
 ```toml title="mise.toml"
 [tools.tmux]
-version = "pr-4912"
-git_ref = "refs/pull/4912/head"
+version = "pr-5615"
+git_ref = "refs/pull/5615/head"
 ```
 
 `repo` builds from a fork:
@@ -138,7 +144,7 @@ build has your uncommitted edits, and your checkout stays as it was:
 ```toml title="mise.toml"
 [tools.tmux]
 version = "local-wip"
-source = "../tmux"
+source = "{{ config_root }}/../tmux"
 ```
 
 If you already built the checkout, use its program as it is. The path is a
@@ -177,6 +183,7 @@ the install with an error.
 On Debian and Ubuntu:
 
 ```console
+$ sudo apt-get update
 $ sudo apt-get install build-essential bison libncurses-dev pkg-config \
     git autoconf automake
 ```
@@ -188,7 +195,11 @@ $ sudo dnf install gcc make bison ncurses-devel pkgconf-pkg-config \
     git autoconf automake
 ```
 
-On macOS, install the compiler and `pkg-config`:
+As root in a container without `sudo`, leave `sudo` out. An image build also
+needs `-y` after `install`.
+
+On macOS, install the compiler, and `pkg-config` with
+[Homebrew](https://brew.sh/):
 
 ```console
 $ xcode-select --install

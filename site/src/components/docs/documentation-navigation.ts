@@ -148,11 +148,19 @@ export function initDocumentationNavigation() {
     const visibleLinks = () => options().filter((option) => !option.hidden)
       .flatMap((option) => option instanceof HTMLAnchorElement ? [option] : [...option.querySelectorAll<HTMLAnchorElement>('[data-picker-home]')])
       .filter((link) => Boolean(link.getClientRects().length))
-    /** The entry called what was typed, so `tmux` opens tmux and not mise-tmux above it; otherwise the first one. */
-    const best = (links: HTMLAnchorElement[]) => links.find((link) => {
-      const names = words(link.closest<HTMLElement>('[data-picker-option]')?.dataset.match)
-      return words(search?.value).every((word) => names.includes(word))
-    }) ?? links[0]
+    /**
+     * What Enter opens: the entry with each typed word, else with a word that starts so, else the first one.
+     * `tm` and `tmux` open tmux and not mise-tmux above it, which is one word.
+     */
+    const best = (links: HTMLAnchorElement[]) => {
+      const typed = words(search?.value)
+      const find = (matches: (word: string, part: string) => boolean) => links.find((link) => {
+        // A sentence can end after a word.
+        const own = words(link.closest<HTMLElement>('[data-picker-option]')?.dataset.match).map((word) => word.replace(/[.,;:)]+$/, ''))
+        return typed.every((part) => own.some((word) => matches(word, part)))
+      })
+      return find((word, part) => word === part) ?? find((word, part) => word.startsWith(part)) ?? links[0]
+    }
     picker.addEventListener('toggle', () => {
       if (!picker.open) {
         if (topLayer && panel.matches(':popover-open')) panel.hidePopover()

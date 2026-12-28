@@ -21,7 +21,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Resolver, parentInventory, decideFilePath, decideMention, isLikelyReference, looksLikeApiMention, notASymbol, notApiReason, portFromSentence, proseMentions, readInventory } from '../packages/api-model/src/index.ts'
 import { decideMcpMention } from '../site/src/lib/mcp-catalog.ts'
-import { isTmuxProse } from '../site/src/lib/docs-paths.ts'
+import { isTmuxOrToolProse } from '../site/src/lib/docs-paths.ts'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const { API_MODEL_PORTS: PORT_DEFS, PORT_BY_SLUG } = await import(`file://${resolve(root, 'site/src/lib/ports.ts')}`)
@@ -165,7 +165,7 @@ for (const file of targets) {
   const authoredPort = /^port:\s*['"]?([a-z]+)['"]?\s*$/m.exec(frontmatter)?.[1]
     ?? /^ports\/([^/]+)\//.exec(file.replace(`${CONTENT}/`, ''))?.[1]
   const route = /^route:\s*(.+)$/m.exec(frontmatter)?.[1].trim().replace(/^['"]|['"]$/g, '')
-  const nativeTmux = isTmuxProse({
+  const nativeTmux = isTmuxOrToolProse({
     id: relative(CONTENT, file).replaceAll('\\', '/').replace(/\.mdx?$/, ''),
     data: { port: authoredPort, route },
   })
