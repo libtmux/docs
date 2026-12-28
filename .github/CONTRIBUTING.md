@@ -183,6 +183,30 @@ Medium and outer exclude publication suites; the unfiltered package tests in
 tiers. Native shell tree/search fixtures stay in inner; owned Git collection
 fixtures run in outer. No tier changes a test's assertions.
 
+### The port documentation that tests read
+
+Each port keeps and publishes its own documentation, while tests here name
+commits, members and recordings in it. So every loop and CI job first lays out
+one saved copy: a commit on this repository's `test-data` branch, named in
+`scripts/test-data.json`. It replaces whatever `port-docs.mjs lay` put there.
+
+Move the tests to what the ports publish now when a change here needs newer
+documentation. Expect to update the values that tests name:
+
+```console
+$ node scripts/fetch-published.mjs /tmp/published
+```
+
+```console
+$ node scripts/port-docs.mjs lay --bundles /tmp/published
+```
+
+```console
+$ node scripts/test-data.mjs save "test-data: Why this copy is needed"
+```
+
+The last command names the new copy and prints the push that publishes it.
+
 The medium and outer loops stage every port in `SOURCE_GUIDE_PORTS` in
 [`port-documentation.ts`](../site/src/lib/port-documentation.ts), including Perl.
 Native guides come from local Git objects at each integrated
@@ -805,7 +829,7 @@ the live check; pull requests never do.
 Build the Astro shell:
 
 ```console
-$ pnpm build
+$ pnpm build:astro
 ```
 
 Assemble the complete site into `_site/`:
@@ -950,10 +974,8 @@ Then open `/go/guides/capturing-output/?panels=1`.
 
 ## Pull requests
 
-CI builds and audits a preview of the site for every pull request and runs the
-publisher against it, but uploads nothing. To read the pages,
-[build them locally](#building-and-previewing), or ask a maintainer to
-[publish the preview](../docs/ci.md#website-previews-previewyml) for a few days.
+CI builds and audits the whole site for every pull request, but uploads
+nothing. To read the pages, [build them locally](#building-and-previewing).
 
 Keep commits focused on one topic. Explain the problem, resulting behavior,
 and verification, including failures or skipped checks. Keep unrelated

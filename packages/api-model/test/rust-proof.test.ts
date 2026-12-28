@@ -1,8 +1,10 @@
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { citeLastChanges, sourceHistory } from '../../../scripts/source-commits.mjs'
 import { collectRustExampleProof, verifyArchiveRecord, verifyMixedConsumerFeatures } from '../../../scripts/verify-rust-examples.mjs'
 
 const dirs: string[] = []
@@ -55,7 +57,46 @@ function fixture(split = true, externalSocket = false, socketRecipe = socketComm
   return { sourceRoot, renderedRoot, model: { port: 'rs', repo: 'libtmux/libtmux-rs', revision, symbols }, write }
 }
 
+/** The same pages from a real checkout whose last commit changed only a workflow, as a published build cites them. */
+function published() {
+  const f = fixture()
+  const git = (...args: string[]) => execFileSync('git', ['-C', f.sourceRoot, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { encoding: 'utf8' }).trim()
+  const commit = (message: string) => { git('add', '-A'); git('commit', '-q', '-m', message); return git('rev-parse', 'HEAD') }
+  git('init', '-q', '-b', 'master')
+  const programs = commit('programs')
+  f.write(join(f.sourceRoot, 'crates/libtmux/Cargo.toml'), '[package]\nname = "libtmux"\nversion = "0.2.0"\n')
+  const manifest = commit('a manifest that no page cites')
+  f.write(join(f.sourceRoot, '.github/workflows/docs.yml'), 'on: push\n')
+  const head = commit('workflow only')
+  const pages = readdirSync(f.renderedRoot, { recursive: true }).map((file) => join(f.renderedRoot, String(file))).filter((file) => statSync(file).isFile())
+  for (const file of pages) f.write(file, readFileSync(file, 'utf8').replaceAll(revision, head))
+  citeLastChanges(f.renderedRoot, f.sourceRoot)
+  const model = JSON.parse(JSON.stringify(f.model).replaceAll(revision, head))
+  return { ...f, model, history: sourceHistory(f.sourceRoot), pages, programs, manifest, head }
+}
+
 describe('rendered Rust installed-reader proof', () => {
+  it('follows each citation to the last change of its file, and installs a commit with every change to the port', () => {
+    const f = published()
+    const proof = collectRustExampleProof(f)
+    expect(proof.sourceRevision).toBe(f.head)
+    expect(proof.pages).toHaveLength(2)
+    for (const example of proof.examples) {
+      expect(example.installRevision).toBe(f.manifest)
+      expect(example.shellRecipe[0]).toContain(`--rev ${f.manifest} `)
+    }
+  })
+
+  it('refuses a citation or an install command at a commit without the last change', () => {
+    const f = published()
+    const change = (from: string, to: string) => { for (const file of f.pages) f.write(file, readFileSync(file, 'utf8').replaceAll(from, to)) }
+    change(`--rev ${f.manifest}`, `--rev ${f.programs}`)
+    expect(() => collectRustExampleProof(f)).toThrow('install command')
+    change(`--rev ${f.programs}`, `--rev ${f.manifest}`)
+    change(`/blob/${f.programs}/`, `/blob/${f.manifest}/`)
+    expect(() => collectRustExampleProof(f)).toThrow('exact pinned source')
+  })
+
   it.each([socketCommand, nativeFixtureCommand, publicSocketCommand])(
     'preserves source-owned borrowed-socket recipe %# in both exports', (recipe) => {
     const f = fixture(true, true, recipe)

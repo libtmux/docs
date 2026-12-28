@@ -81,7 +81,7 @@ describe('a port publish', () => {
   // The overlay and the published copy as build-site.sh runs them, on directories that hold only the file they replace.
   const build = text('scripts/build-site.sh')
   const overlay = /\nif \[ -n "\$\{LIBTMUX_DOCS_REGISTRY:-\}" \]; then\n[\s\S]*?\nfi\n/.exec(build)![0]
-  const copy = /\n {2}# Resolved state is in no commit[^\n]*\n([\s\S]*?)(?= {2}if )/.exec(build)![1]!
+  const copy = /\n {2}# Resolved state is in no commit[^\n]*\n([\s\S]*?)(?= {2}(?:#|if) )/.exec(build)![1]!
   const assemble = (registry: string) => {
     const cwd = temporary()
     for (const directory of ['src/data', 'out/ts']) mkdirSync(join(cwd, directory), { recursive: true })

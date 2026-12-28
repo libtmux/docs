@@ -58,7 +58,7 @@ const breadcrumbs = [
 const source = object?.tool?.source
 const sourceUrl = source ? `https://github.com/${source.repo}/blob/${source.revision}/${source.file}${source.line ? `#L${source.line}` : ''}` : undefined
 const pageSource = source ? { repo: source.repo, path: source.file, ref: source.revision }
-  : { repo: CONTRIBUTE_REPO, path: `site/src/data/mcp-protocol/${port}.json`, ref: CONTRIBUTE_BRANCH }
+  : { repo: CONTRIBUTE_REPO, path: 'scripts/gen-mcp-protocol.mjs', ref: CONTRIBUTE_BRANCH }
 // The catalog is read from the server's checkout, which can be at a later
 // release than the API model whose revision the registration links name.
 const catalogRevision = reference && (reference.extractedRevision ?? reference.revision)

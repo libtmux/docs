@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { OTHER_FAMILY_LABEL, PORT_FAMILIES, portFamilies } from '../src/lib/port-families'
 import { PORTS } from '../src/lib/ports'
+import owners from '../src/data/ports.json'
 
 const slugs = PORTS.map((port) => port.slug)
 const familiesOf = (slug: string) => PORT_FAMILIES.filter((family) => family.ports.includes(slug)).map((family) => family.label)
@@ -12,7 +13,7 @@ describe('port picker families', () => {
 
   it('names only registered ports, once each, under distinct labels', () => {
     const named = PORT_FAMILIES.flatMap((family) => family.ports)
-    expect(named.filter((slug) => !slugs.includes(slug))).toEqual([])
+    expect(named.filter((slug) => !Object.hasOwn(owners, slug))).toEqual([])
     expect(new Set(named).size).toBe(named.length)
     const labels = [...PORT_FAMILIES.map((family) => family.label), OTHER_FAMILY_LABEL]
     expect(new Set(labels).size).toBe(labels.length)

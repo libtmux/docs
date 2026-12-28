@@ -40,6 +40,12 @@ describe('package export boundaries', () => {
     expect(email.apiScope).toBe('internal')
   })
 
+  it('judges a Python module by its path in the package, not by where the package is checked out', () => {
+    const symbols = [declaration('load', 'src/tmuxp/loader.py', 'function'), declaration('helper', 'src/tmuxp/_internal/tool.py', 'function')]
+    scopeProductSymbols(symbols, { port: 'py', root: '/home/runner/work/_temp/companions/tmuxp', entries: [], readSource: () => '' })
+    expect(symbols.map((symbol) => symbol.apiScope)).toEqual(['exported', 'internal'])
+  })
+
   it('keeps C++ implementation namespaces out of product exports', () => {
     const symbols: ApiSymbol[] = [
       declaration('libtmux::workspace::build', '/workspace.hpp', 'function'),

@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promise
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { parseFrontmatter } from '@astrojs/markdown-remark'
 import type { LoaderContext } from 'astro/loaders'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PORTS as ALL_PORTS } from '../src/lib/ports'
@@ -15,18 +16,26 @@ import { KNOWN_PORTS } from '../src/lib/workspace-shared-slots'
 // only the ports that mechanism actually reaches.
 const PORTS = ALL_PORTS.filter((port) => KNOWN_PORTS.has(port.slug))
 
-vi.mock('astro/loaders', () => ({ glob: () => ({ load: async () => {} }) }))
+const pages = vi.hoisted(() => ({ fromDisk: false }))
+vi.mock('astro/loaders', async (original) => {
+  const { glob } = await original<typeof import('astro/loaders')>()
+  return { glob: (options: Parameters<typeof glob>[0]) => ({ load: async (context: LoaderContext) => { if (pages.fromDisk) await glob(options).load(context) } }) }
+})
 
 const roots: string[] = []
-afterEach(async () => { await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true }))) })
+afterEach(async () => { pages.fromDisk = false; vi.unstubAllEnvs(); await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true }))) })
 
-async function fixture() {
+async function fixture(docs: Record<string, string> = {}) {
   const root = await mkdtemp(join(tmpdir(), 'workspace-loader-'))
   roots.push(root)
   const shared = join(root, 'src/content/_workspace-shared')
   await mkdir(join(shared, 'workspace'), { recursive: true })
   const file = join(shared, 'workspace/index.md')
   await writeFile(file, '---\ntitle: Shared\n---\ninitial body')
+  for (const [path, text] of Object.entries(docs)) {
+    await mkdir(join(root, 'src/content/docs', path, '..'), { recursive: true })
+    await writeFile(join(root, 'src/content/docs', path), text)
+  }
   type Entry = Parameters<LoaderContext['store']['set']>[0]
   const entries = new Map<string, Entry>([['ordinary', { id: 'ordinary', data: { title: 'Ordinary' } }]])
   const watcher = Object.assign(new EventEmitter(), { add: vi.fn() })
@@ -36,7 +45,7 @@ async function fixture() {
   const infos = vi.fn()
   const errors = vi.fn()
   const context = {
-    config: { root: pathToFileURL(`${root}/`) },
+    config: { root: pathToFileURL(`${root}/`), srcDir: pathToFileURL(`${root}/src/`) },
     store: {
       set: writes,
       get: (id: string) => entries.get(id),
@@ -48,6 +57,10 @@ async function fixture() {
     parseData,
     generateDigest: (body: string) => body,
     renderMarkdown: render,
+    entryTypes: new Map([['.md', {
+      getEntryInfo: async ({ contents }: { contents: string }) => { const { frontmatter, content } = parseFrontmatter(contents); return { data: frontmatter, body: content } },
+      getRenderFunction: async () => async ({ body }: { body: string }) => render(body),
+    }]]),
     logger: { info: infos, warn: vi.fn(), error: errors },
     watcher,
   } as unknown as LoaderContext
@@ -58,7 +71,7 @@ async function fixture() {
   }
   const notify = (event: string, path = file) => watcher.emit(event, path, event === 'unlink' ? undefined : statSync(path))
   const bodies = () => PORTS.map(({ slug }) => entries.get(`ports/${slug}/workspace`)?.body)
-  return { shared, file, entries, writes, render, parseData, infos, errors, emit, notify, bodies }
+  return { context, shared, file, entries, writes, render, parseData, infos, errors, emit, notify, bodies }
 }
 
 it('removes deleted or renamed shared pages without removing ordinary docs', async () => {
@@ -181,4 +194,31 @@ it('skips unchanged sources during a full reconciliation', async () => {
   await emit('change')
   expect(render).toHaveBeenCalledTimes(PORTS.length)
   expect(bodies()).toEqual(PORTS.map(() => '\nchanged body'))
+})
+
+it('turns into HTML only the pages that the named port publishes', async () => {
+  pages.fromDisk = true
+  vi.stubEnv('LIBTMUX_DOCS_PORT', 'go')
+  const { context, entries, render } = await fixture({
+    'ports/go/guide.md': '---\ntitle: Go guide\nport: go\n---\nGo text',
+    'ports/ts/guide.md': '---\ntitle: TypeScript guide\nport: ts\n---\nTypeScript text',
+    'topics/targets.md': '---\ntitle: Targets\n---\nShared text',
+  })
+  const html = (id: string) => entries.get(id)?.rendered?.html
+  expect(html('ports/go/guide')).toContain('Go text')
+  expect(html('topics/targets')).toContain('Shared text')
+  expect(html('ports/go/workspace')).toContain('initial body')
+  expect(render).toHaveBeenCalledTimes(3)
+  // The others keep the title and text that links to them are made from.
+  for (const id of ['ports/ts/guide', 'ports/ts/workspace']) expect(entries.get(id)).toMatchObject({ data: { port: 'ts' }, body: expect.any(String), rendered: undefined })
+
+  // One checkout builds the ports in turn over the same stored pages.
+  vi.stubEnv('LIBTMUX_DOCS_PORT', 'ts')
+  await workspaceDocsLoader().load(context)
+  expect(html('ports/ts/guide')).toContain('TypeScript text')
+  expect(html('ports/ts/workspace')).toContain('initial body')
+
+  vi.stubEnv('LIBTMUX_DOCS_PORT', '')
+  await workspaceDocsLoader().load(context)
+  expect(['ports/go/guide', 'ports/ts/guide', 'ports/go/workspace'].map((id) => Boolean(html(id)))).toEqual([true, true, true])
 })

@@ -1,9 +1,17 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { modelResolver, releaseListProblems, releasesFrom, unresolvedNames, verifyCommitted } from '../../scripts/lib/tmux-capabilities.mjs'
+import { hasCapabilityPage, modelResolver, releaseListProblems, releasesFrom, unresolvedNames, verifyCommitted } from '../../scripts/lib/tmux-capabilities.mjs'
 
 const readModel = (slug: string) => JSON.parse(readFileSync(new URL(`../src/data/api/${slug}.json`, import.meta.url), 'utf8'))
 const entry = (error: string) => ({ capabilities: [{ id: 'control-mode', apis: [], error }], workarounds: [] })
+
+describe('the ports with a capability page', () => {
+  it('are the libraries, less those whose settings leave it out', () => {
+    expect(hasCapabilityPage({})).toBe(true)
+    expect(hasCapabilityPage({ parentLibrary: { slug: 'java' } }), 'a wrapper shares its library\'s').toBe(false)
+    expect(hasCapabilityPage({ capabilityPage: false })).toBe(false)
+  })
+})
 
 describe('capability name resolution', () => {
   // PowerShell raises .NET exceptions, which only the C# model holds.

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { SOURCE_GUIDE_PORTS } from '../src/lib/port-documentation'
+import { waitsForModel } from '../../scripts/stage-port-docs.mjs'
 import { PORT_BY_SLUG } from '../src/lib/ports'
 
 const root = new URL('../../', import.meta.url).pathname
@@ -902,6 +903,26 @@ describe('source-bound guide staging', () => {
 
   it('notices a port left on the cached guides', () => {
     expect(unstaged(build.replace('[ "$LIBTMUX_DOCS_PORT" = elixir ]', '[ "$LIBTMUX_DOCS_PORT" = julia ]'))).toEqual(['elixir'])
+  })
+})
+
+describe('guides that link into an API model', () => {
+  const build = readFileSync(join(root, 'scripts/build-site.sh'), 'utf8')
+  const port = (slug: string) => PORT_BY_SLUG[slug]!
+  const early = (slug: string, publicationPort: string | undefined, options: { cached?: boolean, fromSource?: boolean, wrappersOnly?: boolean }) => waitsForModel(port(slug), publicationPort, options)
+
+  it('are left for the last staging step where the build has yet to make that model', () => {
+    expect(early('fsharp', 'csharp', { cached: true }), 'F# guides link into the C# model').toBe(true)
+    expect(early('fsharp', 'fsharp', { fromSource: true }), 'and into their own').toBe(true)
+    expect(build.lastIndexOf('stage-port-docs.mjs" --wrappers')).toBeGreaterThan(build.lastIndexOf('gen-api-model.mjs" --port'))
+  })
+
+  it('are staged at once where nothing they link into is about to change', () => {
+    expect(early('fsharp', 'go', { cached: true })).toBe(false)
+    expect(early('fsharp', undefined, { cached: true })).toBe(false)
+    expect(early('fsharp', 'fsharp', { wrappersOnly: true })).toBe(false)
+    expect(early('fsharp', 'csharp', { wrappersOnly: true })).toBe(false)
+    expect(early('csharp', 'csharp', { fromSource: true }), 'C# has no library beneath it').toBe(false)
   })
 })
 

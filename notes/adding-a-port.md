@@ -1,14 +1,18 @@
 # Adding a port
 
-`site/src/lib/ports.ts` is the single source of truth for supported ports: nav,
-the port switcher, the sidebar scope, the parity table,
-sitemap generation, and the build script all read it. Adding a port means
-editing it and the handful of places that can't derive from it — nowhere
-else should need a per-port `if`.
+A port describes itself in `docs/libtmux-docs.toml` in its own repository: nav,
+the port switcher, the sidebar scope, the parity table, sitemap generation, and
+the build script all read it. Adding a port means writing that file, registering
+the port here, and editing the handful of places that can't derive from it.
+Nowhere else should need a per-port `if`.
 
-## 1. Add the entry to `ports.ts`
+## 1. Register the port and write its settings
 
-Add a `Port` object to the `PORTS` array with every required field:
+Add the slug and its repository to `site/src/data/ports.json`, which decides who
+owns the address and where the port is listed. Then write the port's docs folder,
+described in [A port's docs folder](../docs/port-folder.md). Its
+`[ports.<slug>]` table is a `Port` from `site/src/lib/ports.ts`, with every
+required field:
 `slug`, `name`, `language`, `packageName`, `repo`, `checkout`, `worktree`,
 `tagGrammar`, `renderer`, `generator`, `installs`,
 `initProject`, and `installForms`. Add `registry`, `packages`,
@@ -458,7 +462,7 @@ starts with "Adds", on the type or module that holds it:
 ``versionchanged: 1.3.0 Adds `timeout`.`` When the version is newer than the
 port's newest release, the page says "Not released yet".
 
-`site/src/data/api-history/<port>.json` dates the names that had no note when
+The port's `docs/data/api-history.json` dates the names that had no note when
 the site stopped keeping a tree per release. It lists what each release added,
 read from that release's tag. A package with tags of its own is dated by those.
 A first version of `null` marks names that are older than the first tag and
@@ -475,11 +479,11 @@ request it does run for fails on someone else's name.
 
 A port that has released nothing has no history file, and nothing is checked.
 After its first release, check out that tag, generate the port's model from it
-and record its names:
+in this repository and record its names in the port:
 
 ```bash
 $ jq -c '[["0.1.0", ([.symbols[] | .publicId // .id] | unique)]]' \
-    site/src/data/api/<port>.json > site/src/data/api-history/<port>.json
+    site/src/data/api/<port>.json > ../libtmux-<port>/docs/data/api-history.json
 ```
 
 ## 4. Publish the first tree
@@ -523,11 +527,7 @@ checkout override to `build-site.sh`. The script verifies that the ref, checkout
 HEAD, exported model, source guides, examples, links, canonicals and robots all
 name that same source. A build without this binding is rejected.
 
-PR builds are unprivileged. A same-repository PR may publish to
-`pr-<port>-N` through the `docs-preview` environment; a fork only builds an
-artifact. Cleanup runs on `pull_request: closed` for same-repository PRs,
-checks out no PR code, and deletes exactly that prefix. GitHub does not start
-this job on `pull_request_target`.
+A pull request's build has no credentials and publishes nothing.
 
 ## Checklist summary
 
@@ -561,6 +561,6 @@ If the new count is positive, inspect it with `--list` before recording it;
 - [ ] Source-bound trunk and pull request builds are checked
 - [ ] Measured cross-reference floor added without lowering existing floors
 - [ ] Measured type-link ceiling added without changing other ports' ceilings
-- [ ] CI caller and exact preview cleanup are committed on `docs-site`
+- [ ] CI caller is committed on `docs-site`
 - [ ] Port and reusable-workflow pins use the same public full site SHA
 - [ ] Maintainer opens the port PR and coordinates publication and shell search

@@ -1,0 +1,208 @@
+name: libtmux docs
+description: Build the documentation in a libtmux port's docs folder, and publish it to the port's address on libtmux.org.
+author: libtmux
+
+branding:
+  icon: book-open
+  color: red
+
+inputs:
+  port:
+    description: The port's name in libtmux.org's addresses, such as go.
+    required: true
+  path:
+    description: >-
+      Directory the port is checked out in, at the commit to document. Its
+      docs/libtmux-docs.toml describes the port, and docs/pages/, docs/data/
+      and docs/overrides/ hold its documentation.
+    required: false
+    default: "."
+  prepare:
+    description: >-
+      Commands that export the port's API, run by bash in the port's checkout.
+      $LIBTMUX_DOCS is this repository's folder, which holds the exporters
+      that the ports do not keep themselves.
+    required: false
+    default: ""
+  publish:
+    description: >-
+      Publish the site once it is built. The job needs `id-token: write` and
+      the GitHub environment that the role trusts.
+    required: false
+    default: "false"
+  role-arn:
+    description: AWS role that may write the port's folder. Needed to publish to AWS.
+    required: false
+    default: ""
+  bucket:
+    description: S3 bucket the site is served from. Needed to publish to AWS.
+    required: false
+    default: ""
+  aws-region:
+    description: AWS region of the bucket.
+    required: false
+    default: us-east-1
+  cloudflare-worker:
+    description: >-
+      Name of the Cloudflare Worker that serves the port, to publish there
+      instead of AWS or as well. The Worker must already exist.
+    required: false
+    default: ""
+  cloudflare-api-token:
+    description: Token that may deploy that Worker.
+    required: false
+    default: ""
+  cloudflare-account-id:
+    description: Cloudflare account the Worker is in.
+    required: false
+    default: ""
+  site:
+    description: Address the site is served from.
+    required: false
+    default: "https://libtmux.org"
+  github-token:
+    description: Token for reading the port's releases on GitHub.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  tree:
+    description: Absolute path of the built site.
+    value: ${{ steps.build.outputs.tree }}
+  url:
+    description: Address the port is published at.
+    value: ${{ steps.plan.outputs.url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Locate the action
+      id: action
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: echo "path=$ACTION_PATH" >> "$GITHUB_OUTPUT"
+
+    # No dependency cache: a cache saved by a pull request's build could be
+    # restored by the build that publishes.
+    - name: Set up Node and the site's dependencies
+      uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      with:
+        runtime: node@26
+        working-directory: ${{ steps.action.outputs.path }}
+        cache: false
+        cache-dependency-path: ${{ steps.action.outputs.path }}/pnpm-lock.yaml
+        require-lockfile: true
+
+    - name: Decide what to build and where it goes
+      id: plan
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        ACTION_REF: ${{ github.action_ref }}
+        INPUT_PORT: ${{ inputs.port }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_PUBLISH: ${{ inputs.publish }}
+        INPUT_ROLE_ARN: ${{ inputs.role-arn }}
+        INPUT_BUCKET: ${{ inputs.bucket }}
+        INPUT_CLOUDFLARE_WORKER: ${{ inputs.cloudflare-worker }}
+        INPUT_SITE: ${{ inputs.site }}
+      run: node "$ACTION_PATH/scripts/docs-action.mjs" plan
+
+    - name: Lay out the port's documentation
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        PORT: ${{ steps.plan.outputs.port }}
+        SOURCE: ${{ steps.plan.outputs.source }}
+        LIBTMUX_DOCS_SITE: ${{ inputs.site }}
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" lay
+
+    # A step of its own, so that a failed export is not mistaken for a failed
+    # build. It has no GitHub token or AWS sign-in to lose.
+    - name: Export the port's API
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        PORT: ${{ steps.plan.outputs.port }}
+        SOURCE: ${{ steps.plan.outputs.source }}
+        SOURCE_SHA: ${{ steps.plan.outputs.source-sha }}
+        DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
+        SITE: ${{ inputs.site }}
+        OUT: ${{ runner.temp }}/libtmux-docs
+        PREPARE: ${{ inputs.prepare }}
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" prepare
+
+    - name: Build the site
+      id: build
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        PORT: ${{ steps.plan.outputs.port }}
+        PREFIX: ${{ steps.plan.outputs.prefix }}
+        SOURCE: ${{ steps.plan.outputs.source }}
+        SOURCE_SHA: ${{ steps.plan.outputs.source-sha }}
+        DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
+        PUBLISH: ${{ steps.plan.outputs.publish }}
+        SITE: ${{ inputs.site }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        OUT: ${{ runner.temp }}/libtmux-docs
+        ASTRO_TELEMETRY_DISABLED: "1"
+        NODE_OPTIONS: --max-old-space-size=6144
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" build
+
+    - name: Check the site's links
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        PORT: ${{ steps.plan.outputs.port }}
+        PREFIX: ${{ steps.plan.outputs.prefix }}
+        TREE: ${{ steps.build.outputs.tree }}
+        OUT: ${{ runner.temp }}/libtmux-docs
+        DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
+        SITE: ${{ inputs.site }}
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" check
+
+    - name: Check the port's own pages
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        PORT: ${{ steps.plan.outputs.port }}
+        TREE: ${{ steps.build.outputs.tree }}
+        SOURCE: ${{ steps.plan.outputs.source }}
+        SOURCE_SHA: ${{ steps.plan.outputs.source-sha }}
+        DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
+        SITE: ${{ inputs.site }}
+        OUT: ${{ runner.temp }}/libtmux-docs
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" pages
+
+    - name: Sign in to AWS as this port
+      if: steps.plan.outputs.publish == 'true' && inputs.bucket != ''
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      with:
+        role-to-assume: ${{ inputs.role-arn }}
+        aws-region: ${{ inputs.aws-region }}
+
+    - name: Publish the site
+      if: steps.plan.outputs.publish == 'true' && inputs.bucket != ''
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        TREE: ${{ steps.build.outputs.tree }}
+        PREFIX: ${{ steps.plan.outputs.prefix }}
+        URL: ${{ steps.plan.outputs.url }}
+        BUCKET: ${{ inputs.bucket }}
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" publish
+
+    - name: Publish the site to Cloudflare
+      if: steps.plan.outputs.publish == 'true' && inputs.cloudflare-worker != ''
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        TREE: ${{ steps.build.outputs.tree }}
+        PREFIX: ${{ steps.plan.outputs.prefix }}
+        SITE: ${{ inputs.site }}
+        WORKER: ${{ inputs.cloudflare-worker }}
+        CLOUDFLARE_API_TOKEN: ${{ inputs.cloudflare-api-token }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare-account-id }}
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" cloudflare

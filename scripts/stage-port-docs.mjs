@@ -27,6 +27,8 @@ const integrated = process.argv.includes('--integrated')
 const cached = process.argv.includes('--cached')
 const wrappersOnly = process.argv.includes('--wrappers')
 const refreshCache = process.argv.includes('--refresh-cache')
+// With --cached: a checkout whose own files stand in for the published guides of LIBTMUX_DOCS_PORT.
+const working = process.argv.includes('--working') ? resolve(process.argv[process.argv.indexOf('--working') + 1]) : undefined
 const cacheRoot = join(root, 'site/src/data/port-guides')
 
 /** Source-path lookup used for staging and source-relative link rewriting. */
@@ -529,6 +531,18 @@ export function artifactFromRevision(port, checkout, revision, { allowMissing = 
   }
 }
 
+/** The published guides, with the checkout's own files in their place, so an edit shows before the port publishes it. */
+function workingGuides(port, checkout, artifact) {
+  const published = new Map(artifact.guides.map(({ path, content }) => [path, content]))
+  const readSource = (path) => readFileSync(join(checkout, path), 'utf8')
+  const guides = Object.keys(ROUTES[port.slug]).flatMap((path) => {
+    if (!existsSync(join(checkout, path))) return published.has(path) ? [{ path, content: published.get(path) }] : []
+    const content = readSource(path)
+    return [{ path, content: port.slug === 'julia' ? expandDocumenter(content, path, readSource) : content, workingCopy: true }]
+  })
+  return { ...artifact, guides }
+}
+
 function luaCheckoutGuides(port, checkout, artifact) {
   const { revision } = artifact.source
   const pinned = artifactFromRevision(port, checkout, revision, { allowMissing: true })
@@ -545,6 +559,17 @@ function luaCheckoutGuides(port, checkout, artifact) {
   return checkoutGuidePaths.length ? { ...artifact, checkoutGuidePaths } : artifact
 }
 
+/**
+ * Whether a wrapper library's guides have to wait: they link into its API model and its parent's, and the build is about
+ * to make one of the two. `--wrappers` stages them once both are there.
+ *
+ * @param {{ slug: string, parentLibrary?: { slug: string } }} port
+ * @param {string | undefined} publicationPort The port being built for publication.
+ * @param {{ cached?: boolean, fromSource?: boolean, wrappersOnly?: boolean }} options
+ */
+export const waitsForModel = (port, publicationPort, { cached, fromSource }) => Boolean(port.parentLibrary && publicationPort)
+  && Boolean(cached ? port.parentLibrary.slug === publicationPort : fromSource && port.slug === publicationPort)
+
 export function run() {
   if (selectedPort && !(selectedPort in ROUTES)) throw new Error(`unsupported staged port: ${selectedPort}`)
   if (integrated && (fromSource || refreshCache || process.env.LIBTMUX_DOCS_SOURCE_SHA)) {
@@ -557,6 +582,7 @@ export function run() {
   const generated = new Map()
   const selected = PORTS.filter((entry) => entry.slug in ROUTES && (!selectedPort || entry.slug === selectedPort)
     && (!wrappersOnly || entry.parentLibrary) && !(cached && entry.slug === publicationPort))
+  const waiting = selected.filter((port) => waitsForModel(port, publicationPort, { cached, fromSource })).map((port) => port.slug)
   if (refreshCache && !selectedPort) throw new Error('--refresh-cache requires one --port')
   for (const port of selected) {
     // A renderer unpacked for one port holds that port's guides alone.
@@ -585,12 +611,14 @@ export function run() {
       throw new Error(`${port.slug}: expected source ${expected}, artifact records ${artifact.source?.revision}`)
     }
     const stagingArtifact = port.slug === 'lua' && !cached && !integrated && !fromSource && existsSync(join(checkout, '.git'))
-      ? luaCheckoutGuides(port, checkout, artifact) : artifact
+      ? luaCheckoutGuides(port, checkout, artifact)
+      : cached && working && port.slug === process.env.LIBTMUX_DOCS_PORT ? workingGuides(port, working, artifact) : artifact
     if (!check && (refreshCache || selectedSource)) {
       mkdirSync(cacheRoot, { recursive: true })
       const content = `${JSON.stringify(stagingArtifact, null, 2)}\n`
       if (!existsSync(cachePath) || readFileSync(cachePath, 'utf8') !== content) writeFileSync(cachePath, content)
     }
+    if (waiting.includes(port.slug)) continue
     for (const [file, content] of stagedPortGuides(port.slug, stagingArtifact, model)) generated.set(file, content)
   }
 
@@ -600,6 +628,7 @@ export function run() {
     if (!existsSync(directory)) return
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       const relative = posix.join(prefix, entry.name)
+      if (waiting.includes(relative)) continue
       if (entry.isDirectory()) walk(join(directory, entry.name), relative)
       else if (allOutputs || selected.some((port) => relative.startsWith(`${port.slug}/`))) {
         actual.set(relative, readFileSync(join(directory, entry.name), 'utf8'))
@@ -624,7 +653,7 @@ export function run() {
     }
   }
 
-  console.log(`stage-port-docs: ${[...generated.keys()].filter((file) => !file.startsWith(`${BADGE_DIRECTORY}/`)).length} guides from ${selected.map((port) => port.slug).join(',')}`)
+  console.log(`stage-port-docs: ${[...generated.keys()].filter((file) => !file.startsWith(`${BADGE_DIRECTORY}/`)).length} guides from ${selected.map((port) => port.slug).filter((slug) => !waiting.includes(slug)).join(',')}${waiting.length ? `; ${waiting.join(',')} once their API models are made` : ''}`)
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) run()

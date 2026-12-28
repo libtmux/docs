@@ -6,6 +6,8 @@
    disabled when the reader prefers reduced motion. */
 /* Isolated previews link dependencies beside src; scan the rendering sources. */
 @import "tailwindcss" source("../");
+/* Tailwind skips what Git ignores, and the ports' pages are laid out here from their own repositories. */
+@source "../content/docs/ports";
 @import "./gp-sphinx-tokens.css";
 @import "./brand.css";
 @import "./tokens.css";

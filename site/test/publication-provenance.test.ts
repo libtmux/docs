@@ -5,7 +5,7 @@ import { LEAN_EXPORTER } from '../src/lib/lean-revisions'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  RECORD, checkoutIdentity, digest, inventory, normalize, recordBuild, snapshot, unpackArchive,
+  RECORD, checkoutIdentity, docsFile, digest, inventory, normalize, recordBuild, snapshot, unpackArchive,
   validateDescriptor, verifyBuild, workflowIdentity, receipt,
 } from '../../scripts/publication-provenance.mjs'
 
@@ -56,6 +56,26 @@ function repository(name: string, source = 'committed input') {
 }
 
 describe('deterministic build provenance', () => {
+  it('names the commit an action was downloaded at, where there is no history to ask', () => {
+    const source = repository('libtmux/libtmux-go')
+    const env = { LIBTMUX_DOCS_PORT: 'go', LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_SOURCE_SHA: source.sha, LIBTMUX_DOCS_CHECKOUT_GO: source.directory }
+    const downloaded = temporary()
+    expect(snapshot(downloaded, { ...env, LIBTMUX_DOCS_ACTION_SHA: publisherSha }).docs).toEqual({ repository: 'libtmux/docs', sha: publisherSha, dirty: false })
+    expect(() => snapshot(downloaded, { ...env, LIBTMUX_DOCS_ACTION_SHA: 'v1' })).toThrow(/full commit SHA/)
+    expect(() => snapshot(downloaded, env)).toThrow()
+  })
+
+  it('reads its own committed files, or a downloaded action\'s where there is no history to ask', () => {
+    const { directory, sha } = repository('libtmux/docs', 'an exporter')
+    writeFileSync(join(directory, 'source.txt'), 'edited since')
+    expect(docsFile(directory, sha, 'source.txt', {})?.toString()).toBe('an exporter')
+    const downloaded = temporary()
+    writeFileSync(join(downloaded, 'source.txt'), 'an exporter')
+    const env = { LIBTMUX_DOCS_ACTION_SHA: publisherSha }
+    expect(docsFile(downloaded, publisherSha, 'source.txt', env)?.toString()).toBe('an exporter')
+    expect(() => docsFile(downloaded, sha, 'source.txt', env)).toThrow(`source.txt comes from ${publisherSha}, not ${sha}`)
+  })
+
   it.each([
     'https://github.com/libtmux/docs.git', 'git@github.com:libtmux/docs.git',
     'ssh://git@github.com/libtmux/docs.git', 'git+ssh://git@github.com/libtmux/docs',

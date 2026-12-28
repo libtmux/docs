@@ -45,6 +45,7 @@ import { attachCompleteSwiftExamples } from '../packages/api-model/src/languages
 import { mapLine, parseHunks } from '../packages/api-model/src/source-lines.ts'
 import { cargoFeatureNames } from './lib/cargo-features.mjs'
 import { committedBytes, resolveCheckout } from './lib/port-checkout.mjs'
+import { docsFile } from './publication-provenance.mjs'
 import { extractProject } from '../packages/api-model/src/project.ts'
 import { scopeProductSymbols } from '../packages/api-model/src/product-exports.ts'
 import { inheritProductFromOwners } from '../packages/api-model/src/products.ts'
@@ -841,17 +842,14 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       if (!sources.length || missing.length) throw new Error(`gen-api-model: php native artifact did not read ${missing.join(', ') || 'any library source'}`)
     }
     if (port === 'haskell') {
-      const verify = (root, sourceRevision, input) => {
-        const bytes = execFileSync('git', ['-C', root, 'show', `${sourceRevision}:${input.path}`], {
-          maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'],
-        })
-        if (createHash('sha256').update(bytes).digest('hex') !== input.sha256) {
+      const verify = (bytes, input) => {
+        if (!bytes || createHash('sha256').update(bytes).digest('hex') !== input.sha256) {
           throw new Error(`Haskell native input differs from its committed source: ${input.path}`)
         }
       }
-      for (const input of model.nativeProvenance.files) verify(checkout, head, input)
+      for (const input of model.nativeProvenance.files) verify(committedBytes(checkout, head, input.path), input)
       const exporter = model.nativeProvenance.exporter
-      verify(repoRoot, exporter.revision, exporter)
+      verify(docsFile(repoRoot, exporter.revision, exporter.path), exporter)
       if (createHash('sha256').update(readFileSync(join(repoRoot, exporter.path))).digest('hex') !== exporter.sha256) {
         throw new Error('Haskell native artifact uses different exporter bytes')
       }
@@ -1093,6 +1091,9 @@ for (const [port, cfg] of Object.entries(PORTS)) {
         entries = Object.values(manifest.exports).flatMap((entry) => typeof entry === 'object' && entry.bun ? [resolve(unit.checkout, `packages/${product}`, entry.bun)] : [])
       } else if (port === 'rs') entries = [join(unit.checkout, `crates/tmux-${product}/src/lib.rs`)]
       scopeProductSymbols(symbols, { port, root: unit.checkout, entries, readSource: (file) => readFileSync(file, 'utf8') })
+      if (symbols.every((symbol) => symbol.apiScope === 'internal')) {
+        throw new Error(`gen-api-model: ${port} ${product} has ${symbols.length} declarations and exports none of them`)
+      }
     }
     // Native macro projections were read at the citation revision already.
     remapLines(unit.checkout, unit.symbols.flatMap((symbol) => citationSymbols.has(symbol)

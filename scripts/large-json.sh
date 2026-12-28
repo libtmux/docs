@@ -9,7 +9,7 @@
 # Cloudflare decodes it for a client that sends no `Accept-Encoding`;
 # CloudFront itself returns the stored gzip bytes to every client.
 #
-# Sourced by `publish-root.sh`, `reusable-deploy.yml` and `preview.yml`, the
+# Sourced by `publish-root.sh` and `reusable-deploy.yml`, the
 # places that write the documentation bucket. A caller keeps these files out of its own
 # `aws s3 cp` and `aws s3 sync` with `large_json_excludes`, because a sync
 # compares sizes, finds the stored gzip smaller than the local file, and

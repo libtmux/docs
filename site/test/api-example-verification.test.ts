@@ -59,6 +59,15 @@ print(json.dumps(runner.api_command_blocks(blocks, {'consoleBlocks': [3, 5]})))`
       .toEqual(['second setup', 'second run'])
   })
 
+  it('installs the commit the page names when that is not the one it was built from', () => {
+    expect(python(`
+built, named = 'a' * 40, 'b' * 40
+blocks = [{'lang': 'console', 'code': 'cargo add --rev ' + built}, {'lang': 'console', 'code': 'cargo run'}]
+example = {'sourceRevision': built, 'installRevision': named}
+print(json.dumps([runner.api_command_blocks(blocks, example), runner.api_command_blocks(blocks, {'sourceRevision': built})]))`))
+      .toEqual([[`cargo add --rev ${'b'.repeat(40)}`, 'cargo run'], [`cargo add --rev ${'a'.repeat(40)}`, 'cargo run']])
+  })
+
   it('rejects duplicate, non-console, invalid and empty command selections', () => {
     expect(python(`
 blocks = [{'lang': 'console', 'code': 'setup'}, {'lang': 'java', 'code': 'program'}]

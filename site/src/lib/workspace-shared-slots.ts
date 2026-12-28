@@ -1,5 +1,5 @@
 /** Content ownership shared by rendering, Markdown exports and source scanners. */
-import { PORTS } from './ports.ts'
+import owners from '../data/ports.json' with { type: 'json' }
 
 /**
  * Ports the shared `tmux-workspace` CLI documentation covers. Ruby ships its
@@ -9,7 +9,8 @@ import { PORTS } from './ports.ts'
  */
 export const KNOWN_PORTS = new Set(['py', 'ts', 'rs', 'go', 'java', 'csharp', 'cxx', 'swift'])
 
-const CONTENT_PORTS = new Set([...PORTS.map((port) => port.slug), 'root'])
+// The registry, not the ports laid out for this build: a shared page can name a port that has yet to publish.
+const CONTENT_PORTS = new Set([...Object.keys(owners), 'root'])
 const SLOT_TAG = /<!--\s*port:([\s\S]*?)-->|<!--\s*\/port\s*-->/gi
 
 /** Keep browse cards in their authored port, including explicitly shared root cards. */

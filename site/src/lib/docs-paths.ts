@@ -40,6 +40,16 @@ export interface DocsPage {
   }
 }
 
+/** Matches the port restriction used by the prose route. */
+export function docsEntryAvailable(entry: DocsPage, port?: string): boolean {
+  if (port && entry.data.supportedPorts && !entry.data.supportedPorts.includes(port)) return false
+  if (port && PORT_BY_SLUG[port]?.parentLibrary) {
+    if (entry.data.product) return false
+    return entry.data.port === port || (!entry.data.port && /^(concepts(?:\/|$)|notices$)/.test(entry.id))
+  }
+  return !port || !entry.data.port || entry.data.port === port
+}
+
 /**
  * The kind of reading page a docs path is, or undefined for any other page.
  * An example's steps and the prose of a guide, topic or concept share the

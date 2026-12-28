@@ -14,9 +14,9 @@ import { attachBehavior, type BehaviorSidecar } from './api-behavior'
 
 const PORT_ORDER = 'perl raku php erlang powershell julia elixir lean haskell lisp py ruby lua ts rs go java csharp cxx swift kotlin scala ocaml fsharp clojure'.split(' ')
 
-/** Every port's file of one kind, in the ports' own order. A port without one fails the build. */
+/** Every port's file of one kind, in the ports' own order. A port that is laid out without one fails the build. */
 function portData<T>(files: Record<string, unknown>, suffix: string): Record<string, T> {
-  return Object.fromEntries(PORT_ORDER.map((slug) => {
+  return Object.fromEntries(PORT_ORDER.filter((slug) => PORT_BY_SLUG[slug]).map((slug) => {
     const value = files[`../data/api/${slug}${suffix}`]
     if (!value) throw new Error(`site/src/data/api/${slug}${suffix} is missing`)
     return [slug, value as T]
@@ -35,7 +35,8 @@ function portData<T>(files: Record<string, unknown>, suffix: string): Record<str
 export const API_MODELS: Record<string, ApiModel> = portData<ApiModel>(import.meta.glob('../data/api/*.json', { eager: true, import: 'default' }), '.json')
 // Doc-comment facts for the ports whose comments state completion, ownership and errors.
 for (const [file, behavior] of Object.entries(import.meta.glob<BehaviorSidecar>('../data/api/*.behavior.json', { eager: true, import: 'default' }))) {
-  attachBehavior(API_MODELS[file.slice(file.lastIndexOf('/') + 1, -'.behavior.json'.length)]!, behavior)
+  const slug = file.slice(file.lastIndexOf('/') + 1, -'.behavior.json'.length)
+  if (PORT_BY_SLUG[slug]) attachBehavior(API_MODELS[slug]!, behavior)
 }
 
 /** One entry in a curated sidebar bucket, carrying just enough to link it. */

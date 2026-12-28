@@ -16,9 +16,10 @@ change.
 
 The site is one tree in English: shared pages at `/`, a port at `/<port>/`, and
 tmux's manual, catalog and C reference at `/tmux/<version>/`. Each port's
-repository builds and publishes its own tree. This repository publishes the
-shared pages and tmux's documents, and is where the packages every build uses
-live. A preview of a port's pull request is at `/pr-<port>-<n>/`.
+repository holds that port's documentation, and builds and publishes its tree.
+This repository publishes the shared pages and tmux's documents, and is where
+the packages every build uses live. It holds no port's pages or data: see
+[A port's docs folder](../docs/port-folder.md).
 
 The shell renders a unified API reference at `/<port>/reference/` for all 24
 entries in `PORTS` (20 core ports and 4 JVM and .NET companion libraries) from
@@ -94,6 +95,16 @@ keeps an address per version, because readers run several of them:
 Every published tree carries `build-provenance.json`: the source and docs
 revisions it was built from, and the digest of each file. There is no list of
 versions to keep in step with the trees.
+
+Its pages cite source at the last commit that changed the cited file or folder,
+where the content is the same as in the build. A page therefore stays the same,
+and is not uploaded again, until something it cites changes. An install
+command names the last commit that changed anything outside `docs/` and
+`.github/`, so it brings every change to the port, cited or not.
+`scripts/source-commits.mjs` moves the citations once every page is written, so
+generators and components name the commit being built.
+The version in each reference page's sidebar covers only what a row shows, for
+the same reason.
 
 ## How the shared pages know what the ports contain
 

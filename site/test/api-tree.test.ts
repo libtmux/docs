@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { compareMembers, membersOf, memberSignals } from '@libtmux/api-model/reference'
 import mentions from '../src/data/mentions.json'
 import { API_MODELS, API_NAV, OWNER_KINDS, topLevelTypesOf } from '../src/lib/api-models'
-import { bucketForSymbol, firstEntry, membersByType, navTree, referenceNavigation, referenceIndexSections } from '../src/lib/api-tree'
+import { apiTreeVersion, bucketForSymbol, firstEntry, membersByType, navTree, referenceNavigation, referenceIndexSections, referenceTree } from '../src/lib/api-tree'
 import { API_MODEL_PORTS } from '../src/lib/ports'
 import { CORE_HOME } from '../src/lib/core-home'
 import type { ApiTreeBucket, ApiTreeJson } from '../src/lib/api-search'
+import { tmuxReferenceContext, tmuxReferenceTree } from '../src/lib/tmux-reference'
 import { GET as referenceTreeRoute } from '../src/pages/reference/tree.json'
 import { SITE_BUILT, sitePath } from './site-root'
 
@@ -22,6 +23,47 @@ const primaryServerId = (port: string) => {
   const known = new Set(API_MODELS[port].symbols.map((symbol) => symbol.publicId ?? symbol.id))
   return binding.find((id) => known.has(id)) ?? binding[0]!
 }
+
+// The sidebar's catalog is kept per inventory, so an inventory made anew for each page would rebuild it on every page.
+describe('API sidebar inventory', () => {
+  it.each(PORTS)('is made once for %s, not for each page', (port) => {
+    expect(referenceTree(port)).toBe(referenceTree(port))
+  })
+
+  it('is made once for each tmux version', () => {
+    expect(tmuxReferenceContext('latest').inventory).toBe(tmuxReferenceTree('latest'))
+    expect(tmuxReferenceTree('latest')).toBe(tmuxReferenceTree('latest'))
+  })
+})
+
+// Every reference page carries this version, so whatever it covers uploads all of them again when it changes.
+describe('the version that keeps saved sidebar rows', () => {
+  const version = (port: string, change: (json: string) => string = (json) => json) =>
+    apiTreeVersion(JSON.parse(change(JSON.stringify(API_MODELS[port]))), navTree(port))
+
+  it.each(PORTS)('is the same for %s at another commit', (port) => {
+    expect(version(port, (json) => json.replace(/(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])/g, 'f'.repeat(40)))).toBe(version(port))
+  })
+
+  it('is the same after an edit that no row shows', () => {
+    const { symbols } = API_MODELS.go
+    const edited = symbols.map((symbol) => ({ ...symbol, doc: { ...symbol.doc, summary: 'Reworded.' },
+      ...(symbol.source ? { source: { ...symbol.source, line: (symbol.source.line ?? 0) + 9 } } : {}) }))
+    expect(apiTreeVersion({ ...API_MODELS.go, symbols: edited }, navTree('go'))).toBe(version('go'))
+  })
+
+  it('is new when a row would read, link or sort differently', () => {
+    const { symbols, ...rest } = API_MODELS.go
+    const [first, ...others] = symbols
+    const changed = [
+      [{ ...first, name: 'Renamed' }, ...others], [{ ...first, slug: 'moved' }, ...others], [{ ...first, kind: 'enum' as const }, ...others],
+      others, [...others, first],
+    ].map((list) => apiTreeVersion({ ...rest, symbols: list }, navTree('go')))
+    const versions = [version('go'), ...changed, apiTreeVersion({ ...rest, symbols: [...symbols] }, navTree('go').toReversed()),
+      apiTreeVersion({ ...rest, symbols: [...symbols] }, navTree('go'), { [first.id]: '/elsewhere/' })]
+    expect(new Set(versions).size).toBe(versions.length)
+  })
+})
 
 describe('active API sidebar category', () => {
   it.each(PORTS)('honors the explicit placement of each %s declaration', (port) => {

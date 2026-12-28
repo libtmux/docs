@@ -100,10 +100,21 @@ function sourceOf(owner, product, modelPath) {
   return { repository: source.repo, revision: source.revision }
 }
 
+/** Published data can come from a commit that a checkout has not fetched; such a checkout is no help. */
+function holdsRevision(checkout, revision) {
+  if (!checkout || !existsSync(join(checkout, '.git'))) return false
+  try {
+    execFileSync('git', ['-C', checkout, 'cat-file', '-e', `${revision}^{commit}`], { stdio: 'ignore' })
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Read committed bytes; a working tree can be dirty or on a different branch. */
 export function cachedExample({ repository, revision, file, checkout, current }) {
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error(`Invalid example revision: ${revision}`)
-  if (checkout && existsSync(join(checkout, '.git'))) {
+  if (holdsRevision(checkout, revision)) {
     const content = execFileSync('git', ['-C', checkout, 'show', `${revision}:${file}`],
       { encoding: 'utf8', maxBuffer: 4 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] })
     return { repository, revision, sha256: digest(content), content }
@@ -118,31 +129,22 @@ export function cachedExample({ repository, revision, file, checkout, current })
 /**
  * The first of `files` the revision holds, read like `cachedExample`. A path the
  * revision lacks is skipped, not fetched; the error names every path when none
- * is there. Without a checkout the cache decides: the path it holds a verified
+ * is there. Without a checkout that has the revision, the cache decides: the path it holds a verified
  * copy of for this revision. `current` maps each path to its cached entry.
  */
 export function cachedAlternative({ repository, revision, files, checkout, current }) {
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error(`Invalid example revision: ${revision}`)
-  const online = Boolean(checkout) && existsSync(join(checkout, '.git'))
-  const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { stdio: 'ignore' })
+  const online = holdsRevision(checkout, revision)
   const holds = (file) => {
     if (!online) {
       const entry = current?.[file]
       return entry?.repository === repository && entry?.revision === revision
     }
     try {
-      git('cat-file', '-e', `${revision}:${file}`)
+      execFileSync('git', ['-C', checkout, 'cat-file', '-e', `${revision}:${file}`], { stdio: 'ignore' })
       return true
     } catch {
       return false
-    }
-  }
-  // A checkout that lacks the revision would read every path as absent.
-  if (online) {
-    try {
-      git('cat-file', '-e', `${revision}^{commit}`)
-    } catch {
-      throw new Error(`${repository}: ${checkout} does not hold revision ${revision}`)
     }
   }
   const file = files.find(holds)
@@ -168,8 +170,9 @@ export function run() {
   const locate = (owner, product) => {
     // What a port published is read as published; a checkout here may be older than it.
     const checkout = published ? undefined : checkoutFor(owner, product)
-    if (!checkout || !existsSync(join(checkout, '.git'))) offline.add(product ? `${owner}/${product}` : owner)
-    return { ...sourceOf(owner, product, join(root, `site/src/data/api/${owner}.json`)), checkout }
+    const source = sourceOf(owner, product, join(root, `site/src/data/api/${owner}.json`))
+    if (!holdsRevision(checkout, source.revision)) offline.add(product ? `${owner}/${product}` : owner)
+    return { ...source, checkout }
   }
   // A renderer unpacked for one port holds no other port's model, so it quotes none of their files.
   const present = (owner) => existsSync(join(root, `site/src/data/api/${owner}.json`)) || existsSync(join(root, `site/src/data/port-guides/${owner}.json`))

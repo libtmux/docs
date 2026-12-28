@@ -8,6 +8,10 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { LEAN_EXPORTER } from '../site/src/lib/lean-revisions.ts'
 import { PORT_BY_SLUG, portTree } from '../site/src/lib/ports.ts'
+import { checkoutIdentity } from './lib/checkout-identity.mjs'
+import { committedBytes } from './lib/port-checkout.mjs'
+
+export { checkoutIdentity }
 
 export const RECORD = 'build-provenance.json'
 const SHA = /^[0-9a-f]{40}$/
@@ -19,7 +23,6 @@ const check = (condition, message) => { if (!condition) fail(message) }
 const json = (file) => JSON.parse(readFileSync(file, 'utf8'))
 export const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
 const write = (file, value) => writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
-const git = (directory, ...args) => execFileSync('git', ['-C', directory, ...args], { encoding: 'utf8' }).trim()
 
 function validateVersion(version) {
   check(typeof version === 'string' && segment.test(version) && !/[\r\n]/.test(version) && !version.includes('..'), 'invalid version')
@@ -31,13 +34,14 @@ export function workflowIdentity(repository, sha) {
   return { repository, sha }
 }
 
-export function checkoutIdentity(directory) {
-  const origin = git(directory, 'remote', 'get-url', 'origin')
-  const repository = /^(?:https:\/\/github\.com\/|git@github\.com:|(?:git\+)?ssh:\/\/git@github\.com\/)([^/]+\/[^/]+?)(?:\.git)?$/.exec(origin)?.[1]
-  check(repository, `checkout has no GitHub origin: ${directory}`)
-  const sha = git(directory, 'rev-parse', 'HEAD')
-  check(SHA.test(sha), 'checkout HEAD must be a full SHA')
-  return { repository, sha, dirty: git(directory, 'status', '--porcelain', '--untracked-files=normal') !== '' }
+/**
+ * One of this repository's own files as REVISION holds it. A downloaded action has no history to ask, so its
+ * files are taken to be those of the commit it was downloaded at.
+ */
+export function docsFile(docsRoot, revision, path, env = process.env) {
+  if (!env.LIBTMUX_DOCS_ACTION_SHA) return committedBytes(docsRoot, revision, path)
+  check(revision === env.LIBTMUX_DOCS_ACTION_SHA, `${path} comes from ${env.LIBTMUX_DOCS_ACTION_SHA}, not ${revision}`)
+  return readFileSync(join(docsRoot, path))
 }
 
 export function snapshot(docsRoot, env = process.env) {
@@ -61,7 +65,10 @@ export function snapshot(docsRoot, env = process.env) {
       sources.push({ product, ...input })
     }
   }
-  const docs = checkoutIdentity(docsRoot)
+  // GitHub hands an action over without its history, so the commit it was asked for stands in for one read here.
+  const docs = env.LIBTMUX_DOCS_ACTION_SHA
+    ? { ...workflowIdentity('libtmux/docs', env.LIBTMUX_DOCS_ACTION_SHA), dirty: false }
+    : checkoutIdentity(docsRoot)
   check(docs.repository === 'libtmux/docs', 'docs checkout must belong to libtmux/docs')
   const generator = port.slug === 'lean'
     ? env.LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER || join(homedir(), port.worktree.slice(2))

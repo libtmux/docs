@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import os
 import re
 import subprocess
 import tarfile
@@ -767,6 +768,24 @@ class _NativeExportTest(unittest.TestCase):
                 self.assertRegex(identity["sha256"], r"^[a-f0-9]{64}$")
                 script.write_text("# changed exporter fixture\n")
                 with self.assertRaisesRegex(ValueError, "bytes differ"):
+                    EXPORT._exporter_identity()
+
+    def test_exporter_identity_names_the_commit_an_action_was_downloaded_at(self):
+        # GitHub hands an action over as an archive, which has no history to ask.
+        with tempfile.TemporaryDirectory(prefix="libtmux-haskell-exporter-test-") as directory:
+            script = Path(directory) / "packages/api-model/scripts/export-haskell.py"
+            script.parent.mkdir(parents=True)
+            script.write_text("# exporter fixture\n")
+            with patch.object(EXPORT, "__file__", str(script)):
+                with patch.dict(os.environ, {"LIBTMUX_DOCS_ACTION_SHA": "c" * 40}):
+                    identity = EXPORT._exporter_identity()
+                self.assertEqual(identity["revision"], "c" * 40)
+                self.assertEqual(identity["path"], "packages/api-model/scripts/export-haskell.py")
+                self.assertEqual(identity["sha256"], EXPORT._sha256(script.read_bytes()))
+                with (
+                    patch.dict(os.environ, {"LIBTMUX_DOCS_ACTION_SHA": "v1"}),
+                    self.assertRaisesRegex(ValueError, "full commit"),
+                ):
                     EXPORT._exporter_identity()
 
     def test_unqualified_compilers_and_partial_source_refs_are_rejected(self):

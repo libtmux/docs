@@ -147,9 +147,11 @@ const githubRepo = repository
   ?? (source.repo !== CONTRIBUTE_REPO ? source.repo : undefined)
   ?? ((navPort && PORT_BY_SLUG[navPort]?.repo) || CONTRIBUTE_REPO)
 const githubPort = navPort ? PORT_BY_SLUG[navPort] : undefined
+// The latest docs open the branch, as a product's own links do: every page carries this one, and a commit here would
+// change them all with each change to the source.
 const githubUrl = githubPort?.source && githubPort.repo === githubRepo
-  ? portSourceUrl(githubPort, target.version,
-      source.repo === githubRepo ? source.ref : process.env.LIBTMUX_DOCS_PORT === navPort ? process.env.LIBTMUX_DOCS_SOURCE_SHA : undefined)
+  ? portSourceUrl(githubPort, target.version, target.version === 'latest' ? githubPort.source.ref
+      : source.repo === githubRepo ? source.ref : process.env.LIBTMUX_DOCS_PORT === navPort ? process.env.LIBTMUX_DOCS_SOURCE_SHA : undefined)
   : `https://github.com/${githubRepo}/`
 const homeBrands = homeLauncher
   ? Object.fromEntries(Object.values(PORT_BY_SLUG).map((port) => [port.slug, port.logoLanguage]))

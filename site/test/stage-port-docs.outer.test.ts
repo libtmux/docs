@@ -4,13 +4,13 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { expect, it, vi } from 'vitest'
 import { stagedRoutesFor } from '../../scripts/stage-port-docs.mjs'
-import { PORTS } from '../src/lib/ports.ts'
+import { PORT_BY_SLUG, PORTS } from '../src/lib/ports.ts'
 import { LEAN_REVISION } from '../src/lib/lean-revisions.ts'
 import { SOURCE_GUIDE_PORTS } from '../src/lib/port-documentation.ts'
 
 const root = new URL('../../', import.meta.url).pathname
 const cachedRevision = 'a'.repeat(40)
-const files = ['scripts/stage-port-docs.mjs', 'scripts/lib/badges.mjs', 'scripts/lib/port-checkout.mjs', 'site/src/lib/ports.ts',
+const files = ['scripts/stage-port-docs.mjs', 'scripts/lib/badges.mjs', 'scripts/lib/port-checkout.mjs', 'site/src/lib/ports.ts', 'site/src/lib/registered-ports.ts',
   'site/src/lib/lean-revisions.ts', 'scripts/lib/lean-reference.mjs',
   'site/src/lib/site-root.ts', 'site/src/lib/cooldown.ts', 'site/src/lib/port-documentation.ts',
   'site/src/lib/versions.ts', 'site/src/lib/example-excerpt.ts', 'site/src/lib/tools.ts']
@@ -100,6 +100,30 @@ it('leaves the preview mount to Markdown while selecting the parent API version'
   })
 })
 
+it("takes the port's own guides from its checkout while the site runs beside it", () => {
+  fixture('lua', ({ directory, checkout, write, artifact }) => {
+    // The published guides know nothing of one that is new, and the checkout may lack one that is published.
+    const published = JSON.parse(artifact('lua', cachedRevision, 'cached'))
+    published.guides = published.guides.filter((guide: { path: string }) => guide.path !== 'docs/query.md')
+    write(join(directory, 'site/src/data/port-guides/lua.json'), JSON.stringify(published))
+    write(join(checkout, 'docs/runtime.md'), '# Runtime\n\nEdited here.\n')
+    write(join(checkout, 'docs/query.md'), '# Queries\n\nNew here.\n')
+    const run = invokeGenerator(directory, { ...process.env, LIBTMUX_DOCS_PORT: 'lua' }, ['--cached', '--working', checkout])
+    expect(run.status, run.stderr).toBe(0)
+    const staged = (page: string) => readFileSync(join(directory, 'site/src/content/docs/_staged', page, 'index.md'), 'utf8')
+    expect(staged('lua/guides/runtime')).toContain('Edited here.')
+    expect(staged(`lua/${stagedRoutesFor('lua')['docs/query.md']!.route}`)).toContain('New here.')
+    expect(staged('lua/guides/overview')).toContain('cached-lua')
+    expect(staged('ocaml/guides/getting-started')).toContain('cached-ocaml')
+
+    // Lean's compiler records a digest of each guide it was built with, which an edit no longer has.
+    write(join(checkout, 'docs/offline.md'), '# Offline\n\nEdited in Lean.\n')
+    const lean = invokeGenerator(directory, { ...process.env, LIBTMUX_DOCS_PORT: 'lean' }, ['--cached', '--port', 'lean', '--working', checkout])
+    expect(lean.status, lean.stderr).toBe(0)
+    expect(staged('lean/guides/offline')).toContain('Edited in Lean.')
+  })
+})
+
 it('marks native Lua guides whose bytes come from the checkout', () => {
   fixture('lua', ({ directory, checkout, write, artifact }) => {
     // Use this repository's existing object database without creating a commit.
@@ -173,6 +197,12 @@ it.each(['ruby', 'lua', 'kotlin', 'ocaml', 'haskell'] as const)('stages other ca
     }
     const fresh = invoke('--port', slug, ...(fromSource ? ['--from-source'] : []))
     expect(fresh.status, fresh.stderr).toBe(0)
+    if (PORT_BY_SLUG[slug]!.parentLibrary) {
+      // A wrapper's guides link into API models the build has yet to make, so its last step stages them.
+      expect(existsSync(join(staged, slug))).toBe(false)
+      const last = invoke('--wrappers')
+      expect(last.status, last.stderr).toBe(0)
+    }
     const route = Object.values(stagedRoutesFor(slug))[0].route
     const rendered = join(staged, slug, route, 'index.md')
     expect(readFileSync(rendered, 'utf8')).toContain(`fresh-${slug}`)

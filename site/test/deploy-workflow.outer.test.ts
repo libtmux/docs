@@ -20,7 +20,7 @@ describe('publication server deadlines', () => {
       const started = performance.now()
       const result = spawnSync('bash', ['-c', `exec ${probes[0]}`], {
         encoding: 'utf8', timeout: 5000,
-        env: { ...process.env, SERVE_SITE: `http://127.0.0.1:${address.port}` },
+        env: { ...process.env, SERVE_URL: `http://127.0.0.1:${address.port}` },
       })
       expect(result.error).toBeUndefined()
       expect(result.status, result.stderr).toBe(28)

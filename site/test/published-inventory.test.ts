@@ -1,6 +1,6 @@
 import { execFile, execFileSync, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -132,7 +132,7 @@ describe('composing the full inventory from what each tree published', () => {
 // Each case starts a server and a Node process of its own, which takes seconds on a busy machine.
 describe('downloading what each tree published', { timeout: 30_000 }, () => {
   /** A site that answers with `files`, or with `status` for everything. */
-  async function fetchFrom(files: Record<string, string>, { args = [] as string[], status = 0 } = {}) {
+  async function fetchFrom(files: Record<string, string | Buffer>, { args = [] as string[], status = 0 } = {}) {
     const asked: string[] = []
     const server = createServer((request, response) => {
       asked.push(request.url!)
@@ -140,14 +140,14 @@ describe('downloading what each tree published', { timeout: 30_000 }, () => {
       response.writeHead(status || (body === undefined ? 404 : 200)).end(body)
     })
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
-    const out = temporary()
+    const out = temporary(), site = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
     try {
       const { stdout } = await promisify(execFile)(process.execPath, [join(root, 'scripts/fetch-published.mjs'), out, ...args],
-        { env: { ...process.env, LIBTMUX_DOCS_SITE: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, LIBTMUX_DOCS_RETRY_MS: '1' } })
+        { env: { ...process.env, LIBTMUX_DOCS_SITE: site, LIBTMUX_DOCS_TRIAL_SITE: `${site}/trial`, LIBTMUX_DOCS_RETRY_MS: '1' } })
       return { out, asked, stdout }
     } finally { server.close() }
   }
-  const record = (contents: Record<string, string>) => JSON.stringify({ files: Object.entries(contents).map(([path, body]) => ({ path, sha256: sha256(body) })) })
+  const record = (contents: Record<string, string | Buffer>) => JSON.stringify({ files: Object.entries(contents).map(([path, body]) => ({ path, sha256: sha256(body) })) })
   const go = record({ 'index.html': '', 'docs.json': '{"pages":[]}' }), tmux = record({ 'targets.json': '{}' })
   const files = { '/go/build-provenance.json': go, '/go/docs.json': '{"pages":[]}', '/tmux/latest/build-provenance.json': tmux, '/tmux/latest/targets.json': '{}' }
 
@@ -166,6 +166,29 @@ describe('downloading what each tree published', { timeout: 30_000 }, () => {
     const { asked } = await fetchFrom(files, { args: ['--records'] })
     expect(asked).toHaveLength(PORTS.length + TMUX.length)
     expect(asked.every((path) => path.endsWith('/build-provenance.json'))).toBe(true)
+  })
+
+  describe('while some ports still publish their data in the format before this one', () => {
+    const data = (schema: number, port = 'go') => gzipSync(JSON.stringify({ schema, port }))
+    const old = data(1), present = data(2)
+    const site = { ...files, '/go/port-data.json.gz': old, '/go/build-provenance.json': record({ 'port-data.json.gz': old }) }
+
+    it.each([['the shared pages', []], ['one port', ['--data']]])('reads such a port from the trial site, for %s', async (_, args) => {
+      const { out } = await fetchFrom({ ...site, '/trial/go/port-data.json.gz': present, '/trial/rs/port-data.json.gz': data(2, 'rs') }, { args })
+      expect(readFileSync(join(out, 'go/port-data.json.gz'))).toEqual(present)
+      // A port that has not published at all has no pages to link to.
+      expect(existsSync(join(out, 'rs'))).toBe(false)
+    })
+
+    it('asks the trial site for nothing once a port has moved', async () => {
+      const { out, asked } = await fetchFrom({ ...files, '/go/port-data.json.gz': present }, { args: ['--data'] })
+      expect(readFileSync(join(out, 'go/port-data.json.gz'))).toEqual(present)
+      expect(asked.filter((path) => path.startsWith('/trial/'))).toEqual([])
+    })
+
+    it.each([['has none', {}], ['has the same', { '/trial/go/port-data.json.gz': old }]])('stops when the trial site %s, instead of leaving the port out', async (_, trial) => {
+      await expect(fetchFrom({ ...site, ...trial }, { args: ['--data'] })).rejects.toThrow('go/port-data.json.gz')
+    })
   })
 
   it.each([403, 500])('stops on HTTP %i, which is not an absent tree', async (status) => {
@@ -210,63 +233,21 @@ describe('links from the shared pages into published trees', () => {
   })
 })
 
-describe('the data a port publishes for the shared pages', () => {
-  /** A checkout holding `data`, beside the script, which reads and writes the data next to it. */
-  function checkout(data: Record<string, object | string>) {
+describe('links from one port into the rest of the site', () => {
+  it('warns about a page the site does not hold, and leaves the port\'s own links to the check of its tree', () => {
     const path = temporary()
-    write(path, 'scripts/port-data.mjs', readFileSync(join(root, 'scripts/port-data.mjs')))
-    mkdirSync(join(path, 'site/src/data'), { recursive: true })
-    for (const code of ['lib', 'plugins']) symlinkSync(join(root, 'site/src', code), join(path, 'site/src', code))
-    write(path, 'site/src/data/example-sources.json', {})
-    write(path, 'site/src/data/landing-examples.json', { go: { mcp: { file: 'agent.go', lang: 'go', from: 'func Agent', to: '=}' }, workspace: { missing: 'none' } } })
-    for (const [file, value] of Object.entries(data)) write(path, `site/src/data/${file}`, value)
-    const run = (...args: string[]) => execFileSync(process.execPath, [join(path, 'scripts/port-data.mjs'), ...args], { cwd: path, encoding: 'utf8', stdio: 'pipe' })
-    return { path, run, data: (file: string) => JSON.parse(readFileSync(join(path, 'site/src/data', file), 'utf8')) }
-  }
-  const bundle = (value: object) => gzipSync(JSON.stringify({ schema: 1, port: 'go', files: {}, examples: {}, ...value }))
-  const unpack = (value: object, committed: Record<string, object | string> = {}) => {
-    const target = checkout(committed)
-    write(target.path, 'published/go/port-data.json.gz', bundle(value))
-    target.run('unpack', 'published/go/port-data.json.gz')
-    return target
-  }
-
-  it('carries the guides with the model, because a build refuses the two at different revisions', () => {
-    const port = checkout({ 'api/go.json': { revision: 'new' }, 'port-guides/go.json': { source: { revision: 'new' } }, 'port-guides/py.json': { source: { revision: 'other' } } })
-    mkdirSync(join(port.path, 'published/go'), { recursive: true })
-    port.run('pack', 'go', 'published/go/port-data.json.gz')
-    const shared = checkout({ 'api/go.json': { revision: 'old' }, 'port-guides/go.json': { source: { revision: 'old' } }, 'port-guides/py.json': { source: { revision: 'kept' } } })
-    shared.run('unpack', join(port.path, 'published/go/port-data.json.gz'))
-    expect([shared.data('api/go.json').revision, shared.data('port-guides/go.json').source.revision, shared.data('port-guides/py.json').source.revision]).toEqual(['new', 'new', 'kept'])
+    write(path, 'go/index.html', '<a href="/go/new-guide/">own</a><a href="/rs/guides/">there</a><a href="/rs/gone/">gone</a>')
+    write(path, 'trees/trees.json', { docs: 'a'.repeat(40), trees: { go: 'a', rs: 'b' } })
+    write(path, 'trees/go/build-provenance.json', { docs: { sha: 'a'.repeat(40) }, files: [{ path: 'index.html' }] })
+    write(path, 'trees/rs/build-provenance.json', { docs: { sha: 'a'.repeat(40) }, files: [{ path: 'index.html' }, { path: 'guides/index.html' }] })
+    const { status, stdout } = spawnSync(process.execPath, [join(root, 'scripts/check-published-links.mjs'), '--site', join(path, 'go'), '--trees', join(path, 'trees'), '--port', 'go'], { encoding: 'utf8' })
+    expect(stdout).toContain('"links":2,"missing":1')
+    expect(stdout).toContain('::warning::/rs/gone/ has no page on the site; linked from index.html')
+    expect(status).toBe(0)
   })
+})
 
-  it('keeps the committed copy of an example the port was built too early to publish', () => {
-    const { data } = unpack({ examples: { 'go:a.go': { revision: 'new' } } }, { 'example-sources.json': { 'go:a.go': { revision: 'old' }, 'go:b.go': { revision: 'old' }, 'py:a.py': { revision: 'old' } } })
-    expect(data('example-sources.json')).toEqual({ 'go:a.go': { revision: 'new' }, 'go:b.go': { revision: 'old' }, 'py:a.py': { revision: 'old' } })
-  })
-
-  it.each([
-    ['takes', 'still holds', 'go/mcp:agent.go', 'func Agent() {\n}\n', 'new'],
-    ['keeps the committed copy of', 'no longer holds', 'go/mcp:agent.go', 'func Agent(\n) {\n', 'old'],
-    ['takes', 'still holds', 'go:pane.go', 'output.WaitFor()\n', 'new'],
-    ['keeps the committed copy of', 'no longer holds', 'go:pane.go', 'output.Await()\n', 'old'],
-  ])('%s an example that %s the lines a page quotes: %s', (_, __, key, content, revision) => {
-    const { data } = unpack({ examples: { [key]: { revision: 'new', content } } }, {
-      'example-sources.json': { [key]: { revision: 'old', content: 'the committed copy' } },
-      '../content/docs/ports/go/examples/pane.md': '```go title="wait" file="pane.go" from="output.WaitFor"\n```\n',
-    })
-    expect(data('example-sources.json')[key].revision).toBe(revision)
-  })
-
-  it.each([
-    ['another port\'s bundle', { port: 'py' }, 'holds the data of py'],
-    ['another port\'s model', { files: { 'api/py.json': {} } }, 'go may not write api/py.json'],
-    ['another port\'s dependency', { files: { 'api-dependencies/py.tmuxp.json': {} } }, 'go may not write api-dependencies/py.tmuxp.json'],
-    ['another port\'s example', { examples: { 'py:a.py': {} } }, 'go may not write the example py:a.py'],
-  ])('refuses %s', (_, value, message) => {
-    expect(() => unpack(value)).toThrow(message)
-  })
-
+describe('the data a port publishes for the shared pages', () => {
   it.each(['go/reference/index.html', 'ts/../go/reference/index.html'])('refuses the search record %s, or a page, outside the tree it came from', (record) => {
     const path = temporary()
     write(path, 'published/ts/search.ndjson.gz', gzipSync(JSON.stringify({ path: record, content: '<p>Go</p>' })))

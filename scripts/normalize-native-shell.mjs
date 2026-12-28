@@ -148,8 +148,9 @@ function adaptNativePage(html, page, context, chrome, file, assetDigests) {
   const original = nativeArticle(html)
   if (nativeArticleHash(original) !== page.articleSha256) throw new Error(`Native article changed after context collection: ${page.file}`)
   const article = adaptHeadingLinks(original)
-  const contextHash = nativeHash(JSON.stringify(context))
-  const alreadyNormalized = html.includes(`data-native-shell="${contextHash}"`)
+  // The mark says this page is adapted. Naming the build in it would change every page with every commit.
+  const mark = nativeHash(JSON.stringify([context.port, context.version, context.base, page.file]))
+  const alreadyNormalized = html.includes(`data-native-shell="${mark}"`)
   if (!alreadyNormalized && nativeHash(html) !== page.htmlSha256) throw new Error(`Native page changed after context collection: ${page.file}`)
   const opening = /<article\b[^>]*>/i.exec(html)
   const afterArticle = opening.index + opening[0].length + original.length
@@ -203,7 +204,7 @@ function adaptNativePage(html, page, context, chrome, file, assetDigests) {
   before = before.replace(/<html\b([^>]*)>/i, (_tag, attributes) => {
     const clean = attributes.replace(/\sdata-(?:native-shell|native-toc|theme|brand|brand-variant|shell-base)(?=[=\s]|$)(?:=["'][^"']*["'])?/gi, '')
     const brand = PORT_BY_SLUG[context.port].logoLanguage
-    return `<html${clean} data-native-shell="${contextHash}" data-theme="${brand}" data-brand="${brand}" data-brand-variant="library" data-shell-base="${escapeAttribute(context.base)}" data-native-toc="${Boolean(page.hasTableOfContents)}">`
+    return `<html${clean} data-native-shell="${mark}" data-theme="${brand}" data-brand="${brand}" data-brand-variant="library" data-shell-base="${escapeAttribute(context.base)}" data-native-toc="${Boolean(page.hasTableOfContents)}">`
   })
   before = before
     .replace(/(<head\b[^>]*>)([\s\S]*?)(<\/head>)/i, (_tag, open, content, close) => {

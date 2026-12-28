@@ -407,6 +407,16 @@ describe('native shell URL normalization', () => {
     expect(again).toBe(0)
   })
 
+  it('leaves a page as it was after a commit that changed another page', async () => {
+    const build = (commit: string, title: string) => normalizedNativePages(['api/pane/', 'api/window/'], (path) => path === 'api/pane/'
+      ? `<h1>Pane</h1><a href="https://github.com/tmux-python/libtmux/blob/${commit}/src/libtmux/pane.py">source</a>` : `<h1>${title}</h1>`)
+    const [before, after] = await Promise.all([build('a'.repeat(40), 'Window'), build('b'.repeat(40), 'Windows')])
+    // The build cites each file at its last change once every page is written, so only the link differs here.
+    expect(after.html['api/pane/']!.replace('b'.repeat(40), 'a'.repeat(40))).toBe(before.html['api/pane/'])
+    expect(after.html['api/window/']).not.toBe(before.html['api/window/'])
+    expect([before.again, after.again]).toEqual([0, 0])
+  })
+
   it('points the shared skip link at the article, before any script runs', async () => {
     const { html, again } = await normalizedNativePages(['api/pane/'], undefined, {
       header: '<a class="skip-link" href="#content">Skip to content</a><header><a href="#content">Header</a></header>',

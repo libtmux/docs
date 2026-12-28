@@ -74,6 +74,7 @@ const tests = (directory, names = []) => node(vitest, 'run', '--root', directory
   ...names.map((name) => `test/${name}.test.ts`))
 
 try {
+  await node('scripts/test-data.mjs')
   if (loop !== 'inner') await node('scripts/stage-port-docs.mjs', '--integrated')
   const checks = loop === 'inner' ? [
     tests('packages/api-model', ['concepts', 'resolver', 'mentions']),

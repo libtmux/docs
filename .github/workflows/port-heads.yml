@@ -124,7 +124,7 @@ jobs:
           python3 -m http.server --bind 127.0.0.1 --directory "$RUNNER_TEMP/trees" 8123 2> /dev/null &
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8123/
           LIBTMUX_DOCS_SITE=http://127.0.0.1:8123 node scripts/fetch-published.mjs published
-          find published -name port-data.json.gz -print0 | sort -z | xargs -0r node scripts/port-data.mjs unpack
+          node scripts/port-docs.mjs lay --bundles published
           LIBTMUX_DOCS_PUBLISHED="$PWD/published" pnpm build:site --part root
 
   badges:

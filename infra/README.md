@@ -70,18 +70,13 @@ build time (verified against swift-docc's
 indistinguishable at the origin from the other seven generators' output. Do
 not add a SPA fallback for it; there is nothing for a fallback to catch.
 
-## PR previews: `pr-<n>/` in this bucket
+## Leftover previews: `pr-*` in this bucket
 
-A preview of this repository's site sits at `pr-<n>/` in `s3://libtmux-docs`,
-and only the role behind the `docs-preview` environment can write there. A
-maintainer publishes one with `preview.yml`; pull requests build and audit with
-no AWS credentials and publish nothing. A port's own previews sit at
-`pr-<port>-<n>/`, with a role narrowed to `pr-<port>-*`.
-
-`pr-preview-cleanup.yml` deletes the prefix when its time is up or its pull
-request closes. A bucket lifecycle rule expires objects under `pr-` after 30
-days, as the backstop for a cleanup that never runs. One rule covers both kinds
-of preview.
+Nothing in this repository publishes a preview. Elixir, Julia, Lisp, Lua,
+PowerShell and Ruby still put one at `pr-<port>-<n>/` for a pull request, each
+with a role narrowed to its own `pr-<port>-*`, until they move to the docs
+action. All but Lisp delete it when the pull request closes, and a bucket
+lifecycle rule expires what is left under `pr-` after 30 days.
 
 ## Addresses the site used to have
 

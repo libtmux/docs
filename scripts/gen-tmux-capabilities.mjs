@@ -24,7 +24,7 @@
  *
  *   --models <dir> Resolve names against the API models there, not site/src/data/api.
  *   --port <slug>  Rewrite that port's entry and keep the others as committed.
- *   --source-bound  Refresh an existing entry for a port build at LIBTMUX_DOCS_SOURCE_SHA.
+ *   --source-bound  Write the entry of a port build at LIBTMUX_DOCS_SOURCE_SHA, if its source has a manifest.
  *                   Use the committed tmux releases. A port build has only the library checkout.
  *   --check        Write nothing; exit 1 if the file is out of date. A port
  *                  whose checkout lacks its pinned revision is named and not
@@ -36,7 +36,8 @@
  *
  * LIBTMUX_DOCS_CHECKOUT_<PORT> overrides a port's checkout. A wrapper library
  * (Kotlin, Scala, Clojure, F#) shares its parent's repository and manifest
- * and has no entry of its own.
+ * and has no entry of its own. A port whose settings say `capabilityPage: false`
+ * has none either.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -47,6 +48,7 @@ import { expandHome, resolveCheckout } from './lib/port-checkout.mjs'
 import { repositoryAt } from './lib/manifest-packages.mjs'
 import {
   TMUX_REPOSITORY,
+  hasCapabilityPage,
   modelResolver,
   readManifestText,
   releaseListProblems,
@@ -90,14 +92,14 @@ if (opts.sourceBound) {
   }
   if (!PORTS.some((port) => port.slug === opts.port)) throw new Error(`unknown port: ${opts.port}`)
   if (!Array.isArray(committed?.tmux?.releases) || !committed.ports) throw new Error(`missing committed capability data in ${opts.out}`)
-  if (!heldBy(opts.port)) {
-    console.log(`gen-tmux-capabilities: ${opts.port} has no capability page to refresh`)
+  if (!hasCapabilityPage(PORTS.find((port) => port.slug === opts.port))) {
+    console.log(`gen-tmux-capabilities: ${opts.port} has no capability page of its own`)
     process.exit(0)
   }
 }
-const owners = PORTS.filter((port) => !port.parentLibrary)
+const owners = PORTS.filter(hasCapabilityPage)
 if (opts.port && !owners.some((port) => port.slug === opts.port)) {
-  throw new Error(`unknown port, or a wrapper library with no manifest of its own: ${opts.port}`)
+  throw new Error(`unknown port, or one with no capability page of its own: ${opts.port}`)
 }
 const selected = (slug) => !opts.port || slug === opts.port
 
@@ -211,7 +213,9 @@ if (opts.check) {
     console.error(`gen-tmux-capabilities: no tmux checkout at ${source}; pass --source <checkout>`)
     process.exit(1)
   }
-  const releases = floors.length ? releasesFrom(opts.sourceBound ? committed.tmux.releases : tmuxReleases(source), floors) : []
+  // The releases are shared by every port, so a build of one without a manifest passes them on.
+  const releases = floors.length ? releasesFrom(opts.sourceBound ? committed.tmux.releases : tmuxReleases(source), floors)
+    : opts.sourceBound ? committed.tmux.releases : []
   writeFileSync(opts.out, `${JSON.stringify({ schema: 1, generated: 'scripts/gen-tmux-capabilities.mjs', tmux: { repo: TMUX_REPOSITORY, releases }, ports }, null, 2)}\n`)
   const gone = Object.keys(committed?.ports ?? {}).filter((slug) => !(slug in ports))
   console.log(`wrote ${opts.out}: ${Object.keys(ports).length} ports, ${releases.length} releases${gone.length ? `; no manifest at the pinned revision, so no entry for ${gone.join(', ')}` : ''}`)

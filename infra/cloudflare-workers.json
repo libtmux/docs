@@ -1,0 +1,16 @@
+{
+  "tmux-latest": ["tmux/latest/*"],
+  "tmux-latest-reference": ["tmux/latest/reference/c-e*", "tmux/latest/reference/c-f*"],
+  "tmux-3-7c": ["tmux/3.7c/*"],
+  "tmux-3-7c-reference": ["tmux/3.7c/reference/c-e*", "tmux/3.7c/reference/c-f*"],
+  "tmux-3-2a": ["tmux/3.2a/*", "tmux/_astro/*"],
+  "search-0-6": [
+    "pagefind/fragment/en_0*", "pagefind/fragment/en_1*", "pagefind/fragment/en_2*", "pagefind/fragment/en_3*",
+    "pagefind/fragment/en_4*", "pagefind/fragment/en_5*", "pagefind/fragment/en_6*"
+  ],
+  "search-7-d": [
+    "pagefind/fragment/en_7*", "pagefind/fragment/en_8*", "pagefind/fragment/en_9*", "pagefind/fragment/en_a*",
+    "pagefind/fragment/en_b*", "pagefind/fragment/en_c*", "pagefind/fragment/en_d*"
+  ],
+  "root": ["*"]
+}

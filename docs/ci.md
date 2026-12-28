@@ -21,14 +21,13 @@ secret remains accepted for older callers; port publication does not use it.
 
 ## Prefix and cache policy
 
-`reusable-deploy.yml` writes one of three prefixes. The port and version select
+`reusable-deploy.yml` writes one of two prefixes. The port and version select
 it, and any other combination fails before the job asks for credentials:
 
 | `version-kind` | `version` | `path-prefix` | What it is |
 |---|---|---|---|
 | `trunk` | `latest` | `py` | the port's one tree |
-| `pr` | `pr-42` | `pr-py-42` | a preview of that port's pull request |
-| `pr` | (no port) | `pr-42` | this repository's own preview |
+| `pr` | `pr-42` | `pr-py-42` | a preview, for the ports that do not use the docs action yet |
 
 Every page carries `public, max-age=0, s-maxage=300`, so the edge picks up a
 republish within five minutes and a port publication issues no invalidation.
@@ -50,7 +49,7 @@ these files beside its pages:
 | File | Used for |
 |---|---|
 | `build-provenance.json` | which source and docs revision the tree came from |
-| `port-data.json.gz` | the API model, examples and guides the shared pages quote |
+| `port-data.json.gz` | the port's settings, pages, data, API model and guides, which the shared pages and the other ports quote |
 | `search.ndjson.gz` | the port's search records |
 | `targets.json` | the addresses other pages link to |
 | `docs.json` | the port's page list |
@@ -82,6 +81,20 @@ workflow pins one. An example that port was built too early to publish keeps the
 copy committed here, at the revision it was read from. So does an example that
 no longer holds the lines a page quotes, with a warning in the log. A
 link to a page the port does not have yet is a warning in the deploy log.
+
+The `docs-action` branch publishes the shared pages and tmux to the test sites,
+dev.libtmux.org and cf-dev.libtmux.org, with the same workflow. Pushing to it
+starts a run. The hourly schedule covers only `main`, so start another by hand
+once a port has published there:
+
+```console
+$ gh workflow run deploy-shell.yml \
+    --ref docs-action
+```
+
+On Cloudflare the shared files are too many for one Worker.
+`infra/cloudflare-workers.json` says which Worker holds which addresses. Keep it
+in step with the routes, which are not in this repository.
 
 A tree that has not been published yet is left out of the inventory and search,
 and the log names it. Trees can therefore be published in any order, and the
@@ -269,6 +282,133 @@ A tag push can reach the build before the package registry lists the release.
 The tree then names the previous version until the next publish. Dispatch the
 workflow again once the registry answers.
 
+### With the docs action
+
+`action.yml` builds a port and publishes it from one job of the port's own
+workflow. The port sets up its own toolchain first, so this repository needs no
+step for that language. Go's whole job is:
+
+```yaml
+jobs:
+  docs:
+    runs-on: ubuntu-24.04
+    environment: ${{ github.event_name != 'pull_request' && 'docs' || '' }}
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@<sha>
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-go@<sha>
+        with: { go-version-file: mcp/go.mod }
+      - uses: libtmux/setup-tmux@<sha>
+      - uses: libtmux/docs@<sha>
+        with:
+          port: go
+          publish: ${{ github.event_name != 'pull_request' }}
+          role-arn: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
+          bucket: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
+```
+
+Go, Rust, TypeScript, Java's and .NET's families are read from source. Every
+other port exports its API first, with commands passed as `prepare`:
+
+```yaml
+      - uses: libtmux/docs@<sha>
+        with:
+          port: haskell
+          prepare: |
+            python3 "$LIBTMUX_DOCS/packages/api-model/scripts/export-haskell.py" \
+              --checkout "$PWD"
+```
+
+The commands run in the port's checkout and stop at the first failure.
+`$LIBTMUX_DOCS` is this repository's folder, for the exporters kept here. The
+action records the checkout before they run, so files they write do not count
+as uncommitted changes. A port that skips its export fails the build instead of
+publishing an older API.
+
+The port's pages, data and settings come from its `docs` folder. See
+[A port's docs folder](port-folder.md).
+
+Two ports read a second repository, which the action downloads:
+
+| Port | Variable | Repository | Commit named by |
+|---|---|---|---|
+| `py` | `LIBTMUX_DOCS_WORKSPACE_PY`, `LIBTMUX_DOCS_MCP_PY` | `tmuxp`, `libtmux-mcp` | the port's `libtmux-docs.toml` |
+| `lean` | `LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER` | the reviewed exporter commit | this revision |
+
+Lean's compiler is still reviewed here. Before the port can publish with a new
+Lean version, run the homepage program with it and add its commit to
+`packages/api-model/src/languages/lean.ts`.
+
+The action refuses to start unless it is pinned to a full commit, which the
+published record then names. It publishes only from the port's own repository,
+from a clean checkout, and never from a pull request. It checks the built tree
+before it signs in to AWS: a link to a page or heading the port does not have
+stops the run. A link that another port broke is a warning, since this port
+cannot repair it, and so is one in the pages Sphinx writes for Python.
+
+Two ports have more checks here, which run before the sign-in too. Lean's pages
+must offer each example program and its output, and give every public name a
+page and a source link. For Rust, the programs on the pages must equal their
+source files, install from GitHub and print what the page says, so its job
+needs Cargo and tmux.
+
+#### Pull requests
+
+A pull request runs the same job without publishing. It needs no secret, so a
+fork's pull request gets the same checks. Nothing it builds goes online or is
+kept.
+
+To see a pull request's pages, check it out and start the site on your own
+machine. Here `12` is the pull request's number:
+
+```console
+$ gh pr checkout 12
+```
+
+```console
+$ npx github:libtmux/docs dev
+```
+
+[Work on a port's pages](port-folder.md#work-on-a-ports-pages) says what that
+shows and what it leaves out.
+
+#### Publish to Cloudflare
+
+A port can go to a Cloudflare Worker instead of AWS, or to both. Name the
+Worker, and give the action a token that may deploy it:
+
+```yaml
+      - uses: libtmux/docs@<sha>
+        with:
+          port: go
+          publish: ${{ github.event_name != 'pull_request' }}
+          cloudflare-worker: libtmux-org-go
+          cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+```
+
+The Worker must already exist and have its address, `libtmux.org/go/*`. The
+action only deploys to it, so the token can be limited to that one Worker with
+the `Individual Workers Editor` role. A `cf` sign-in cannot create such a
+token; an API token that may write account tokens can.
+
+`scripts/publish-cloudflare.mjs` sends the files that Cloudflare does not hold,
+then deploys them all at once. It differs from publishing to AWS in three ways:
+
+- A Worker holds 20,000 files on Cloudflare's free plan and 100,000 on its paid
+  one. The largest port has about 14,500.
+- A file may be 25 MiB. A larger `.json` or `.inv` file is stored compressed;
+  any other is left out, with a warning.
+- A deploy removes the files of the one before it, so a page that was open
+  during the deploy may ask for a script or style that is gone.
+
+A port on this path needs a different trust rule. An action runs inside the
+port's job, so its token does not name `reusable-deploy.yml`. The role must
+admit the port's repository, its `docs` environment and its default branch or
+release tags instead. No list of approved revisions is involved: the port's own
+pull request that moves the pin is the review.
+
 ### Publishing several ports at once
 
 `publish.yml` dispatches each selected port through the reviewed caller in
@@ -394,90 +534,28 @@ publishes the tmux tree by the same rules.
 Both this job and `reusable-deploy.yml` keep a JSON file over CloudFront's
 10,000,000-byte compression limit out of their `cp` and `sync` calls and upload
 it last, gzip-encoded, through `scripts/large-json.sh`. The `publish-root`
-artifact and the preview dry run carry that script beside `publish-root.sh`.
+artifact carries that script beside `publish-root.sh`.
 `infra/cache-policy.md` explains why.
 
-## PR audit and preview (`test.yml`)
+## Audit (`test.yml`)
 
-Every PR runs source checks before generators can refresh committed data,
-then assembles one preview under `pr-<n>/`. The publication output tests,
-link audit and preview isolation check read that exact tree. A fresh production
-root render retains the sitemap, robots and product indexing checks without
-rebuilding every port. Pushes to `main` retain the full
-production assembly audit.
+Every pull request and every push to `main` runs the source checks before any
+generator can refresh committed data, then assembles the whole site and reads
+it with the publication output tests and the link audit.
 
-Run the same PR audit locally:
+Run the same audit locally:
 
 ```console
-$ pnpm test:publication --preview pr-42
+$ pnpm test:publication
 ```
 
-The successful `test` job uploads `preview-dist` and passes its immutable
-artifact ID to `check-publish-preview`, which runs the publisher against it with
-a stand-in for the AWS CLI. The download is confined to the same workflow run
-and fails on a digest mismatch. A missing or replaced artifact cannot fall back
-to another artifact with the same name.
+No job in this workflow has OIDC, secrets or a GitHub Environment, so a pull
+request uploads nothing, whether it comes from a fork or not. There is no
+`workflow_run` handoff or checkout of its code under `pull_request_target`. To
+see its pages, [build them locally](../.github/CONTRIBUTING.md#building-and-previewing).
 
-No job in this workflow has OIDC, secrets or a GitHub Environment, so a PR
-uploads nothing, whether it comes from a fork or not. There is no
-`workflow_run` handoff or checkout of PR code under `pull_request_target`.
-A maintainer publishes the artifact, when someone needs to read it, with
-[`preview.yml`](#website-previews-previewyml).
-
-A superseding PR commit cancels the old audit; production publication
-keeps its separate serialized, non-cancelling queue in `deploy-shell.yml`.
-
-## Website previews (`preview.yml`)
-
-A maintainer can publish a PR's site at `https://libtmux.org/pr-<n>/` for one to
-seven days, three unless told otherwise:
-
-```console
-$ gh workflow run preview.yml \
-    --repo libtmux/docs \
-    -f pr=42 \
-    -f days=3
-```
-
-Add `-f port=go` to publish only that port and the shared pages; links to other
-ports then lead nowhere. The run's summary gives the address and the time the
-preview ends. Starting it again replaces the preview and restarts its time.
-
-Nothing is built. The run takes the `preview-dist` artifact of the passing
-`test` run for the PR's current head, which is kept for a week, and stops if
-there is none. It refuses a fork's PR and one that is closed.
-
-GitHub lets anyone with write access start a workflow, so the first job reads
-the role of whoever did and stops unless it is `maintain` or `admin`. It has no
-OIDC and no secrets. The `docs-preview` environment has to admit only the
-default branch: otherwise a copy of the workflow edited on another branch could
-publish without that check.
-
-## Preview cleanup (`pr-preview-cleanup.yml`)
-
-Deletes a preview when its PR closes, and every six hours deletes the ones whose
-time is up or whose PR is closed. The scheduled run also covers a PR closed
-while it has a merge conflict, for which GitHub runs no `pull_request` workflow.
-Dispatch it with a PR's number to delete that preview at once.
-
-A preview's end is the name of an object in it,
-`pr-<n>/_preview/expires-<unix seconds>.json`, because the cleanup role can list
-the bucket but not read from it. The object goes up before the pages, so an
-upload that stops halfway expires too.
-
-It triggers on `pull_request: types: [closed]`, because GitHub refuses to
-start this job on `pull_request_target` (#508). An unmerged PR runs its own copy
-of the workflow, so the boundary is the cleanup role, which can only list and
-delete under `pr-<n>/`. The scripts it runs come from the default branch.
-Uploading and deleting one preview share a queue, `site-preview-<n>`.
-
-It runs under its own `docs-preview-cleanup` environment, and the cleanup
-role trusts only that environment's subject claim.
-
-An S3 lifecycle rule expiring objects under `pr-` after 30 days is the
-backstop for any cleanup run that never fires. It covers a port's previews
-too, because their prefix is `pr-<port>-<n>/`. That rule is `infra/`'s
-concern, not this workflow's.
+A newer commit cancels the audit of the one before it. Publication keeps its
+own queue in `deploy-shell.yml`, which nothing cancels.
 
 ## Header destination check (`verify-destinations.yml`)
 
@@ -594,8 +672,7 @@ older ones. Run it again: the sync uploads what is missing. A port's
 | `LIBTMUX_DOCS_BUCKET` | every workflow above | bucket name, not prefix-scoped | repo or org |
 | `LIBTMUX_DOCS_DISTRIBUTION` | shell publication; optional and unused by the port publisher | one CloudFront distribution | repo or org |
 | `LIBTMUX_DOCS_ROLE_ARN` | `deploy-shell.yml`'s `publish-root` (direct job, may be Environment-scoped); each port's own `docs.yml` (passed through a `uses:` job, must be repo/org) | production write role, scoped to that caller's own prefix(es) | see "Used by" |
-| `LIBTMUX_DOCS_PREVIEW_ROLE_ARN` | `preview.yml`'s `publish` (direct job, may be Environment-scoped); a port that publishes previews (passed through a `uses:` job, must be repo/org) | scoped to `pr-<n>/`, or to a port's `pr-<port>-*` | see "Used by" |
-| `LIBTMUX_DOCS_PREVIEW_CLEANUP_ROLE_ARN` | `pr-preview-cleanup.yml` (direct jobs, may be Environment-scoped) | scoped to `pr-<n>/` list and delete only | repo, org, or the `docs-preview-cleanup` Environment |
+| `LIBTMUX_DOCS_PREVIEW_ROLE_ARN` | a port that still publishes previews through `reusable-deploy.yml` (passed through a `uses:` job, must be repo/org) | scoped to that port's `pr-<port>-*` | see "Used by" |
 
 Any secret that flows through a `uses:`/`secrets:` pass-through — every
 secret named in the "Opting in" recipe above — must live at the repository or
@@ -603,11 +680,10 @@ organization level, never on a GitHub
 Environment: the job doing the passing can't declare `environment:`, so an
 Environment-scoped secret resolves empty at that point (see "Opting in a
 port repo"). Only secrets read inside a normal job that itself declares
-`environment:` directly (`publish-root`, and the jobs of `preview.yml` and
-`pr-preview-cleanup.yml`) may safely live on that Environment.
+`environment:` directly (`publish-root`) may safely live on that Environment.
 
 Per-port roles and bucket policies live wherever that port's own
-infrastructure lives; this repo's own three roles are `infra/`'s concern,
+infrastructure lives; this repo's own role is `infra/`'s concern,
 not encoded here.
 
 ## External publication gates

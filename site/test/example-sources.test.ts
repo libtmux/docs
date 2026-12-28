@@ -39,7 +39,7 @@ interface Fence {
 }
 
 function fences(): Fence[] {
-  const files = execFileSync('fd', ['-e', 'md', '.', CONTENT], { encoding: 'utf8' })
+  const files = execFileSync('fd', ['--no-ignore', '--exclude', '_staged', '-e', 'md', '.', CONTENT], { encoding: 'utf8' })
     .trim()
     .split('\n')
     .filter(Boolean)

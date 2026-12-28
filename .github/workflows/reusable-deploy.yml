@@ -10,8 +10,7 @@ name: reusable-deploy
 # reviewed workflow refs. Everything it writes has a five-minute edge TTL.
 #
 # Callers own concurrency and dependency updates. A shared concurrency group
-# here would merge unrelated queues. preview.yml publishes this repository's
-# own previews.
+# here would merge unrelated queues.
 
 on:
   workflow_call:
@@ -257,29 +256,7 @@ jobs:
         env:
           BUCKET: ${{ secrets.bucket }}
           CACHE_CONTROL: public, max-age=0, s-maxage=300
-        run: |
-          set -euo pipefail
-          . publisher/scripts/large-json.sh
-          # Retain old hashes for cached HTML, and sync only changed/new assets.
-          # Every sync remains inside this call's prefix.
-          # A JSON file above CloudFront's compression limit stays out of
-          # both and goes up gzip-encoded last, under the same cache policy.
-          while IFS= read -r -d '' assets; do
-            large_json_excludes "$assets"
-            aws s3 sync "$assets/" "s3://$BUCKET/$PREFIX/${assets#dist/}/" \
-              "${large_json_args[@]}" \
-              --cache-control "public, max-age=31536000, immutable"
-          done < <(find dist -type d -name _astro -print0)
-          large_json_excludes dist
-          aws s3 sync dist/ "s3://$BUCKET/$PREFIX/" \
-            --delete --exclude "_astro/*" --exclude "*/_astro/*" --exclude build-provenance.json \
-            "${large_json_args[@]}" --cache-control "$CACHE_CONTROL"
-          large_json_upload dist "s3://$BUCKET/$PREFIX" "$CACHE_CONTROL"
-          # The shared pages read this tree once its record changes, so the
-          # record goes up after everything it lists.
-          if [[ -f dist/build-provenance.json ]]; then
-            aws s3 cp dist/build-provenance.json "s3://$BUCKET/$PREFIX/build-provenance.json" --cache-control "$CACHE_CONTROL"
-          fi
+        run: bash publisher/scripts/publish-tree.sh dist
 
       # The tree holds build-provenance.json, which says what it was built from.
       # Who uploaded it, from which run, is this step's to say.

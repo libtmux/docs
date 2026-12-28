@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { PORTS } from '../src/lib/ports'
 import { TMUX_REPOSITORY } from '../src/lib/tmux-manual-data'
 import { TOOLS, toolOf } from '../src/lib/tools'
-import { BUCKET_ROOT, ASSEMBLY_ROOT, PREVIEW_PREFIX, REPO_ROOT, SITE_BUILT } from './site-root'
+import { BUCKET_ROOT, ASSEMBLY_ROOT, REPO_ROOT, SITE_BUILT } from './site-root'
 
 /**
  * Every page names its source and links its machine-readable forms.
@@ -113,7 +113,7 @@ describe('GitHub footer targets', () => {
 function htmlFiles(): string[] {
   return (readdirSync(ASSEMBLY_ROOT, { recursive: true }) as string[])
     .filter((file) => file.endsWith('.html'))
-    .map((file) => `${PREVIEW_PREFIX.slice(1)}${PREVIEW_PREFIX ? '/' : ''}${file.replaceAll('\\', '/')}`)
+    .map((file) => file.replaceAll('\\', '/'))
 }
 
 function resolves(href: string, page: string): boolean {
@@ -181,7 +181,7 @@ describe('machine-readable footer parsing', () => {
 describe.skipIf(!SITE_BUILT)('machine-readable footer', () => {
   it('links the shared glossary to the shared Markdown', () => {
     const html = readFileSync(join(ASSEMBLY_ROOT, 'reference/glossary/index.html'), 'utf8')
-    expect(footerOf(html)?.markdown).toBe(`${PREVIEW_PREFIX}/reference/glossary.md`)
+    expect(footerOf(html)?.markdown).toBe('/reference/glossary.md')
   })
 
   it('links every page to its source and to Markdown, docs.json and llms files that exist', () => {

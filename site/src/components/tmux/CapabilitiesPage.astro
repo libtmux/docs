@@ -52,7 +52,7 @@ const description = port
   : 'Which tmux versions each libtmux port requires for optional features, with fallbacks and errors.'
 
 const floor = port ? capabilityFloor(port) : undefined
-const pageSource = { repo: CONTRIBUTE_REPO, ref: CONTRIBUTE_BRANCH, path: 'site/src/data/tmux-capabilities.json' }
+const pageSource = { repo: CONTRIBUTE_REPO, ref: CONTRIBUTE_BRANCH, path: 'scripts/gen-tmux-capabilities.mjs' }
 const source = port ? capabilitySource(port) : pageSource
 const { capabilities, workarounds, defaultError } = port
   ? portRows(port)

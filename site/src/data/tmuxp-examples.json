@@ -1,0 +1,28 @@
+{
+  "revision": "6223dc8580892c27c19729e2b3e0b06d6f53f81c",
+  "examples": {
+    "2-pane-synchronized": "e93c75770e86caf5e6d9ad70091734097e373a3d11ff0e155cb8eafcad946ce4",
+    "2-pane-vertical": "6662b24e292831a8ceb423d095a93c3b6362f9055822f23f7b261056e6812a88",
+    "3-pane": "5e62b2989cf7874573ad0e6bbedcbcb5cd716a0aef5766b6da3faedf39caada2",
+    "4-pane": "d6602c95663737398020a289f4e16a52992143b910a6389d719f2ec044bba75d",
+    "blank-panes": "3a5e77e368c4d71179bb770e031c3ddab51c074f61a25d2d324a2c20aa94a640",
+    "env-variables": "633f1c92fce1a00b4387141cd37768144e625e15f9c0ef3b98793e0eec3b96f3",
+    "focus-window-and-panes": "e42b3241333acd36324225dcfd1efeef4159bbb2bd71f0c5244fab4eeac4584d",
+    "main-pane-height-percentage": "7858350579d1fa5a1b5da01da205c9a3888d52c1eab289e4c2246f12addb5b24",
+    "main-pane-height": "2459e4ba0b9ff7232a4a3fd48b7ff5942d7aa52ee349a038763596eba6c9e42e",
+    "minimal": "3f407ac5e0dcc13771db5d16d04eec2bf4ae8ca45891162a841cb6dbef21385e",
+    "options": "05be92570cfb02b27a5b42a71ebeb791bf498684a31ffab7fef02ca078956ede",
+    "pane-shell": "d984ad631a74ce41beba7dee76b41342617e3cab1e814d2a501c9b822f90acb9",
+    "plugin-system": "3b30bd898c4aae24bca831f6c3723f1bbe51a6f6cfcc781f2aa525eeec56e199",
+    "session-environment": "049667c802bc6ba3dc8e5cd80370ae599eca29112d820b572379b2385327371b",
+    "shorthands": "81efab71a4013c5ac15d1d1479ded76cea8e15f5d3ab91f722e4a1595612fac6",
+    "skip-send-pane-level": "4b69a17bc9f25d23477f0e354da278024f0b5edfb8bc772533ef569835a54347",
+    "skip-send": "aa8157e1be52862ad4e7fcb9a0c3450ba5ac1ed42d2956a782771bde035ba2ad",
+    "sleep-pane-level": "dc545b51ad9633395369768ce2c9126932873c576d5cd13957ed299e5499f04f",
+    "sleep-virtualenv": "a2086337118dbdd30aaae135d85497680d8bd08f74ca89ebda940b56a351d733",
+    "sleep": "3db452425606fb9794bc2b311d46a0d58544ed77bfa13b2df6d62c1069e92153",
+    "start-directory": "66197ef11629617afa291ea351ec051b7f9ed382d980bd43fd04cb88c772b431",
+    "suppress-history": "b0f827925310757a67a67e77b6bbcbe7783be2b0534b15700fea49c8258e2b9b",
+    "window-index": "69b91312381a4ba3c0ab61ca1c3416e8a6038ba07d538c361e7cf1af8bd43c3a"
+  }
+}

@@ -27,7 +27,8 @@ Each guide is the single home for its subject.
 | Path | What it owns |
 | ---- | ------------ |
 | `site/` | Astro layouts, components, content, and reference pages. |
-| `site/src/lib/ports.ts` | Port identities, repositories, renderers, and checkout/worktree locations. |
+| `site/src/lib/ports.ts` | What a port is: identity, repository, renderer, and checkout/worktree location. |
+| `site/src/data/ports.json` | Which repository owns each port's address. The ports' own content is in their repositories' `docs` folders. |
 | `site/src/lib/versions.ts` | Version types, build identity, canonical URLs, and robots policy. |
 | `packages/api-model/` | API extraction and the shared reference model. |
 | `packages/theme/` | The Tailwind theme plugin, consumed as TypeScript source. |

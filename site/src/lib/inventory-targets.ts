@@ -72,9 +72,9 @@ export function renderedTargets(html: string, href: string): RenderedTarget[] {
   const headEnd = html.indexOf('</head>')
   const headSlice = headEnd >= 0 ? html.slice(0, headEnd) : html
   if (!headSlice.includes('libtmux-inventory')) return []
-  // Parse content once; repeated navigation can dwarf an API declaration.
+  // Parse content once; repeated navigation can dwarf an API declaration, and styles and scripts fill most of the head.
   const content = mainStart >= 0 && mainEnd > mainStart && headEnd >= 0
-    ? `${headSlice}</head><body>${html.slice(mainStart, mainEnd + 7)}</body></html>` : html
+    ? `${headSlice.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/g, '')}</head><body>${html.slice(mainStart, mainEnd + 7)}</body></html>` : html
   // Use the same HTML parser without source positions or a second full AST.
   const tree: Node = parse(content, { scriptingEnabled: false })
   let page: InventoryPage | undefined

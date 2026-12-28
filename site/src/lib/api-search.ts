@@ -84,9 +84,11 @@ export function searchApi(json: ApiTreeJson, query: string, category = 'all', cu
     }
   }
   visit(json.buckets)
+  const literal = query.trim().toLowerCase()
+  // Without a query every name matches alike, so the tree's own order stands.
+  if (!literal) return category === 'all' ? records : records.filter((entry) => entry.category === category)
   const terms = words(query)
   const phrase = terms.join(' ')
-  const literal = query.trim().toLowerCase()
   const symbolic = /[.:/]/.test(query)
   const current = currentId && json.clientPaths ? records.find((record) => record.id === currentId) : undefined
   const owner = current?.category === 'members' ? current.qualifiedName.slice(0, current.qualifiedName.lastIndexOf('::')) : current?.qualifiedName

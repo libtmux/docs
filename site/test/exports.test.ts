@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { Window } from 'happy-dom'
 import { API_MODEL_PORTS, PORTS } from '../src/lib/ports'
 import { referenceIndexSections } from '../src/lib/api-tree'
-import { SITE_BUILT, SITE_PREFIX, PREVIEW_PREFIX, productionPath, publishedHas, publishedPath, sitePath } from './site-root'
+import { SITE_BUILT, SITE_PREFIX, publishedHas, publishedPath, sitePath } from './site-root'
 
 /**
  * The published machine-readable artifacts, checked for shape and counts.
@@ -22,14 +22,13 @@ import { SITE_BUILT, SITE_PREFIX, PREVIEW_PREFIX, productionPath, publishedHas, 
 const has = publishedHas
 const read = (p: string) => readFileSync(sitePath(p), 'utf8')
 const readPublished = (p: string) => readFileSync(publishedPath(p), 'utf8')
-const readProduction = (p: string) => readFileSync(productionPath(p), 'utf8')
 
 const describeIfAssembled = SITE_BUILT ? describe : describe.skip
 
 describeIfAssembled('published exports', () => {
   describe('robots.txt', () => {
     it('names the sitemap by absolute URL', () => {
-      const body = readProduction('robots.txt')
+      const body = readPublished('robots.txt')
       const sitemap = /^Sitemap:\s*(\S+)$/m.exec(body)?.[1]
       expect(sitemap, 'a Sitemap: line').toBeTruthy()
       expect(() => new URL(sitemap!)).not.toThrow()
@@ -37,7 +36,7 @@ describeIfAssembled('published exports', () => {
     })
 
     it('keeps crawlers out of previews, demos and the search index', () => {
-      const body = readProduction('robots.txt')
+      const body = readPublished('robots.txt')
       for (const path of ['/pr-', '/demo', '/pagefind/']) {
         expect(body, `Disallow: ${path}`).toMatch(new RegExp(`^Disallow:\\s*${path}`, 'm'))
       }
@@ -47,7 +46,7 @@ describeIfAssembled('published exports', () => {
   describe('sitemap', () => {
     /** The files the index names, split into the shell's and each port tree's own. tmux's tree has one too. */
     const named = () => {
-      const index = readProduction('sitemap-index.xml')
+      const index = readPublished('sitemap-index.xml')
       const files = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname.replace(/^\//, ''))
       const port = files.filter((file) => PORTS.some((p) => file.startsWith(`${p.slug}/`)))
       return { files, port, shell: files.filter((file) => !file.includes('/')) }
@@ -56,28 +55,21 @@ describeIfAssembled('published exports', () => {
     it('indexes the shell sitemap, and each one exists', () => {
       const { shell } = named()
       expect(shell.length).toBeGreaterThan(0)
-      for (const file of shell) expect(existsSync(productionPath(file)), `${file} referenced by the index`).toBe(true)
+      for (const file of shell) expect(existsSync(publishedPath(file)), `${file} referenced by the index`).toBe(true)
     })
 
     it('names every port tree\'s own sitemap, and the assembly wrote each', () => {
       const { port } = named()
       expect(port.sort()).toEqual(PORTS.map((p) => `${p.slug}/sitemap-0.xml`).sort())
-      // A preview builds no port sitemaps: its trees are noindex.
-      if (PREVIEW_PREFIX) return
       for (const file of port) expect(existsSync(publishedPath(file)), `${file} referenced by the index`).toBe(true)
     })
 
     it('excludes preview and demo routes', () => {
       const { shell, port } = named()
-      const urls = [...shell, ...port.filter((file) => existsSync(productionPath(file)))]
-        .flatMap((f) => [...readProduction(f).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))
+      const urls = [...shell, ...port.filter((file) => existsSync(publishedPath(file)))]
+        .flatMap((f) => [...readPublished(f).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))
       expect(urls.length, 'sitemap has entries').toBeGreaterThan(0)
       expect(urls.filter((u) => /\/pr-|\/demo/.test(u))).toEqual([])
-    })
-
-    it.runIf(Boolean(PREVIEW_PREFIX))('keeps the audited preview out of indexes', () => {
-      expect(has(`${PREVIEW_PREFIX}/sitemap-index.xml`)).toBe(false)
-      expect(readPublished(`${PREVIEW_PREFIX}/index.html`)).toMatch(/<meta name="robots" content="noindex, nofollow"/)
     })
   })
 

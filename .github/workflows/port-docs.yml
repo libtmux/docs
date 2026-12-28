@@ -1032,6 +1032,7 @@ jobs:
           LIBTMUX_DOCS_PORT: lean
           LIBTMUX_DOCS_VERSION: ${{ matrix.version }}
           LIBTMUX_DOCS_SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          LIBTMUX_DOCS_CHECKOUT_LEAN: ${{ github.workspace }}/port
           LIBTMUX_DOCS_TEST_SOURCE_ONLY: '0'
         run: |
           set -euo pipefail

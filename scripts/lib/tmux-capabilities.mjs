@@ -19,6 +19,9 @@ import {
 export const MANIFEST_PATH = 'capabilities.json'
 export const TMUX_REPOSITORY = 'tmux/tmux'
 
+/** Whether a port has a page of its own for these. A wrapper library shares its parent's repository and manifest. */
+export const hasCapabilityPage = (port) => !port.parentLibrary && port.capabilityPage !== false
+
 /** The manifest at a revision, or `undefined` when that revision has none. */
 export function readManifestText(repository) {
   return repository.has(MANIFEST_PATH) ? repository.read(MANIFEST_PATH) : undefined
