@@ -176,6 +176,21 @@ runs:
         SITE: ${{ inputs.site }}
       run: bash "$ACTION_PATH/scripts/docs-action.sh" check
 
+    - name: Check the port's own pages
+      shell: bash
+      env:
+        ACTION_PATH: ${{ steps.action.outputs.path }}
+        PORT: ${{ steps.plan.outputs.port }}
+        TREE: ${{ steps.build.outputs.tree }}
+        SOURCE: ${{ steps.plan.outputs.source }}
+        SOURCE_SHA: ${{ steps.plan.outputs.source-sha }}
+        DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
+        DOCS_VERSION: ${{ steps.plan.outputs.version }}
+        DOCS_KIND: ${{ steps.plan.outputs.kind }}
+        SITE: ${{ inputs.site }}
+        OUT: ${{ runner.temp }}/libtmux-docs
+      run: bash "$ACTION_PATH/scripts/docs-action.sh" pages
+
     - name: Keep the pull request's site
       if: steps.plan.outputs.kind == 'pr'
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

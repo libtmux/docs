@@ -348,6 +348,12 @@ before it signs in to AWS: a link to a page or heading the port does not have
 stops the run. A link that another port broke is a warning, since this port
 cannot repair it, and so is one in the pages Sphinx writes for Python.
 
+Two ports have more checks here, which run before the sign-in too. Lean's pages
+must offer each example program and its output, and give every public name a
+page and a source link. For Rust, the programs on the pages must equal their
+source files, install from GitHub and print what the page says, so its job
+needs Cargo and tmux.
+
 #### Pull requests
 
 A pull request runs the same job without publishing. It needs no secret, so a

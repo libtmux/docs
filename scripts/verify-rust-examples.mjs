@@ -149,7 +149,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   assert.equal(execFileSync('git', ['-C', sourceRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), model.revision, 'source checkout HEAD')
   const proof = collectRustExampleProof({ model, sourceRoot, renderedRoot })
   proof.modelSha256 = hash(readFileSync(modelFile))
-  proof.docsRevision = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  // GitHub unpacks an action without its history, so the action names its own commit.
+  proof.docsRevision = process.env.LIBTMUX_DOCS_ACTION_SHA ||
+    execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
   mkdirSync(output, { recursive: true })
   const receipt = join(output, 'examples.json')
   writeFileSync(receipt, `${JSON.stringify(proof, null, 2)}\n`)

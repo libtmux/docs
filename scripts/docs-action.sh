@@ -5,6 +5,7 @@
 #   prepare     record the inputs and run the port's own export
 #   build       build the port's tree from its checkout
 #   check       follow the tree's links
+#   pages       run the checks this repository keeps for one port's pages
 #   publish     put the tree in the port's folder
 #   cloudflare  give the tree to the port's Worker
 #   preview     put a pull request's tree in a folder that S3 empties (preview/action.yml)
@@ -95,6 +96,27 @@ check() {
   node "$scripts/check-published-links.mjs" --site "$TREE" --trees "$records" --port "$PORT"
 }
 
+# What a port's guides promise a reader who copies them. Lean's and Rust's have a check here.
+pages() {
+  settings
+  local site="$scripts/../site" report="$RUNNER_TEMP/pages.json"
+  case "$PORT" in
+    lean)
+      # Vitest also succeeds when it skips every test, so count them.
+      (cd "$site" && LIBTMUX_DOCS_TEST_SITE="$OUT" LIBTMUX_DOCS_TEST_SOURCE_ONLY=0 node node_modules/vitest/vitest.mjs run \
+        test/lean-pages.test.ts --reporter=default --reporter=json --outputFile.json="$report")
+      node -e 'const { numTotalTests: all, numPassedTests: passed } = require(process.argv[1]); process.exit(all > 0 && passed === all ? 0 : 1)' "$report" ||
+        { echo '::error::the checks of the Lean pages did not all run' >&2; return 1; }
+      ;;
+    rs)
+      (cd "$site" && LIBTMUX_DOCS_TEST_SOURCE_ONLY=1 LIBTMUX_DOCS_TEST_RUST_TREE="$TREE" \
+        node node_modules/vitest/vitest.mjs run test/rust-port-output.test.ts)
+      # Each program on the pages equals its source file, installs from GitHub and prints what its page says.
+      node "$scripts/verify-rust-examples.mjs" --source "$SOURCE" --rendered "$TREE" --output-dir "$RUNNER_TEMP/rust-copy-proof"
+      ;;
+  esac
+}
+
 publish() {
   export AWS_CONFIG_FILE="$scripts/aws-config"
   node "$scripts/skip-unchanged.mjs" --dir "$TREE" --bucket "$BUCKET" --prefix "$PREFIX/" --policy-since '2026-10-12'
@@ -130,7 +152,7 @@ preview() {
 }
 
 case "${1:-}" in
-  lay | prepare | build | check | publish | cloudflare | preview) "$1" ;;
+  lay | prepare | build | check | pages | publish | cloudflare | preview) "$1" ;;
   fetch) fetch "${@:2}" ;;
-  *) echo 'usage: docs-action.sh lay|prepare|build|check|publish|cloudflare|preview' >&2; exit 2 ;;
+  *) echo 'usage: docs-action.sh lay|prepare|build|check|pages|publish|cloudflare|preview' >&2; exit 2 ;;
 esac

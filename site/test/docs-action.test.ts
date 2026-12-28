@@ -244,12 +244,46 @@ describe('docs action: the steps', () => {
     expect(at('docs-action.sh" prepare')).toBeGreaterThan(at('docs-action.sh" lay'))
     expect(at('docs-action.sh" build')).toBeGreaterThan(at('docs-action.sh" prepare'))
     expect(at('docs-action.sh" check')).toBeGreaterThan(at('docs-action.sh" build'))
-    expect(at('configure-aws-credentials')).toBeGreaterThan(at('docs-action.sh" check'))
+    expect(at('docs-action.sh" pages')).toBeGreaterThan(at('docs-action.sh" check'))
+    expect(at('configure-aws-credentials')).toBeGreaterThan(at('docs-action.sh" pages'))
     expect(at('docs-action.sh" publish')).toBeGreaterThan(at('configure-aws-credentials'))
     for (const step of steps.slice(at('configure-aws-credentials'))) expect(step).toContain("if: steps.plan.outputs.publish == 'true' && inputs.")
     expect(at('docs-action.sh" cloudflare')).toBeGreaterThan(at('docs-action.sh" build'))
     expect(steps.filter((step) => step.includes('inputs.cloudflare-api-token'))).toHaveLength(1)
     expect(readFileSync(join(root, 'scripts/docs-action.sh'), 'utf8')).toMatch(/build-site\.sh[\s\S]*docs-action\.mjs" verify/)
+  })
+})
+
+describe('docs action: the checks kept here for one port\'s pages', { timeout: 60_000 }, () => {
+  /** `pages` over a tree that holds a front page and nothing else. */
+  function pages(port: string) {
+    const directory = temporary(), out = join(directory, 'site'), tree = join(out, `pr-${port}-12`)
+    mkdirSync(tree, { recursive: true })
+    writeFileSync(join(tree, 'index.html'), '<h1>Guide</h1>')
+    const source = checkout(`libtmux/libtmux-${port}`)
+    const result = spawnSync('bash', [join(root, 'scripts/docs-action.sh'), 'pages'], { encoding: 'utf8', timeout: 50_000, env: {
+      PATH: `${dirname(process.execPath)}:${process.env.PATH}`, HOME: directory, RUNNER_TEMP: directory, OUT: out, PORT: port, PREFIX: `pr-${port}-12`, TREE: tree,
+      SOURCE: source.directory, SOURCE_SHA: source.sha, DOCS_SHA: COMMIT, SITE: 'https://libtmux.org', DOCS_VERSION: 'pr-12', DOCS_KIND: 'pr',
+    } })
+    return { status: result.status, output: result.stdout + result.stderr }
+  }
+
+  it('refuses a Rust tree without the pages its guides and reference need', () => {
+    const { status, output } = pages('rs')
+    expect(status, output).not.toBe(0)
+    expect(output).toContain('Missing Rust pages')
+  })
+
+  it('refuses a Lean tree without its programs, and never passes by skipping the check', () => {
+    const { status, output } = pages('lean')
+    expect(status, output).not.toBe(0)
+    expect(output).toContain('Lean publication')
+  })
+
+  it('has nothing more to check for the other ports', () => {
+    const { status, output } = pages('go')
+    expect(status, output).toBe(0)
+    expect(output).toBe('')
   })
 })
 
