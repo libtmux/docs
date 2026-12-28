@@ -18,7 +18,7 @@ import { API_MODELS } from '../lib/api-models'
 import type { CachedSource } from '../lib/example-source'
 import TABLE from '../data/core-capabilities.json'
 import SOURCES from '../data/example-sources.json'
-import { documentationCards, documentationSectionsFor } from '../lib/port-documentation'
+import { documentationCards, documentationSectionsFor, portSectionDescription } from '../lib/port-documentation'
 
 /**
  * A port's build mounts this route at /<port>/, so it renders that port's
@@ -40,6 +40,7 @@ const versionSections = versionRootPort
       { route: 'examples', href: portPageUrl(versionRootPort, buildVersion, 'examples'), label: 'Examples', body: 'Complete programs, sourced from the code each port tests.' },
       { route: 'concepts', href: portPageUrl(versionRootPort, buildVersion, 'concepts'), label: 'Concepts', body: 'The domain model every port shares.' },
     ].filter((section) => documentationSectionsFor(versionRootPort.slug).includes(section.route))
+      .map((section) => ({ ...section, body: portSectionDescription(versionRootPort.slug, section.route) ?? section.body }))
   : []
 // The programs the showcase shows, each with the workflow that runs it.
 const ciExamples = versionRootPort ? portCapabilities(versionRootPort.slug, TABLE as CapabilityTable, SOURCES as Record<string, CachedSource>, API_MODELS[versionRootPort.slug]?.revision) : []

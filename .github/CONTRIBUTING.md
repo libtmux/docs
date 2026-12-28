@@ -1026,7 +1026,7 @@ before it runs the fixture.
 
 `php scripts/site/export.php --native` in a clean PHP checkout writes
 `build/site/api.json`. Reflection reads the declarations, so the export needs
-PHP 8.5 and no Composer install. Generate the reference from it:
+PHP 8.4 or later and no Composer install. Generate the reference from it:
 
 ```console
 $ LIBTMUX_DOCS_CHECKOUT_PHP=/workspace/libtmux-php \

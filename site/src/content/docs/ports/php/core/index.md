@@ -26,14 +26,15 @@ sessions, windows, panes and clients of a server into one object. Filtering
 it runs no tmux command, so the values stay as they were when tmux reported
 them.
 
-Pass an observed pane to
-[`Server::pane()`](../reference/libtmux-server-pane/) to act on it. The
-target it returns can
-[send keys](../reference/libtmux-panetarget-sendkeys/),
+To act on a pane, pass its `ref` to
+[`Server::pane()`](../reference/libtmux-server-pane/). A `ref` from another
+server throws
+[`WrongOrigin`](../reference/libtmux-exception-wrongorigin/). The target it
+returns can [send keys](../reference/libtmux-panetarget-sendkeys/),
 [split](../reference/libtmux-panetarget-splithorizontal/) and
-[capture](../reference/libtmux-panetarget-capture/), and it refuses a pane
-that belongs to another server.
+[capture](../reference/libtmux-panetarget-capture/).
 
 [`Server::watchOutput()`](../reference/libtmux-server-watchoutput/) follows
-the output of a session's panes. It needs `revolt/event-loop` and tmux 3.7,
-3.7a or 3.8 on both sides.
+the output of a session's panes. Install `revolt/event-loop` and connect with
+a [`RevoltRunner`](../reference/libtmux-transport-revoltrunner/). The tmux
+client and server must be the same release: 3.7, 3.7a or 3.8.

@@ -3803,7 +3803,7 @@
     },
     "php": {
       "repo": "libtmux/libtmux-php",
-      "revision": "35b2ee010befa92d85ff82db8c1e98fb347af3fc",
+      "revision": "2aadf07e713f0e5153b27f976d8834dc185bec43",
       "floor": {
         "minimum": "3.3a"
       },
@@ -3811,7 +3811,7 @@
         {
           "id": "pane-output",
           "name": "Observe pane output",
-          "summary": "Read pane bytes with a session control client on a matching qualified release.",
+          "summary": "Read pane output as it is written. The tmux client and server must be the same release: 3.7, 3.7a or 3.8.",
           "since": "3.7",
           "clientDaemonPairs": [
             [

@@ -94,25 +94,47 @@
   ],
   "port": "php",
   "repo": "libtmux/libtmux-php",
-  "revision": "35b2ee010befa92d85ff82db8c1e98fb347af3fc",
+  "revision": "2aadf07e713f0e5153b27f976d8834dc185bec43",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux\\PaneTarget::capture": [
       {
         "command": "capture-pane",
         "evidence": [
-          "src/PaneTarget.php:58",
+          "src/PaneTarget.php:61",
           "src/TargetsPanes.php:36"
         ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/TargetsPanes.php:32",
+          "src/PaneTarget.php:61"
+        ],
+        "incidental": true,
         "reviewed": true,
         "scope": null
       }
     ],
     "LibTmux\\PaneTarget::sendKeys": [
       {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/TargetsPanes.php:32",
+          "src/PaneTarget.php:100"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
+      },
+      {
         "command": "send-keys",
         "evidence": [
-          "src/PaneTarget.php:97",
+          "src/PaneTarget.php:100",
           "src/TargetsPanes.php:36"
         ],
         "reviewed": true,
@@ -121,9 +143,20 @@
     ],
     "LibTmux\\PaneTarget::sendText": [
       {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/TargetsPanes.php:32",
+          "src/PaneTarget.php:82"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
+      },
+      {
         "command": "send-keys",
         "evidence": [
-          "src/PaneTarget.php:79",
+          "src/PaneTarget.php:82",
           "src/TargetsPanes.php:36"
         ],
         "reviewed": true,
@@ -132,9 +165,21 @@
     ],
     "LibTmux\\PaneTarget::splitHorizontal": [
       {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/Server.php:255",
+          "src/TargetsPanes.php:31",
+          "src/PaneTarget.php:120"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
+      },
+      {
         "command": "split-window",
         "evidence": [
-          "src/PaneTarget.php:116",
+          "src/PaneTarget.php:119",
           "src/TargetsPanes.php:36"
         ],
         "reviewed": true,
@@ -145,7 +190,7 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "src/PaneTarget.php:141",
+          "src/PaneTarget.php:144",
           "src/TargetsPanes.php:36"
         ],
         "reviewed": true,
@@ -154,9 +199,20 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/PaneTarget.php:145",
+          "src/PaneTarget.php:148",
           "src/TargetsPanes.php:36"
         ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/TargetsPanes.php:32",
+          "src/PaneTarget.php:148"
+        ],
+        "incidental": true,
         "reviewed": true,
         "scope": null
       }
@@ -166,7 +222,7 @@
         "command": "kill-session",
         "evidence": [
           "src/Transport/ProgramExecution.php:527",
-          "src/ProgramJob.php:43"
+          "src/ProgramJob.php:46"
         ],
         "reviewed": true,
         "scope": null
@@ -177,7 +233,7 @@
         "command": "capture-pane",
         "evidence": [
           "src/Transport/ProgramExecution.php:466",
-          "src/ProgramJob.php:32"
+          "src/ProgramJob.php:35"
         ],
         "reviewed": true,
         "scope": null
@@ -186,13 +242,26 @@
         "command": "display-message",
         "evidence": [
           "src/Transport/ProgramExecution.php:404",
-          "src/ProgramJob.php:32"
+          "src/ProgramJob.php:35"
         ],
         "reviewed": true,
         "scope": null
       }
     ],
     "LibTmux\\Query\\PaneQuery::fetch": [
+      {
+        "command": "list-clients",
+        "evidence": [
+          "src/ReadsSnapshots.php:54",
+          "src/PlansQueries.php:37",
+          "src/PlansQueries.php:27",
+          "src/Query/PaneQuery.php:70"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the server has a session"
+      },
       {
         "command": "list-panes",
         "evidence": [
@@ -203,6 +272,45 @@
         ],
         "reviewed": true,
         "scope": "server"
+      },
+      {
+        "command": "list-sessions",
+        "evidence": [
+          "src/ReadsSnapshots.php:51",
+          "src/PlansQueries.php:37",
+          "src/PlansQueries.php:27",
+          "src/Query/PaneQuery.php:70"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "list-windows",
+        "evidence": [
+          "src/ReadsSnapshots.php:52",
+          "src/PlansQueries.php:37",
+          "src/PlansQueries.php:27",
+          "src/Query/PaneQuery.php:70"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": "server",
+        "when": "the server has a session"
+      },
+      {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/Server.php:255",
+          "src/ReadsSnapshots.php:49",
+          "src/PlansQueries.php:37",
+          "src/PlansQueries.php:27",
+          "src/Query/PaneQuery.php:70"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
       }
     ],
     "LibTmux\\Server::linkObservedWindow": [
@@ -213,6 +321,18 @@
           "src/PerformsActions.php:101",
           "src/PerformsActions.php:114"
         ],
+        "scope": null
+      },
+      {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/Server.php:255",
+          "src/Server.php:287",
+          "src/PerformsActions.php:103"
+        ],
+        "incidental": true,
+        "reviewed": true,
         "scope": null
       }
     ],
@@ -225,6 +345,16 @@
           "src/PerformsActions.php:114"
         ],
         "scope": null
+      },
+      {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/PerformsActions.php:78"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
       }
     ],
     "LibTmux\\Server::newSession": [
@@ -233,6 +363,17 @@
         "evidence": [
           "src/PerformsActions.php:56"
         ],
+        "scope": null
+      },
+      {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/Server.php:255",
+          "src/PerformsActions.php:53"
+        ],
+        "incidental": true,
+        "reviewed": true,
         "scope": null
       }
     ],
@@ -272,9 +413,30 @@
         "reviewed": true,
         "scope": "server",
         "when": "the server has a session"
+      },
+      {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/Server.php:255",
+          "src/ReadsSnapshots.php:49"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
       }
     ],
     "LibTmux\\Server::startProgram": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:111",
+          "src/RunsPrograms.php:56"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
+      },
       {
         "command": "new-session",
         "evidence": [
@@ -292,6 +454,27 @@
         ],
         "reviewed": true,
         "scope": null
+      },
+      {
+        "command": "run-shell",
+        "evidence": [
+          "src/Server.php:196",
+          "src/Server.php:255",
+          "src/RunsPrograms.php:39"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "set-option",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:104",
+          "src/RunsPrograms.php:56"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
       }
     ],
     "LibTmux\\Server::watchOutput": [
@@ -299,8 +482,31 @@
         "command": "attach-session",
         "evidence": [
           "src/Transport/ControlConnection.php:104",
-          "src/PerformsActions.php:206"
+          "src/PerformsActions.php:207"
         ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "list-clients",
+        "evidence": [
+          "src/Transport/ControlConnection.php:122",
+          "src/Transport/ControlConnection.php:72",
+          "src/PerformsActions.php:207"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "run-shell",
+        "evidence": [
+          "src/Transport/ControlConnection.php:161",
+          "src/Transport/ControlConnection.php:100",
+          "src/Transport/ControlConnection.php:72",
+          "src/PerformsActions.php:207"
+        ],
+        "incidental": true,
         "reviewed": true,
         "scope": null
       }

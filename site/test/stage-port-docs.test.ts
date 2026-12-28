@@ -445,6 +445,15 @@ describe('staged port guide links', () => {
     expect(result).toContain('<a href="https://libtmux.org/erlang/guides/">Guides</a> <a href="https://example.com/en/meta/">other</a>')
   })
 
+  it('resolves a relative link in raw HTML as it resolves one in Markdown', () => {
+    const result = rewriteLinks(
+      '<p align="center">\n  <a href="LICENSE">MIT</a> <a href="docs/query.md#filters">query</a> <a href="#install">install</a>\n</p>\n',
+      'README.md', 'guides/getting-started', { 'docs/query.md': ['guides/query'] }, 'libtmux/libtmux-php', 'rev')
+    expect(result).toContain('<a href="https://github.com/libtmux/libtmux-php/blob/rev/LICENSE">MIT</a>')
+    expect(result).toContain('<a href="../query/#filters">query</a>')
+    expect(result).toContain('<a href="#install">install</a>')
+  })
+
   it('preserves foreign, source, image and example URLs when correcting the old C# documentation slug', () => {
     const source = '[foreign](https://example.org/dotnet/mcp/)\n\n'
       + '[source](https://github.com/libtmux/libtmux-dotnet/blob/main/docs/mcp.md)\n\n'

@@ -945,6 +945,11 @@ html[data-theme="purple"][data-theme-mode="dark"] {
     overflow-wrap: anywhere;
   }
 
+  /* The first cell names its row, so the name in it stays whole. */
+  .prose :where(td:first-child code) {
+    overflow-wrap: break-word;
+  }
+
   .prose :where(td code, th code) {
     white-space: normal;
     background: var(--color-inline-code-background);

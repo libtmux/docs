@@ -55,7 +55,14 @@ export function extractPhp(input: unknown, head: string): ApiModel {
     anchors.add(s.anchor)
     const symbol = s as unknown as ApiSymbol & { anchor: string; documentedBy?: string; fieldGuideAnchor?: string }
     const sig = symbol.signatures[0]
-    const header = sig.raw!
+    // A signature starts at its declaration, so only its later lines carry the class's indentation: the last line's.
+    const margin = '\n' + (/\n( *).*$/.exec(sig.raw!)?.[1] ?? '')
+    for (const ref of sig.references ?? []) {
+      const removed = (margin.length - 1) * (sig.raw!.slice(0, ref.start).split(margin).length - 1)
+      ref.start -= removed
+      ref.end -= removed
+    }
+    const header = sig.raw = sig.raw!.replaceAll(margin, '\n')
     const params = new Map(sig.params.map((p, i) => [p.name, i]))
     sig.nativeSyntax = []
     for (const word of header.matchAll(/\$?[A-Za-z_][A-Za-z0-9_]*/g)) {

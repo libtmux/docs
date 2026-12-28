@@ -305,6 +305,8 @@ jobs:
           ref: ${{ steps.integrated-sources.outputs.php }}
           path: .port-sources/php
           persist-credentials: false
+          # Composer reads a package's version from the newest release tag behind the commit.
+          fetch-depth: 0
 
       # The ordinary integrated build must reproduce both the checked-in public
       # declarations and the guides at the commit a Lake consumer installs.

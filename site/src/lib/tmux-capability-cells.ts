@@ -93,7 +93,7 @@ export const HANDLING_WORDS: Record<Handling, string> = {
 /** What the library does on a release a workaround names. */
 export const WORKAROUND_WORDS = {
   refuse: HANDLING_WORDS.refuse,
-  repair: HANDLING_WORDS.repair,
+  repair: 'The library works around the defect',
 } as const
 
 /** The releases an entry covers. */

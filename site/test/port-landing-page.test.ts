@@ -10,6 +10,7 @@ import * as showcaseLibrary from '../src/lib/workspace-showcase'
 import { loadCommand } from '../src/lib/workspace-links'
 import { STORAGE_PREFIX } from '../src/lib/workspace-picker'
 import { isGap, landingExcerpt, landingProducts, type LandingExcerpt, type LandingTable } from '../src/lib/port-landing'
+import { stagedSectionDescription } from '../src/lib/port-documentation'
 import { PORTS, PORT_BY_SLUG, PRODUCT_STATUS_GUIDE, productStatusLine, type DocProduct } from '../src/lib/ports'
 import LANDING from '../src/data/landing-examples.json'
 import SOURCES from '../src/data/example-sources.json'
@@ -531,6 +532,12 @@ describe('the version root of a port', () => {
     expect(footer.nextElementSibling, 'nothing follows the footer').toBeNull()
     expect(document.body.textContent).not.toContain('versions and install instructions')
     expect(document.querySelector('a[href$="/ocaml/"]')).toBeNull()
+  })
+
+  it('describes a section in the port\'s own words, as the section\'s own page does', async () => {
+    const document = await renderRoot('php')
+    const card = document.querySelector('a[href="/php/topics/"]')!
+    expect(card.querySelector('p')!.textContent).toBe(stagedSectionDescription('php', 'topics'))
   })
 
   it('offers the selector instead of one long install list', async () => {

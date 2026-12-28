@@ -159,8 +159,10 @@ export function rewriteLinks(content, sourcePath, route, routes, repo, revision,
     const children = (node.children ?? []).flatMap(editsFor)
     if (node.type === 'html') {
       // The Markdown pipeline adds a preview's mount to links it parsed, not to raw HTML, which keeps the origin.
-      const text = node.value.replace(/(\bhref=(["']))(.*?)\2/g, (whole, open, quote, href) =>
-        ownPage(href) === href ? whole : `${open}https://libtmux.org${ownPage(href)}${quote}`)
+      const text = node.value.replace(/(\bhref=(["']))(.*?)\2/g, (whole, open, quote, href) => {
+        const url = targetUrl(href)
+        return url === href ? whole : `${open}${ownPage(href) === href ? '' : 'https://libtmux.org'}${url}${quote}`
+      })
       return text === node.value ? [] : [{ start: node.position.start.offset, end: node.position.end.offset, text }]
     }
     if (!['link', 'image', 'definition'].includes(node.type)) return children

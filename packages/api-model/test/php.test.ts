@@ -56,6 +56,21 @@ describe('PHP export adapter', () => {
     ])
   })
 
+  it('drops the class\'s indentation from a signature on several lines, and keeps each link on its type', () => {
+    const input = fixture()
+    const raw = 'public function pane(\n        PaneId $target,\n        ?Server $limit = null,\n    ): Pane'
+    const [server, pane] = input.symbols
+    const source = input.sources['src/Server.php']!.replace(pane!.signatures[0]!.raw, raw)
+    input.sources['src/Server.php'] = source
+    input.inputs[0]!.sha256 = createHash('sha256').update(source).digest('hex')
+    const start = raw.indexOf('Server')
+    Object.assign(pane!.signatures[0]!, { raw, references: [{ start, end: start + 6, target: server!.id }] })
+    const [signature] = extractPhp(input, revision).symbols[1]!.signatures
+    expect(signature!.raw).toBe('public function pane(\n    PaneId $target,\n    ?Server $limit = null,\n): Pane')
+    expect(signature!.references!.map((ref) => signature!.raw!.slice(ref.start, ref.end))).toEqual(['Server'])
+    expect(signature!.nativeSyntax!.map(({ start, end }) => signature!.raw!.slice(start, end))).toEqual(['pane', '$target', '$limit'])
+  })
+
   it('leaves the field guide\'s anchors out of the model', () => {
     expect(extractPhp(fixture(), revision).symbols.filter((symbol) => 'fieldGuideAnchor' in symbol)).toEqual([])
   })

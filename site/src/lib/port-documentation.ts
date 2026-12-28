@@ -640,10 +640,15 @@ export function stagedSectionsFor(portSlug: string): readonly string[] {
   return PORT_BY_SLUG[portSlug]!.parentLibrary ? ['guides'] : ['guides', 'examples', 'topics', 'concepts']
 }
 
+/** The port's own description of a section, for a port whose sections the shared text does not describe. */
+export function portSectionDescription(portSlug: string, section: string): string | undefined {
+  return documentationFor(portSlug)?.sections?.[section]
+}
+
 /** Reader-facing introduction for a section that staging actually writes. */
 export function stagedSectionDescription(portSlug: string, section: string): string {
   if (!stagedSectionsFor(portSlug).includes(section)) throw new Error(`port-documentation: no staged section ${portSlug}/${section}`)
-  const description = documentationFor(portSlug)?.sections?.[section] ?? SECTION_DESCRIPTIONS[section]
+  const description = portSectionDescription(portSlug, section) ?? SECTION_DESCRIPTIONS[section]
   if (!description?.trim()) throw new Error(`port-documentation: no description for ${portSlug}/${section}`)
   return description
 }

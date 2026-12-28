@@ -21604,6 +21604,13 @@
   },
   {
    "port": "php",
+   "symbol": "LibTmux\\Exception\\WrongOrigin",
+   "page": "/php/core/",
+   "title": "tmux client library for PHP",
+   "section": "core"
+  },
+  {
+   "port": "php",
    "symbol": "LibTmux\\PaneTarget::capture",
    "page": "/php/guides/getting-started/",
    "title": "Getting started",
@@ -22077,6 +22084,13 @@
    "page": "/php/guides/getting-started/",
    "title": "Getting started",
    "section": "guides"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Transport\\RevoltRunner",
+   "page": "/php/core/",
+   "title": "tmux client library for PHP",
+   "section": "core"
   },
   {
    "port": "php",
@@ -30499,6 +30513,13 @@
    "text": "Since",
    "page": "/lua/topics/format-token-fields/",
    "line": 33,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "php",
+   "text": "bootstrap.php",
+   "page": "/php/guides/select-a-pane/",
+   "line": 21,
    "why": "not defined in the stated port"
   },
   {
