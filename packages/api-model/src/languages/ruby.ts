@@ -190,9 +190,13 @@ export function extractRuby(input: unknown, expectedRevision?: string, options: 
   // A top-level module that defines a module function is exported as a namespace of its own. It has no page, and
   // listing it would make every class a member of it, so it stays out and what it holds stands at the top.
   const isRoot = (id: string) => !id.includes('::')
+  const parentOf = (id: string) => {
+    const scope = id.slice(0, Math.max(0, id.lastIndexOf('::')))
+    return scope && !isRoot(scope) ? scope : undefined
+  }
   const namespaceIds = new Set(artifact.namespaces.filter((namespace) => !isRoot(namespace.id)).map((namespace) => namespace.id))
   const namespaces: ApiSymbol[] = artifact.namespaces.filter((namespace) => !isRoot(namespace.id)).map((namespace) => {
-    const parent = namespace.id.includes('::') ? namespace.id.slice(0, namespace.id.lastIndexOf('::')) : undefined
+    const parent = parentOf(namespace.id)
     return {
       id: namespace.id,
       publicId: namespace.id,
@@ -230,7 +234,7 @@ export function extractRuby(input: unknown, expectedRevision?: string, options: 
     name: entry.name,
     kind: 'typealias',
     modifiers: [],
-    parent: entry.id.includes('::') ? entry.id.slice(0, entry.id.lastIndexOf('::')) : undefined,
+    parent: parentOf(entry.id),
     signatures: [],
     product: entry.product,
     package: entry.package,

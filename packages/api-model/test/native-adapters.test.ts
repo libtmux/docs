@@ -84,19 +84,23 @@ describe('Ruby native documentation adapter', () => {
 
   // A gem whose top-level module defines a module function exports that module as a namespace of its own.
   // Its classes would then be members of a module with no page, so the export leaves it out: the classes
-  // stand at the top, as they do when the module has no function, and the function is a free one.
-  it('leaves the root namespace out, so its classes and module functions stand at the top', () => {
+  // stand at the top, as they do when the module has no function, and the function is a free one. So does a type
+  // alias of that module: under a parent that is not listed, it would have no row in the sidebar.
+  it('leaves the root namespace out, so its classes, type aliases and module functions stand at the top', () => {
     const [pane] = artifact.namespaces
     const root = { id: 'LibTmux', name: 'LibTmux', kind: 'module', package: 'libtmux', product: 'core', documentation: '', source: { path: 'gems/libtmux/lib/libtmux/program.rb', line: 16 } }
     const nested = { id: 'LibTmux::Async', name: 'Async', kind: 'module', package: 'libtmux-async', product: 'core', documentation: '', source: { path: 'gems/libtmux-async/lib/libtmux/async.rb', line: 41 } }
     const [instance] = artifact.symbols
     const run = { ...instance!, id: 'LibTmux.run_program', owner: 'LibTmux.run_program', namespace: 'LibTmux', name: 'run_program', method_kind: 'singleton' }
-    const model = extractRuby({ ...artifact, namespaces: [root, nested, pane!], symbols: [run, instance!] }, REVISION)
+    const [scoped] = artifact.aliases
+    const alias = { ...scoped!, id: 'LibTmux::cancel_token', name: 'cancel_token' }
+    const model = extractRuby({ ...artifact, namespaces: [root, nested, pane!], aliases: [scoped!, alias], symbols: [run, instance!] }, REVISION)
     const parents = Object.fromEntries(model.symbols.map((symbol) => [symbol.id, symbol.parent]))
     expect(parents).toEqual({
       'LibTmux::Async': undefined,
       'LibTmux::Pane': undefined,
       'LibTmux::Async::scope_diagnostics': 'LibTmux::Async',
+      'LibTmux::cancel_token': undefined,
       'LibTmux.run_program': undefined,
       'LibTmux::Pane#active?': 'LibTmux::Pane',
     })
