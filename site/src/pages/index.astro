@@ -90,7 +90,7 @@ const homeEntries = PORTS.map((port) => ({
         level up at /<port>/, which is a URL nothing in the navigation offers.
       */}
       <PortLanding port={versionRootPort} version={buildVersion} />
-      <div class="mt-10 grid gap-4 sm:grid-cols-2">
+      <div class="port-home-cards mt-8 grid gap-4 sm:grid-cols-2">
         {versionSections.map((s) => (
           <DocCard href={s.href} label={s.label} body={s.body} />
         ))}
@@ -152,6 +152,7 @@ const homeEntries = PORTS.map((port) => ({
 
 <style>
   .home-agent-prompt { container-type: inline-size; }
+  .port-home-cards :global(a.doc-card) { border-top: 2px solid var(--brand-border); }
   /* The last block ends clear of the Back to top button, which sits over the bottom corner below the phone breakpoint. */
   @media (max-width: 29.999rem) {
     .home-last { padding-bottom: calc(var(--back-to-top-size) + var(--back-to-top-inset)); }
