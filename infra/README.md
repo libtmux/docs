@@ -72,11 +72,11 @@ not add a SPA fallback for it; there is nothing for a fallback to catch.
 
 ## Leftover previews: `pr-*` in this bucket
 
-Nothing in this repository publishes a preview. Elixir, Julia, Lua, PowerShell
-and Ruby still put one at `pr-<port>-<n>/` for a pull request, each with a role
-narrowed to its own `pr-<port>-*`, until they move to the docs action. Their own
-workflows delete it when the pull request closes, and a bucket lifecycle rule
-expires what is left under `pr-` after 30 days.
+Nothing in this repository publishes a preview. Elixir, Julia, Lisp, Lua,
+PowerShell and Ruby still put one at `pr-<port>-<n>/` for a pull request, each
+with a role narrowed to its own `pr-<port>-*`, until they move to the docs
+action. All but Lisp delete it when the pull request closes, and a bucket
+lifecycle rule expires what is left under `pr-` after 30 days.
 
 ## Addresses the site used to have
 
