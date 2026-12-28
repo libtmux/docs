@@ -3,6 +3,7 @@ import type { PagePortLink } from '../lib/page-port-links'
 import { PORT_BY_SLUG } from '../lib/ports'
 import { portFamilies } from '../lib/port-families'
 import { withRoot } from '../lib/site-root'
+import { TOOLS, type Tool } from '../lib/tools'
 import TmuxLogo from './tmux/Logo.astro'
 import '../styles/documentation-picker.css'
 
@@ -11,14 +12,16 @@ interface Props {
   portSlug?: string
   label?: string
   tmux?: boolean
+  /** The tool whose pages these are. */
+  tool?: Tool
   /** The homepage changes its selected artwork without navigating. */
   homeLanguageIcons?: boolean
   /** Reserve the widest label so changing the selection does not resize it. */
   reserveLabelWidth?: boolean
 }
-const { entries, portSlug, label, tmux = false, homeLanguageIcons = false, reserveLabelWidth = false } = Astro.props
+const { entries, portSlug, label, tmux = false, tool, homeLanguageIcons = false, reserveLabelWidth = false } = Astro.props
 const current = entries.find((entry) => entry.port === portSlug)
-const name = tmux ? 'tmux CLI' : current?.name ?? PORT_BY_SLUG[portSlug ?? '']?.name ?? 'In other ports'
+const name = tool?.name ?? (tmux ? 'tmux CLI' : current?.name ?? PORT_BY_SLUG[portSlug ?? '']?.name ?? 'In other ports')
 const shortName = tmux ? 'tmux' : PORT_BY_SLUG[portSlug ?? '']?.shortName ?? name
 const families = portFamilies(entries.map((entry) => entry.port))
 /** A row's accessible name when its label replaces the row's text; the differences stay in it. */
@@ -32,9 +35,9 @@ const details = entries.some((entry) => {
 })
 ---
 <details class="doc-picker" data-page-port-switcher data-doc-picker>
-  <summary aria-label={label ?? `${name}: choose a programming language or tmux documentation`} data-reserve-label-width={reserveLabelWidth || undefined}>
+  <summary aria-label={label ?? `${name}: choose a programming language, a tool or tmux documentation`} data-reserve-label-width={reserveLabelWidth || undefined}>
     <span class:list={['page-port-icon', { 'home-language-icon': homeLanguageIcons }]} aria-hidden="true">
-      {tmux ? <img data-terminal-icon src={withRoot('/brand/tools/terminal/icon.svg')} width="24" height="24" alt="" /> : !homeLanguageIcons && portSlug && PORT_BY_SLUG[portSlug] ? <img
+      {tool ? <img src={withRoot(tool.artwork)} width="24" height="24" alt="" /> : tmux ? <img data-terminal-icon src={withRoot('/brand/tools/terminal/icon.svg')} width="24" height="24" alt="" /> : !homeLanguageIcons && portSlug && PORT_BY_SLUG[portSlug] ? <img
         data-language-icon={portSlug}
         src={withRoot(`/brand/languages/${portSlug}/icon.svg`)}
         width="24" height="24" alt="" /> : <svg data-home-default-icon={homeLanguageIcons || undefined} viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m5 4-4 4 4 4m6-8 4 4-4 4M9.5 2l-3 12" stroke-linecap="round" stroke-linejoin="round" /></svg>}
@@ -100,6 +103,16 @@ const details = entries.some((entry) => {
         </div>
       </section>
     })}
+    <section class="tools-area" data-picker-group>
+      <h3 class="doc-picker-title">Tools</h3>
+      <div class="doc-picker-options">
+        {TOOLS.map((entry) => <a class="doc-picker-option" href={withRoot(`/${entry.slug}/`)} data-picker-option
+          data-match={`${entry.name} tools ${entry.keywords}`} aria-current={entry.slug === tool?.slug ? 'location' : undefined}>
+          <img class="port-artwork" src={withRoot(entry.artwork)} width="26" height="26" alt="" /><span>{entry.name}</span>
+          {entry.slug === tool?.slug && <span class="doc-picker-check" aria-hidden="true">✓</span>}
+        </a>)}
+      </div>
+    </section>
     <section class="tmux-area" data-picker-group>
       <h3 class="doc-picker-title">tmux</h3>
       <a class="doc-picker-option" href={withRoot('/tmux/')} data-picker-option
@@ -152,6 +165,6 @@ const details = entries.some((entry) => {
   .port-picker-panel .doc-picker-option > span:not(.doc-picker-check, .tmux-destination) { flex: 1 1 auto; min-width: 0; overflow-wrap: normal; }
   /* The matched API, cut at its separators by fitQualifiedNames when it does not fit (record 0069); CSS ellipsis until then. */
   .port-picker-panel .doc-picker-api { font-family: var(--font-mono); font-size: .75rem; }
-  .tmux-area { margin-top: .75rem; padding-top: .5rem; border-top: 1px solid var(--color-edge); }
+  .tools-area, .tmux-area { margin-top: .75rem; padding-top: .5rem; border-top: 1px solid var(--color-edge); }
   .tmux-destination { display: inline-flex; align-items: center; gap: .5rem; margin-left: auto; }
 </style>

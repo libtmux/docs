@@ -99,7 +99,7 @@ it('draws a product overview with no rail and no contents control, and a guide w
   expect(guide.querySelector('#mobile-toc')).not.toBeNull()
   expect(guide.querySelector('.docs-has-toc')).not.toBeNull()
 
-  // DocPage is what says a page is an overview: the Core home and a product's own overview.
+  // DocPage is what says a page is an overview: the Core home, a product's own overview and a tool's.
   const page = readFileSync(new URL('../src/components/docs/DocPage.astro', import.meta.url), 'utf8')
-  expect(page).toContain('overview={isCoreHome || isProductOverview}')
+  expect(page).toContain('overview={isCoreHome || isProductOverview || isToolHome}')
 })

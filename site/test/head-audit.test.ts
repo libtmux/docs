@@ -193,9 +193,11 @@ describe('head audit rules', () => {
     expect(locate(PORT_PAGE)).toMatchObject({ port: 'ts', brand: 'typescript/mcp', section: 'port/mcp/resources' })
     expect(locate(`${ORIGIN}/java/reference/libtmux-kotlin`).brand).toBe('kotlin/library')
     expect(locate(`${ORIGIN}/tmux/latest/manual/capture-pane/`)).toMatchObject({ kind: 'tmux', brand: 'tmux', section: 'tmux/manual' })
+    expect(locate(`${ORIGIN}/mise-tmux/versions/`)).toMatchObject({ kind: 'tool', brand: 'tools/mise-tmux', section: 'site/mise-tmux' })
     expect(locate(`${ORIGIN}/`)).toMatchObject({ kind: 'site', brand: 'python/library' })
     expect(brandOfAsset(`${ORIGIN}/brand/rust/workspace/logo.svg`)).toBe('rust/workspace')
     expect(brandOfAsset(`${ORIGIN}/brand/tmux/tmux-logomark.svg`)).toBe('tmux')
+    expect(brandOfAsset(`${ORIGIN}/brand/tools/mise-tmux/icon.svg`)).toBe('tools/mise-tmux')
   })
 })
 

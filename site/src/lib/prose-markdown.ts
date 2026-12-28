@@ -7,7 +7,7 @@ import { PORT_BY_SLUG } from './ports'
 import { rewriteMarkdownLinks } from '../plugins/remark-port-code.mjs'
 import { mentionMarkdown, mergeMentions, tmuxMentions } from './tmux-links'
 import { isLibraryPage, workspaceNames } from './workspace-links'
-import { docsPath, isTmuxProse, type DocsPage } from './docs-paths'
+import { docsPath, isTmuxOrToolProse, type DocsPage } from './docs-paths'
 import { documenterHeading } from '../plugins/remark-documenter-headings'
 
 interface MarkdownLinkProjection {
@@ -24,7 +24,7 @@ interface MarkdownLinkProjection {
 /** Add resolved links without reserializing prose or executable examples. */
 export function linkProseMarkdown(raw: string, port?: string, product?: ApiProduct, project: MarkdownLinkProjection = {}): string {
   const { body, portAt } = resolvePortContent(raw, port)
-  const linkApi = (!project.page || !isTmuxProse(project.page, port))
+  const linkApi = (!project.page || !isTmuxOrToolProse(project.page, port))
     && (!port || PORT_BY_SLUG[port]?.referenceKind !== 'guide')
   const spans = new Set<number>()
   const edits: { start: number; end: number; text: string }[] = []

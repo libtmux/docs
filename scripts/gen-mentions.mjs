@@ -4,7 +4,7 @@ import { existsSync, globSync, mkdirSync, readdirSync, readFileSync, statSync, w
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Resolver, parentInventory, pageMentions, pageSlug } from '../packages/api-model/src/index.ts'
-import { isTmuxProse } from '../site/src/lib/docs-paths.ts'
+import { isTmuxOrToolProse } from '../site/src/lib/docs-paths.ts'
 import { linkedVersionFor } from '../site/src/lib/versions.ts'
 import { tmuxKeysInProse } from '../site/src/lib/tmux-keys.ts'
 
@@ -172,7 +172,7 @@ for (const { file, source } of [...realEntries, ...sharedWorkspaceEntries(realFi
   const route = frontmatterValue(source, 'route')
   const section = route?.split('/')[0] ?? file.split('/')[0]
   const authoredPort = frontmatterValue(source, 'port') ?? /^ports\/([^/]+)\//.exec(file)?.[1]
-  const nativeTmux = isTmuxProse({ id: file.replace(/\.mdx?$/, ''), data: { port: authoredPort, route } })
+  const nativeTmux = isTmuxOrToolProse({ id: file.replace(/\.mdx?$/, ''), data: { port: authoredPort, route } })
   // These guides link to native wrapper references, outside the shared API
   // model. Do not infer backlinks to similarly named core-language symbols.
   if (PORT_DEFS.find((port) => port.slug === authoredPort)?.referenceKind === 'guide') continue

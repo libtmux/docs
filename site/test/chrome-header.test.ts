@@ -123,7 +123,7 @@ describe('programming-language label', () => {
     const doc = parseHtml(await renderAstroTemplate(picker, {
       props: { entries: [{ port: 'go', name: 'Go', links: [{ href: '/go/' }] }], portSlug: 'go' },
     })).document
-    expect(doc.querySelector('summary')!.getAttribute('aria-label')).toBe('Go: choose a programming language or tmux documentation')
+    expect(doc.querySelector('summary')!.getAttribute('aria-label')).toBe('Go: choose a programming language, a tool or tmux documentation')
   })
 })
 

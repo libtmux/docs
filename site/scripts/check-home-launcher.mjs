@@ -1,6 +1,7 @@
 import { newCheckContext } from './browser-context.mjs'
 import assert from 'node:assert/strict'
 import { PORTS } from '../src/lib/ports.ts'
+import { TOOLS } from '../src/lib/tools.ts'
 import HOME_PROOF from '../test/fixtures/home-examples.json' with { type: 'json' }
 import HOME_EXAMPLES from '../src/data/home-examples.json' with { type: 'json' }
 import { createHash } from 'node:crypto'
@@ -57,9 +58,11 @@ export async function checkHomeLanguageIcon(page, port = null) {
     assert(Math.abs(image.height - 24) < .1, 'Non-square artwork fits the icon box height')
     assert(Math.abs(image.x - box.x) < 1 && Math.abs(image.y - box.y) <= 2, 'The image fits beside the label, allowing a small optical correction')
   }
-  const menuIcons = await page.locator('[data-home-launcher] .port-artwork').evaluateAll((images) => images.map((img) => [img.dataset.languageIcon, img.getAttribute('src')]))
+  const menuIcons = await page.locator('[data-home-launcher] .doc-picker-option[data-port] .port-artwork').evaluateAll((images) => images.map((img) => [img.dataset.languageIcon, img.getAttribute('src')]))
   assert(menuIcons.length === PORTS.length && menuIcons.every(([port, src]) => src.endsWith(`/brand/languages/${port}/icon.svg`)), 'Menu options show each language icon')
   assert.deepEqual(new Set(menuIcons.map(([port]) => port)), new Set(PORTS.map((port) => port.slug)), 'Every port has one menu icon')
+  assert.deepEqual(await page.locator('[data-home-launcher] .tools-area .doc-picker-option').evaluateAll((rows) => rows.map((row) => [row.getAttribute('href'), row.querySelector('.port-artwork').getAttribute('src')])),
+    TOOLS.map(({ slug, artwork }) => [`/${slug}/`, artwork]), 'Every tool has its own icon beside its link')
 }
 
 /** Keep compact labels inside their row and example options inside the code panel. */
@@ -484,6 +487,7 @@ export async function checkHomeLauncher(browser, base) {
     await checkHomeLanguageIcon(page)
     assert.equal(await picker.locator('a[data-port]:visible').count(), PORTS.length, 'No-JS still exposes real language links')
     assert(await picker.locator('.tmux-area a').isVisible(), 'No-JS retains the separate tmux destination')
+    assert.equal(await picker.locator('.tools-area a:visible').count(), TOOLS.length, 'No-JS retains a link to each tool')
     assert(await page.locator('.lm-agent-prompt__panel[data-default] [data-prompt-text]').isVisible(), 'Default prompt remains readable without JavaScript')
     await picker.locator('a[data-port="ruby"]').click()
     await page.waitForURL('**/ruby/')

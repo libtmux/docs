@@ -27,6 +27,7 @@ import { SITE_ROOT, withRoot } from '../../lib/site-root'
 import { selectPortCards } from '../../lib/workspace-shared-slots'
 import { getDocumentationSurfaces } from '../../lib/documentation-navigation'
 import { productRows } from '../../lib/sidebar-head'
+import { toolOf } from '../../lib/tools'
 
 interface Props {
   entry: CollectionEntry<'docs'>
@@ -62,6 +63,7 @@ const productIsAvailable = port && entry.data.product
   : true
 const isMcpOverview = entry.data.product === 'mcp' && pagePath === 'mcp' && productIsAvailable
 const isProductOverview = productIsAvailable && pagePath === entry.data.product
+const isToolHome = toolOf(pagePath)?.slug === pagePath
 const isCoreHome = Boolean(port && !entry.data.product && pagePath === 'core' && entry.data.route === 'core')
 const directory = directoryPattern(cards.length)
 /*
@@ -77,7 +79,7 @@ const homeCards = sidebarRows
   ? cards.map((card) => ({ ...card, inSidebar: sidebarRows.has(destinationOf(proseHref(card.href, SITE_ROOT, port, version), Astro.url.pathname)) }))
   : cards
 const pageKind = ({ guides: 'Guide', examples: 'Example', topics: 'Topic', concepts: 'Concept' } as Record<string, string>)[entry.data.route ?? '']
-const introFirst = !isCoreHome && introBeforeCards(entry.body, cards.length)
+const introFirst = !isCoreHome && !isToolHome && introBeforeCards(entry.body, cards.length)
 const isWorkspaceOverview = entry.data.product === 'workspace'
   && pagePath === 'workspace'
   && productIsAvailable
@@ -137,7 +139,7 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
   noindex={entry.data.noindex}
   updated={entry.data.updated}
   tableOfContents={entry.data.tableOfContents}
-  overview={isCoreHome || isProductOverview}
+  overview={isCoreHome || isProductOverview || isToolHome}
   sourcePath={entry.data.product || entry.data.route ? publicPagePath : port ? entry.id : tmuxProsePath(entry.id)}
   pageSource={entry.data.source ?? (entry.filePath ? { repo: CONTRIBUTE_REPO, path: repoPath(entry.filePath), ref: CONTRIBUTE_BRANCH } : undefined)}
   markdownIndex={isIndexSource(entry.filePath)}
@@ -186,9 +188,11 @@ const heroLead = isCoreHome && port && entry.data.showCoreLead !== false ? [core
     </>
   )}
   {isCoreHome && <CoreHome port={port!} version={version ?? buildTarget(process.env).version} cards={homeCards} />}
+  {/* A tool's overview opens with how to install it, as tmux's does, and ends with its other pages. */}
+  {isToolHome && <Content />}
   {isCoreHome ? <Content /> : (
     <SectionBody cards={homeCards} directory={directory} introFirst={introFirst} pageKind={pageKind} port={port} version={version}>
-      <Content />
+      {!isToolHome && <Content />}
     </SectionBody>
   )}
   {isWorkspaceOverview && !workspaceExamples && !hasWorkspaceGuide && (
