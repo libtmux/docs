@@ -538,7 +538,7 @@ function workingGuides(port, checkout, artifact) {
   const guides = Object.keys(ROUTES[port.slug]).flatMap((path) => {
     if (!existsSync(join(checkout, path))) return published.has(path) ? [{ path, content: published.get(path) }] : []
     const content = readSource(path)
-    return [{ path, content: port.slug === 'julia' ? expandDocumenter(content, path, readSource) : content }]
+    return [{ path, content: port.slug === 'julia' ? expandDocumenter(content, path, readSource) : content, workingCopy: true }]
   })
   return { ...artifact, guides }
 }

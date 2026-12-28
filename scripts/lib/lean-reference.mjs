@@ -76,8 +76,9 @@ export function leanGuideSource(model, artifact, declarations) {
     throw new Error('Lean guides and reference must come from the same commit')
   }
   const hashes = new Map(model.nativeProvenance.files.map(({ path, sha256 }) => [path, sha256]))
-  for (const { path, content } of artifact.guides) {
-    if (hashes.get(path) !== createHash('sha256').update(content).digest('hex')) {
+  for (const { path, content, workingCopy } of artifact.guides) {
+    // A guide being edited has no digest yet. Only the local site reads one.
+    if (!workingCopy && hashes.get(path) !== createHash('sha256').update(content).digest('hex')) {
       throw new Error(`Stale Lean guide ${path}`)
     }
   }

@@ -115,6 +115,12 @@ it("takes the port's own guides from its checkout while the site runs beside it"
     expect(staged(`lua/${stagedRoutesFor('lua')['docs/query.md']!.route}`)).toContain('New here.')
     expect(staged('lua/guides/overview')).toContain('cached-lua')
     expect(staged('ocaml/guides/getting-started')).toContain('cached-ocaml')
+
+    // Lean's compiler records a digest of each guide it was built with, which an edit no longer has.
+    write(join(checkout, 'docs/offline.md'), '# Offline\n\nEdited in Lean.\n')
+    const lean = invokeGenerator(directory, { ...process.env, LIBTMUX_DOCS_PORT: 'lean' }, ['--cached', '--port', 'lean', '--working', checkout])
+    expect(lean.status, lean.stderr).toBe(0)
+    expect(staged('lean/guides/offline')).toContain('Edited in Lean.')
   })
 })
 
