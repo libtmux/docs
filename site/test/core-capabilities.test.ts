@@ -431,6 +431,7 @@ jobs:
   it('accepts a condition that is true in an actual cell on both usual events', () => {
     expect(workflowStep(workflow, ci, plan)).toBe(true)
     expect(workflowStep(workflow.replace("matrix.gate != 'unit'", "${{ matrix.gate == 'outer' }}"), ci, plan)).toBe(true)
+    expect(workflowStep(workflow.replace("matrix.gate != 'unit'", "matrix.gate != 'unit' && matrix.name == 'Examples'"), ci, plan)).toBe(true)
   })
 
   it('refuses a missing proof or a planner that no longer emits that cell', () => {
@@ -445,6 +446,9 @@ jobs:
   it.each([
     ["matrix.gate != 'unit'", "matrix.gate == 'unit'"],
     ["matrix.gate != 'unit'", "matrix.gate != 'unit' && false"],
+    ["matrix.gate != 'unit'", "matrix.gate != 'unit' && matrix.name != 'Examples'"],
+    ["matrix.gate != 'unit'", "matrix.gate != 'unit' && matrix.other == 'yes'"],
+    ["matrix.gate != 'unit'", "matrix.gate != 'unit' || matrix.gate == 'unit'"],
     ['        run: check-examples', '        continue-on-error: true\n        run: check-examples'],
     ['        run: check-examples', '        run: echo check-examples'],
     ['      - name: Check examples', '      - name: Changed'],

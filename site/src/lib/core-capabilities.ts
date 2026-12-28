@@ -447,18 +447,20 @@ function jobSteps(job: string[]): { indent: string, steps: string[][] } | undefi
 const stepKey = (indent: string, step: string[], name: string) => step.map((line) =>
   new RegExp(`^${indent}(?:- | {2})${name}:\\s*(.+)$`).exec(line)?.[1]).find((value) => value !== undefined)
 
-/** Whether a step carries a condition, or may fail without failing the job. */
+/**
+ * Whether a step may be skipped, or may fail without failing the job. It runs under a condition only when that is one
+ * comparison of a matrix value, or several joined by `&&`, and each is true of the planned cell.
+ */
 function mayNotRunStep(indent: string, step: string[], cell?: MatrixCell): boolean {
   const tolerated = stepKey(indent, step, 'continue-on-error')
   if (tolerated !== undefined && unquote(tolerated) !== 'false') return true
   const condition = stepKey(indent, step, 'if')
   if (condition === undefined) return false
-  const match = /^matrix\.([\w-]+)\s*(==|!=)\s*(['"])([^'"]+)\3$/.exec(
-    unquote(condition).replace(/^\$\{\{\s*|\s*\}\}$/g, ''),
-  )
-  const value = match && cell?.[match[1]!]
-  if (typeof value !== 'string') return true
-  return match![2] === '==' ? value !== match![4] : value === match![4]
+  return !unquote(condition).replace(/^\$\{\{\s*|\s*\}\}$/g, '').split(/\s*&&\s*/).every((term) => {
+    const match = /^matrix\.([\w-]+)\s*(==|!=)\s*(['"])([^'"]+)\3$/.exec(term)
+    const value = match && cell?.[match[1]!]
+    return typeof value === 'string' && (match![2] === '==') === (value === match![4])
+  })
 }
 
 /**
