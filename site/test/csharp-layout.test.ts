@@ -5,7 +5,7 @@ import { fromMarkdown } from 'mdast-util-from-markdown'
 import { describe, expect, it } from 'vitest'
 import { parameterId, SymbolIndex, type ApiModel, type ApiSymbol, type Signature } from '@libtmux/api-model/reference'
 import { apiEntryFields, nativeSignatureText, usesNativeSignatures } from '../src/lib/api-sections'
-import { apiSignatureLayouts, CODE_COLUMNS, codeWidthFailures, signatureSpans, supportsCSharpSignatures } from '../src/lib/code-layout'
+import { apiSignatureLayouts, CODE_COLUMNS, codeWidthFailures, csharpParameters, signatureSpans, supportsCSharpSignatures } from '../src/lib/code-layout'
 import { csharpDeclaration, formatCSharpDeclaration } from '../src/lib/csharp-code-layout'
 import { symbolMarkdownWithLayout } from '../src/lib/symbol-markdown'
 import { displayedSignature, signatureComponent } from './signature-component'
@@ -144,6 +144,11 @@ describe('C# declarations', () => {
     expect(csharpDeclaration(record, record.signatures[0]!)).toBe(record.signatures[0]!.raw)
   })
 
+  it('declares a collection that takes the remaining arguments', () => {
+    const signature = { params: [{ name: 'name', type: 'string' }, { name: 'arguments', type: 'ReadOnlySpan<string>', variadic: 'positional' as const }] }
+    expect(csharpParameters(signature)?.map((parameter) => parameter.text)).toEqual(['string name', 'params ReadOnlySpan<string> arguments'])
+  })
+
   it('declares an extracted params array under its own name and anchor', async () => {
     const symbol = find('LibTmux.TmuxCommand.Create')
     const signature = symbol.signatures[0]!
@@ -156,7 +161,7 @@ describe('C# declarations', () => {
       ['name', `#${encodeURIComponent(parameterId(symbol, 'name'))}`], ['arguments', `#${encodeURIComponent(parameterId(symbol, 'arguments'))}`]])
     expect(spans.filter((span) => span.keyword).map((span) => span.text)).toEqual(['static', 'params'])
     // The nameless array entry is not a parameter of its own.
-    expect(apiEntryFields(symbol, 'csharp').params.map((param) => param.name)).toEqual(['name', 'arguments'])
+    expect(apiEntryFields({ ...symbol, signatures: [signature] }, 'csharp').params.map((param) => param.name)).toEqual(['name', 'arguments'])
   })
 
   it('formats the nullable components of a sealed record', async () => {

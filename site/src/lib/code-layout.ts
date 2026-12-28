@@ -242,7 +242,7 @@ export function csharpParameters(signature: Signature): CSharpParameter[] | unde
     const param = signature.params[at]!
     const next = signature.params[at + 1]
     if (param.type && identifier.test(param.name)) {
-      parameters.push({ name: param.name, index: at, text: `${param.type} ${param.name}${param.default !== undefined ? ` = ${param.default}` : ''}` })
+      parameters.push({ name: param.name, index: at, text: `${param.variadic ? 'params ' : ''}${param.type} ${param.name}${param.default !== undefined ? ` = ${param.default}` : ''}` })
     } else if (param.name.endsWith('[]') && param.default === undefined && next && !next.type && next.default === undefined && identifier.test(next.name)) {
       parameters.push({ name: next.name, index: at + 1, text: `params ${param.name} ${next.name}` })
       at++

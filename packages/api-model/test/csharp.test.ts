@@ -19,6 +19,17 @@ async function extract(source: string) {
   return extractWithSpec(CSHARP, file, 'LibTmux')
 }
 
+describe('C# parameters', () => {
+  // The grammar has no rule for `params` before anything but an array.
+  it.each([
+    ['string name, params ReadOnlySpan<string> arguments', [{ name: 'name', type: 'string' }, { name: 'arguments', type: 'ReadOnlySpan<string>', variadic: 'positional' }]],
+    ['params IReadOnlyList<KeyValuePair<string, int>> pairs', [{ name: 'pairs', type: 'IReadOnlyList<KeyValuePair<string, int>>', variadic: 'positional' }]],
+  ])('reads a collection that takes the remaining arguments: %s', async (list, params) => {
+    const symbols = await extract(`public class Result { public void Run(${list}) { } }`)
+    expect(symbols.find((symbol) => symbol.name === 'Run')!.signatures[0].params).toEqual(params)
+  })
+})
+
 describe('C# positional records', () => {
   it.each([
     'public record Result { public string Value { get; init; } }',
