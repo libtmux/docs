@@ -14,9 +14,9 @@ import { DOC_PRODUCTS, PORT_BY_SLUG, PORTS, productAvailable, productExcluded, t
  */
 const WITHOUT: Record<DocProduct, readonly string[]> = {
   mcp: ['lua', 'powershell', 'erlang', 'elixir', 'haskell', 'lean', 'lisp', 'ocaml', 'perl',
-    'raku'],
+    'php', 'raku'],
   workspace: ['lua', 'elixir', 'haskell', 'lean', 'erlang',
-    'raku'],
+    'php', 'raku'],
 }
 
 /** Product roots that were public before their port stopped claiming the product. */

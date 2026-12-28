@@ -1117,6 +1117,13 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     queries: ['LibTmux::Selection', 'LibTmux::Selection::Selection'],
     snapshots: ['LibTmux::Model::View', 'LibTmux::Types::ValueState'],
   },
+  php: {
+    server: ['LibTmux\\ProgramJob', 'LibTmux\\ProgramResult'],
+    control: ['LibTmux\\OutputChunk', 'LibTmux\\OutputSubscription'],
+    commands: ['LibTmux\\BatchItem', 'LibTmux\\BatchState', 'LibTmux\\Transport\\CommandResult'],
+    layout: ['LibTmux\\Model\\FloatingPlacement', 'LibTmux\\Model\\Geometry', 'LibTmux\\Model\\PlacementKind', 'LibTmux\\Model\\TiledPlacement'],
+    snapshots: ['LibTmux\\Model\\Id', 'LibTmux\\Model\\Observation'],
+  },
 }
 
 /** Free functions and cmdlets need the same discovery-first order as object members. */
@@ -1133,6 +1140,12 @@ const LANGUAGE_ORDER: Record<string, Record<string, string[]>> = {
   },
   lean: { server: ['Tmux.Connection', 'Tmux.withConnection', 'Tmux.withConnectionReport', 'Tmux.Endpoint', 'Tmux.Daemon'] },
   ocaml: { server: ['Libtmux_unix.Client', 'Libtmux_eio.Client', 'Libtmux.Endpoint', 'Libtmux.Source', 'Libtmux.Generation'] },
+  php: {
+    server: ['LibTmux\\Server'],
+    session: ['LibTmux\\Model\\Session', 'LibTmux\\SessionTarget'],
+    window: ['LibTmux\\Model\\Window', 'LibTmux\\Model\\WindowLink'],
+    pane: ['LibTmux\\Model\\Pane', 'LibTmux\\PaneTarget', 'LibTmux\\Model\\PaneRow'],
+  },
   julia: Object.fromEntries(Object.entries({
     server: ['Server', 'open_server', 'with_server', 'from_env', 'OwnedServer', 'ServerIdentity'],
     session: ['sessions', 'session', 'new_session', 'rename_session', 'kill_session', 'SessionRef', 'SessionID', 'SessionWhere'],
@@ -1188,7 +1201,7 @@ function languageBucket(bucket: Bucket, port: string, root = bucket.id): Bucket 
 }
 
 export const NAV: Record<string, PortNav> = Object.fromEntries(
-  ['perl', 'powershell', 'julia', 'elixir', 'lisp', 'erlang', 'py', 'ruby', 'lua', 'ts', 'rs', 'go', 'java', 'clojure', 'kotlin', 'scala', 'fsharp', 'csharp', 'cxx', 'swift', 'ocaml', 'haskell', 'lean', 'raku'].map((port) => [
+  ['perl', 'powershell', 'julia', 'elixir', 'lisp', 'erlang', 'py', 'ruby', 'lua', 'ts', 'rs', 'go', 'java', 'clojure', 'kotlin', 'scala', 'fsharp', 'csharp', 'cxx', 'swift', 'ocaml', 'haskell', 'lean', 'raku', 'php'].map((port) => [
     port,
     {
       port,

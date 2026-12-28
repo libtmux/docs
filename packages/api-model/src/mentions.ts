@@ -105,6 +105,7 @@ const FENCE_PORT: Record<string, string> = {
   perl: 'perl', pl: 'perl', pm: 'perl',
   lisp: 'lisp', 'common-lisp': 'lisp',
   raku: 'raku',
+  php: 'php',
 }
 
 /** A symbol that a link on a page names. */

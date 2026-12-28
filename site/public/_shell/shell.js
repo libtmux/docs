@@ -28,6 +28,7 @@
     {"slug":"ocaml","name":"OCaml","shortName":"ML","logoLanguage":"ocaml","mcp":false},
     {"slug":"perl","name":"Perl","shortName":"Pl","logoLanguage":"perl","mcp":false},
     {"slug":"raku","name":"Raku","shortName":"Raku","logoLanguage":"raku","mcp":false},
+    {"slug":"php","name":"PHP","shortName":"PHP","logoLanguage":"php","mcp":false},
   ]
   // <<< end generated
 

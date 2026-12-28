@@ -35,6 +35,7 @@ const GRAMMAR = {
   lua: 'lua',
   ocaml: 'ocaml',
   haskell: 'haskell',
+  php: 'php',
 } as const
 
 export type GrammarName = keyof typeof GRAMMAR

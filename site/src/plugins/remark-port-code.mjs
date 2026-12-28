@@ -25,6 +25,7 @@ import { checkoutOverride } from '../../../scripts/lib/port-checkout.mjs'
  */
 /** @type {Record<string, string | undefined>} */
 export const LANG_TO_PORT = {
+  php: 'php',
   ocaml: 'ocaml',
   lean: 'lean',
   lean4: 'lean',
@@ -63,6 +64,7 @@ export const LANG_TO_PORT = {
 
 /** Checkout locations used to refresh the revision-bound cache. */
 export const CHECKOUTS = {
+  php: '~/work/libtmux/libtmux-php',
   ocaml: '~/work/libtmux/libtmux-ocaml-docs-site',
   erlang: '~/work/libtmux/libtmux-erlang-docs-site',
   py: '~/work/python/libtmux',

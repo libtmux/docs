@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Read the PHP library's guides, runnable programs and API reference at
+  [/php/](https://libtmux.org/php/). A method that other languages also have
+  links to it there. (#578)
 - Run four Lean programs in a new Lake project. The install guide and
   API source links use the same Git revision, including recovery when a
   moved window link leaves its old slot vacant. Search for `Connection`

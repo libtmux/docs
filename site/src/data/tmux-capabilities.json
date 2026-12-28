@@ -3800,6 +3800,150 @@
           "summary": "new-session, new-window, rename-session and rename-window reject a name containing ':' or '.', so the library refuses one before it is sent."
         }
       ]
+    },
+    "php": {
+      "repo": "libtmux/libtmux-php",
+      "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
+      "floor": {
+        "minimum": "3.3a"
+      },
+      "capabilities": [
+        {
+          "id": "pane-output",
+          "name": "Observe pane output",
+          "summary": "Read pane output as it is written. The tmux client and server must be the same release: 3.7, 3.7a or 3.8.",
+          "since": "3.7",
+          "clientDaemonPairs": [
+            [
+              "3.7",
+              "3.7"
+            ],
+            [
+              "3.7a",
+              "3.7a"
+            ],
+            [
+              "3.8",
+              "3.8"
+            ]
+          ],
+          "handling": "refuse",
+          "error": "LibTmux\\Exception\\UnsupportedFeature",
+          "apis": [
+            "LibTmux\\Server::watchOutput"
+          ],
+          "commands": [
+            {
+              "command": "attach-session",
+              "flags": [
+                "-E",
+                "-f"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-delete-named",
+          "name": "Delete a named buffer",
+          "summary": "Remove the requested paste buffer by name.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux\\Exception\\UnsupportedFeature",
+          "apis": [
+            "LibTmux\\Server::raw",
+            "LibTmux\\Server::batch"
+          ],
+          "commands": [
+            {
+              "command": "delete-buffer",
+              "flags": [
+                "-b"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "buffer-rename",
+          "name": "Rename a named buffer",
+          "summary": "Rename the requested paste buffer by name.",
+          "since": "3.4",
+          "handling": "refuse",
+          "error": "LibTmux\\Exception\\UnsupportedFeature",
+          "apis": [
+            "LibTmux\\Server::raw",
+            "LibTmux\\Server::batch"
+          ],
+          "commands": [
+            {
+              "command": "set-buffer",
+              "flags": [
+                "-b",
+                "-n"
+              ]
+            }
+          ]
+        }
+      ],
+      "workarounds": [
+        {
+          "id": "run-shell-output-in-copy-mode",
+          "name": "Native shell output",
+          "summary": "Refuse shell output on releases that redirect it into a pane.",
+          "releases": [
+            "3.3a",
+            "3.4"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "LibTmux\\Server::raw",
+            "LibTmux\\Server::batch"
+          ],
+          "commands": [
+            {
+              "command": "run-shell"
+            }
+          ]
+        },
+        {
+          "id": "break-pane-misnames-windows",
+          "name": "Break a pane into a window",
+          "summary": "Refuse a break on the release that misnames the new window.",
+          "releases": [
+            "3.7"
+          ],
+          "handling": "refuse",
+          "apis": [
+            "LibTmux\\Server::raw",
+            "LibTmux\\Server::batch"
+          ],
+          "commands": [
+            {
+              "command": "break-pane"
+            }
+          ]
+        },
+        {
+          "id": "split-window-percent-size",
+          "name": "Split by percentage",
+          "summary": "Encode the split percentage in the portable size form.",
+          "releases": [
+            "3.4"
+          ],
+          "handling": "repair",
+          "apis": [
+            "LibTmux\\PaneTarget::splitHorizontal"
+          ],
+          "commands": [
+            {
+              "command": "split-window",
+              "flags": [
+                "-p",
+                "-l"
+              ]
+            }
+          ]
+        }
+      ]
     }
   }
 }

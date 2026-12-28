@@ -22,7 +22,7 @@ export const BADGE_DIRECTORY = 'badges'
  * Registries whose `/<service>/v/<qualifier>.../<package>` badge reports a
  * published version. `label` is what shields shows without a `label` query;
  * `qualifiers` counts the path segments before the package (a LuaRocks user,
- * a Maven group).
+ * a Maven group, a Packagist vendor).
  */
 const VERSION_SERVICES = {
   cpan: { label: 'cpan', qualifiers: 0 },
@@ -33,6 +33,7 @@ const VERSION_SERVICES = {
   'maven-central': { label: 'maven-central', qualifiers: 1 },
   npm: { label: 'npm', qualifiers: 0 },
   nuget: { label: 'nuget', qualifiers: 0 },
+  packagist: { label: 'packagist', qualifiers: 1 },
   powershellgallery: { label: 'powershell gallery', qualifiers: 0 },
   pypi: { label: 'pypi', qualifiers: 0 },
 }
@@ -87,7 +88,8 @@ export function badgeSpec(url, { port, registry }) {
     throw new Error(`${port}: unsupported badge host ${parsed.hostname}`)
   }
   const query = Object.fromEntries(parsed.searchParams)
-  const unsupported = Object.keys(query).filter((key) => !['label', 'color'].includes(key))
+  // The registry data already holds a prerelease where a package has no release, so that flag changes nothing here.
+  const unsupported = Object.keys(query).filter((key) => !['label', 'color', 'include_prereleases'].includes(key))
   if (unsupported.length) throw new Error(`${port}: unsupported badge parameter ${unsupported.join(',')} in ${url}`)
   const segments = parsed.pathname.split('/').filter(Boolean)
   if (segments[0] === 'badge') {

@@ -15,7 +15,7 @@
 
 /** Language libraries, by the slug the site uses. */
 export type PortSlug = 'perl' | 'py' | 'ruby' | 'lua' | 'ts' | 'rs' | 'go' | 'java' | 'csharp' | 'cxx' | 'swift' | 'kotlin' | 'scala' | 'fsharp' | 'powershell' | 'julia' | 'elixir' | 'ocaml' | 'haskell' | 'lean' | 'clojure' | 'lisp' | 'erlang'
-  | 'raku'
+  | 'raku' | 'php'
 
 export type ApiProduct = 'core' | 'workspace' | 'mcp'
 

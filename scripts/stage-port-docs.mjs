@@ -50,6 +50,8 @@ function titleAndBody(content, sourcePath) {
     const inner = html ? `# ${html[1]}\n${centered[1].slice(html[0].length)}` : centered[1]
     if (/^#\s/.test(inner)) content = `${inner}\n\n${content.slice(centered[0].length)}`
   }
+  // The PHP README centers the title on its own, outside a wrapper.
+  content = content.replace(/^<h1 align=["']center["']>([^<\n]+)<\/h1>[ \t]*(?=\n|$)/, '# $1')
   const match = /^#\s+(.+)\n+/.exec(content)
   return {
     title: match?.[1]?.trim() ?? posix.basename(sourcePath, '.md'),
@@ -157,8 +159,10 @@ export function rewriteLinks(content, sourcePath, route, routes, repo, revision,
     const children = (node.children ?? []).flatMap(editsFor)
     if (node.type === 'html') {
       // The Markdown pipeline adds a preview's mount to links it parsed, not to raw HTML, which keeps the origin.
-      const text = node.value.replace(/(\bhref=(["']))(.*?)\2/g, (whole, open, quote, href) =>
-        ownPage(href) === href ? whole : `${open}https://libtmux.org${ownPage(href)}${quote}`)
+      const text = node.value.replace(/(\bhref=(["']))(.*?)\2/g, (whole, open, quote, href) => {
+        const url = targetUrl(href)
+        return url === href ? whole : `${open}${ownPage(href) === href ? '' : 'https://libtmux.org'}${url}${quote}`
+      })
       return text === node.value ? [] : [{ start: node.position.start.offset, end: node.position.end.offset, text }]
     }
     if (!['link', 'image', 'definition'].includes(node.type)) return children
@@ -288,6 +292,12 @@ export function stagedPortGuides(port, artifact, apiModel) {
       linkRoutes[file] = [route]
       nativeReferenceFiles.add(file)
     }
+  }
+  if (port === 'php') {
+    const { revision, symbols } = JSON.parse(readFileSync(join(root, 'site/src/data/api/php.json'), 'utf8'))
+    if (revision !== artifact.source.revision) throw new Error('php: guide source differs from the PHP API model')
+    linkRoutes['docs/api.md'] = ['reference']
+    for (const symbol of symbols) linkRoutes[`docs/api.md#${symbol.anchor}`] = [`reference/${symbol.slug}`]
   }
   if (port === 'haskell') {
     const model = JSON.parse(readFileSync(join(root, 'site/src/data/api/haskell.json'), 'utf8'))

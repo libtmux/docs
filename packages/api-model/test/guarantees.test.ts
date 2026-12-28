@@ -303,6 +303,13 @@ describe('each language gets its own spelling of a cross-reference', () => {
     expect(ref(tokenizeDoc('see [design](../docs/design.md) and [x](http://a)', 'rs'))).toEqual([])
   })
 
+  it('renders the package source URL in normalized PHPDoc', () => {
+    const href = 'https://github.com/libtmux/libtmux-php/blob/master/capabilities.json'
+    expect(tokenizeDoc('See [`capabilities.json`](' + href + ').', 'php')).toContainEqual({
+      kind: 'link', text: 'capabilities.json', href, code: true,
+    })
+  })
+
   it('C# see-cref, with the addressing prefix removed', () => {
     expect(ref(tokenizeDoc('See <see cref="T:LibTmux.Server"/> for more.', 'csharp'))).toEqual([
       'LibTmux.Server',

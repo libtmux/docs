@@ -31,6 +31,8 @@ describe('cell states', () => {
     expect(['3.6b', '3.7', '3.7a', '3.7b'].map((release) => capabilityState(refuse, release))).toEqual(['refused', 'supported', 'refused', 'supported'])
     expect(capabilityState(entry({ handling: 'fallback' }), '3.6')).toBe('fallback')
     expect(capabilityState(entry({ handling: 'repair' }), '3.6')).toBe('repaired')
+    const exact = entry({ clientDaemonPairs: [['3.7', '3.7'], ['3.7c', '3.7'], ['3.8', '3.8']] })
+    expect(['3.6b', '3.7', '3.7c', '3.8', '3.8a'].map((release) => capabilityState(exact, release))).toEqual(['refused', 'supported', 'refused', 'supported', 'refused'])
     expect(workaroundState({ releases: ['3.4'], handling: 'repair' }, '3.4')).toBe('workaround')
     expect(workaroundState({ releases: ['3.4'], handling: 'refuse' }, '3.4')).toBe('refused')
     expect(workaroundState({ releases: ['3.4'], handling: 'refuse' }, '3.5')).toBe('supported')
@@ -54,7 +56,7 @@ describe('validateManifest', () => {
     const broken = {
       ...valid,
       floor: { minimum: '3.3.1' },
-      capabilities: [{ ...valid.capabilities[0], id: 'Control Mode', except: '3.7a', error: undefined, commands: [{ command: 'attach-session', flags: ['--force'] }] }],
+      capabilities: [{ ...valid.capabilities[0], id: 'Control Mode', clientDaemonPairs: '3.7', except: '3.7a', error: undefined, commands: [{ command: 'attach-session', flags: ['--force'] }] }],
       workarounds: [{ ...valid.workarounds[0], releases: [] }, { ...valid.workarounds[0], id: 'other', releases: 'all' }],
     }
     const { manifest, errors } = validateManifest(broken)
@@ -63,6 +65,7 @@ describe('validateManifest', () => {
       'floor.minimum: not a version tmux prints: "3.3.1"',
       'capabilities[0].id: expected a kebab-case id',
       'capabilities[0].except: expected an array of releases',
+      'capabilities[0].clientDaemonPairs: expected an array of [client, server] releases',
       'capabilities[0].error: a refusal names its error type',
       'capabilities[0].commands[0].flags: expected single-letter flags such as "-b"',
       'workarounds[0].releases: expected at least one release',

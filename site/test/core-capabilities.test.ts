@@ -845,6 +845,18 @@ describe('the showcase component', () => {
         .toEqual(['cabal update', 'cabal run --verbose=0 mutate-graph'])
     } finally { await window.happyDOM.abort() }
   })
+  it('sends the reader to more files only when the program has some', async () => {
+    const { createComponent, renderTemplate } = await import('astro/runtime/server/index.js')
+    const { loadAstroTemplate, renderAstroTemplate } = await import('./astro-templates')
+    const Code = createComponent((_result: unknown, props: { code: string }) => renderTemplate`<pre>${props.code}</pre>`)
+    const corePlayer = await import('../src/lib/core-player')
+    const template = await loadAstroTemplate('components/CoreShowcase.astro', {
+      real: ['components/HomeExample.astro'], modules: { 'astro-expressive-code/components': { Code }, '../lib/core-player': { ...corePlayer, playableCapability: async () => undefined } },
+    })
+    const save = async (port: string) => /Save the program above as [\s\S]*?\.<\/p>/.exec(await renderAstroTemplate(template, { props: { port } }))![0]
+    expect(await save('php')).toMatch(/in a new directory\s*\.<\/p>/)
+    expect(await save('haskell')).toContain('in a new directory, along with the files below.')
+  })
   // Record 0088 with 0058: frames in one column share a left edge, so a shared line in one player moves them all in together.
   it('gives sibling players the same hang when only one of them has a shared line', async () => {
     const { Window } = await import('happy-dom')

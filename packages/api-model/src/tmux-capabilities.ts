@@ -38,6 +38,8 @@ export interface CapabilityEntry {
   since: string
   /** Releases at or above `since` where it does not work. */
   except?: string[]
+  /** The client and server releases that work together, where it works on those alone. */
+  clientDaemonPairs?: [client: string, server: string][]
   handling: Handling
   /** The API name of the error a refusal raises. Required when `handling` is `refuse`. */
   error?: string
@@ -110,8 +112,14 @@ export function compareTmuxVersions(a: string, b: string): number {
 /** What a library does with a capability on one release. */
 export type CellState = 'supported' | 'workaround' | 'fallback' | 'refused' | 'repaired'
 
-export function capabilityState(entry: Pick<CapabilityEntry, 'since' | 'except' | 'handling'>, release: string): CellState {
-  if (compareTmuxVersions(release, entry.since) >= 0 && !(entry.except ?? []).includes(release)) return 'supported'
+/** The only releases a capability works on, with the client and the server on the same one. Most work on every later release. */
+export function exactReleases(entry: Pick<CapabilityEntry, 'clientDaemonPairs'>): string[] | undefined {
+  return entry.clientDaemonPairs?.filter(([client, server]) => client === server).map(([client]) => client)
+}
+
+export function capabilityState(entry: Pick<CapabilityEntry, 'since' | 'except' | 'clientDaemonPairs' | 'handling'>, release: string): CellState {
+  const works = exactReleases(entry)?.includes(release) ?? (compareTmuxVersions(release, entry.since) >= 0 && !(entry.except ?? []).includes(release))
+  if (works) return 'supported'
   if (entry.handling === 'fallback') return 'fallback'
   return entry.handling === 'repair' ? 'repaired' : 'refused'
 }
@@ -183,6 +191,8 @@ export function validateManifest(value: unknown): { manifest?: CapabilityManifes
       if (!isName(entry?.summary)) errors.push(`${where}.summary: expected a sentence`)
       checkVersion(errors, `${where}.since`, entry?.since)
       if (entry?.except !== undefined) checkVersions(errors, `${where}.except`, entry.except, { required: false })
+      if (Array.isArray(entry?.clientDaemonPairs)) entry.clientDaemonPairs.forEach((pair, j) => checkVersions(errors, `${where}.clientDaemonPairs[${j}]`, pair, { required: true }))
+      else if (entry?.clientDaemonPairs !== undefined) errors.push(`${where}.clientDaemonPairs: expected an array of [client, server] releases`)
       if (!['refuse', 'fallback', 'repair'].includes(entry?.handling as string)) errors.push(`${where}.handling: expected refuse, fallback or repair`)
       if (entry?.handling === 'refuse' && !isName(entry.error)) errors.push(`${where}.error: a refusal names its error type`)
       checkNames(errors, `${where}.apis`, entry?.apis)

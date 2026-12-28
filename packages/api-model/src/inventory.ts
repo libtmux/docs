@@ -35,6 +35,7 @@ export function symbolEntries<T extends { type: string }>(entries: T[]): T[] {
 const DOMAIN: Record<PortSlug, string> = {
   perl: 'std',
   raku: 'std',
+  php: 'std',
   py: 'py',
   ruby: 'std',
   lua: 'std',

@@ -52,6 +52,14 @@ describe('the page header (PageApiDetail, adoption steps 2 and 3)', () => {
     expect(document.querySelector('[data-api-build-subject="blocking"]')?.hasAttribute('data-outside')).toBe(false)
   })
 
+  it('calls the row of the declaring module what the language calls it', async () => {
+    const rows = async (...args: Parameters<typeof page>) => [...(await page(...args)).querySelectorAll('dt')].map((dt) => dt.textContent)
+    const php = API_MODELS.php as typeof go
+    expect(await rows(symbolOf(php, 'LibTmux\\Server::snapshot'), php, 'php')).toContain('Namespace')
+    expect(await rows(symbolOf(php, 'LibTmux\\Server::snapshot'), php, 'php')).not.toContain('Module')
+    expect(await rows(symbolOf(go, 'tmux.Pane.Capture'))).toContain('Distribution')
+  })
+
   it('states the version once, in the context strip: no `latest` badge beside the title', async () => {
     const document = await page(symbolOf(go, 'tmux.Pane.Capture'))
     expect(document.querySelector('.api-reference-version')).toBeNull()

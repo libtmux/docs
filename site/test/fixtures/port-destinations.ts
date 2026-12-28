@@ -24,6 +24,10 @@ export const DESTINATIONS: Record<string, ExpectedDestinations> = {
     source: github('https://github.com/libtmux/libtmux-raku/tree/master/lib', 'libtmux-raku/lib'),
     registry: { name: 'Raku Land', url: 'https://raku.land/zef:libtmux/LibTmux', icon: 'raku-land', label: 'LibTmux on Raku Land' },
   },
+  php: {
+    source: github('https://github.com/libtmux/libtmux-php/tree/master/src', 'libtmux-php/src'),
+    registry: { name: 'Packagist', url: 'https://packagist.org/packages/libtmux/libtmux-php', icon: 'packagist', label: 'libtmux/libtmux-php on Packagist' },
+  },
   ocaml: {
     source: github('https://github.com/libtmux/libtmux-ocaml/tree/master/lib', 'libtmux-ocaml/lib'),
   },

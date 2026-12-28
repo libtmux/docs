@@ -17,7 +17,7 @@ import { scanErlang } from './tmux-usage-erlang.mjs'
 
 /** Port to its source reader. PowerShell cmdlets are C#; Julia, F#, Elixir and Erlang use lexical readers. */
 export const GRAMMARS = {
-  raku: 'raku',
+  raku: 'raku', php: 'php',
   perl: 'perl', py: 'python', ts: 'typescript', rs: 'rust', go: 'go', java: 'java', clojure: 'clojure', kotlin: 'kotlin', scala: 'scala',
   csharp: 'csharp', powershell: 'csharp', cxx: 'cpp', swift: 'swift', ruby: 'ruby', lua: 'lua', julia: 'julia', fsharp: 'fsharp', elixir: 'elixir', ocaml: 'ocaml',
   haskell: 'haskell',
@@ -29,6 +29,7 @@ export const GRAMMARS = {
 /** Source extensions per grammar, minus declaration-only files. */
 export const EXTENSIONS = {
   raku: /\.rakumod$/,
+  php: /\.php$/,
   perl: /\.pm$/, python: /\.py$/, typescript: /(?<!\.d)\.ts$/, rust: /\.rs$/, go: /\.go$/, java: /\.java$/, clojure: /\.clj$/, kotlin: /\.kt$/,
   scala: /\.scala$/, csharp: /\.cs$/, cpp: /\.(?:cpp|cc|cxx|hpp|hh|h)$/, swift: /\.swift$/, ruby: /\.rb$/, lua: /\.lua$/, julia: /\.jl$/, fsharp: /\.fs$/, elixir: /\.ex$/, ocaml: /\.ml$/,
   haskell: /\.l?hs$/,
@@ -61,6 +62,7 @@ const FUNCTIONS = {
   ruby: ['method', 'singleton_method'],
   lua: ['function_definition_statement', 'local_function_definition_statement'],
   ocaml: ['let_binding'],
+  php: ['method_declaration', 'function_definition'],
 }
 
 /** Declarations that are functions at the top of a type and only local variables inside a function: `let reply = ...` is not a method named reply. */
@@ -81,6 +83,7 @@ const OWNERS = {
   ruby: ['class', 'module'],
   lua: [],
   ocaml: ['module_binding'],
+  php: ['class_declaration', 'trait_declaration', 'interface_declaration', 'enum_declaration'],
 }
 
 const STRINGS = {
@@ -88,7 +91,7 @@ const STRINGS = {
   go: ['interpreted_string_literal', 'raw_string_literal'], java: ['string_literal'], kotlin: ['string_literal'],
   scala: ['string'], csharp: ['string_literal', 'verbatim_string_literal', 'raw_string_literal'], cpp: ['string_literal', 'raw_string_literal'],
   swift: ['line_string_literal', 'multi_line_string_literal', 'raw_string_literal'], ruby: ['string'], lua: ['string'],
-  ocaml: ['string'],
+  ocaml: ['string'], php: ['string', 'encapsed_string'],
 }
 
 const CALLS = {
@@ -97,6 +100,7 @@ const CALLS = {
   csharp: ['invocation_expression', 'object_creation_expression'], cpp: ['call_expression'], swift: ['call_expression'],
   ruby: ['call'], lua: ['call'],
   ocaml: ['application_expression'],
+  php: ['member_call_expression', 'scoped_call_expression', 'function_call_expression', 'object_creation_expression'],
 }
 
 /**
@@ -118,6 +122,7 @@ const WRAPPERS = new Set([
   'attribute', 'binary_expression', 'string_concatenation', 'interpolated_string_expression',
   'spread_element', 'splat_argument', 'list_splat', 'hash_splat_argument', 'spread_expression', 'range_expression', 'compound_literal_expression',
   'application_expression', 'list_expression', 'tuple_expression',
+  'array_element_initializer', 'member_call_expression', 'scoped_call_expression', 'function_call_expression',
 ])
 
 /** A node that starts a new function-like scope; strings inside it do not describe the call around it. */
@@ -213,6 +218,12 @@ function declaredName(grammar, node) {
 
 /** What a call invokes, and on what: the last identifier of its callee, which is all a one-hop follow needs. */
 function calleeOf(grammar, node) {
+  if (grammar === 'php') {
+    // `new Child(...)` has no field for its class, and `($this->dispatch)(...)` calls the closure a property holds.
+    const callee = node.childForFieldName('name') ?? node.childForFieldName('function') ?? node.namedChildren[0]
+    const object = (node.childForFieldName('object') ?? node.childForFieldName('scope'))?.text
+    return callee && { name: lastName(callee.text.replace(/^\((.*)\)$/s, '$1')), receiver: object && receiverOf(`${object}.x`) }
+  }
   if (node.type === 'object_creation_expression') return { name: node.childForFieldName('type')?.text }
   const callee = node.childForFieldName('function') ?? node.childForFieldName('name') ?? node.childForFieldName('method')
     ?? node.namedChildren[0]

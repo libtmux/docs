@@ -99,7 +99,7 @@ const kinds = [
   { id: 'capabilities', heading: 'Capabilities', rows: capabilities, rowHeader: 'Capability', mapLabels: MAP_LABEL,
     caption: port ? `${name} capabilities by tmux release` : 'Capabilities by port' },
   { id: 'workarounds', heading: 'Release workarounds', rows: workarounds, rowHeader: 'Workaround', mapLabels: WORKAROUND_MAP_LABEL,
-    intro: 'On the affected tmux releases, the library repairs the result or refuses the call.',
+    intro: 'On the affected tmux releases, the library works around the defect or refuses the call.',
     caption: port ? `${name} workarounds by tmux release` : 'Release workarounds by port' },
 ]
 const unrecorded = unrecordedPorts().map(portName)
@@ -130,7 +130,7 @@ const manifest = source ? new URL(`https://github.com/${source.repo}/blob/${sour
   ]}
 >
   {port ? (
-    <p>{name} requires tmux {floor} or newer.</p>
+    <p>{name} requires tmux {floor} or newer.{PORT_BY_SLUG[port].tmuxNote && ` ${PORT_BY_SLUG[port].tmuxNote}`}</p>
   ) : (
     <p>
       Of the {libraryCount} libraries, {columns.length} {columns.length === 1 ? 'records' : 'record'} a tmux version requirement or workaround.

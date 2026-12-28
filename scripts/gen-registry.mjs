@@ -365,6 +365,14 @@ const PROBES = {
       .map((entry) => [entry.version])
     return versions.length > 0 ? listed(port, versions) : null
   },
+  async php(port) {
+    // Composer's v2 metadata lists every tagged release of a package, prereleases included.
+    const { missing, body } = await getJson(`https://repo.packagist.org/p2/${port.packageName}.json`)
+    if (missing) return null
+    const releases = body?.packages?.[port.packageName]
+    if (!Array.isArray(releases)) throw new Error('Invalid Packagist metadata')
+    return listed(port, releases.map((release) => [String(release.version).replace(/^v/, '')]))
+  },
   async ts(port) {
     // `libtmux`, not the scoped `@libtmux/libtmux` this probe used to ask for.
     // The scoped name 404s, which classified a published package as having

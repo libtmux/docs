@@ -484,6 +484,20 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
     ],
     redirects: [{ path: 'mcp', target: '' }, { path: 'workspace', target: '' }],
   },
+  php: {
+    domains: [libraryDomain('Read a tmux snapshot, select a pane and send commands to it from PHP.')],
+    sections: {
+      guides: 'Install the package, start a private server and select a pane.',
+      examples: 'Run complete PHP programs and compare each with its expected output.',
+      topics: 'Look up the fields a filter can test on panes, windows, sessions and clients.',
+    },
+    sourceGuides: [
+      guide('README.md', 'guides/getting-started', 'core', { title: 'Getting started', aliases: [], sidebar: { group: 'Guides', order: 1 } }),
+      guide('docs/site/getting-started.md', 'guides/select-a-pane', 'core', { aliases: [], sidebar: { group: 'Guides', order: 2 } }),
+      guide('docs/site/examples.md', 'examples/programs', 'core', { title: 'Runnable programs', aliases: [] }),
+      guide('docs/fields.md', 'topics/observation-fields', 'core', { aliases: [] }),
+    ],
+  },
   raku: {
     domains: [
       libraryDomain('Typed tmux snapshots, local selections and explicit commands for Raku programs.'),
@@ -626,10 +640,15 @@ export function stagedSectionsFor(portSlug: string): readonly string[] {
   return PORT_BY_SLUG[portSlug]!.parentLibrary ? ['guides'] : ['guides', 'examples', 'topics', 'concepts']
 }
 
+/** The port's own description of a section, for a port whose sections the shared text does not describe. */
+export function portSectionDescription(portSlug: string, section: string): string | undefined {
+  return documentationFor(portSlug)?.sections?.[section]
+}
+
 /** Reader-facing introduction for a section that staging actually writes. */
 export function stagedSectionDescription(portSlug: string, section: string): string {
   if (!stagedSectionsFor(portSlug).includes(section)) throw new Error(`port-documentation: no staged section ${portSlug}/${section}`)
-  const description = documentationFor(portSlug)?.sections?.[section] ?? SECTION_DESCRIPTIONS[section]
+  const description = portSectionDescription(portSlug, section) ?? SECTION_DESCRIPTIONS[section]
   if (!description?.trim()) throw new Error(`port-documentation: no description for ${portSlug}/${section}`)
   return description
 }
