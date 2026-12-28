@@ -99,7 +99,9 @@ versions to keep in step with the trees.
 
 Its pages cite source at the last commit that changed the cited file or folder,
 where the content is the same as in the build. A page therefore stays the same,
-and is not uploaded again, until something it cites changes.
+and is not uploaded again, until something it cites changes. An install
+command names the last commit that changed anything outside `docs/` and
+`.github/`, so it brings every change to the port, cited or not.
 `scripts/source-commits.mjs` moves the citations once every page is written, so
 generators and components name the commit being built.
 The version in each reference page's sidebar covers only what a row shows, for

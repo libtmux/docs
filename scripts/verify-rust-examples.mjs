@@ -13,6 +13,7 @@ import { rustExampleSources } from '../packages/api-model/src/languages/rust-exa
 import { rustWorkspaceLayout } from '../packages/api-model/src/languages/rust-workspace.ts'
 import { assertCompleteApiExample, readCompleteApiExample } from '../site/scripts/check-clipboard.mjs'
 
+import { sourceHistory } from './source-commits.mjs'
 import { verifyArchiveRecord } from './verify-rust-archives.mjs'
 export { verifyArchiveRecord } from './verify-rust-archives.mjs'
 
@@ -57,8 +58,13 @@ export function collectDriverReferenceExamples(model, renderedRoot) {
   }))
 }
 
-/** Match every source-owned target page to native files and both rendered exports. */
-export function collectRustExampleProof({ model, sourceRoot, renderedRoot }) {
+/**
+ * Match every source-owned target page to native files and both rendered exports.
+ *
+ * A built tree cites each file at the last commit that changed it, and installs the last commit that changed the port.
+ * `history` finds those commits. Without one, the pages name the model's own commit.
+ */
+export function collectRustExampleProof({ model, sourceRoot, renderedRoot, history }) {
   assert(model.port === 'rs' && model.repo === 'libtmux/libtmux-rs' && /^[a-f0-9]{40}$/.test(model.revision), 'exact Rust model identity')
   const read = (file) => existsSync(join(sourceRoot, file)) ? readFileSync(join(sourceRoot, file), 'utf8') : undefined
   const layout = rustWorkspaceLayout(read)
@@ -73,6 +79,8 @@ export function collectRustExampleProof({ model, sourceRoot, renderedRoot }) {
       const native = readFileSync(join(sourceRoot, program.sourceFile))
       assert(native.at(-1) === 10 && !native.includes(13), 'complete LF source file')
       const url = `https://github.com/${model.repo}/blob/${model.revision}/${program.sourceFile}`
+      const citedRevision = history ? history.changed(model.revision, program.sourceFile) : model.revision
+      const citedUrl = `https://github.com/${model.repo}/blob/${citedRevision}/${program.sourceFile}`
       const owners = model.symbols.flatMap((symbol) => (symbol.doc?.examples ?? [])
         .flatMap((block, index) => block.sourceUrl === url ? [{ symbol, block, index }] : []))
       assert.equal(owners.length, program.targets.length, `${program.id}: every native target has one attached program`)
@@ -87,25 +95,29 @@ export function collectRustExampleProof({ model, sourceRoot, renderedRoot }) {
         assert.equal(blocks[index + 2].code, `${program.expectedOutput}\n`)
         assert.equal(commands(blocks[index + 1].code), manifest.runCommand, 'source-owned run recipe')
         const slug = symbol.slug ?? pageSlug(symbol.publicId ?? symbol.id)
+        const htmlFile = join(renderedRoot, `reference/${slug}/index.html`)
+        const markdownFile = join(renderedRoot, `reference/${slug}.md`)
+        const publicId = symbol.publicId ?? symbol.id
+        const rendered = readCompleteApiExample({ html: readFileSync(htmlFile, 'utf8'), symbol: publicId }, Parser)
+        assert(rendered, `${program.id}: rendered Examples section`)
+        const installRevision = history ? rendered.files[index - 1]?.match(/ --rev ([a-f0-9]{40}) /)?.[1] : model.revision
+        assert(!history || (installRevision && history.port(installRevision) === history.port(model.revision)),
+          `${program.id}: the install command names a commit with every change to the port`)
         const example = {
-          port: 'rs', symbol: symbol.id, publicId: symbol.publicId ?? symbol.id,
+          port: 'rs', symbol: symbol.id, publicId,
           page: `ports/rs/reference/${slug}`, sourceProgramId: program.id,
-          sourceRepository: model.repo, sourceRevision: model.revision, sourceFile: program.sourceFile,
+          sourceRepository: model.repo, sourceRevision: model.revision, installRevision, sourceFile: program.sourceFile,
           files: [{ block: index, name: 'src/main.rs', path: 'src/main.rs', sourceFile: program.sourceFile,
             sha256: hash(native), clipboardSha256: hash(native.subarray(0, -1)) }],
           consoleBlocks: [index - 1, index + 1],
-          shellRecipe: [commands(blocks[index - 1].code), commands(blocks[index + 1].code)],
+          shellRecipe: [commands(blocks[index - 1].code).replaceAll(model.revision, installRevision), commands(blocks[index + 1].code)],
           expectedOutputs: [[], [program.expectedOutput]],
           expectedOutputHex: Buffer.from(`${program.expectedOutput}\n`).toString('hex'),
           ...(layout && name === 'libtmux' && program.id === 'rust-mixed' && manifest.runCommand !== 'cargo run --quiet'
             ? { externalSocket: true } : {}),
         }
-        if (layout) assert(example.shellRecipe[0].includes(`--rev ${model.revision}`), 'source-pinned install recipe')
-        const htmlFile = join(renderedRoot, `reference/${slug}/index.html`)
-        const markdownFile = join(renderedRoot, `reference/${slug}.md`)
-        const rendered = readCompleteApiExample({ html: readFileSync(htmlFile, 'utf8'), symbol: example.publicId }, Parser)
-        assert(rendered, `${program.id}: rendered Examples section`)
-        assertCompleteApiExample(rendered, example)
+        if (layout) assert(example.shellRecipe[0].includes(`--rev ${installRevision}`), 'source-pinned install recipe')
+        assertCompleteApiExample(rendered, { ...example, sourceRevision: citedRevision })
         assert.equal(rendered.files[index + 2], program.expectedOutput, 'HTML expected-output bytes')
         const markdown = readFileSync(markdownFile, 'utf8')
         const fences = fromMarkdown(markdown).children.filter((node) => node.type === 'code')
@@ -115,7 +127,7 @@ export function collectRustExampleProof({ model, sourceRoot, renderedRoot }) {
         assert(fences[at + 2]?.lang === 'text' && `${fences[at + 2].value}\n` === blocks[index + 2].code, 'Markdown expected-output bytes')
         assert(fences[at - 1]?.lang === 'console' && commands(fences[at - 1].value) === example.shellRecipe[0], 'Markdown install recipe')
         assert(fences[at + 1]?.lang === 'console' && commands(fences[at + 1].value) === example.shellRecipe[1], 'Markdown run recipe')
-        assert(markdown.includes(`](${url})`), 'Markdown pinned source citation')
+        assert(markdown.includes(`](${citedUrl})`), 'Markdown pinned source citation')
         pages.push({ symbol: symbol.id, htmlSha256: hash(readFileSync(htmlFile)), markdownSha256: hash(readFileSync(markdownFile)) })
         selected ??= example
       }
@@ -147,7 +159,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const modelFile = join(root, 'site/src/data/api/rs.json')
   const model = json(modelFile)
   assert.equal(execFileSync('git', ['-C', sourceRoot, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), model.revision, 'source checkout HEAD')
-  const proof = collectRustExampleProof({ model, sourceRoot, renderedRoot })
+  // A published build moves its citations before it writes its record.
+  const history = existsSync(join(renderedRoot, 'build-provenance.json')) ? sourceHistory(sourceRoot) : undefined
+  const proof = collectRustExampleProof({ model, sourceRoot, renderedRoot, history })
   proof.modelSha256 = hash(readFileSync(modelFile))
   // GitHub unpacks an action without its history, so the action names its own commit.
   proof.docsRevision = process.env.LIBTMUX_DOCS_ACTION_SHA ||
@@ -168,7 +182,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (proof.expectedArchivePackages.includes('libtmux-core')) {
       const metadata = JSON.parse(execFileSync('cargo', ['metadata', '--locked', '--format-version', '1'], { cwd: target, encoding: 'utf8' }))
       const cores = metadata.packages.filter((entry) => entry.name === 'libtmux-core')
-      assert(cores.length === 1 && cores[0].source?.endsWith(`#${model.revision}`), 'one installed core at the pinned Git source')
+      assert(cores.length === 1 && cores[0].source?.endsWith(`#${example.installRevision}`), 'one installed core at the pinned Git source')
       if (example.externalSocket) publicClientFeatures = verifyMixedConsumerFeatures(metadata,
         proof.expectedArchivePackages.includes('libtmux-tokio'))
     }

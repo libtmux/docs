@@ -1,8 +1,9 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { decodeHTMLAttribute } from 'entities'
 import { parse } from 'smol-toml'
 import { describe, expect, it } from 'vitest'
+import { sourceHistory } from '../../scripts/source-commits.mjs'
 import reference from '../src/data/api/lean.json'
 import examples from '../src/data/home-examples.json'
 import guides from '../src/data/port-guides/lean.json'
@@ -20,6 +21,10 @@ const tree = portTree('lean', selected ? process.env.LIBTMUX_DOCS_VERSION! : 'la
 const read = (file: string) => readFileSync(join(ASSEMBLY_ROOT, tree, file), 'utf8')
 const base = `${PREVIEW_PREFIX}/${tree}`
 const address = process.env.LIBTMUX_DOCS_SITE || 'https://libtmux.org'
+// A published build cites each file at the last commit that changed it, and installs the last one that changed the port.
+const history = selected && existsSync(join(ASSEMBLY_ROOT, tree, 'build-provenance.json'))
+  ? sourceHistory(process.env.LIBTMUX_DOCS_CHECKOUT_LEAN!) : undefined
+const cited = (file: string) => history ? history.changed(LEAN_REVISION, file) : LEAN_REVISION
 // The port's guides cite the manual of the compiler it builds with.
 const lean = reference.nativeProvenance.exporter.compiler
 
@@ -36,12 +41,14 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     expect(read('index.html').match(/<button\b[^>]*\bdata-pkg-channel=/g)).toBeNull()
     const landing = copied('index.html')
     const guide = copied('guides/getting-started/index.html')
-    const dependency = { name: 'libtmux', git: 'https://github.com/libtmux/libtmux-lean.git', rev: LEAN_REVISION }
+    const rev = history ? landing.join('\n').match(/^rev = "([a-f0-9]{40})"$/m)?.[1] : LEAN_REVISION
+    if (history) expect(history.port(rev!), 'a commit with every change to the library').toBe(history.port(LEAN_REVISION))
+    const dependency = { name: 'libtmux', git: 'https://github.com/libtmux/libtmux-lean.git', rev }
     for (const blocks of [landing, guide]) {
       const snippets = blocks.filter((code) => code.includes('[[require]]'))
       expect(snippets).toHaveLength(1)
       expect(parse(snippets[0]!).require).toEqual([dependency])
-      expect(snippets[0]!.match(/^rev = .+$/gm)).toEqual([`rev = "${LEAN_REVISION}"`])
+      expect(snippets[0]!.match(/^rev = .+$/gm)).toEqual([`rev = "${rev}"`])
     }
     expect(read('guides/getting-started/index.md')).toContain(guide.find((code) => code.includes('[[require]]'))!)
     for (const file of examples.lean.files) expect(landing, file.name).toContain(file.code.replace(/\n$/, ''))
@@ -168,7 +175,7 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
         ['lean-toolchain', 'Managing-Toolchains-with-Elan/#--tech-term-toolchain-file'],
         ['lake-manifest.json', 'Lake/#--tech-term-manifest'],
       ] as const) {
-        expect.soft(install.includes(`/blob/${LEAN_REVISION}/${file}`), file).toBe(false)
+        expect.soft(install.match(/\/blob\/[a-f0-9]{40}\/[^"#?\s)]+/g)?.map((link) => link.slice(47)) ?? [], file).not.toContain(file)
         expect.soft(install.includes(manual + definition), file).toBe(true)
       }
     }
@@ -267,11 +274,12 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
     for (const { id, source, slug } of reference.symbols) {
       const entry = byName.get(id)
       const page = `reference/${slug}`
-      const url = `https://github.com/${reference.repo}/blob/${LEAN_REVISION}/${source.file}#L${source.line}` +
+      const ref = cited(source.file)
+      const url = `https://github.com/${reference.repo}/blob/${ref}/${source.file}#L${source.line}` +
         (source.endLine === source.line ? '' : `-L${source.endLine}`)
       const html = read(`${page}/index.html`)
       if (entry?.href !== `${base}${page}/#${encodeURIComponent(id)}` ||
-        entry.source.ref !== LEAN_REVISION || entry.source.path !== source.file ||
+        entry.source.ref !== ref || entry.source.path !== source.file ||
         !html.includes(`id="${id}"`) || !html.includes(`href="${url}"`) ||
         !read(`${page}.md`).includes(`**Source:** ${url}\n`)) broken.push(id)
     }

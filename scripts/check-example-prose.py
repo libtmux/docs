@@ -41,7 +41,13 @@ def select_examples(manifest, kind, port, page=None, program=None):
 
 
 def api_command_blocks(blocks, example):
-    """Select only the console blocks recorded for one API program."""
+    """Select only the console blocks recorded for one API program.
+
+    A page can install an earlier commit than it was built from, with the same port at both.
+    """
+    if "installRevision" in example:
+        built, named = example["sourceRevision"], example["installRevision"]
+        blocks = [dict(block, code=block["code"].replace(built, named)) for block in blocks]
     if "consoleBlocks" not in example:
         return [block["code"] for block in blocks if block["lang"] == "console"]
     indices = example["consoleBlocks"]

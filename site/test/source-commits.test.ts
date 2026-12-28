@@ -90,6 +90,16 @@ describe('source commits', () => {
     expect(JSON.parse(read('docs.json'))).toEqual({ revision: merge })
   })
 
+  it('installs the port with every change to it, cited or not', () => {
+    const history = sourceHistory(checkout)
+    expect([head, merge, second].map(history.port)).toEqual([merge, merge, second])
+    // The page cites a, which last changed before b did. An install command must bring both.
+    const { tree, read } = site({ 'install.md': `rev = "${head}"\n`, 'a.md': blob(head, 'src/a.go') })
+    citeLastChanges(tree, checkout)
+    expect(read('install.md')).toBe(`rev = "${merge}"\n`)
+    expect(read('a.md')).toBe(blob(second, 'src/a.go'))
+  })
+
   it('builds the same tree after a commit that changes nothing it cites', () => {
     const page = (sha: string) => ({ 'a.html': `<a href="${blob(sha, 'src/a.go')}"> o/r@${sha.slice(0, 12)}` })
     const [before, after] = [site(page(merge)), site(page(head))]

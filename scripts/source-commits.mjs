@@ -20,6 +20,8 @@ const LINK = /\/(?:blob|tree|raw|blame|edit)\/$/
 const LINKED = /\/([^\s"'<>#?&\\|`)\]]+)/y
 const KEY = /(?:"|&quot;)(?:ref|revision|extractedRevision)(?:"|&quot;):\s*(?:"|&quot;)$/
 const FILE = /(?:"|&quot;)(?:path|file)(?:"|&quot;):\s*(?:"|&quot;)([^"&\\]+)(?:"|&quot;)/
+/** Folders a port's documentation and workflows live in. What a reader installs is outside them. */
+const APART = /^(?:docs|\.github)\//
 /** The page that shows one source file: `reference/sources/<file>/`. */
 const SOURCE_PAGE = /(?:^|\/)reference\/sources\/(.+?)(?:\/index\.html|\.md)$/
 
@@ -33,6 +35,7 @@ export function sourceHistory(checkout) {
     '--name-only', '--no-renames', '-z', '--format=%x01%H'], { encoding: 'utf8', maxBuffer: 1 << 30 })
   const line = []
   const changes = new Map()
+  const port = []
   const note = (path) => {
     const at = changes.get(path)
     if (!at) changes.set(path, [line.length - 1])
@@ -41,7 +44,10 @@ export function sourceHistory(checkout) {
   for (const entry of log.split('\0')) {
     const text = entry.replace(/^\n/, '')
     if (text.startsWith('\x01')) line.push(text.slice(1))
-    else if (text) for (let path = text; path; path = path.slice(0, Math.max(path.lastIndexOf('/'), 0))) note(path)
+    else if (text) {
+      if (!APART.test(text) && port.at(-1) !== line.length - 1) port.push(line.length - 1)
+      for (let path = text; path; path = path.slice(0, Math.max(path.lastIndexOf('/'), 0))) note(path)
+    }
   }
   const order = new Map(line.map((sha, index) => [sha, index]))
   return {
@@ -51,6 +57,11 @@ export function sourceHistory(checkout) {
     changed(commit, path) {
       const from = order.get(commit)
       return from === undefined ? undefined : line[changes.get(path)?.find((index) => index >= from)]
+    },
+    /** The last commit up to `commit` that changed the port itself: anything but its documentation and workflows. */
+    port(commit) {
+      const from = order.get(commit)
+      return from === undefined ? undefined : line[port.find((index) => index >= from)]
     },
   }
 }
@@ -85,12 +96,12 @@ function citedPath(text, at) {
 const utf8 = (bytes) => Buffer.from(bytes, 'latin1').toString()
 
 export function citeLastChanges(tree, checkout) {
-  const { head, order, changed } = sourceHistory(checkout)
+  const { head, order, changed, port } = sourceHistory(checkout)
   const label = new RegExp(`(?<=@)${head.slice(0, 12)}(?![0-9a-f])`, 'g')
   const bare = new RegExp(`(?<![0-9a-f])${head}(?![0-9a-f])`, 'g')
   const counts = { cited: 0, files: 0, unknown: new Set() }
   const waiting = []
-  let newest
+  let newest = port(head)
   const cite = (commit, path) => {
     let found = changed(commit, path)
     for (let end = path.length; !found && /[.,;:!/]/.test(path[end - 1] ?? ''); end -= 1) found = changed(commit, path.slice(0, end - 1))
@@ -121,7 +132,8 @@ export function citeLastChanges(tree, checkout) {
     else if (text !== before) { writeFileSync(file, text, 'latin1'); counts.files += 1 }
     label.lastIndex = 0
   }
-  // A commit named without a file stands for all of them, so it is the newest of theirs: at that one, each is current.
+  // A commit named without a file stands for the whole port, as in an install command. It is the port's last change, or
+  // the newest one cited if that is later: at that one, every file is current.
   for (const { file, before, text } of waiting) {
     const after = newest ? text.replace(bare, newest).replace(label, newest.slice(0, 12)) : text
     if (after !== before) { writeFileSync(file, after, 'latin1'); counts.files += 1 }
