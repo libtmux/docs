@@ -489,6 +489,12 @@ once, the shared pages build without the port's data, and
 `scripts/fetch-published.mjs` reports it as absent. After that,
 `build-provenance.json` in the tree says what it was built from.
 
+Publish the shared pages before the port. Every page's port picker loads its
+icons from the shared `/brand/` folder, and a page stays hidden while one of
+its images is missing. Wait for `deploy-shell` to finish on the commit that
+adds the port, start the port's first publish, and then open one of its pages
+in a browser: a check that reads only the HTML does not see a hidden page.
+
 ## 5. Add the CI caller
 
 The publish workflow lives in the **port's own repository**
