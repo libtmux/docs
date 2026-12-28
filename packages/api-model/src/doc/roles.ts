@@ -291,6 +291,7 @@ const SYNTAX: Record<string, ReadonlySet<string>> = {
   go: new Set(['go-link']),
   java: new Set(['jsdoc']),
   ts: new Set(['jsdoc', 'markdown-link']),
+  php: new Set(['markdown-link']),
   csharp: new Set(['xml-doc']),
   // `.fsi` doc comments are the same XML, parsed by the same `parseXmlDoc`.
   fsharp: new Set(['xml-doc']),

@@ -22,6 +22,7 @@ export const PORT_NAME: Record<string, string> = {
   py: 'Python',
   perl: 'Perl',
   raku: 'Raku',
+  php: 'PHP',
   ts: 'TypeScript',
   rs: 'Rust',
   go: 'Go',
@@ -150,6 +151,8 @@ export function looksLikeApiMention(text: string, port?: string): boolean {
   if (/[.:]|->/.test(t)) return true
   if (/^[A-Z][A-Za-z0-9_]*$/.test(t)) return true
   if (/^(?:[\w.]+\\)?[A-Z][A-Za-z]+-[A-Za-z][\w]*$/.test(t)) return true
+  // PHP qualifies a type with its namespace, `LibTmux\Server`.
+  if (port === 'php' && /^\\?[A-Z]\w*(?:\\[A-Z]\w*)+$/.test(t)) return true
   // Clojure's `data/windows`: the alias of a namespace, a slash and the var.
   if (port === 'clojure' && /^[a-z][\w.-]*\/[a-z][\w*+!?<>=-]*$/.test(t)) return true
   // Erlang names a function with its arity, `to_list/1`.
