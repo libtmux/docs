@@ -3477,7 +3477,7 @@ export const CONCEPTS: Record<string, Concept> = {
       py: 'libtmux.Pane.find_window',
       ts: 'pane.Pane.findWindow',
       go: 'tmux.Pane.FindWindow',
-      csharp: 'LibTmux.Pane.FindWindowAsync',
+      csharp: 'LibTmux.Pane.OpenWindowFinderAsync',
     },
     absent: {
       java: 'no equivalent on `Pane`',
@@ -3536,7 +3536,7 @@ export const CONCEPTS: Record<string, Concept> = {
     symbols: {
       py: 'libtmux.Pane.enter',
       go: 'tmux.Pane.Enter',
-      csharp: 'LibTmux.Pane.EnterAsync',
+      csharp: 'LibTmux.Pane.SendEnterAsync',
       cxx: 'libtmux::Pane::send_line',
     },
     notes: {
