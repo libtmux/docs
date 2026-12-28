@@ -515,7 +515,8 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
   },
 }
 
-export const SOURCE_GUIDE_PORTS = Object.keys(PORT_DOCUMENTATION)
+/** The ports above that this build holds. One that is registered but has published nothing is not among them. */
+export const SOURCE_GUIDE_PORTS = Object.keys(PORT_DOCUMENTATION).filter((slug) => PORT_BY_SLUG[slug])
 
 function documentationFor(portSlug: string): PortDocumentation | undefined {
   const port = PORT_BY_SLUG[portSlug]

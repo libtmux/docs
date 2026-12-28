@@ -245,7 +245,7 @@ export const MCP_GLOSSARY_GROUPS: typeof API_GLOSSARY_GROUPS = [{
   ],
 }]
 export const ALL_GLOSSARY_GROUPS = [...API_GLOSSARY_GROUPS, ...MCP_GLOSSARY_GROUPS]
-const nativeGroups = new Map(Object.entries(NATIVE_API_GLOSSARIES).map(([port, native]) => [port,
+const nativeGroups = new Map(Object.entries(NATIVE_API_GLOSSARIES).filter(([port]) => PORT_BY_SLUG[port]).map(([port, native]) => [port,
   API_GLOSSARY_GROUPS.map((group) => ({ ...group,
     description: group.id === 'symbol-kinds' ? `Kinds identify declarations in the ${PORT_BY_SLUG[port].name} API reference.` : group.description,
     terms: (group.id === 'symbol-kinds' && Object.keys(NATIVE_KINDS).some((id) => native[id])
