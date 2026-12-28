@@ -501,10 +501,10 @@ describe('the replay component', () => {
       expect(rule(tier, '.mcp-tier')).not.toMatch(/999px/)
     })
 
-    it('draws the rail in the players\' one accent (record 0050): segments 4px with 2px gaps, the current one 6px', () => {
+    it('draws the rail in neutral base ink: segments 4px with 2px gaps, the current one 6px', () => {
       const tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8')
-      expect(tokens).toMatch(/--player-accent: var\(--brand-solid, var\(--color-link\)\);/)
-      expect(tokens, 'the dark theme\'s brand solids are too dark for a progress mark').toMatch(/html\[data-theme-mode="dark"\] \{[^}]*--player-accent: var\(--color-link\);/)
+      expect(tokens).toMatch(/--player-accent: var\(--text-color\);/)
+      expect(tokens, 'the dark theme uses neutral base ink for high-contrast progress marks').toMatch(/html\[data-theme-mode="dark"\] \{[^}]*--player-accent: var\(--text-color\);/)
       expect(rule(css, '.mcp-replay__track')).toMatch(/gap: 2px;/)
       expect(rule(css, '.mcp-replay__mark')).toMatch(/height: 4px;/)
       expect(rule(css, '.mcp-replay__mark.is-done')).toMatch(/background: var\(--player-accent\);/)

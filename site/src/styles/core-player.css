@@ -288,9 +288,7 @@ html[data-js] .home-example-player {
 }
 
 /*
- * The call a reader is previewing from its marker, then the call being shown. A tint, not a bar: the code's own colours stay readable on it
- * (record 0079): `--color-link` at these shares over the code background keeps every syntax ink at 4.5:1 or more. The shares differ by
- * theme; dark is the resolved data-theme-mode or, before the theme script runs, the system preference, as in tokens.css.
+ * The call a reader is previewing from its marker, then the call being shown. A neutral tint, not a bar or port hue: the code's own colours stay readable on it.
  */
 .home-example-view {
   --core-tint-hover: 5%;
@@ -310,15 +308,15 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .home-example-view .ec-line.is-hover {
-  background: color-mix(in srgb, var(--color-link) var(--core-tint-hover), transparent);
+  background: color-mix(in srgb, var(--text-color) var(--core-tint-hover), transparent);
 }
 
 .home-example-view .ec-line.is-line-hover:not(.is-current) {
-  background: color-mix(in srgb, var(--color-link) var(--core-tint-hover), transparent);
+  background: color-mix(in srgb, var(--text-color) var(--core-tint-hover), transparent);
 }
 
 .home-example-view .ec-line.is-current {
-  background: color-mix(in srgb, var(--color-link) var(--core-tint-current), transparent);
+  background: color-mix(in srgb, var(--text-color) var(--core-tint-current), transparent);
 }
 
 /* Focus gently towards the active lines when actively stepping, while leaving every line crisp at rest. Only opacity eases: a tint snaps, so a theme switch repaints the code at once. */

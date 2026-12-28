@@ -225,6 +225,14 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
   /* The heading and the picker share a line where both fit; the picker closes the example's right edge. */
   .core-showcase__head { display: grid; gap: var(--space-2); }
   .core-showcase__head > :global(.landing-task) { margin: 0; }
+  .core-showcase__head > :global(h2) {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    color: var(--text-color);
+    scroll-margin-top: calc(var(--topnav-height, 3rem) + 1.5rem);
+  }
   .core-showcase__picker { display: flex; align-items: center; gap: .5rem; }
   .core-showcase__picker-label { font-size: .8rem; color: var(--color-muted); }
   .core-showcase__menu { flex: 1; min-width: 0; }
@@ -243,7 +251,7 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
   @container (width < 14rem) { .core-showcase__place { display: none; } .core-showcase__current { white-space: normal; overflow-wrap: anywhere; } }
   @container (width >= 33rem) {
     .core-showcase__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
-    .core-showcase__head > :global(.landing-task) { flex: none; }
+    .core-showcase__head > :global(:is(.landing-task, h2)) { flex: none; }
     .core-showcase__menu { flex: 0 1 var(--example-picker-width); width: var(--example-picker-width); }
   }
   /* On touch every link below the panel is a touch-target tall row (record 0071). */

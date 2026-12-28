@@ -68,8 +68,8 @@
 
 /* ---- Treatments by context ---- */
 
-/* T outline, in a fixed gutter: the navigation tree, its search results, and member and index lists. */
-:is(.api-nav, .api-member-list, .api-index-card__heading, .api-related-cards) .api-nav__kind {
+/* T outline, in a fixed gutter: member and index lists. Sidebar navigation keeps the soft tinted mark. */
+:is(.api-member-list, .api-index-card__heading, .api-related-cards) .api-nav__kind {
   --mk-fill: transparent;
   --mk-bd: color-mix(in srgb, var(--mk-hue, currentColor) 60%, transparent);
 }

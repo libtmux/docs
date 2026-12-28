@@ -753,7 +753,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 /* A subtle pulse draws the reader's eye to changed panes or new windows while stepping. */
 @keyframes mcp-change-pulse {
   0% {
-    background-color: color-mix(in srgb, var(--color-accent) 26%, var(--color-background-secondary));
+    background-color: color-mix(in srgb, var(--term-text) 16%, var(--term-pane));
   }
   100% {
     background-color: transparent;
@@ -767,7 +767,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 
 .mcp-tile.is-new,
 .mcp-tile__pane.is-changed {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid color-mix(in srgb, var(--term-text) 78%, transparent);
   outline-offset: -2px;
 }
 
@@ -801,7 +801,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 .mcp-tmux__session.is-changed,
 .mcp-tmux__window.is-changed,
 .mcp-tile__pane.is-changed .mcp-pane__id {
-  color: var(--color-accent);
+  color: var(--term-text);
   font-weight: 700;
 }
 
@@ -893,7 +893,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 }
 
 .mcp-client__other.is-changed {
-  color: var(--color-accent);
+  color: var(--term-text);
   font-weight: 700;
 }
 

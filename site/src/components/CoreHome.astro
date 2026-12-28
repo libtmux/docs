@@ -53,8 +53,15 @@ const location = capabilityOf('current-pane')
 const testing = capabilityOf('test-fixtures')
 const rest = (group: keyof typeof CAPABILITY_GROUPS) => home.capabilities[group].filter((row) => row.key !== 'current-pane' && row.key !== 'test-fixtures')
 ---
-<h2 id="what-it-does">What it does</h2>
-{(quickstart || programs.length > 0) && <div class="not-prose"><CoreShowcase port={port} /></div>}
+{(quickstart || programs.length > 0) ? (
+  <div class="not-prose core-home__showcase">
+    <CoreShowcase port={port}>
+      <h2 id="what-it-does" slot="heading">What it does</h2>
+    </CoreShowcase>
+  </div>
+) : (
+  <h2 id="what-it-does">What it does</h2>
+)}
 
 {/* The installer follows the player (record 0059); the sections to go on to follow it. */}
 <h2 id="install">Install</h2>

@@ -222,4 +222,35 @@ describe('redesign UI invariants', () => {
       expect(read(file)).not.toContain('\u2014')
     }
   })
+
+  it('slots What it does into CoreShowcase and styles slotted h2 headings explicitly inside not-prose', () => {
+    const coreHome = read('src/components/CoreHome.astro')
+    const coreShowcase = read('src/components/CoreShowcase.astro')
+    expect(coreHome).toMatch(/<CoreShowcase port=\{port\}>\s*<h2 id="what-it-does" slot="heading">What it does<\/h2>\s*<\/CoreShowcase>/)
+    expect(coreShowcase).toMatch(/\.core-showcase__head > :global\(h2\)\s*\{[^}]*font-size:\s*1\.5rem;/s)
+    expect(coreShowcase).toContain('.core-showcase__head > :global(:is(.landing-task, h2)) { flex: none; }')
+  })
+
+  it('keeps player scrubber, step beads, active line wash, and changed tmux panes on neutral base colors', () => {
+    const tokensCss = read('src/styles/tokens.css')
+    const mcpReplayCss = read('src/styles/mcp-replay.css')
+    const corePlayerCss = read('src/styles/core-player.css')
+    expect(tokensCss).toMatch(/:root\s*\{[^}]*--player-accent:\s*var\(--text-color\);/s)
+    expect(tokensCss).toMatch(/html\[data-theme-mode="dark"\]\s*\{[^}]*--player-accent:\s*var\(--text-color\);/s)
+    expect(tokensCss).not.toMatch(/--player-accent:\s*var\(--(?:brand-solid|color-link)/)
+    expect(mcpReplayCss).toMatch(/\.mcp-tile__pane\.is-changed\s*\{[^}]*var\(--term-text\)/s)
+    expect(mcpReplayCss).not.toContain('var(--color-accent)')
+    expect(corePlayerCss).toMatch(/\.ec-line\.is-current\s*\{[^}]*var\(--text-color\)/s)
+  })
+
+  it('adopts prototype API sidebar surface, bare monospace counts, monospace symbols, soft tinted marks, and icon Tools trigger', () => {
+    const apiTreeAstro = read('src/components/api/ApiTree.astro')
+    const apiTreeCss = read('src/styles/api-tree.css')
+    const kindMarksCss = read('src/styles/kind-marks.css')
+    expect(apiTreeAstro).toMatch(/<summary title="Sidebar tools and layout" aria-label="Sidebar tools and layout">[\s\S]*?<span class="sr-only">Tools<\/span>\s*<\/summary>/)
+    expect(apiTreeCss).toMatch(/\.api-nav-column\s*\{[^}]*background:\s*var\(--surface-subtle\);/s)
+    expect(apiTreeCss).toMatch(/\.api-nav__count\s*\{[^}]*background:\s*transparent;[^}]*font-family:\s*var\(--font-mono/s)
+    expect(apiTreeCss).toMatch(/\.api-nav__leaf\[data-api-kind\] > \.api-nav__label\s*\{[^}]*font-family:\s*var\(--font-mono/s)
+    expect(kindMarksCss).not.toMatch(/:is\(\.api-nav,\s*\.api-member-list/)
+  })
 })

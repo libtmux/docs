@@ -1261,7 +1261,7 @@ describe('the player component', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     for (const source of [component, css]) expect(source.match(emoji)).toBeNull()
     expect(css.match(/#[0-9a-fA-F]{3,8}\b/g), 'colours come from the site\'s tokens').toBeNull()
-    expect(css).toMatch(/color-mix\(in srgb, var\(--color-link\)/)
+    expect(css).toMatch(/color-mix\(in srgb, var\(--text-color\)/)
     expect(css, 'a tint marks the current call, not a bar on its edge').not.toMatch(/\.ec-line[^{]*\{[^}]*border-inline-start/)
   })
 
