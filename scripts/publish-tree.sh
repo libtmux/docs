@@ -5,6 +5,7 @@
 # Env:   BUCKET  PREFIX, the folder, without slashes at its ends  CACHE_CONTROL
 set -euo pipefail
 tree=${1:?usage: publish-tree.sh TREE}
+# shellcheck source=scripts/large-json.sh
 . "$(dirname "$0")/large-json.sh"
 # Retain old hashes for cached HTML, and sync only changed/new assets.
 # Every sync remains inside PREFIX.
