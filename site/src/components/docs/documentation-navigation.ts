@@ -130,8 +130,9 @@ export function initDocumentationNavigation() {
     if (searchLabel) searchLabel.hidden = false
     const position = () => placePanel(picker, summary, panel)
     addPanelHead(picker, summary, panel, summary.getAttribute('aria-label') ?? summary.textContent?.trim() ?? 'Options', 'picker', signal)
+    const words = (text = '') => text.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean)
     const filter = () => {
-      const tokens = (search?.value ?? '').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean)
+      const tokens = words(search?.value)
       const entries = options()
       for (const option of entries) option.hidden = !tokens.every((token) => option.dataset.match!.toLocaleLowerCase().includes(token))
       groups().forEach((group) => {
@@ -147,6 +148,11 @@ export function initDocumentationNavigation() {
     const visibleLinks = () => options().filter((option) => !option.hidden)
       .flatMap((option) => option instanceof HTMLAnchorElement ? [option] : [...option.querySelectorAll<HTMLAnchorElement>('[data-picker-home]')])
       .filter((link) => Boolean(link.getClientRects().length))
+    /** The entry called what was typed, so `tmux` opens tmux and not mise-tmux above it; otherwise the first one. */
+    const best = (links: HTMLAnchorElement[]) => links.find((link) => {
+      const names = words(link.closest<HTMLElement>('[data-picker-option]')?.dataset.match)
+      return words(search?.value).every((word) => names.includes(word))
+    }) ?? links[0]
     picker.addEventListener('toggle', () => {
       if (!picker.open) {
         if (topLayer && panel.matches(':popover-open')) panel.hidePopover()
@@ -179,7 +185,7 @@ export function initDocumentationNavigation() {
       const links = visibleLinks()
       if (event.target === search) {
         if (event.key === 'ArrowDown') { event.preventDefault(); links[0]?.focus() }
-        if (event.key === 'Enter' && search?.value.trim()) { event.preventDefault(); links[0]?.click() }
+        if (event.key === 'Enter' && search?.value.trim()) { event.preventDefault(); best(links)?.click() }
       } else if (event.target instanceof HTMLAnchorElement && links.includes(event.target) && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
         const index = links.indexOf(event.target)
         const next = event.key === 'Home' ? 0 : event.key === 'End' ? links.length - 1

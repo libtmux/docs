@@ -12,17 +12,20 @@ tableOfContents: true
 
 | `version` | What it installs | `mode` |
 | --- | --- | --- |
-| `latest`, or no version | The newest stable release, never `preview` | As for that release |
-| `3.6a` to `3.8`, except `3.7` | A binary from [tmux/tmux-builds](https://github.com/tmux/tmux-builds) | `prebuilt` |
+| `latest`, or no version | The newest stable release, never `preview` | `prebuilt` or `source` |
+| `3.6a`, `3.6b`, `3.7a`, `3.7b`, `3.7c`, `3.8` | A binary from [tmux/tmux-builds](https://github.com/tmux/tmux-builds) | `prebuilt` |
+| Newer than `3.8`, such as `3.8a` | A binary from tmux/tmux-builds, or a build of the release's source until a prebuilt binary exists | `prebuilt` or `source` |
 | `preview` | The rolling build of upstream `master` | `prebuilt` |
-| `3.0a` to `3.6`, and `3.7` | A build of the release's source | `source` |
+| `3.0a`, `3.1c`, `3.2a`, `3.3`, `3.3a`, `3.4`, `3.5`, `3.5a`, `3.6`, `3.7` | A build of the release's source | `source` |
 | `rev:<sha>`, `tag:<tag>`, `branch:<name>`, `ref:<ref>` or a full commit id | A build of that commit | `source` |
+
+An older release that the table leaves out needs its tag, such as `tag:3.2`.
 
 A prebuilt binary needs no compiler or system package. A build from source
 installs what it is missing with `apt-get` or Homebrew.
 
-The Action looks up `latest`, and releases newer than 3.8, through GitHub's API.
-It builds a new release from source while that has no prebuilt binary.
+The Action looks up `latest`, `preview` and releases newer than 3.8 through
+GitHub's API.
 
 ## Build with flags or patches
 
@@ -73,9 +76,10 @@ checks its SHA-256 and `tmux -V`, and starts a test server with it. A copy that
 passes needs no download, compiler or system package. The `cache-hit` output is
 then `true`.
 
-- A prebuilt binary is shared by every version of the runner's operating system.
-- A build from source is cached for one version of the operating system and one
-  set of flags and patches.
+- A prebuilt binary is cached for one operating system and architecture, and
+  every version of that system shares it.
+- A build from source is cached for one version of the operating system, one
+  architecture, and one set of flags and patches.
 - A branch or tag is resolved to its commit first, so a branch that moved is
   built again.
 

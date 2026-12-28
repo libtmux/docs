@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseFrontmatter } from '@astrojs/markdown-remark'
 import type { CollectionEntry } from 'astro:content'
 import { getCollection } from 'astro:content'
-import { Window, type HTMLElement } from 'happy-dom'
+import { createComponent, render as template } from 'astro/compiler-runtime'
+import { Window } from 'happy-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 import { documentationTitle } from '../src/lib/branding'
@@ -50,11 +51,13 @@ it('gives each tool its own icon, with a record of where it comes from', () => {
     const digest = createHash('sha256').update(readFileSync(publicFile(artwork))).digest('hex')
     const provenance = JSON.parse(readFileSync(publicFile(`/brand/tools/${slug}/provenance.json`), 'utf8'))
     expect(provenance.sha256, slug).toBe(digest)
-    const notice = provenance.license?.file
-    if (notice) expect(existsSync(publicFile(`/brand/tools/${slug}/${notice}`)), `${slug} ${notice}`).toBe(true)
     return digest
   })
   expect(new Set(digests).size).toBe(TOOLS.length)
+  // mise-tmux's icon adapts mise's own logo, so the logo's license notice goes with it.
+  const { license } = JSON.parse(readFileSync(publicFile('/brand/tools/mise-tmux/provenance.json'), 'utf8'))
+  expect(license.spdx).toBe('MIT')
+  expect(createHash('sha256').update(readFileSync(publicFile(`/brand/tools/mise-tmux/${license.file}`))).digest('hex')).toBe(license.sha256)
 })
 
 describe('the port picker', () => {
@@ -86,21 +89,10 @@ describe('the port picker', () => {
     expect(current.map((link) => link.getAttribute('href'))).toEqual([`/${tool.slug}/`])
     expect(current[0]!.querySelector('.doc-picker-check')?.textContent).toBe('✓')
     const summary = document.querySelector('summary')!
-    expect(summary.getAttribute('aria-label')).toBe(`${tool.name}: choose a programming language or tmux documentation`)
+    expect(summary.getAttribute('aria-label')).toBe(`${tool.name}: choose a programming language, a tool or tmux documentation`)
     expect(summary.querySelector('.page-port-icon img')?.getAttribute('src')).toBe(tool.artwork)
     expect(summary.querySelector('.page-port-name')?.textContent).toBe(tool.name)
     expect(summary.querySelector('.page-port-short-name')?.textContent).toBe(tool.name)
-  })
-
-  it('finds each tool by its project name and by what it is', async () => {
-    const document = await render()
-    const find = (query: string) => [...document.querySelectorAll<HTMLElement>('[data-picker-option]')]
-      .filter((option) => query.split(' ').every((token) => option.dataset.match!.toLowerCase().includes(token)))
-      .map((option) => option.getAttribute('href'))
-    expect(find('mise-tmux')).toEqual(['/mise-tmux/'])
-    expect(find('setup-tmux')).toEqual(['/setup-tmux/'])
-    expect(find('mise')).toEqual(['/mise-tmux/'])
-    expect(find('github action')).toEqual(['/setup-tmux/'])
   })
 })
 
@@ -193,6 +185,32 @@ it.each(pages.map((entry) => [entry.id, entry] as const))('exports %s with only 
 })
 
 describe('an overview page', () => {
+  it.each(TOOLS)('opens $name with its install steps and ends with its cards', async (tool) => {
+    const entry = pagesOf(tool.slug).find(({ id }) => id === tool.slug)!
+    const page = await loadAstroTemplate('components/docs/DocPage.astro', {
+      real: ['components/docs/SectionBody.astro', 'components/DocCard.astro'],
+      modules: { 'astro:content': { getCollection, render: async () => ({ Content: createComponent(() => template`<p data-steps>${entry.body}</p>`), headings: [] }) } },
+    })
+    const win = new Window()
+    win.document.body.innerHTML = await renderAstroTemplate(page, { url: `https://libtmux.org/${tool.slug}/`, props: { entry } })
+    const steps = win.document.querySelectorAll('[data-steps]')
+    expect(steps).toHaveLength(1)
+    const cards = [...win.document.querySelectorAll('.doc-card')]
+    expect(cards.map((card) => card.getAttribute('href'))).toEqual(entry.data.cards!.map(({ href }) => href))
+    for (const card of cards) expect(steps[0]!.compareDocumentPosition(card) & 4, 'a card follows the steps').toBeTruthy()
+  })
+
+  it.each(TOOLS)('says on $name that it is an early release', async (tool) => {
+    const layout = await loadAstroTemplate('layouts/BaseLayout.astro', { real: ['components/PrereleaseNotice.astro'] })
+    const notice = async (pagePath: string) => {
+      const win = new Window()
+      win.document.write(await renderAstroTemplate(layout, { url: `https://libtmux.org/${pagePath}/`, props: { title: tool.name, pagePath, pageSource: { repo: 'libtmux/docs', ref: 'main', path: 'x.md' } } }))
+      return win.document.querySelector('[data-prerelease-notice] .prerelease-notice__badge')?.textContent
+    }
+    for (const { id } of pagesOf(tool.slug)) expect(await notice(id), id).toBe('Early release')
+    expect(await notice('tmux'), 'tmux has releases of its own').toBeUndefined()
+  })
+
   it.each(TOOLS)('opens $name with its icon, its sentence and its repository', async (tool) => {
     const layout = await loadAstroTemplate('layouts/DocsLayout.astro', {
       real: ['components/DocumentationHero.astro', 'components/PortLinks.astro', 'components/PagePortSwitcher.astro'],

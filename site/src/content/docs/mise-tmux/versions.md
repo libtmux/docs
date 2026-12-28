@@ -9,7 +9,8 @@ tableOfContents: true
 ---
 
 A version is a release such as `3.8`, the rolling `preview` build, a git ref or
-a name you choose for a build of your own. List the releases, from 3.0a onward:
+a name you choose for a build of your own. List the releases that the plugin
+knows:
 
 ```console
 $ mise ls-remote tmux
@@ -17,10 +18,14 @@ $ mise ls-remote tmux
 
 | Version | How it installs |
 | --- | --- |
-| 3.6a and newer, except 3.7 | Prebuilt binary from [tmux/tmux-builds](https://github.com/tmux/tmux-builds) |
+| `3.6a`, `3.6b`, `3.7a`, `3.7b`, `3.7c`, `3.8` | Prebuilt binary from [tmux/tmux-builds](https://github.com/tmux/tmux-builds) |
+| Newer than `3.8`, such as `3.8a` | Prebuilt binary from tmux/tmux-builds, or built from the release's source until there is one |
 | `preview` | Prebuilt binary of upstream `master` |
-| 3.0a to 3.6, and 3.7 | Built from the release's source |
+| `3.0a`, `3.1c`, `3.2a`, `3.3`, `3.3a`, `3.4`, `3.5`, `3.5a`, `3.6`, `3.7` | Built from the release's source |
 | Git refs, patches and local checkouts | Built from source |
+
+An older release that the table leaves out needs its tag, such as
+`tmux@tag:3.2`.
 
 Builds from source need [a compiler and a few libraries](#install-build-requirements).
 
@@ -50,14 +55,32 @@ Each release has a directory of its own, and its program is
 $ mise install tmux@preview
 ```
 
+Get the newest build later:
+
+```console
+$ mise upgrade tmux@preview
+```
+
 ## Read `.tmux-version`
 
-To keep the version in a `.tmux-version` file, turn on the setting for tmux:
+Put the version in a `.tmux-version` file beside `mise.toml`:
+
+```text title=".tmux-version"
+3.8
+```
+
+mise reads it when `mise.toml` has this setting. The plugin still needs its
+`[plugins]` entry:
 
 ```toml title="mise.toml"
 [settings]
 idiomatic_version_file_enable_tools = ["tmux"]
+
+[plugins]
+tmux = "https://github.com/libtmux/mise-tmux"
 ```
+
+Leave `tmux` out of `[tools]`, because a version there wins over the file.
 
 ## Change how a release is built
 
@@ -89,12 +112,13 @@ patches = ["./patches/fix.patch"]
 $ mise install tmux@rev:ce276a1d26271725d8164967cccba4ed11fe2bec
 ```
 
-`git_ref` gives such a build a name. This one is a pull request:
+`git_ref` gives such a build a name. This one is
+[pull request 4912](https://github.com/tmux/tmux/pull/4912):
 
 ```toml title="mise.toml"
 [tools.tmux]
-version = "pr-4559"
-git_ref = "refs/pull/4559/head"
+version = "pr-4912"
+git_ref = "refs/pull/4912/head"
 ```
 
 `repo` builds from a fork:
@@ -147,31 +171,32 @@ $ mise installs migrate tmux
 A build from source needs a C compiler, `make`, `pkg-config`, `bison` or `yacc`,
 and the ncurses headers. Git and local builds also need `git`, `autoconf` and
 `automake`. When the system has no libevent 2 or newer, the plugin builds its
-own copy. A missing requirement stops the install with an error, because the
-plugin installs no system packages.
+own copy. The plugin installs no system packages, so a missing requirement stops
+the install with an error.
 
 On Debian and Ubuntu:
 
 ```console
 $ sudo apt-get install build-essential bison libncurses-dev pkg-config \
-    autoconf automake
+    git autoconf automake
 ```
 
 On Fedora and RHEL:
 
 ```console
 $ sudo dnf install gcc make bison ncurses-devel pkgconf-pkg-config \
-    autoconf automake
+    git autoconf automake
 ```
 
-On macOS, install the compiler:
+On macOS, install the compiler and `pkg-config`:
 
 ```console
 $ xcode-select --install
+$ brew install pkg-config
 ```
 
 Then, for git and local builds:
 
 ```console
-$ brew install autoconf automake pkg-config
+$ brew install autoconf automake
 ```

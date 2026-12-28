@@ -207,6 +207,31 @@ it('keeps matching native glossary fragments and drops absent terms during keybo
   }
 })
 
+it.each([
+  // Both tools have tmux in their names, and tmux is still the one that is called tmux.
+  ['tmux', ['/mise-tmux/', '/setup-tmux/', '/tmux/'], '/tmux/'],
+  ['mise-tmux', ['/mise-tmux/'], '/mise-tmux/'],
+  ['mise', ['/mise-tmux/'], '/mise-tmux/'],
+  ['setup-tmux', ['/setup-tmux/'], '/setup-tmux/'],
+  ['github action', ['/setup-tmux/'], '/setup-tmux/'],
+  ['rs', ['/powershell/', '/rs/'], '/rs/'],
+])('lists what matches "%s", and Enter opens the entry of that name', async (query, listed, opened) => {
+  await renderPicker(pagePortLinks({ pagePath: '', version: 'latest', docs: [] }), '')
+  initDocumentationNavigation()
+  const picker = win.document.querySelector('details')!
+  picker.open = true
+  picker.dispatchEvent(new win.Event('toggle'))
+  const input = win.document.querySelector('input')!
+  input.value = query
+  input.dispatchEvent(new win.Event('input'))
+  const options = Array.from(win.document.querySelectorAll<HTMLAnchorElement>('a[data-picker-option]'))
+  expect(options.filter((option) => !option.hidden).map((option) => option.getAttribute('href')).sort()).toEqual(listed)
+  const clicked: (string | null)[] = []
+  for (const option of options) option.addEventListener('click', (event) => { event.preventDefault(); clicked.push(option.getAttribute('href')) })
+  input.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  expect(clicked).toEqual([opened])
+})
+
 it('renders section fallbacks as truthful overview exits without repeated destination titles', async () => {
   const entries: PagePortLink[] = [
     { port: 'julia', name: 'Julia', links: [{ href: '/pr-42/pr-julia-12/topics/ownership/' }] },
