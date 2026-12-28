@@ -1,0 +1,22 @@
+{
+  "name": "mise-tmux",
+  "asset": "icon.svg",
+  "sourceUrl": "https://raw.githubusercontent.com/libtmux/mise-tmux/b50e0730dd6ae8c45765123033033d81a70132d0/assets/logo.svg",
+  "sourcePage": "https://github.com/libtmux/mise-tmux/blob/b50e0730dd6ae8c45765123033033d81a70132d0/assets/README.md",
+  "sourceRevision": "b50e0730dd6ae8c45765123033033d81a70132d0",
+  "retrievedAt": "2026-12-27T17:05:00+00:00",
+  "sha256": "920e1e63cc602637500b08ed2b81ba8bfece6c1aefdd30986983c1480e8d9de0",
+  "copyright": "libtmux. The chef mark is adapted from the mise logo, Copyright (c) 2024-2025 Jeff Dickey (jdx).",
+  "license": {
+    "name": "MIT License",
+    "spdx": "MIT",
+    "urls": [
+      "https://github.com/libtmux/mise-tmux/blob/b50e0730dd6ae8c45765123033033d81a70132d0/LICENSE",
+      "https://github.com/jdx/mise/blob/e566518432a5635ebb24b5271cf272e0225c6ac3/docs/public/logo-dark.svg"
+    ],
+    "file": "LICENSE.txt",
+    "sha256": "fb12f0715141a1cdc26b68ef9d943196e81e1e3621d03a03df59039a948e046e",
+    "notes": "The license file is the notice for the adapted chef mark. The artwork identifies the plugin and does not imply endorsement by the mise project."
+  },
+  "modifications": "None. The SVG bytes are those of the plugin's own logo, which recolors the chef mark."
+}

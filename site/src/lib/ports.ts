@@ -1773,7 +1773,8 @@ export interface ProjectLinks {
   name: string
   /** Source repository, `owner/name`. */
   repo: string
-  homepage: string
+  /** A website of its own, when it has one beside its repository and its pages here. */
+  homepage?: string
 }
 
 export interface DestinationRequest {

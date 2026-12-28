@@ -22,6 +22,7 @@ import { selectPortCards } from './workspace-shared-slots.ts'
 import { linkProseMarkdown } from './prose-markdown'
 import { apiGlossaryBody } from './api-glossary.ts'
 import { glossaryPages } from './api-glossary-routes.ts'
+import { toolOf } from './tools.ts'
 
 export interface LlmsPage {
   title: string
@@ -44,6 +45,8 @@ function sectionOf(entry: CollectionEntry<'docs'>): string {
   const group = entry.data.sidebar?.group
   if (group) return group
   if (entry.data.product) return `${PORT_BY_SLUG[entry.data.port!].name} ${entry.data.product === 'mcp' ? 'MCP' : 'Workspace Manager'}`
+  const tool = toolOf(docsPath(entry))
+  if (tool) return tool.name
   const [first] = docsPath(entry).split('/')
   return first === entry.id ? 'Overview' : first[0].toUpperCase() + first.slice(1)
 }

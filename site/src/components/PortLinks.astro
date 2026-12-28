@@ -18,8 +18,8 @@ const { source, registry, ecosystem } = portDestinations({ port, project, produc
 const tags = port && !product ? releaseTagsUrl(port, registryFor(port)) : undefined
 ---
 
-<nav class:list={['port-links', className]} aria-label={project ? `${project.name} website and source` : `${port!.name} package and source`}>
-  {project && <a class="port-link" href={project.homepage} rel="noopener" data-external-link={new URL(project.homepage).hostname}><span>Official website</span></a>}
+<nav class:list={['port-links', className]} aria-label={project ? `${project.name} ${project.homepage ? 'website and source' : 'source'}` : `${port!.name} package and source`}>
+  {project?.homepage && <a class="port-link" href={project.homepage} rel="noopener" data-external-link={new URL(project.homepage).hostname}><span>Official website</span></a>}
   <a class="port-link" href={source.url} title={product && source.path ? `${source.repo}/${source.path} (${source.ref})` : undefined} rel="noopener" data-external-link={new URL(source.url).hostname}>
     <RegistryIcon icon="github" decorative />
     <span>{product ? 'GitHub' : source.repo}</span>

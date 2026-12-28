@@ -79,6 +79,18 @@ Corporation, licensed under [CC BY-ND 4.0](https://creativecommons.org/licenses/
 The SVG is unmodified. See the [source and provenance](/brand/tools/terminal/provenance.json)
 and [copyright and license](/brand/tools/terminal/LICENSE.txt).
 
+## Tool artwork
+
+The mise-tmux icon is the plugin's own logo. Its chef mark is adapted from the
+[mise logo](https://github.com/jdx/mise/blob/e566518432a5635ebb24b5271cf272e0225c6ac3/docs/public/logo-dark.svg),
+copyright (c) 2024-2025 Jeff Dickey (jdx), with its
+[MIT notice](/brand/tools/mise-tmux/LICENSE.txt). The icon identifies the plugin
+and does not imply endorsement by the mise project. See the
+[mise-tmux provenance](/brand/tools/mise-tmux/provenance.json).
+
+The setup-tmux icon was drawn for this site. See the
+[setup-tmux provenance](/brand/tools/setup-tmux/provenance.json).
+
 ## Documentation toolchain
 
 libtmux and this site are built with open-source software. The following

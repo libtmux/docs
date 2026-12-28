@@ -6,6 +6,7 @@ import { branding } from '../../lib/branding'
 import { PICKER_GROUP_SUMMARY, PORT_BY_SLUG, productStatusLine } from '../../lib/ports'
 import { sidebarHead } from '../../lib/sidebar-head'
 import { withRoot } from '../../lib/site-root'
+import { TOOLS, toolOf } from '../../lib/tools'
 import '../../styles/documentation-picker.css'
 import TmuxLogo from '../tmux/Logo.astro'
 interface Props { surfaces: DocumentationSurface[]; currentPath: string; port?: string; version: string; solutionsOnly?: boolean }
@@ -14,20 +15,22 @@ const { surface, section, alternative } = currentDocumentation(surfaces, current
 const currentLabel = alternative?.label ?? section.label
 // The sidebar head states a product home's maturity itself (record 0021). From 64rem the trigger omits its badge there, so a reader sees one (record 0095).
 const headStatesStatus = !solutionsOnly && port !== undefined && port in PORT_BY_SLUG && Boolean(sidebarHead(port, version, { surface, section }).title.status)
-const descriptions: Record<string, string> = { ...PICKER_GROUP_SUMMARY, tmux: 'Commands, configuration and terminal workflows', home: 'Core, MCP and Workspace Manager' }
+const descriptions: Record<string, string> = { ...PICKER_GROUP_SUMMARY, tmux: 'Commands, configuration and terminal workflows', home: 'Core, MCP and Workspace Manager',
+  ...Object.fromEntries(TOOLS.map((entry) => [entry.slug, entry.summary])) }
+const tool = port ? undefined : toolOf(surface.id)
 // A badge sits beside its label without being inside the row's control, so CSS
 // anchors it to the label; the name is unique per port and product on a page.
 const anchorName = (id: string) => `--surface-label-${port ?? 'tmux'}-${id}`
 const anchorOf = (id: string) => `anchor-name: ${anchorName(id)}`
 const artwork = (id: string) => {
-  const path = branding(port, id === 'core' || id === 'home' ? '' : id).asset('logo.svg')
+  const path = tool?.artwork ?? branding(port, id === 'core' || id === 'home' ? '' : id).asset('logo.svg')
   return withRoot(path)
 }
 ---
 <details class="surface-picker doc-picker" data-surface-picker data-doc-picker data-pagefind-ignore="all">
   <summary aria-label={solutionsOnly ? 'Choose a solution' : `Choose documentation: ${surface.label}, ${currentLabel}${surface.concept ? ', concept example' : surface.status ? `, ${surface.status}` : ''}`}
     aria-description={!solutionsOnly && surface.status ? productStatusLine(surface.status) : undefined}>
-    {port ? <img class="surface-artwork" src={artwork(surface.id)} width="30" height="30" alt="" /> : <TmuxLogo />}
+    {port || tool ? <img class="surface-artwork" src={artwork(surface.id)} width="30" height="30" alt="" /> : <TmuxLogo />}
     <span class="surface-current"><strong><span class="surface-label">{!solutionsOnly && surface.id === 'tmux'
       ? <><span class="surface-name-full">{surface.label}</span><span class="surface-name-short">tmux</span></>
       : solutionsOnly ? <><span class="home-solution-name-full">Choose a solution</span><span class="home-solution-name-short" aria-hidden="true">Solution</span></> : surface.label}</span>{!solutionsOnly && surface.status && <StatusBadge status={surface.status} class={headStatesStatus ? 'surface-current__badge surface-current__badge--head' : 'surface-current__badge'} />}</strong>{!solutionsOnly && <small>{currentLabel}</small>}</span>
@@ -54,7 +57,7 @@ const artwork = (id: string) => {
         <span class="surface-group-name"><strong><span class="surface-label" style={anchorOf(entry.id)}>{entry.label}</span></strong>{' '}<small>{descriptions[entry.id]}</small></span>
         <span class="surface-destination-arrow" aria-hidden="true">→</span>
       </a> : <details class="surface-group" data-surface-group data-picker-group open={entry.id === surface.id}>
-        <summary>{port ? <img class="surface-artwork" src={artwork(entry.id)} width="30" height="30" alt="" /> : <TmuxLogo />}
+        <summary>{port || tool ? <img class="surface-artwork" src={artwork(entry.id)} width="30" height="30" alt="" /> : <TmuxLogo />}
           <span class="surface-group-name"><strong><span class="surface-label" style={anchorOf(entry.id)}>{entry.label}</span></strong>{' '}<small>{descriptions[entry.id]}</small></span>
           <svg class="surface-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg>
         </summary>
@@ -89,7 +92,7 @@ const artwork = (id: string) => {
     </nav>
     <p class="doc-picker-empty" data-surface-empty data-picker-empty hidden>No matching documentation.</p>
     <p class="sr-only" role="status" data-surface-status data-picker-status></p>
-    <div class="surface-picker-footer" aria-label="Current documentation context"><span>{port ? PORT_BY_SLUG[port].name : 'tmux'}</span>{(!port || version !== 'latest') && <>{' · '}<span>{version}</span></>}</div>
+    <div class="surface-picker-footer" aria-label="Current documentation context"><span>{port ? PORT_BY_SLUG[port].name : tool?.name ?? 'tmux'}</span>{(!(port || tool) || version !== 'latest') && <>{' · '}<span>{version}</span></>}</div>
   </div>
 </details>
 <style>

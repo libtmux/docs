@@ -40,6 +40,8 @@ export const SCHEME: [string, TitleSubject, string][] = [
   ['tmux C struct', { title: 'input_ctx.request_timer', pagePath: 'tmux/latest/reference/c-struct-input_ctx-request_timer' }, 'input_ctx.request_timer | tmux C struct | libtmux.org'],
   ['tmux C function', { title: 'args_parse', pagePath: 'tmux/latest/reference/c-function-args_parse' }, 'args_parse | tmux C function | libtmux.org'],
   ['tmux C source index', { title: 'C source reference', pagePath: 'tmux/latest/reference' }, 'C source reference | tmux C source | libtmux.org'],
+  ['tool overview', { title: 'mise-tmux', pagePath: 'mise-tmux' }, 'mise-tmux | libtmux.org'],
+  ['tool page', { title: 'Inputs and outputs', pagePath: 'setup-tmux/inputs' }, 'Inputs and outputs | setup-tmux | libtmux.org'],
   ['shared site page', { title: 'Support and release stages', pagePath: 'meta/support' }, 'Support and release stages | libtmux.org'],
 ]
 

@@ -133,6 +133,7 @@ async function renderPicker(entries: PagePortLink[], portSlug = 'julia') {
       '../lib/ports': new URL('../src/lib/ports.ts', import.meta.url).href,
       '../lib/branding': new URL('../src/lib/branding.ts', import.meta.url).href,
       '../lib/port-families': new URL('../src/lib/port-families.ts', import.meta.url).href,
+      '../lib/tools': new URL('../src/lib/tools.ts', import.meta.url).href,
       '../lib/site-root': root, './tmux/Logo.astro': logo,
     })
     return (await import(/* @vite-ignore */ component)).default

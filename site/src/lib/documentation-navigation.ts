@@ -6,6 +6,7 @@ import { API_MODELS } from './api-models'
 import { productApiNavigation } from './product-api'
 import { API_GLOSSARY_TITLE } from './api-glossary'
 import { withRoot } from './site-root'
+import type { Tool } from './tools'
 import { tmuxReferenceUrl } from './tmux-reference'
 import { tmuxManualUrl } from './tmux-manual-data'
 import { CATALOG_TITLE, tmuxCatalogUrl } from './tmux-catalog'
@@ -171,10 +172,21 @@ export function withLanguageHome(port: string, version: string, products: Docume
 
 const cache = new Map<string, Promise<DocumentationSurface[]>>()
 
-/** Reuse collection queries across every declaration in a static port build. */
-export function getDocumentationSurfaces(port: string | undefined, version: string) {
-  const key = `${port}/${version}`
-  const build = async () => {
+/**
+ * What the bar under the header leads to: a port's products, or for a root page its tool's site or tmux's.
+ *
+ * Collection queries are reused across every declaration in a static port build.
+ */
+export function getDocumentationSurfaces(port: string | undefined, version: string, tool?: Tool) {
+  const key = `${port ?? tool?.slug}/${version}`
+  const build = async (): Promise<DocumentationSurface[]> => {
+    if (tool && !port) {
+      const href = withRoot(`/${tool.slug}/`)
+      const pages = linksOf(await getSidebar(undefined, version, undefined, tool.slug))
+      return [{ id: tool.slug, label: tool.name, href, sections: pages.map((page) => (
+        { id: page.href.slice(href.length).split('/')[0] || 'home', label: page.label, href: page.href, items: [] }
+      )) }]
+    }
     if (!port) {
       const menus = await getSidebar(undefined, version)
       const current = version === 'latest'

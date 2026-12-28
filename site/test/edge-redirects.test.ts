@@ -20,6 +20,7 @@ describe('old addresses at the edge', () => {
     ['/en/py/latest/objects.inv', '/py/objects.inv'], ['/en/targets.json', '/targets.json'],
     ['/en/dotnet/latest/reference/libtmux-server/', '/csharp/reference/libtmux-server/'], ['/en/dotnet', '/csharp/'],
     ['/en/csharp/v0.46.2/api/libtmux.client', '/csharp/api/libtmux.client/'],
+    ['/en/mise-tmux/', '/mise-tmux/'], ['/en/setup-tmux/inputs/', '/setup-tmux/inputs/'],
     ['/en/guides/start', '/tmux/guides/start/'], ['/en/topics.md', '/tmux/topics.md'], ['/en/examples/index.html', '/tmux/examples/'],
   ])('sends %s to %s in one hop, unremembered', (uri, target) => {
     const answer = ask(uri)
@@ -61,13 +62,13 @@ describe('old addresses at the edge', () => {
 })
 
 describe('current addresses at the edge', () => {
-  it.each(['/', '/go/', '/go/core/', '/tmux/guides/', '/pr-12/go/', '/pr-go-12/core/', '/entry/', '/japan/', '/reference/symbols/', '/dotnet/', '/go/latest-news/'])('serves %s from its index', (uri) => {
+  it.each(['/', '/go/', '/go/core/', '/tmux/guides/', '/mise-tmux/', '/setup-tmux/inputs/', '/pr-12/go/', '/pr-go-12/core/', '/entry/', '/japan/', '/reference/symbols/', '/dotnet/', '/go/latest-news/'])('serves %s from its index', (uri) => {
     expect(ask(uri)).toEqual({ uri: `${uri}index.html` })
   })
-  it.each(['/objects.inv', '/go/targets.json', '/go/core.md', '/_astro/page.abc123.js', '/tmux/latest/search.ndjson.gz'])('serves the file %s', (uri) => {
+  it.each(['/objects.inv', '/go/targets.json', '/go/core.md', '/mise-tmux/versions.md', '/_astro/page.abc123.js', '/tmux/latest/search.ndjson.gz'])('serves the file %s', (uri) => {
     expect(ask(uri)).toEqual({ uri })
   })
-  it.each(['/go', '/go/core', '/go/json', '/go/constructor', '/csharp/api/libtmux.client'])('adds the slash to %s for good', (uri) => {
+  it.each(['/go', '/mise-tmux', '/go/core', '/go/json', '/go/constructor', '/csharp/api/libtmux.client'])('adds the slash to %s for good', (uri) => {
     const answer = ask(uri)
     expect(answer.headers?.location.value).toBe(`${uri}/`)
     expect([answer.statusCode, answer.headers?.['cache-control'].value]).toEqual([301, 'public, max-age=86400'])

@@ -1,0 +1,9 @@
+{
+  "name": "setup-tmux",
+  "asset": "icon.svg",
+  "sourcePage": "https://github.com/libtmux/docs",
+  "createdAt": "2026-12-27",
+  "sha256": "243fce19cf0f99e1f338fe59d3600828a6ed8e16cd77b4b8be04b01cde3f94d1",
+  "copyright": "libtmux",
+  "modifications": "Drawn for this site. A terminal prompt on red, after the icon and color the Action names in the branding section of its action.yml."
+}

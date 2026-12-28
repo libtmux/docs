@@ -1,15 +1,14 @@
 ---
-import { branding } from '../lib/branding'
+import { branding, rootProject } from '../lib/branding'
 import { SITE_ROOT } from '../lib/site-root'
 interface Props { portSlug?: string; pagePath?: string }
 const { portSlug, pagePath = '' } = Astro.props
 const brand = branding(portSlug, pagePath, SITE_ROOT)
-const tmux = !portSlug && /^tmux(?:\/|$)/.test(pagePath)
-const tmuxLogo = `${SITE_ROOT}/brand/tmux/tmux-logomark.svg`
+const project = portSlug ? undefined : rootProject(pagePath)
 ---
-{tmux ? <>
-  <link rel="preload" href={tmuxLogo} as="image" />
-  <link rel="icon" type="image/svg+xml" href={tmuxLogo} sizes="any" />
+{project ? <>
+  <link rel="preload" href={`${SITE_ROOT}${project.artwork}`} as="image" />
+  <link rel="icon" type="image/svg+xml" href={`${SITE_ROOT}${project.artwork}`} sizes="any" />
 </> : <>
 <link rel="preload" href={brand.asset('logo.svg')} as="image" />
 <link rel="icon" href={brand.asset('favicon.ico')} sizes="16x16 32x32 48x48 256x256" />

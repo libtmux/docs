@@ -8,6 +8,7 @@ import { fromMarkdown } from 'mdast-util-from-markdown'
 import { toMarkdown } from 'mdast-util-to-markdown'
 import { PORTS, portTree } from '../site/src/lib/ports.ts'
 import { linkedVersionFor } from '../site/src/lib/versions.ts'
+import { toolOf } from '../site/src/lib/tools.ts'
 import { sourceGuidesFor, sourceGuideRedirectsFor, stagedSectionsFor, stagedSectionDescription, SOURCE_GUIDE_PORTS } from '../site/src/lib/port-documentation.ts'
 import { SymbolIndex, parameterId } from '../packages/api-model/src/link.ts'
 import { stripBuildMarkers } from '../site/src/lib/example-excerpt.ts'
@@ -115,7 +116,7 @@ function external(value) {
 function ownPage(destination) {
   const [prefix, first] = /^https?:\/\/libtmux\.org\/(?:en\/)?([^/?#]+)\/(?:(?<!\/tmux\/)(?:latest|next|v?\d[^/]*)\/)?/.exec(destination) ?? []
   const section = first === 'dotnet' ? 'csharp' : first
-  return PORTS.some(({ slug }) => slug === section) || ['meta', 'tmux'].includes(section)
+  return PORTS.some(({ slug }) => slug === section) || ['meta', 'tmux'].includes(section) || toolOf(section ?? '')
     ? destination.replace(prefix, `/${section}/`) : destination
 }
 

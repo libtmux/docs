@@ -2,7 +2,8 @@
  * Sidebar query logic, shared by Sidebar.astro and DocsLayout.astro.
  *
  * Port pages use their language's navigation. Root pages separate tmux
- * documentation from site metadata, using the same grouping and ordering.
+ * documentation, each tool's site and site metadata, using the same grouping
+ * and ordering.
  *
  * `entryPath` is the seam for `[...slug].astro` (or whatever else builds
  * `getStaticPaths()` for the docs collection) to stay in sync with: it must
@@ -24,6 +25,8 @@ import { tmuxManualUrl } from './tmux-manual-data'
 import { tmuxReferenceUrl } from './tmux-reference'
 import { CATALOG_TITLE, tmuxCatalogUrl } from './tmux-catalog'
 import { CAPABILITIES_TITLE, capabilitiesUrl, recordingPorts } from './tmux-capabilities'
+import { rootProject } from './branding'
+import { toolOf } from './tools'
 
 export interface BreadcrumbItem {
   name: string
@@ -101,8 +104,9 @@ export function withSidebarBreadcrumbs(crumbs: BreadcrumbItem[], items: SidebarI
 export async function pageBreadcrumbs(title: string, path: string, version: string, port?: string): Promise<BreadcrumbItem[]> {
   const language = port ? PORT_BY_SLUG[port] : undefined
   const url = (route: string) => language ? portPageUrl(language, version, route) : withRoot(`/${route}${route ? '/' : ''}`)
-  const tmux = !port && /^tmux(?:\/|$)/.test(path)
-  const items: BreadcrumbItem[] = [{ name: language?.name ?? (tmux ? 'tmux' : 'Documentation'), url: url(tmux ? 'tmux' : '') }]
+  // tmux and each tool head their own trail; any other root page sits below the site's home.
+  const project = port ? undefined : rootProject(path)
+  const items: BreadcrumbItem[] = [{ name: language?.name ?? project?.name ?? 'Documentation', url: url(project?.slug ?? '') }]
   const model = port ? API_MODELS[port] : undefined
   const symbol = path.startsWith('reference/') ? model?.symbols.find((entry) => entry.slug === path.slice('reference/'.length)) : undefined
   // Port / Product / Section / Page: the core library's reference names its product like every other trail does.
@@ -116,7 +120,7 @@ export async function pageBreadcrumbs(title: string, path: string, version: stri
   if (port && path && path !== 'core' && !/^(?:mcp|workspace|api)(?:\/|$)/.test(path)) items.push({ name: 'Core Library', url: url('core') })
   const entries = docsEntriesAvailable(await getCollection('docs', (entry) => !entry.data.port || entry.data.port === port), port)
   const parts = path.split('/').filter(Boolean)
-  for (let i = tmux ? 2 : 1; i < parts.length; i++) {
+  for (let i = project ? 2 : 1; i < parts.length; i++) {
     const route = parts.slice(0, i).join('/')
     const matching = entries.filter((entry) => (port ? docsPath : docsRoutePath)(entry) === route)
     const entry = matching[0]
@@ -124,7 +128,7 @@ export async function pageBreadcrumbs(title: string, path: string, version: stri
     else if (route === 'reference') items.push({ name: 'API reference', url: url(route) })
   }
   // The Core Library home keeps its navigation label; its H1 is the longer "tmux client library for <Language>".
-  if (path && path !== 'tmux') items.push({ name: port && path === 'core' ? 'Core Library' : title, url: url(path) })
+  if (path && path !== project?.slug) items.push({ name: port && path === 'core' ? 'Core Library' : title, url: url(path) })
   return items
 }
 
@@ -243,6 +247,11 @@ export function portAreas(port: string, version: string): SidebarGroupItem {
   }
 }
 
+/** Which sidebar a root page shows: the site's own (`meta`), a tool's, named by its slug, or tmux's. */
+export function rootSection(path: string): string {
+  return /^meta(?:\/|$)/.test(path) ? 'meta' : toolOf(path)?.slug ?? 'tmux'
+}
+
 /**
  * The sidebar for one section of the docs collection: pages grouped by
  * `sidebar.group` and ordered by `sidebar.order` (falling back to
@@ -251,14 +260,15 @@ export function portAreas(port: string, version: string): SidebarGroupItem {
  *
  * `port` scopes the query — `entry.data.port === port` — so `undefined`
  * returns the selected root section and a port slug returns that port's
- * own pages. The root `section` keeps site metadata separate from tmux
- * prose and references. An unrecognized `port` throws.
+ * own pages. The root `section`, which `rootSection` reads from a page's path,
+ * keeps site metadata and each tool's pages separate from tmux prose and
+ * references. An unrecognized `port` throws.
  */
 export async function getSidebar(
   port: string | undefined,
   version: string,
   product?: DocProduct,
-  section: 'tmux' | 'meta' = 'tmux',
+  section = 'tmux',
 ): Promise<SidebarItem[]> {
   if (port !== undefined && !PORT_BY_SLUG[port]) throw new Error(`sidebar.ts: unknown port slug "${port}"`)
 
@@ -274,7 +284,7 @@ export async function getSidebar(
       entry.data.product === product &&
       // The Core Library home is reached from the surface picker, not as a row beside its own sections.
       !(port !== undefined && product === undefined && entryPath(entry) === 'core') &&
-      (port !== undefined || /^meta(?:\/|$)/.test(entryPath(entry)) === (section === 'meta')),
+      (port !== undefined || rootSection(entryPath(entry)) === section),
   ), port)
 
   const rows = entries.map((entry) => {
@@ -326,7 +336,7 @@ export async function getSidebar(
    * is the notices page and nothing else — so sending it to the end is the
    * general form of "notices last" rather than a special case for one file.
    */
-  if (port === undefined && section === 'meta') return [...groups, ...ungrouped]
+  if (port === undefined && section !== 'tmux') return [...groups, ...ungrouped]
   // The tmux docs end with the three references every section points into, after the page that compares the ports.
   if (port === undefined) return [...groups,
     // Current docs only, like the prose groups above: a manual for an older tmux does not link the libtmux pages.

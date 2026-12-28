@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { docsPath, docsRedirects, docsRoutePath, isTmuxProse, proseHref, sourceGuideRedirects, workspaceRedirectPath } from '../src/lib/docs-paths'
 import { PORTS } from '../src/lib/ports'
+import { TOOLS } from '../src/lib/tools'
 
 const pythonGuide = { id: 'ports/py/workspace/guides', data: { port: 'py', product: 'workspace' } }
 
@@ -31,6 +32,14 @@ describe('product document URLs', () => {
     for (const route of ['tmux', 'tmux/manual', 'tmux/latest/manual/full', 'tmux/reference',
       'tmux/guides-other/page', 'unknown/tmux/guides/page', 'tmux/tmux/guides/page']) {
       expect(isTmuxProse({ id: '_staged/native/control', data: { route } }), route).toBe(false)
+    }
+  })
+
+  it('lets a tool own the names on its pages, whose inputs and options are not library symbols', () => {
+    for (const { slug } of TOOLS) {
+      expect(isTmuxProse({ id: slug, data: { supportedPorts: [] } }), slug).toBe(true)
+      expect(isTmuxProse({ id: `${slug}/versions`, data: { supportedPorts: [] } }), slug).toBe(true)
+      expect(isTmuxProse({ id: `ports/go/${slug}`, data: { port: 'go' } }), slug).toBe(false)
     }
   })
 

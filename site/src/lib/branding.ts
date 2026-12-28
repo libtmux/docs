@@ -1,6 +1,7 @@
 /** Shared artwork and metadata for Astro and native documentation. */
 import palettes from './brand-palettes.json' with { type: 'json' }
-import { DOC_PRODUCTS, pageBrand, PORT_BY_SLUG, PORTS, portHomeTitle, type DocProduct } from './ports.ts'
+import { DOC_PRODUCTS, pageBrand, PORT_BY_SLUG, PORTS, portHomeTitle, type DocProduct, type ProjectLinks } from './ports.ts'
+import { toolOf } from './tools.ts'
 
 export { palettes }
 export const PYTHON_DESCRIPTION = 'Typed scripting library / ORM / API wrapper for tmux'
@@ -10,8 +11,32 @@ export const PYTHON_SAME_AS = [
   'https://pypi.org/project/libtmux/',
 ]
 
-export const TMUX_DESCRIPTION = 'Terminal multiplexer: sessions, windows and panes controlled from the terminal.'
-export const TMUX_WEBSITE = 'https://github.com/tmux/tmux/wiki'
+/** A project outside the port catalog with a folder of its own at the site root: tmux, or one of the tools. */
+export interface RootProject extends ProjectLinks {
+  /** The folder its pages are in. */
+  slug: string
+  description: string
+  /** Its mark, an SVG below `public/`. */
+  artwork: string
+  programmingLanguage: string
+  author: { name: string; url: string }
+}
+
+export const TMUX_PROJECT: RootProject = {
+  slug: 'tmux',
+  name: 'tmux',
+  repo: 'tmux/tmux',
+  homepage: 'https://github.com/tmux/tmux/wiki',
+  description: 'Terminal multiplexer: sessions, windows and panes controlled from the terminal.',
+  artwork: '/brand/tmux/tmux-logomark.svg',
+  programmingLanguage: 'C',
+  author: { name: 'Nicholas Marriott', url: 'https://github.com/nicm' },
+}
+
+/** The project a root page documents, or none for a page about the libraries or the site. */
+export function rootProject(pagePath: string): RootProject | undefined {
+  return /^tmux(?:\/|$)/.test(pagePath) ? TMUX_PROJECT : toolOf(pagePath)
+}
 
 export function branding(portSlug?: string, pagePath = '', root = '') {
   const { language, variant } = pageBrand(portSlug, pagePath)
@@ -78,7 +103,7 @@ function titleWords(text: string): Set<string> {
 export interface TitleSubject {
   /** The page's own name, as its heading or `shortTitle` gives it. */
   title: string
-  /** The page's path inside its port and version, or `tmux/...` for the tmux section. */
+  /** The page's path inside its port and version, or below the site root for tmux and the tools. */
   pagePath: string
   /** The port the page documents or is branded for. Absent on shared site pages. */
   portSlug?: string
@@ -112,7 +137,7 @@ export function stripSiteSuffix(title: string): string {
 /**
  * What a page is, after its name: the language, the product when it is not the
  * core library, and the kind of page ("TypeScript MCP resource", "Rust guide",
- * "tmux manual"). Empty when the name already says all of it.
+ * "tmux manual", "mise-tmux"). Empty when the name already says all of it.
  */
 function titleContext({ title, pagePath, portSlug, version }: TitleSubject, compact = false): string {
   const parts = pagePath.split('/').filter(Boolean)
@@ -122,8 +147,9 @@ function titleContext({ title, pagePath, portSlug, version }: TitleSubject, comp
   let section: string | undefined
   let rest: string[]
   if (!portSlug) {
-    if (parts[0] !== 'tmux') return ''
-    scope = 'tmux'
+    const project = rootProject(pagePath)
+    if (!project) return ''
+    scope = project.name
     const tmuxVersion = /^(?:latest|\d+\.\d+[a-z]*)$/.test(parts[1] ?? '') ? parts[1] : undefined
     ;[section, ...rest] = parts.slice(tmuxVersion ? 2 : 1)
     kind = section === 'catalog' && rest[0] ? TMUX_CATALOG_KIND[rest[0]] ?? 'catalog' : TMUX_KIND[section ?? ''] ?? SECTION_KIND[section ?? ''] ?? ''

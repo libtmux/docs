@@ -49,6 +49,7 @@ import * as perlPod from '../src/lib/perl-pod'
 import * as headingLink from '../src/lib/heading-link'
 import * as clientModes from '../src/lib/client-modes'
 import * as highlight from '../src/lib/highlight'
+import * as tools from '../src/lib/tools'
 import mentions from '../src/data/mentions.json'
 
 const windows: Window[] = []
@@ -72,7 +73,7 @@ async function components(stubs: Readonly<Record<string, string>> = {}) {
       'api-labels': labels, 'word-break': wordBreak, 'native-name': nativeName, ports, registry, 'product-api': products,
       versions, 'site-root': roots, 'docs-paths': docsPaths, sidebar, 'documentation-navigation': documentation, 'sidebar-head': sidebarHead, 'page-end': pageEnd,
       'page-ports-for': pagePorts, 'markdown-twins': markdown, 'tmux-manual-data': manual, 'tmux-reference': reference, 'tmux-catalog': catalog,
-      branding, 'mention-badge': mentionBadge, 'perl-pod': perlPod, 'heading-link': headingLink, 'client-modes': clientModes, 'edit-links': editLinks, highlight,
+      branding, 'mention-badge': mentionBadge, 'perl-pod': perlPod, 'heading-link': headingLink, 'client-modes': clientModes, 'edit-links': editLinks, highlight, tools,
     }).map(([name, exports]) => [new URL(`../src/lib/${name}.ts`, import.meta.url).href, exports])),
     [new URL('../src/components/api/api-tree-state.ts', import.meta.url).href]: treeState,
     [new URL('../src/constants.ts', import.meta.url).href]: constants,

@@ -433,11 +433,13 @@ describe('staged port guide links', () => {
       '[policy](https://libtmux.org/en/meta/ai-policy/)\n\n'
         + '[support](https://libtmux.org/en/tmux/guides/tmux-support/#versions)\n\n'
         + '[manual](https://libtmux.org/en/tmux/3.7c/manual/)\n\n'
+        + '[pinned tmux](https://libtmux.org/en/mise-tmux/versions/)\n\n'
         + '<p align="center"><a href="https://libtmux.org/en/erlang/latest/guides/">Guides</a> <a href="https://example.com/en/meta/">other</a></p>\n',
       'README.md', 'guides/overview', {}, 'libtmux/libtmux-erlang', 'rev')
     expect(result).toContain('(/meta/ai-policy/)')
     expect(result).toContain('(/tmux/guides/tmux-support/#versions)')
     expect(result).toContain('(/tmux/3.7c/manual/)')
+    expect(result).toContain('(/mise-tmux/versions/)')
     expect(result).toContain('<a href="https://libtmux.org/erlang/guides/">Guides</a> <a href="https://example.com/en/meta/">other</a>')
   })
 
