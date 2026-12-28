@@ -90,13 +90,15 @@
   position: relative;
   margin-top: 1rem;
   overflow-x: auto;
-  border: 1px solid var(--color-background-border);
-  border-radius: 0.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 10px);
   background:
-    linear-gradient(to right, var(--background-color) 30%, transparent) left center / 2rem 100% no-repeat local,
-    linear-gradient(to left, var(--background-color) 30%, transparent) right center / 2rem 100% no-repeat local,
-    linear-gradient(to right, var(--table-edge-shadow, rgb(0 0 0 / 0.2)), transparent) left center / 0.75rem 100% no-repeat scroll,
-    linear-gradient(to left, var(--table-edge-shadow, rgb(0 0 0 / 0.2)), transparent) right center / 0.75rem 100% no-repeat scroll;
+    linear-gradient(to right, var(--surface-elevated) 30%, transparent) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--surface-elevated) 30%, transparent) right center / 2rem 100% no-repeat local,
+    linear-gradient(to right, var(--table-edge-shadow, rgb(0 0 0 / 0.16)), transparent) left center / 0.75rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--table-edge-shadow, rgb(0 0 0 / 0.16)), transparent) right center / 0.75rem 100% no-repeat scroll,
+    var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
 }
 
 html[data-theme-mode='dark'] .meta-scroll {
@@ -126,7 +128,7 @@ html[data-theme-mode='dark'] .meta-scroll {
 
 .meta-scroll th {
   font-weight: 600;
-  background: var(--color-background-secondary);
+  background: var(--surface-subtle);
 }
 
 .meta-scroll tr:last-child td {
@@ -168,17 +170,17 @@ html[data-theme-mode='dark'] .meta-scroll {
 
 /* Evidence states: always a word beside the colour. */
 .meta-page {
-  --meta-ok: #007a55;
-  --meta-warn: #bb4d00;
-  --meta-aside-bg: #fffbeb;
-  --meta-aside-border: #fee685;
+  --meta-ok: var(--st-ok-fg);
+  --meta-warn: var(--st-warn-fg);
+  --meta-aside-bg: var(--st-warn-bg);
+  --meta-aside-border: var(--st-warn-bd);
 }
 
 html[data-theme-mode='dark'] .meta-page {
-  --meta-ok: #00d492;
-  --meta-warn: #ffb900;
-  --meta-aside-bg: color-mix(in srgb, #f59e0b 10%, var(--background-color));
-  --meta-aside-border: color-mix(in srgb, #f59e0b 35%, var(--background-color));
+  --meta-ok: var(--st-ok-fg);
+  --meta-warn: var(--st-warn-fg);
+  --meta-aside-bg: var(--st-warn-bg);
+  --meta-aside-border: var(--st-warn-bd);
 }
 
 .meta-page .meta-ok {

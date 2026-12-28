@@ -32,8 +32,8 @@ const inventories = inventoryLinks(port, version, pagePath)
 const rawSource = source && rawSourceUrl(source)
 ---
 
-<footer class:list={[!flush && !compact && 'mt-16', 'border-t border-edge']} data-site-footer>
-  <div class:list={['mx-auto max-w-7xl px-4', compact ? 'py-2' : 'py-8', 'text-sm']}>
+<footer class:list={[!flush && !compact && 'mt-16', 'border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)]']} data-site-footer>
+  <div class:list={['mx-auto max-w-[92.5rem] px-4', compact ? 'py-2' : 'py-8', 'text-sm']}>
     {!compact && <>
       <p class="mb-4">
         libtmux provides libraries for controlling tmux.
@@ -48,7 +48,7 @@ const rawSource = source && rawSourceUrl(source)
         <li><a class="hover:underline" href={withRoot('/meta/third-party-notices/')}>Third-party notices</a></li>
       </ul>
     </>}
-    <div class:list={[!compact && 'mt-6', 'flex items-start justify-between gap-4', !compact && 'border-t border-edge pt-4', 'opacity-80']}>
+    <div class:list={[!compact && 'mt-6', 'flex items-start justify-between gap-4', !compact && 'border-t border-[var(--border-subtle)] pt-4', 'opacity-80']}>
       <div class="page-source min-w-0 wrap-anywhere">
         {source && <>{source.workingCopy ? 'Checkout source' : 'Source'}: <code data-working-copy={source.workingCopy ? 'true' : undefined}>{source.path}</code> &#183; </>}
         Machine-readable:
