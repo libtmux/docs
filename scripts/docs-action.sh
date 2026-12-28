@@ -9,14 +9,13 @@
 #   pages       run the checks this repository keeps for one port's pages
 #   publish     put the tree in the port's folder
 #   cloudflare  give the tree to the port's Worker
-#   preview     put a pull request's tree in a folder that S3 empties (preview/action.yml)
 set -euo pipefail
 scripts=$(cd "$(dirname "$0")" && pwd)
 
 # What the builder and its generators read. Each port's checkout is named to them by its own variable.
 settings() {
   export "LIBTMUX_DOCS_CHECKOUT_${PORT^^}=$SOURCE" LIBTMUX_DOCS_PORT="$PORT" LIBTMUX_DOCS_SITE="$SITE" \
-    LIBTMUX_DOCS_VERSION="$DOCS_VERSION" LIBTMUX_DOCS_VERSION_KIND="$DOCS_KIND" LIBTMUX_DOCS_OUT_DIR="$OUT" \
+    LIBTMUX_DOCS_VERSION=latest LIBTMUX_DOCS_VERSION_KIND=trunk LIBTMUX_DOCS_OUT_DIR="$OUT" \
     LIBTMUX_DOCS_SOURCE_REF="$SOURCE_SHA" LIBTMUX_DOCS_SOURCE_SHA="$SOURCE_SHA" LIBTMUX_DOCS_ACTION_SHA="$DOCS_SHA"
   local variable repository sha
   companions=$(node "$scripts/docs-action.mjs" companions)
@@ -75,16 +74,14 @@ build() {
   settings
   export LIBTMUX_DOCS_INPUT_SNAPSHOT="$RUNNER_TEMP/build-inputs.json"
 
-  # The tree this one replaces: a page it has and this one lacks becomes a redirect. A preview replaces nothing.
-  if [[ "$DOCS_KIND" != pr ]]; then
-    local previous="$RUNNER_TEMP/previous-provenance.json" status
-    status=$(curl -sS --retry 3 --max-time 60 -o "$previous" -w '%{http_code}' "$SITE/$PREFIX/build-provenance.json")
-    case "$status" in
-      200) export LIBTMUX_DOCS_PREVIOUS_PROVENANCE="$previous" ;;
-      403 | 404) echo "Nothing is published at $SITE/$PREFIX/ yet." ;;
-      *) echo "::error::reading the published tree's record: HTTP $status" >&2; return 1 ;;
-    esac
-  fi
+  # The tree this one replaces: a page it has and this one lacks becomes a redirect.
+  local previous="$RUNNER_TEMP/previous-provenance.json" status
+  status=$(curl -sS --retry 3 --max-time 60 -o "$previous" -w '%{http_code}' "$SITE/$PREFIX/build-provenance.json")
+  case "$status" in
+    200) export LIBTMUX_DOCS_PREVIOUS_PROVENANCE="$previous" ;;
+    403 | 404) echo "Nothing is published at $SITE/$PREFIX/ yet." ;;
+    *) echo "::error::reading the published tree's record: HTTP $status" >&2; return 1 ;;
+  esac
 
   local registry
   registry=$(releases)
@@ -144,28 +141,8 @@ cloudflare() {
   node "$scripts/publish-cloudflare.mjs" "$WORKER" "$TREE" --prefix "$PREFIX" "${page[@]}"
 }
 
-preview() {
-  export AWS_CONFIG_FILE="$scripts/aws-config" CACHE_CONTROL='public, max-age=0, s-maxage=300'
-  # The pull request built this tree. A link in it could name a file of this job's.
-  [[ -z "$(find "$TREE" -type l -print -quit)" ]] || { echo '::error::a preview may not hold symbolic links' >&2; return 1; }
-  # Start empty: S3 counts a file's days from its own upload, so one kept from an earlier preview would go early.
-  node "$scripts/site-preview.mjs" empty "$PREFIX"
-  # The front page goes first and alone, to learn when S3 will delete it.
-  aws s3 cp "$TREE/index.html" "s3://$BUCKET/$PREFIX/index.html" --cache-control "$CACHE_CONTROL" --only-show-errors
-  local expiry
-  expiry=$(aws s3api head-object --bucket "$BUCKET" --key "$PREFIX/index.html" --query Expiration --output text)
-  if [[ ! "$expiry" =~ expiry-date=\"([^\"]+)\" ]]; then
-    echo "::error::nothing deletes $PREFIX/ in this bucket, so it is not published" >&2
-    node "$scripts/site-preview.mjs" empty "$PREFIX"
-    return 1
-  fi
-  expiry=${BASH_REMATCH[1]}
-  bash "$scripts/publish-tree.sh" "$TREE"
-  printf 'Preview of pull request %s: <%s>\n\nS3 deletes it after %s.\n' "$PR" "$URL" "$expiry" >> "$GITHUB_STEP_SUMMARY"
-}
-
 case "${1:-}" in
-  lay | prepare | releases | build | check | pages | publish | cloudflare | preview) "$1" ;;
+  lay | prepare | releases | build | check | pages | publish | cloudflare) "$1" ;;
   fetch) fetch "${@:2}" ;;
-  *) echo 'usage: docs-action.sh lay|prepare|releases|build|check|pages|publish|cloudflare|preview' >&2; exit 2 ;;
+  *) echo 'usage: docs-action.sh lay|prepare|releases|build|check|pages|publish|cloudflare' >&2; exit 2 ;;
 esac

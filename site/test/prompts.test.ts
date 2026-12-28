@@ -14,7 +14,7 @@ import { promptInputs, promptPartsFor, REGISTRY, registryFor } from '../src/lib/
 import { highlightPrompt } from '../src/lib/prompt-highlight'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { BUCKET_ROOT, SITE_BUILT, PREVIEW_PREFIX, SITE_PREFIX, REPO_ROOT, sitePath, publishedPath, SKIP_REASON } from './site-root'
+import { BUCKET_ROOT, SITE_BUILT, SITE_PREFIX, REPO_ROOT, sitePath, publishedPath, SKIP_REASON } from './site-root'
 import { PROMPT_PAIRS, textPath, topicPath } from '../src/lib/prompt-routes'
 
 /**
@@ -504,7 +504,7 @@ describe.skipIf(!SITE_BUILT)(`cited URLs resolve in the assembled tree${SITE_BUI
   }
 
   it.each(MATRIX)('$port.slug/$topic.id cites only published URLs', ({ port, topic }) => {
-    const urls = [...promptFor(port, topic.id, `https://libtmux.org${PREVIEW_PREFIX}`).matchAll(/https:\/\/libtmux\.org\/\S*[^\s.,)]/g)].map((m) => m[0])
+    const urls = [...promptFor(port, topic.id, 'https://libtmux.org').matchAll(/https:\/\/libtmux\.org\/\S*[^\s.,)]/g)].map((m) => m[0])
     expect(urls.length).toBeGreaterThan(0)
     const dead = urls.filter((url) => !resolves(url))
     expect(dead, `not published: ${dead.join(', ')}`).toEqual([])
@@ -556,7 +556,7 @@ describe.skipIf(!SITE_BUILT)(`published prompt routes${SITE_BUILT ? '' : ` (${SK
       const key = `${port.slug}/${topic.id}`
       expect(listed, `${key} is absent from prompts.json`).toContain(key)
       const file = readFileSync(published(textPath(port.slug, topic.id)), 'utf8')
-      expect(file, key).toBe(`${promptFor(port, topic.id, `https://libtmux.org${PREVIEW_PREFIX}`)}\n`)
+      expect(file, key).toBe(`${promptFor(port, topic.id, 'https://libtmux.org')}\n`)
     }
   })
 

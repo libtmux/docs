@@ -10,8 +10,7 @@ name: reusable-deploy
 # reviewed workflow refs. Everything it writes has a five-minute edge TTL.
 #
 # Callers own concurrency and dependency updates. A shared concurrency group
-# here would merge unrelated queues. preview.yml publishes this repository's
-# own previews.
+# here would merge unrelated queues.
 
 on:
   workflow_call:

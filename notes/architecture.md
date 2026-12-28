@@ -19,8 +19,7 @@ tmux's manual, catalog and C reference at `/tmux/<version>/`. Each port's
 repository holds that port's documentation, and builds and publishes its tree.
 This repository publishes the shared pages and tmux's documents, and is where
 the packages every build uses live. It holds no port's pages or data: see
-[A port's docs folder](../docs/port-folder.md). A preview of a port's pull
-request is at `/pr-<port>-<n>/`.
+[A port's docs folder](../docs/port-folder.md).
 
 The shell renders a unified API reference at `/<port>/reference/` for all 24
 entries in `PORTS` (20 core ports and 4 JVM and .NET companion libraries) from

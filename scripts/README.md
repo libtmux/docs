@@ -759,24 +759,7 @@ and `--offline` with it to read the committed file alone, as the test gate does.
 `gen-perl-pod.negative.mjs` shows the offline check failing on each defect a link
 depends on.
 
-Assemble a complete preview:
-
-```console
-$ LIBTMUX_DOCS_PREVIEW_ROOT=/pr-42 \
-    LIBTMUX_DOCS_VERSION=pr-42 \
-    LIBTMUX_DOCS_VERSION_KIND=pr \
-    pnpm build:site
-```
-
-Audit the assembled preview before publishing:
-
-```console
-$ bash scripts/check-preview.sh _site pr-42
-```
-
-Checks the actual preview artifact for URLs escaping its prefix and internal
-links whose pages or fragments are missing. The deployment workflow runs this
-audit before uploading the complete preview, including its port trees.
+Audit an assembled site, then crawl it:
 
 ```console
 $ node scripts/audit-site.mjs && node scripts/crawl-site.mjs

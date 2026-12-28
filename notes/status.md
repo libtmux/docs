@@ -460,6 +460,9 @@ at it), and two `_generated/*.ts` paths missing `packages/libtmux/src/`.
 
 ### A PR preview now contains itself
 
+This repository stopped making previews on 2026-12-28. Its pages are read
+locally, and the script named here is gone.
+
 `deploy-shell.yml` has published pull request builds under `/pr-<n>/`
 since it was written, and nothing in the shell knew. Every root-relative
 URL it emits — header links, footer port list, both switchers, ports.ts's
@@ -665,9 +668,6 @@ TypeScript, .NET, C++) and three deep-link to their ecosystem host.
   locally — see "Python and C++ still look different" above.
 - **`libtmux.org` has no DNS records.** Registered on Cloudflare, pointing
   nowhere.
-- **PR previews** have never run against S3, but the build shape they use is
-  now exercised locally by `scripts/check-preview.sh` and no longer leaks
-  links to production.
 - **The `/<port>/` reserved-prefix collision is decided, not fully closed.**
   `notes/decisions/port-root-redirect.md` (new) keeps the landing page at
   `/<port>/` and teaches `deploy-shell.yml`'s `publish-root` job to write

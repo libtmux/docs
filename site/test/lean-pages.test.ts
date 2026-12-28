@@ -12,14 +12,13 @@ import { LEAN_REVISION } from '../src/lib/lean-revisions'
 import { portTree } from '../src/lib/ports'
 import { boostExactMembers } from '../src/lib/search-rank'
 import { buildIndex } from './search-fixture'
-import { ASSEMBLY_ROOT, ASSEMBLY_RUNNING, PREVIEW_PREFIX, SITE_BUILT } from './site-root'
+import { ASSEMBLY_ROOT, ASSEMBLY_RUNNING, SITE_BUILT } from './site-root'
 
-// A port build has its own tree, and no site index. A preview of the whole site
-// mounts the port's tree under the preview's root instead.
+// A port build has its own tree, and no site index.
 const selected = process.env.LIBTMUX_DOCS_PORT === 'lean' && !!process.env.LIBTMUX_DOCS_SOURCE_SHA
 const tree = portTree('lean', selected ? process.env.LIBTMUX_DOCS_VERSION! : 'latest')
 const read = (file: string) => readFileSync(join(ASSEMBLY_ROOT, tree, file), 'utf8')
-const base = `${PREVIEW_PREFIX}/${tree}`
+const base = `/${tree}`
 const address = process.env.LIBTMUX_DOCS_SITE || 'https://libtmux.org'
 // A published build cites each file at the last commit that changed it, and installs the last one that changed the port.
 const history = selected && existsSync(join(ASSEMBLY_ROOT, tree, 'build-provenance.json'))

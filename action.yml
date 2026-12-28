@@ -30,14 +30,6 @@ inputs:
       the GitHub environment that the role trusts.
     required: false
     default: "false"
-  pull-request:
-    description: >-
-      Number of the pull request being built. Its pages are built for the
-      address of its preview, pr-<port>-<number>/, and the finished tree is
-      kept for a week as the artifact docs-<port>, which
-      libtmux/docs/preview can publish. A pull request is never published here.
-    required: false
-    default: ${{ github.event.pull_request.number }}
   role-arn:
     description: AWS role that may write the port's folder. Needed to publish to AWS.
     required: false
@@ -111,7 +103,6 @@ runs:
         INPUT_PORT: ${{ inputs.port }}
         INPUT_PATH: ${{ inputs.path }}
         INPUT_PUBLISH: ${{ inputs.publish }}
-        INPUT_PULL_REQUEST: ${{ inputs.pull-request }}
         INPUT_ROLE_ARN: ${{ inputs.role-arn }}
         INPUT_BUCKET: ${{ inputs.bucket }}
         INPUT_CLOUDFLARE_WORKER: ${{ inputs.cloudflare-worker }}
@@ -137,8 +128,6 @@ runs:
         SOURCE: ${{ steps.plan.outputs.source }}
         SOURCE_SHA: ${{ steps.plan.outputs.source-sha }}
         DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
-        DOCS_VERSION: ${{ steps.plan.outputs.version }}
-        DOCS_KIND: ${{ steps.plan.outputs.kind }}
         SITE: ${{ inputs.site }}
         OUT: ${{ runner.temp }}/libtmux-docs
         PREPARE: ${{ inputs.prepare }}
@@ -154,8 +143,6 @@ runs:
         SOURCE: ${{ steps.plan.outputs.source }}
         SOURCE_SHA: ${{ steps.plan.outputs.source-sha }}
         DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
-        DOCS_VERSION: ${{ steps.plan.outputs.version }}
-        DOCS_KIND: ${{ steps.plan.outputs.kind }}
         PUBLISH: ${{ steps.plan.outputs.publish }}
         SITE: ${{ inputs.site }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
@@ -185,23 +172,9 @@ runs:
         SOURCE: ${{ steps.plan.outputs.source }}
         SOURCE_SHA: ${{ steps.plan.outputs.source-sha }}
         DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
-        DOCS_VERSION: ${{ steps.plan.outputs.version }}
-        DOCS_KIND: ${{ steps.plan.outputs.kind }}
         SITE: ${{ inputs.site }}
         OUT: ${{ runner.temp }}/libtmux-docs
       run: bash "$ACTION_PATH/scripts/docs-action.sh" pages
-
-    - name: Keep the pull request's site
-      if: steps.plan.outputs.kind == 'pr'
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-      with:
-        name: docs-${{ steps.plan.outputs.port }}
-        path: ${{ steps.build.outputs.tree }}
-        retention-days: 7
-        compression-level: 1
-        include-hidden-files: true
-        if-no-files-found: error
-        overwrite: true
 
     - name: Sign in to AWS as this port
       if: steps.plan.outputs.publish == 'true' && inputs.bucket != ''

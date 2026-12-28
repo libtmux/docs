@@ -40,6 +40,9 @@ the browser. The API reference, and everything about the other ports, comes from
 what each port last published. `--offline` uses the copy an earlier run kept.
 One copy of this repository serves one port at a time.
 
+This is also how to read a pull request's pages: check it out, then run the
+command. No pull request puts pages online.
+
 To see an API change, build the port as its workflow does. See
 [With the docs action](ci.md#with-the-docs-action).
 

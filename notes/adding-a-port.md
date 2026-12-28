@@ -521,11 +521,7 @@ checkout override to `build-site.sh`. The script verifies that the ref, checkout
 HEAD, exported model, source guides, examples, links, canonicals and robots all
 name that same source. A build without this binding is rejected.
 
-PR builds are unprivileged. A same-repository PR may publish to
-`pr-<port>-N` through the `docs-preview` environment; a fork only builds an
-artifact. Cleanup runs on `pull_request: closed` for same-repository PRs,
-checks out no PR code, and deletes exactly that prefix. GitHub does not start
-this job on `pull_request_target`.
+A pull request's build has no credentials and publishes nothing.
 
 ## Checklist summary
 
@@ -559,6 +555,6 @@ If the new count is positive, inspect it with `--list` before recording it;
 - [ ] Source-bound trunk and pull request builds are checked
 - [ ] Measured cross-reference floor added without lowering existing floors
 - [ ] Measured type-link ceiling added without changing other ports' ceilings
-- [ ] CI caller and exact preview cleanup are committed on `docs-site`
+- [ ] CI caller is committed on `docs-site`
 - [ ] Port and reusable-workflow pins use the same public full site SHA
 - [ ] Maintainer opens the port PR and coordinates publication and shell search

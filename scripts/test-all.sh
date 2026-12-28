@@ -2,7 +2,7 @@
 # Publication audit: source checks, complete assembly, output and browser audits.
 # This has no development-loop time budget; use pnpm test for fresh sampled rendering.
 #
-# Usage: scripts/test-all.sh [--skip-build | --preview pr-N | --output-only pr-N]
+# Usage: scripts/test-all.sh [--skip-build]
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -10,25 +10,12 @@ out="$(node --input-type=module -e 'import { resolve } from "node:path"; console
 export LIBTMUX_DOCS_OUT_DIR="$out"
 export LIBTMUX_DOCS_TEST_SITE="$out"
 SERVE_URL="${LIBTMUX_DOCS_SERVE:-http://localhost:8080}"
-# serve.sh serves the bucket root, so a preview's page URL carries its prefix.
-preview=""
 skip_build=false
-output_only=false
 case "${1:-}" in
   '') ;;
   --skip-build) skip_build=true ;;
-  --preview|--output-only)
-    [[ "${2:-}" =~ ^pr-[1-9][0-9]*$ && $# == 2 ]] || { echo 'expected one preview prefix: pr-N' >&2; exit 1; }
-    preview="/$2"
-    [[ "$1" == --output-only ]] && output_only=true
-    ;;
   *) echo "unknown publication audit option: $1" >&2; exit 1 ;;
 esac
-export LIBTMUX_DOCS_TEST_PREFIX="$preview"
-SERVE_SITE="$SERVE_URL$preview"
-if [[ -n "$preview" ]]; then
-  export LIBTMUX_DOCS_TEST_PRODUCTION_SITE="${out}.production"
-fi
 
 # shellcheck source=scripts/skip-summary.sh
 . "$(dirname "$0")/skip-summary.sh"
@@ -38,9 +25,6 @@ note_skip() { skipped="${skipped:+$skipped, }$1"; }
 
 step() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
 
-if [[ "$output_only" == true ]]; then note_skip 'source checks and build (explicit --output-only)'; fi
-
-if [[ "$output_only" == false ]]; then
 step "the ports' documentation"
 node scripts/test-data.mjs
 
@@ -363,28 +347,11 @@ fi
 # is what `scripts/serve.sh` publishes — so what is checked here is the tree a
 # reader gets, not a near-copy of it.
 step 'build'
-if [[ -n "$preview" ]]; then
-  LIBTMUX_DOCS_ROOT="$preview/" LIBTMUX_DOCS_VERSION="${preview#/}" \
-    LIBTMUX_DOCS_VERSION_KIND=pr ./scripts/build-site.sh
+./scripts/build-site.sh
 
-  # Production robots, sitemaps and indexing must still render on a PR.
-  # The shared pages and one port with both products cover those contracts.
-  step 'production root renders'
-  LIBTMUX_DOCS_OUT_DIR="$LIBTMUX_DOCS_TEST_PRODUCTION_SITE" LIBTMUX_DOCS_ROOT=/ \
-    ./scripts/build-site.sh --part root --ports ruby --skip-pagefind
-else
-  ./scripts/build-site.sh
-fi
-fi
-
-[[ -f "$out$preview/index.html" ]] || { echo "missing audited assembly: $out$preview" >&2; exit 1; }
+[[ -f "$out/index.html" ]] || { echo "missing audited assembly: $out" >&2; exit 1; }
 step 'Sphinx inventories and rendered destinations'
-uv run --locked python scripts/check-inventories.py "$out$preview" "$preview/"
-if [[ -n "$preview" ]]; then
-  [[ -f "$LIBTMUX_DOCS_TEST_PRODUCTION_SITE/sitemap-index.xml" ]] || { echo 'missing production root render' >&2; exit 1; }
-  step 'preview isolation'
-  bash scripts/check-preview.sh "$out" "${preview#/}"
-fi
+uv run --locked python scripts/check-inventories.py "$out" /
 
 # Named explicitly rather than left to the default. It is the same directory,
 # and saying so is what stops the next person reintroducing a scratch build
@@ -428,19 +395,16 @@ fi
 # What a port's sidebar offers is not a link-checking question: every link
 # here resolved before this check existed, because the missing ones were
 # simply never emitted.
-# The checks below read the site; `$out` is the bucket root, which also holds
-site_out="$out$preview"
-
 step 'sidebar references'
-LIBTMUX_DOCS_ROOT="$preview/" node scripts/check-sidebar-refs.mjs "$site_out"
+LIBTMUX_DOCS_ROOT=/ node scripts/check-sidebar-refs.mjs "$out"
 
 # A cross-reference that stops resolving still renders, as plain code, so no
 # link breaks and nothing else fails. Only a floor catches it.
 step 'sidebar references (negative)'
-LIBTMUX_DOCS_ROOT="$preview/" ./scripts/check-sidebar-refs.negative.sh "$site_out"
+LIBTMUX_DOCS_ROOT=/ ./scripts/check-sidebar-refs.negative.sh "$out"
 
 step 'cross-reference resolution'
-node scripts/check-xrefs.mjs "$site_out"
+node scripts/check-xrefs.mjs "$out"
 
 step 'cross-reference resolution (negative)'
 node scripts/check-xrefs.negative.mjs
@@ -448,7 +412,7 @@ node scripts/check-xrefs.negative.mjs
 # A type name that resolves to nothing still renders, as plain text. Swift's
 # conformances rendered mangled symbol ids that way through a green suite.
 step 'type name resolution'
-node scripts/check-type-links.mjs "$site_out"
+node scripts/check-type-links.mjs "$out"
 
 step 'type name resolution (negative)'
 node scripts/check-type-links.negative.mjs
@@ -459,7 +423,7 @@ node scripts/check-type-links.negative.mjs
 # The reference tree carries no version, so a page there has no
 # other page to point at. Nothing else asserts a canonical anywhere.
 step 'reference canonicals'
-LIBTMUX_DOCS_ROOT="$preview/" node scripts/check-canonicals.mjs "$site_out"
+LIBTMUX_DOCS_ROOT=/ node scripts/check-canonicals.mjs "$out"
 
 step 'reference canonicals (negative)'
 node scripts/check-canonicals.negative.mjs
@@ -481,44 +445,44 @@ step 'edge extensions (negative)'
 node scripts/check-edge-extensions.negative.mjs
 
 step 'api fidelity'
-node scripts/check-api-fidelity.mjs "$site_out"
+node scripts/check-api-fidelity.mjs "$out"
 
 # The visual checks need the pages served, and style parity needs the gp-sphinx
 # twin as well — which only a full assembly produces. Both run against a
 # running server; `pnpm test:publication` reports that they were not run rather than
 # implying they passed.
-if curl --connect-timeout 1 --max-time 3 -sf -o /dev/null "$SERVE_SITE/py/reference/libtmux-server/"; then
+if curl --connect-timeout 1 --max-time 3 -sf -o /dev/null "$SERVE_URL/py/reference/libtmux-server/"; then
   # Type is checked here rather than with the static suites because half of
   # it is a rendering question: which faces a page opens with is answered by
   # laying the page out, not by reading its HTML.
   step 'fonts'
-  (cd site && node scripts/check-fonts.mjs --site "$out$preview" --url "$SERVE_SITE")
+  (cd site && node scripts/check-fonts.mjs --site "$out" --url "$SERVE_URL")
 
   # The mobile shell is behaviour, not pixels: which drawer is open, what has
   # focus, whether the toolbar is there at all at a given width. None of it
   # shows up in a screenshot of one viewport.
   step 'mobile navigation'
-  (cd site && node scripts/check-mobile-nav.mjs "$SERVE_SITE")
+  (cd site && node scripts/check-mobile-nav.mjs "$SERVE_URL")
 
   step 'clipboard widgets'
-  (cd site && node scripts/check-clipboard.mjs "$SERVE_SITE")
+  (cd site && node scripts/check-clipboard.mjs "$SERVE_URL")
 
   step 'table layout'
-  (cd site && node scripts/check-tables.mjs "$SERVE_SITE")
+  (cd site && node scripts/check-tables.mjs "$SERVE_URL")
 
   step 'visual regression'
-  (cd site && node scripts/check-visual.mjs "$SERVE_SITE")
+  (cd site && node scripts/check-visual.mjs "$SERVE_URL")
 
   step 'Ruby and Lua browser coverage'
-  (cd site && node scripts/check-ruby-lua.mjs "$SERVE_SITE")
+  (cd site && node scripts/check-ruby-lua.mjs "$SERVE_URL")
 
-  if curl --connect-timeout 1 --max-time 3 -sf -o /dev/null "$SERVE_SITE/py/api/api/libtmux.server/"; then
+  if curl --connect-timeout 1 --max-time 3 -sf -o /dev/null "$SERVE_URL/py/api/api/libtmux.server/"; then
     step 'native page navigation'
-    (cd site && node scripts/check-native-shell.mjs "$SERVE_SITE")
-    (cd site && node scripts/check-native-navigation.mjs "$SERVE_SITE")
+    (cd site && node scripts/check-native-shell.mjs "$SERVE_URL")
+    (cd site && node scripts/check-native-navigation.mjs "$SERVE_URL")
 
     step 'style parity with gp-sphinx'
-    (cd site && node scripts/check-style-parity.mjs "$SERVE_SITE")
+    (cd site && node scripts/check-style-parity.mjs "$SERVE_URL")
   else
     printf '\nstyle parity skipped: no gp-sphinx page at %s — run scripts/build-site.sh\n' "$SERVE_URL"
     note_skip 'style parity'

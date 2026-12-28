@@ -39,7 +39,7 @@ describe('workflow time limits', () => {
 
   it('gives every AWS sign-in a limit', () => {
     const steps = workflows.flatMap(({ name, text }) => signIns(text).map((step) => ({ name, step })))
-    expect(steps.length).toBeGreaterThan(3)
+    expect(steps.length).toBeGreaterThan(2)
     for (const { name, step } of steps) {
       expect(step, `${name}: one stuck call fails and is tried again`).toMatch(/^ {10}aws-client-timeout-ms: 30000$/m)
       expect(step, `${name}: the step as a whole ends`).toMatch(/^ {10}action-timeout-s: 300$/m)

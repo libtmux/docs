@@ -47,13 +47,13 @@ describe('skip-unchanged', () => {
 
   it('gives every upload the same transfer settings', () => {
     const root = new URL('../..', import.meta.url).pathname
-    const files = ['.github/workflows/deploy-shell.yml', '.github/workflows/preview.yml', '.github/workflows/reusable-deploy.yml']
+    const files = ['.github/workflows/deploy-shell.yml', '.github/workflows/reusable-deploy.yml']
     const uploads = files.flatMap((name) => {
       const workflow = readFileSync(join(root, name), 'utf8')
       expect(workflow).not.toContain('aws configure set')
       return workflow.split(/\n(?= {2}[a-z][a-z-]*:\n)/).filter((job) => job.includes('AWS_CONFIG_FILE=')).map((job) => ({ workflow, job }))
     })
-    expect(uploads).toHaveLength(4)
+    expect(uploads).toHaveLength(3)
     // The AWS client says nothing about a settings file that is not there, and opens ten connections.
     for (const { workflow, job } of uploads) {
       const path = /AWS_CONFIG_FILE=\$PWD\/([^"]+)/.exec(job)![1]!

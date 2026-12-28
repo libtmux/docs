@@ -38,7 +38,7 @@ function plan(source: string, env: Record<string, string> = {}) {
     encoding: 'utf8', timeout: 20_000, env: {
       PATH: process.env.PATH, GITHUB_OUTPUT: output, GITHUB_REPOSITORY: 'libtmux/libtmux-go', GITHUB_EVENT_NAME: 'push',
       ACTION_REF: COMMIT, INPUT_PORT: 'go', INPUT_PATH: source, INPUT_PUBLISH: 'false', INPUT_SITE: 'https://libtmux.org',
-      INPUT_ROLE_ARN: '', INPUT_BUCKET: '', INPUT_CLOUDFLARE_WORKER: '', INPUT_PULL_REQUEST: '', ...env,
+      INPUT_ROLE_ARN: '', INPUT_BUCKET: '', INPUT_CLOUDFLARE_WORKER: '', ...env,
     },
   })
   const outputs = Object.fromEntries(readFileSync(output, 'utf8').split('\n').filter(Boolean).map((line) => line.split(/=(.*)/s).slice(0, 2)))
@@ -50,7 +50,7 @@ describe('docs action: what a run builds and where it goes', { timeout: 30_000 }
   it('puts a port in its own folder and names the commits it was built from', () => {
     const { directory, sha } = checkout('libtmux/libtmux-go')
     expect(plan(directory, publishing)).toMatchObject({ status: 0, outputs: {
-      port: 'go', prefix: 'go', version: 'latest', kind: 'trunk', url: 'https://libtmux.org/go/', publish: 'true', 'source-sha': sha, 'docs-sha': COMMIT, source: directory,
+      port: 'go', prefix: 'go', url: 'https://libtmux.org/go/', publish: 'true', 'source-sha': sha, 'docs-sha': COMMIT, source: directory,
     } })
   })
 
@@ -82,13 +82,10 @@ describe('docs action: what a run builds and where it goes', { timeout: 30_000 }
     expect(plan(directory, { ...worker, INPUT_CLOUDFLARE_WORKER: '../root' }).stderr).toMatch(/not a Worker's name/)
   })
 
-  it('builds a pull request at the address of its preview, and publishes nothing', () => {
+  it('builds a pull request like any other commit, and keeps its pages nowhere', () => {
     const { directory } = checkout('libtmux/libtmux-go')
-    expect(plan(directory, { GITHUB_EVENT_NAME: 'pull_request', INPUT_PULL_REQUEST: '12' })).toMatchObject({ status: 0, outputs: {
-      port: 'go', prefix: 'pr-go-12', version: 'pr-12', kind: 'pr', url: 'https://libtmux.org/pr-go-12/', publish: 'false',
-    } })
-    expect(plan(directory, { INPUT_PULL_REQUEST: '12/../go' }).stderr).toMatch(/pull request's number/)
-    expect(plan(directory, { ...publishing, INPUT_PULL_REQUEST: '12' }).stderr).toMatch(/a pull request builds the site; it does not publish it/)
+    expect(plan(directory, { GITHUB_EVENT_NAME: 'pull_request' })).toMatchObject({ status: 0, outputs: { prefix: 'go', url: 'https://libtmux.org/go/', publish: 'false' } })
+    expect(action).not.toMatch(/pull-request:|upload-artifact@/)
   })
 
   it('refuses to build one port from another port\'s checkout', () => {
@@ -120,7 +117,7 @@ function prepare(port: string, source: { directory: string; sha: string }, comma
   const result = spawnSync('bash', [join(root, 'scripts/docs-action.sh'), 'prepare'], {
     encoding: 'utf8', timeout: 20_000, env: {
       PATH: process.env.PATH, HOME: directory, RUNNER_TEMP: directory, OUT: join(directory, 'out'), PORT: port, PREFIX: port, SOURCE: source.directory,
-      SOURCE_SHA: source.sha, DOCS_SHA: COMMIT, SITE: 'https://libtmux.org', DOCS_VERSION: 'latest', DOCS_KIND: 'trunk', PREPARE: commands, ...env,
+      SOURCE_SHA: source.sha, DOCS_SHA: COMMIT, SITE: 'https://libtmux.org', PREPARE: commands, ...env,
     },
   })
   const read = () => JSON.parse(readFileSync(join(directory, 'build-inputs.json'), 'utf8'))
@@ -234,7 +231,7 @@ describe('docs action: the steps', () => {
   it('hands a port\'s build tools no variable they would take for a setting of theirs', () => {
     // MSBuild reads every variable as a property, so VERSION would become the version of the package it builds.
     const names = [...action.matchAll(/^ {8}([A-Z_]+):/gm)].map((match) => match[1])
-    expect(names).toContain('DOCS_VERSION')
+    expect(names).toContain('SOURCE_SHA')
     for (const name of ['VERSION', 'CONFIGURATION', 'PLATFORM', 'TARGET', 'KIND']) expect(names).not.toContain(name)
   })
 
@@ -257,13 +254,13 @@ describe('docs action: the steps', () => {
 describe('docs action: the checks kept here for one port\'s pages', { timeout: 60_000 }, () => {
   /** `pages` over a tree that holds a front page and nothing else. */
   function pages(port: string) {
-    const directory = temporary(), out = join(directory, 'site'), tree = join(out, `pr-${port}-12`)
+    const directory = temporary(), out = join(directory, 'site'), tree = join(out, port)
     mkdirSync(tree, { recursive: true })
     writeFileSync(join(tree, 'index.html'), '<h1>Guide</h1>')
     const source = checkout(`libtmux/libtmux-${port}`)
     const result = spawnSync('bash', [join(root, 'scripts/docs-action.sh'), 'pages'], { encoding: 'utf8', timeout: 50_000, env: {
-      PATH: `${dirname(process.execPath)}:${process.env.PATH}`, HOME: directory, RUNNER_TEMP: directory, OUT: out, PORT: port, PREFIX: `pr-${port}-12`, TREE: tree,
-      SOURCE: source.directory, SOURCE_SHA: source.sha, DOCS_SHA: COMMIT, SITE: 'https://libtmux.org', DOCS_VERSION: 'pr-12', DOCS_KIND: 'pr',
+      PATH: `${dirname(process.execPath)}:${process.env.PATH}`, HOME: directory, RUNNER_TEMP: directory, OUT: out, PORT: port, PREFIX: port, TREE: tree,
+      SOURCE: source.directory, SOURCE_SHA: source.sha, DOCS_SHA: COMMIT, SITE: 'https://libtmux.org',
     } })
     return { status: result.status, output: result.stdout + result.stderr }
   }
@@ -339,7 +336,7 @@ describe('docs action: checking the built tree', { timeout: 30_000 }, () => {
     try {
       return await new Promise<{ status: number | null, output: string }>((done) => {
         const child = spawn('bash', [join(root, 'scripts/docs-action.sh'), 'check'], { env: {
-          PATH: `${dirname(process.execPath)}:${process.env.PATH}`, RUNNER_TEMP: directory, OUT: out, PORT: port, PREFIX: `pr-${port}-12`, TREE: join(out, `pr-${port}-12`),
+          PATH: `${dirname(process.execPath)}:${process.env.PATH}`, RUNNER_TEMP: directory, OUT: out, PORT: port, PREFIX: port, TREE: join(out, port),
           SITE: `http://127.0.0.1:${(server.address() as { port: number }).port}`, DOCS_SHA: COMMIT,
           // A runner unpacks an action without its history, so nothing here may ask git which commit this is.
           GIT_DIR: join(directory, 'no-repository'),
@@ -352,85 +349,24 @@ describe('docs action: checking the built tree', { timeout: 30_000 }, () => {
   }
 
   it('stops at a link to a page or heading the port does not have', async () => {
-    const good = await check({ 'pr-go-12/index.html': '<a href="/pr-go-12/guides/#start">Start</a>', 'pr-go-12/guides/index.html': '<h2 id="start">Start</h2>' })
+    const good = await check({ 'go/index.html': '<a href="/go/guides/#start">Start</a>', 'go/guides/index.html': '<h2 id="start">Start</h2>' })
     expect(good.status, good.output).toBe(0)
-    const bad = await check({ 'pr-go-12/index.html': '<a href="/pr-go-12/guides/#begin">Start</a>', 'pr-go-12/guides/index.html': '<h2 id="start">Start</h2>' })
+    const bad = await check({ 'go/index.html': '<a href="/go/guides/#begin">Start</a>', 'go/guides/index.html': '<h2 id="start">Start</h2>' })
     expect(bad.status).not.toBe(0)
-    expect(bad.output).toContain('/pr-go-12/guides/#begin')
+    expect(bad.output).toContain('/go/guides/#begin')
   })
 
   it('warns about a page another port no longer has, which this port cannot repair', async () => {
-    const { status, output } = await check({ 'pr-go-12/index.html': '<a href="/rs/">Rust</a><a href="/rs/gone/">Gone</a>' })
+    const { status, output } = await check({ 'go/index.html': '<a href="/rs/">Rust</a><a href="/rs/gone/">Gone</a>' })
     expect(status, output).toBe(0)
     expect(output).toContain('::warning::/rs/gone/ has no page on the site')
     expect(output).not.toContain('/rs/ has no page')
   })
 
   it('reports what Sphinx wrote for Python without stopping, since no page here holds it', async () => {
-    const { status, output } = await check({ 'pr-py-12/index.html': 'x', 'pr-py-12/api/genindex/index.html': '<a href="/pr-py-12/api/gone/">Gone</a>' }, 'py')
+    const { status, output } = await check({ 'py/index.html': 'x', 'py/api/genindex/index.html': '<a href="/py/api/gone/">Gone</a>' }, 'py')
     expect(status, output).toBe(0)
-    expect(output).toContain('/pr-py-12/api/gone/')
-  })
-})
-
-describe('docs action: a preview', { timeout: 30_000 }, () => {
-  const preview = readFileSync(join(root, 'preview/action.yml'), 'utf8')
-
-  /** `preview` with a stand-in for AWS that keeps no expiry unless told one. */
-  function publishPreview(expiry: string, prefix = 'pr-go-12') {
-    const directory = temporary(), tree = join(directory, 'tree')
-    for (const path of ['index.html', 'guides/index.html', 'build-provenance.json']) writeSized(join(tree, path), 1000)
-    const env = recordingAws(directory, {
-      TREE: tree, PREFIX: prefix, BUCKET: 'docs-test', URL: `https://dev.libtmux.org/${prefix}/`, PR: '12', RUNNER_TEMP: directory, GITHUB_STEP_SUMMARY: join(directory, 'summary.md'),
-    })
-    writeFileSync(join(directory, 'bin/real-aws'), readFileSync(join(directory, 'bin/aws')), { mode: 0o755 })
-    writeFileSync(join(directory, 'bin/aws'), `#!/bin/bash\n"$(dirname "$0")/real-aws" "$@"\n[[ "$2" != head-object ]] || printf '%s\\n' ${JSON.stringify(expiry)}\n[[ "$2" != list-objects-v2 ]] || echo '["${prefix}/old.html"]'\n`)
-    const result = spawnSync('bash', [join(root, 'scripts/docs-action.sh'), 'preview'], { cwd: directory, encoding: 'utf8', timeout: 20_000, env })
-    const commands = recordedCommands(directory)
-    return { ...result, commands, summary: () => readFileSync(join(directory, 'summary.md'), 'utf8') }
-  }
-
-  it('replaces the folder, writes only there, and says when S3 deletes it', () => {
-    const { status, stderr, commands, summary } = publishPreview('expiry-date="Thu, 31 Dec 2026 00:00:00 GMT", rule-id="expire-previews"')
-    expect(status, stderr).toBe(0)
-    expect(commands.map((args) => args[1])).toEqual(['list-objects-v2', 'delete-objects', 'cp', 'head-object', 'sync', 'cp'])
-    for (const args of commands.filter(([service]) => service === 's3')) expect(args.find((arg) => arg.startsWith('s3://'))).toMatch(/^s3:\/\/docs-test\/pr-go-12\//)
-    expect(summary()).toContain('pull request 12: <https://dev.libtmux.org/pr-go-12/>')
-    expect(summary()).toContain('Thu, 31 Dec 2026 00:00:00 GMT')
-  })
-
-  it('stops before the pages go up when nothing would delete them', () => {
-    const { status, stderr, commands } = publishPreview('None')
-    expect(status).not.toBe(0)
-    expect(stderr).toContain('::error::nothing deletes pr-go-12/')
-    expect(commands.some((args) => args[1] === 'sync')).toBe(false)
-    expect(commands.at(-1)!.slice(0, 2)).toEqual(['s3api', 'delete-objects'])
-  })
-
-  it('refuses a folder that is not a preview', () => {
-    const { status, commands } = publishPreview('None', 'go')
-    expect(status).not.toBe(0)
-    expect(commands).toEqual([])
-  })
-
-  it('checks who asked, and that the pull request is still the one that was built, before it can reach AWS', () => {
-    const steps = preview.slice(preview.indexOf('\n  steps:')).split(/\n    - /).slice(1)
-    const at = (text: string) => { const index = steps.findIndex((step) => step.includes(text)); expect(index, text).toBeGreaterThan(-1); return index }
-    expect(at('site-preview.mjs" request-port')).toBeLessThan(at('actions/download-artifact@'))
-    expect(at('actions/download-artifact@')).toBeLessThan(at('site-preview.mjs" current'))
-    expect(at('site-preview.mjs" current')).toBeLessThan(at('configure-aws-credentials@'))
-    expect(at('configure-aws-credentials@')).toBeLessThan(at('docs-action.sh" preview'))
-    expect(preview).toContain('digest-mismatch: error')
-    for (const use of [...preview.matchAll(/^\s+(?:- )?uses: (.+)$/gm)].map((match) => match[1])) expect(use).toMatch(/^[\w-]+\/[\w-]+@[0-9a-f]{40} # v\d/)
-    for (const [, block, line] of preview.matchAll(/^\s+run: (?:\|\n((?: {8,}[^\n]*\n|\n)*)|(.+)$)/gm)) expect(block ?? line).not.toContain('${{')
-  })
-
-  it('keeps each pull request\'s tree under the name a preview asks for, for a week', () => {
-    const keep = action.slice(action.indexOf('uses: actions/upload-artifact@'))
-    expect(action.slice(0, action.indexOf(keep)).split(/\n    - /).at(-1)).toContain("if: steps.plan.outputs.kind == 'pr'")
-    expect(keep).toContain('name: docs-${{ steps.plan.outputs.port }}')
-    expect(keep).toContain('retention-days: 7')
-    expect(readFileSync(join(root, 'scripts/site-preview.mjs'), 'utf8')).toContain('artifact: `docs-${env.PORT}`')
+    expect(output).toContain('/py/api/gone/')
   })
 })
 
