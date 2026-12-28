@@ -9,7 +9,8 @@ tableOfContents: true
 ---
 
 The examples on this page need the
-[`[plugins]` entry](/mise-tmux/#pin-a-tmux-release) in `mise.toml`.
+[`[plugins]` entry](/mise-tmux/#pin-a-tmux-release) in `mise.toml`. Run
+`mise install` once first, so that mise has the plugin.
 
 A version is a release such as `3.8`, the rolling `preview` build, a git ref or
 a name you choose for a build of your own. List the releases that the plugin
@@ -58,10 +59,10 @@ Each release has a directory of its own, and its program is
 $ mise install tmux@preview
 ```
 
-Get the newest build later:
+Get the newest build later. This leaves the version in `mise.toml` as it is:
 
 ```console
-$ mise upgrade tmux@preview
+$ mise install --force tmux@preview
 ```
 
 ## Read `.tmux-version`
@@ -95,6 +96,14 @@ passes flags to `./configure`:
 version = "3.8"
 compile = true
 configure_args = ["--disable-utf8proc"]
+```
+
+mise skips a version that is already installed. To rebuild it after you change
+these settings, a patch or a [local checkout](#build-a-local-checkout), add
+`--force`:
+
+```console
+$ mise install --force tmux
 ```
 
 To apply patches, give the build a version name of its own. It then installs
@@ -146,6 +155,8 @@ build has your uncommitted edits, and your checkout stays as it was:
 version = "local-wip"
 source = "{{ config_root }}/../tmux"
 ```
+
+After more edits, build it again with `mise install --force tmux`.
 
 If you already built the checkout, use its program as it is. The path is a
 directory that has `tmux` or `bin/tmux` in it:

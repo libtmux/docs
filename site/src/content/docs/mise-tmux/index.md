@@ -24,9 +24,9 @@ tools a project names in its `mise.toml`. The plugin needs mise 2026.11.13 or
 newer on Linux or macOS, on `amd64` or `arm64`. tmux 3.8 installs as a prebuilt
 binary, so you need no compiler.
 
-Without the plugin, mise installs `tmux` 3.6a and newer from
-[tmux/tmux-builds](https://github.com/tmux/tmux-builds). The plugin adds older
-releases, previews, build flags, patches, commits and forks.
+Without the plugin, mise installs `tmux` 3.6a and newer, except 3.7, from
+[tmux/tmux-builds](https://github.com/tmux/tmux-builds). The plugin adds the
+other releases, previews, build flags, patches, commits and forks.
 
 ## Pin a tmux release
 
@@ -52,6 +52,16 @@ Check the version that the project uses:
 $ mise exec -- tmux -V
 tmux 3.8
 ```
+
+Start it the same way:
+
+```console
+$ mise exec -- tmux
+```
+
+To type only `tmux`,
+[activate mise in your shell](https://mise.jdx.dev/getting-started.html#activate-mise).
+Without that, `tmux` starts the system's copy, if there is one.
 
 Commit `mise.toml`, and everyone who runs `mise install` in the project gets
 the same tmux.
@@ -81,8 +91,8 @@ to answer in, so pass `--yes` there:
 $ mise install --yes
 ```
 
-With the [`[plugins]` entry](#pin-a-tmux-release), mise does not ask. The other
-examples on these pages use its name, `tmux`.
+With the [`[plugins]` entry](#pin-a-tmux-release), `mise install` does not ask.
+The other examples on these pages use its name, `tmux`.
 
 ## Pin or update the plugin
 
