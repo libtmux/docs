@@ -1,0 +1,101 @@
+name: libtmux docs preview
+description: Publish the documentation a pull request built, at an address that is emptied after a few days.
+author: libtmux
+
+branding:
+  icon: eye
+  color: red
+
+# The job needs `contents: read`, `actions: read`, `pull-requests: read` and
+# `id-token: write`. It runs none of the pull request's code: it takes the site
+# that the pull request's own checks built and kept.
+
+inputs:
+  port:
+    description: The port's name in libtmux.org's addresses, such as go.
+    required: true
+  pull-request:
+    description: Number of the open pull request to preview. It may not come from a fork.
+    required: true
+  role-arn:
+    description: AWS role that may write the port's previews.
+    required: true
+  bucket:
+    description: >-
+      S3 bucket the site is served from. It must have a rule that deletes
+      previews; without one nothing is published.
+    required: true
+  aws-region:
+    description: AWS region of the bucket.
+    required: false
+    default: us-east-1
+  site:
+    description: Address the site is served from.
+    required: false
+    default: "https://libtmux.org"
+  github-token:
+    description: Token for reading the pull request, its checks and what they kept.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  url:
+    description: Address of the preview.
+    value: ${{ inputs.site }}/${{ steps.request.outputs.prefix }}/
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "26"
+        package-manager-cache: false
+
+    # Anyone who can write to a repository can start its workflows, so this
+    # asks for the role of whoever did.
+    - name: Check who asked, and find what the checks built
+      id: request
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        PORT: ${{ inputs.port }}
+        PR: ${{ inputs.pull-request }}
+      run: node "$ACTION_PATH/../scripts/site-preview.mjs" request-port
+
+    - name: Fetch the site
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        artifact-ids: ${{ steps.request.outputs.artifact-id }}
+        run-id: ${{ steps.request.outputs.run-id }}
+        github-token: ${{ inputs.github-token }}
+        path: ${{ runner.temp }}/libtmux-docs-preview
+        merge-multiple: true
+        digest-mismatch: error
+
+    - name: Require the pull request to be open and unchanged
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ inputs.pull-request }}
+        HEAD: ${{ steps.request.outputs.head }}
+      run: node "$ACTION_PATH/../scripts/site-preview.mjs" current
+
+    - name: Sign in to AWS as this port's previews
+      uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+      with:
+        role-to-assume: ${{ inputs.role-arn }}
+        aws-region: ${{ inputs.aws-region }}
+
+    - name: Publish the preview
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        TREE: ${{ runner.temp }}/libtmux-docs-preview
+        PREFIX: ${{ steps.request.outputs.prefix }}
+        URL: ${{ inputs.site }}/${{ steps.request.outputs.prefix }}/
+        BUCKET: ${{ inputs.bucket }}
+        PR: ${{ inputs.pull-request }}
+      run: bash "$ACTION_PATH/../scripts/docs-action.sh" preview

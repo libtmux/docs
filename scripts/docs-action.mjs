@@ -24,16 +24,22 @@ export function plan(env) {
   const { repository, sha, dirty } = checkoutIdentity(source)
   if (repository !== repo) fail(`${port} is built from ${repo}, not ${repository}`)
   const publish = env.INPUT_PUBLISH === 'true'
+  const pull = env.INPUT_PULL_REQUEST
+  if (pull && !/^[1-9][0-9]*$/.test(pull)) fail(`expected a pull request's number, not '${pull}'`)
   if (publish) {
     if (env.GITHUB_REPOSITORY !== repo) fail(`only ${repo} publishes ${port}`)
-    if (/^pull_request/.test(env.GITHUB_EVENT_NAME)) fail('a pull request builds the site; it does not publish it')
+    if (pull || /^pull_request/.test(env.GITHUB_EVENT_NAME)) fail('a pull request builds the site; it does not publish it')
     const worker = env.INPUT_CLOUDFLARE_WORKER
     if (!env.INPUT_ROLE_ARN !== !env.INPUT_BUCKET) fail('publishing to AWS needs role-arn and bucket')
     if (!env.INPUT_BUCKET && !worker) fail('publishing needs role-arn and bucket, or cloudflare-worker')
     if (worker && !/^[a-z0-9][a-z0-9-]*$/.test(worker)) fail(`'${worker}' is not a Worker's name`)
     if (dirty) fail(`${source} has uncommitted changes, so no commit describes what would be published`)
   }
-  return { port, prefix: port, url: `${env.INPUT_SITE}/${port}/`, publish, source, 'source-sha': sha, 'docs-sha': env.ACTION_REF }
+  // A pull request's pages name the address its preview would have, so the tree that was checked can be the one that is
+  // previewed. portTree() in ports.ts gives the same folder.
+  const prefix = pull ? `pr-${port}-${pull}` : port
+  return { port, prefix, version: pull ? `pr-${pull}` : 'latest', kind: pull ? 'pr' : 'trunk', url: `${env.INPUT_SITE}/${prefix}/`,
+    publish, source, 'source-sha': sha, 'docs-sha': env.ACTION_REF }
 }
 
 /** The variables the generators find another repository's checkout by. */
@@ -60,7 +66,7 @@ async function main([command, tree]) {
     process.stdout.write(companions(env.PORT, env.SOURCE).map((line) => `${line.join(' ')}\n`).join(''))
   } else if (command === 'verify') {
     const { verifyBuild } = await import('./publication-provenance.mjs')
-    verifyBuild(tree, { port: env.PORT, version: 'latest', prefix: env.PREFIX, repository: registry()[env.PORT],
+    verifyBuild(tree, { port: env.PORT, version: env.VERSION, prefix: env.PREFIX, repository: registry()[env.PORT],
       sourceSha: env.SOURCE_SHA, publisherRepository: DOCS, publisherSha: env.DOCS_SHA })
   } else fail(`unknown command: ${command}`)
 }

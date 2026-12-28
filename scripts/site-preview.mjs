@@ -1,13 +1,17 @@
 #!/usr/bin/env node
-// Previews of this repository's site, at pr-<n>/ in the documentation bucket.
+// Previews of pull requests: this repository's site at pr-<n>/ in the
+// documentation bucket, and a port's tree at pr-<port>-<n>/.
 //
-// preview.yml publishes one when a maintainer asks; pr-preview-cleanup.yml
-// deletes it when its time is up or its pull request closes.
+// preview.yml publishes the first when a maintainer asks; pr-preview-cleanup.yml
+// deletes it when its time is up or its pull request closes. The port's
+// workflow publishes the second with preview/action.yml, and the bucket's own
+// rule deletes it.
 //
 //   request           check who asked and for what, and find the tested build
+//   request-port      the same for one port, from the port's own repository
 //   current           stop unless the pull request is still open at that build
 //   keep DIR          drop every tree under DIR except $PORT and the shared pages
-//   empty             delete everything under pr-$PR/
+//   empty [FOLDER]    delete everything under pr-$PR/, or under a port's preview
 //   due               print the previews to delete, as a JSON list of numbers
 //   clean             delete pr-$PR/ if it is due, or always with FORCE=true
 //
@@ -15,11 +19,13 @@
 // the bucket but not read from it.
 
 import { execFile, execFileSync } from 'node:child_process'
-import { appendFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
-import { PORTS } from '../site/src/lib/ports.ts'
+
+/** The repository that owns each port. Not ports.ts, which exists only once a build has laid the ports' docs out. */
+const PORTS = JSON.parse(readFileSync(new URL('../site/src/data/ports.json', import.meta.url), 'utf8'))
 
 const DAY = 86_400
 const MAX_DAYS = 7
@@ -37,23 +43,25 @@ function pullNumber(value) {
 }
 
 function knownPort(port) {
-  if (!PORTS.some(({ slug }) => slug === port)) fail(`unknown port ${JSON.stringify(port)}`)
+  if (!Object.hasOwn(PORTS, port)) fail(`unknown port ${JSON.stringify(port)}`)
 }
 
 /** The object whose name says when a preview expires, in Unix seconds. */
 export const expiryKey = (pr, expires) => `pr-${pr}/_preview/expires-${expires}.json`
 
 /**
- * The build a preview request may publish.
+ * The build a preview request may publish. `workflow` and `artifact` name what tested and kept it. `days` is for a
+ * preview that carries its own expiry, and `defaultBranch` for a workflow that no role ties to one branch.
  *
- * @param {{ pr: string, days: string, port: string, actor: string, repository: string, ref: string, defaultBranch: string }} asked
+ * @param {{ pr: string, actor: string, repository: string, days?: string, port?: string, ref?: string, defaultBranch?: string, workflow?: string, artifact?: string }} asked
  * @param {{ gh: (path: string) => any, now: number }} world
  */
 export function resolveRequest(asked, { gh, now }) {
-  if (asked.ref !== `refs/heads/${asked.defaultBranch}`) fail(`start this workflow from ${asked.defaultBranch}, not ${asked.ref}`)
+  const { workflow = 'test.yml', artifact = 'preview-dist' } = asked
+  if (asked.defaultBranch !== undefined && asked.ref !== `refs/heads/${asked.defaultBranch}`) fail(`start this workflow from ${asked.defaultBranch}, not ${asked.ref}`)
   if (!/^[A-Za-z0-9][A-Za-z0-9-]*(\[bot\])?$/.test(asked.actor)) fail('expected an account name')
   const pr = pullNumber(asked.pr)
-  if (!/^[0-9]$/.test(asked.days) || Number(asked.days) < 1 || Number(asked.days) > MAX_DAYS) fail(`a preview lasts 1 to ${MAX_DAYS} days`)
+  if (asked.days !== undefined && (!/^[0-9]$/.test(asked.days) || Number(asked.days) < 1 || Number(asked.days) > MAX_DAYS)) fail(`a preview lasts 1 to ${MAX_DAYS} days`)
   if (asked.port) knownPort(asked.port)
 
   // Anyone with write access can start a workflow, so the role decides.
@@ -65,13 +73,13 @@ export function resolveRequest(asked, { gh, now }) {
   if (pull.head.repo?.full_name !== asked.repository) fail(`pull request ${pr} comes from a fork`)
   const head = pull.head.sha
 
-  const runs = gh(`repos/${asked.repository}/actions/workflows/test.yml/runs?event=pull_request&status=success&head_sha=${head}&per_page=20`).workflow_runs
+  const runs = gh(`repos/${asked.repository}/actions/workflows/${workflow}/runs?event=pull_request&status=success&head_sha=${head}&per_page=20`).workflow_runs
   const run = runs.find(({ pull_requests: pulls }) => pulls.some(({ number }) => number === pr))
   if (!run) fail(`pull request ${pr} has no passing test run at ${head}; wait for it, or run the checks again`)
-  const build = gh(`repos/${asked.repository}/actions/runs/${run.id}/artifacts?name=preview-dist`).artifacts.find(({ expired }) => !expired)
+  const build = gh(`repos/${asked.repository}/actions/runs/${run.id}/artifacts?name=${artifact}`).artifacts.find(({ expired }) => !expired)
   if (!build) fail(`run ${run.id}'s build is no longer kept; run its checks again`)
 
-  return { head, 'run-id': run.id, 'artifact-id': build.id, expires: now + Number(asked.days) * DAY }
+  return { head, 'run-id': run.id, 'artifact-id': build.id, ...(asked.days === undefined ? {} : { expires: now + Number(asked.days) * DAY }) }
 }
 
 /** Stop unless the pull request is still open at the commit that was tested. */
@@ -83,7 +91,7 @@ export function checkCurrent({ pr, head, repository }, { gh }) {
 /** Drop every port's tree but one, and tmux's documents, from a built site. */
 export function keepOnly(dist, port) {
   knownPort(port)
-  for (const tree of [...PORTS.map(({ slug }) => slug), 'tmux']) {
+  for (const tree of [...Object.keys(PORTS), 'tmux']) {
     if (tree !== port) rmSync(join(dist, tree), { recursive: true, force: true })
   }
 }
@@ -125,8 +133,13 @@ export async function due(where, world) {
 }
 
 /** Delete everything under pr-<n>/ and return how many files that was. */
-export async function empty(pr, { bucket }, { aws }) {
-  const keys = await listKeys(aws, bucket, `pr-${pullNumber(pr)}/`)
+export const empty = async (pr, where, world) => emptyFolder(`pr-${pullNumber(pr)}`, where, world)
+
+/** Delete everything in a preview's folder, `pr-12` or a port's `pr-go-12`, and return how many files that was. */
+export async function emptyFolder(folder, { bucket }, { aws }) {
+  const port = /^pr-(?:([a-z]+)-)?[1-9][0-9]*$/.exec(folder) ?? fail(`${JSON.stringify(folder)} is not a preview's folder`)
+  if (port[1]) knownPort(port[1])
+  const keys = await listKeys(aws, bucket, `${folder}/`)
   const batches = []
   for (let start = 0; start < keys.length; start += BATCH) batches.push(keys.slice(start, start + BATCH))
   const scratch = mkdtempSync(join(tmpdir(), 'site-preview-'))
@@ -176,9 +189,20 @@ async function main([command, directory]) {
       appendFileSync(env.GITHUB_OUTPUT, Object.entries(build).map(([name, value]) => `${name}=${value}\n`).join(''))
       return `pr-${env.PR} from run ${build['run-id']} at ${build.head}, until ${new Date(build.expires * 1000).toISOString()}`
     }
+    case 'request-port': {
+      knownPort(env.PORT)
+      if (PORTS[env.PORT] !== env.GITHUB_REPOSITORY) fail(`only ${PORTS[env.PORT]} previews ${env.PORT}`)
+      const workflow = /\/([\w.-]+)@/.exec(env.GITHUB_WORKFLOW_REF)?.[1] ?? fail('expected the workflow that runs this')
+      const build = resolveRequest({
+        pr: env.PR, actor: env.GITHUB_TRIGGERING_ACTOR, repository: env.GITHUB_REPOSITORY, workflow, artifact: `docs-${env.PORT}`,
+      }, world)
+      const prefix = `pr-${env.PORT}-${env.PR}`
+      appendFileSync(env.GITHUB_OUTPUT, Object.entries({ ...build, prefix }).map(([name, value]) => `${name}=${value}\n`).join(''))
+      return `${prefix} from run ${build['run-id']} at ${build.head}`
+    }
     case 'current': return checkCurrent({ pr: env.PR, head: env.HEAD, repository: env.GITHUB_REPOSITORY }, world)
     case 'keep': return keepOnly(directory, env.PORT)
-    case 'empty': return `deleted ${await empty(env.PR, where, world)} files`
+    case 'empty': return `deleted ${await (directory ? emptyFolder(directory, where, world) : empty(env.PR, where, world))} files`
     case 'due': return JSON.stringify(await due(where, world))
     case 'clean': return `deleted ${await clean(env.PR, where, world)} files`
     default: return fail(`unknown command ${command}`)

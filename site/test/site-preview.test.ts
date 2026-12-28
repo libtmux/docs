@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -74,6 +75,44 @@ describe('a preview request', () => {
     const { gh } = github(answers(change))
     expect(() => resolveRequest(asked, { gh, now })).toThrow(message)
   })
+})
+
+describe('a preview of one port', () => {
+  const port = 'libtmux/libtmux-java'
+  const portPull = { ...pull, head: { sha: head, repo: { full_name: port } } }
+  const api = (changes: Record<string, unknown> = {}) => github({
+    '/permission': { role_name: 'maintain' },
+    '/actions/workflows/docs.yml/runs': { workflow_runs: [run] },
+    '/actions/runs/7/artifacts?name=docs-kotlin': { artifacts: [{ ...artifact, name: 'docs-kotlin' }] },
+    '/pulls/42': portPull, ...changes,
+  })
+  const wanted = { pr: '42', actor: 'someone', repository: port, workflow: 'docs.yml', artifact: 'docs-kotlin' }
+
+  it('takes the tree its own workflow built for the pull request', () => {
+    expect(resolveRequest(wanted, { ...api(), now })).toEqual({ head, 'run-id': 7, 'artifact-id': 9 })
+  })
+
+  it('is for maintainers too, and never for a fork', () => {
+    expect(() => resolveRequest(wanted, { ...api({ '/permission': { role_name: 'write' } }), now })).toThrow('only a maintainer or an administrator')
+    expect(() => resolveRequest(wanted, { ...api({ '/pulls/42': { ...portPull, head: { sha: head, repo: { full_name: 'other/java' } } } }), now })).toThrow('comes from a fork')
+  })
+})
+
+it('runs from the folders its workflows check out, before any port\'s documentation is laid out', () => {
+  const root = new URL('../..', import.meta.url).pathname
+  for (const name of ['preview.yml', 'pr-preview-cleanup.yml']) {
+    const folders = [...readFileSync(join(root, '.github/workflows', name), 'utf8').matchAll(/sparse-checkout: \|\n((?: {12}.*\n)+)/g)].map(([, list]) => list!.trim().split(/\s+/))
+    expect(folders).toHaveLength(2)
+    for (const wanted of folders) {
+      const directory = mkdtempSync(join(tmpdir(), 'libtmux-preview-checkout-'))
+      try {
+        const files = execFileSync('git', ['-C', root, 'ls-files', '-z', ...wanted], { encoding: 'utf8' }).split('\0').filter(Boolean)
+        for (const file of files) cpSync(join(root, file), join(directory, file), { recursive: true })
+        const { stderr } = spawnSync(process.execPath, [join(directory, 'scripts/site-preview.mjs'), 'no-such-command'], { encoding: 'utf8' })
+        expect(stderr, name).toContain('unknown command no-such-command')
+      } finally { rmSync(directory, { recursive: true, force: true }) }
+    }
+  }
 })
 
 describe('the check before an upload', () => {

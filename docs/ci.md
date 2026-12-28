@@ -83,6 +83,20 @@ copy committed here, at the revision it was read from. So does an example that
 no longer holds the lines a page quotes, with a warning in the log. A
 link to a page the port does not have yet is a warning in the deploy log.
 
+The `docs-action` branch publishes the shared pages and tmux to the test sites,
+dev.libtmux.org and cf-dev.libtmux.org, with the same workflow. Pushing to it
+starts a run. The hourly schedule covers only `main`, so start another by hand
+once a port has published there:
+
+```console
+$ gh workflow run deploy-shell.yml \
+    --ref docs-action
+```
+
+On Cloudflare the shared files are too many for one Worker.
+`infra/cloudflare-workers.json` says which Worker holds which addresses. Keep it
+in step with the routes, which are not in this repository.
+
 A tree that has not been published yet is left out of the inventory and search,
 and the log names it. Trees can therefore be published in any order, and the
 next hourly run adds the new one.
@@ -330,7 +344,62 @@ Lean version, run the homepage program with it and add its commit to
 The action refuses to start unless it is pinned to a full commit, which the
 published record then names. It publishes only from the port's own repository,
 from a clean checkout, and never from a pull request. It checks the built tree
-before it signs in to AWS.
+before it signs in to AWS: a link to a page or heading the port does not have
+stops the run. A link that another port broke is a warning, since this port
+cannot repair it, and so is one in the pages Sphinx writes for Python.
+
+#### Pull requests
+
+A pull request runs the same job without publishing. It needs no secret, so a
+fork's pull request gets the same checks. Its pages are built for the address
+of a preview, such as `/pr-go-12/`, and the finished site is kept for a week as
+the artifact `docs-go`.
+
+A maintainer can put that site online by starting the port's workflow with the
+number of the pull request:
+
+```console
+$ gh workflow run docs.yml \
+    -f pr=12
+```
+
+The workflow needs the input, and a second job:
+
+```yaml
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pr: { type: string, description: Pull request to preview }
+
+jobs:
+  docs:
+    if: ${{ !inputs.pr }}
+    # The job above.
+  preview:
+    if: inputs.pr
+    runs-on: ubuntu-24.04
+    environment: docs-preview
+    permissions: { contents: read, actions: read, pull-requests: read, id-token: write }
+    steps:
+      - uses: libtmux/docs/preview@<sha>
+        with:
+          port: go
+          pull-request: ${{ inputs.pr }}
+          role-arn: ${{ secrets.LIBTMUX_DOCS_PREVIEW_ROLE_ARN }}
+          bucket: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
+```
+
+This job runs none of the pull request's code. It publishes only when:
+
+- whoever started it has the maintain or admin role in the port's repository
+- the pull request is open and does not come from a fork
+- the workflow has passed at the pull request's newest commit
+
+The role writes only `pr-<port>-*`. The bucket's own rule deletes a preview,
+counting from its upload, so nothing has to run on time. The job's summary says
+when. A bucket without such a rule gets no preview. Cloudflare has no previews.
 
 #### Publish to Cloudflare
 
