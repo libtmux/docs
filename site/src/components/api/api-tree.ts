@@ -596,7 +596,7 @@ function initPresentation(nav: HTMLElement, tree: HTMLElement, signal: AbortSign
     if (status) {
       // Name what failed, say the page is whole, and give the route that needs no script.
       const fact = document.createElement('strong')
-      fact.textContent = 'The sidebar did not load.'
+      fact.textContent = nav.querySelector('.api-nav__tree li') ? 'Sidebar controls did not load.' : 'The sidebar did not load.'
       const link = document.createElement('a')
       link.href = nav.dataset.base ?? ''
       link.textContent = 'Open the API index'

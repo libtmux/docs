@@ -61,11 +61,11 @@ const requiresRow = requires?.tmux ? {
    * block. Cells draw their own end and bottom lines and the grid is pulled over the clip by one pixel, so a last row
    * that is not full leaves page ground, not a grey block.
    */
-  .api-behavior { margin: 0 0 1rem; border: 1px solid var(--color-background-border); border-radius: var(--radius-md, 6px); overflow: hidden; }
+  .api-behavior { margin: 0 0 1rem; border: 1px solid var(--border-subtle, var(--color-background-border)); border-radius: var(--radius-md, 6px); overflow: hidden; box-shadow: var(--shadow-card, none); }
   /* Under the signature, inside the entry's own border: edge to edge, with no box of its own. */
-  dl.py > dd > .api-behavior:first-child { margin: -0.75rem -1rem 0.75rem; border: 0; border-block-end: 1px solid var(--color-background-border); border-radius: 0; }
+  dl.py > dd > .api-behavior:first-child { margin: -0.75rem -1rem 0.75rem; border: 0; border-block-end: 1px solid var(--border-subtle, var(--color-background-border)); border-radius: 0; box-shadow: none; }
   .api-behavior__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0 -1px -1px 0; padding: 0; }
-  .api-behavior__grid > div { padding: 8px 12px; border-inline-end: 1px solid var(--color-background-border); border-block-end: 1px solid var(--color-background-border); background: var(--background-color); }
+  .api-behavior__grid > div { padding: 8px 12px; border-inline-end: 1px solid var(--border-subtle, var(--color-background-border)); border-block-end: 1px solid var(--border-subtle, var(--color-background-border)); background: var(--surface-inset, var(--background-color)); }
   .api-behavior__grid dt { margin: 0; font: 600 0.75rem/1rem var(--font-sans, sans-serif); color: var(--color-foreground-muted); }
   .api-behavior__grid dd { margin: 2px 0 0; padding: 0; font-size: 0.875rem; line-height: 20px; }
   .api-behavior__grid dd code { font-size: 0.8125rem; }

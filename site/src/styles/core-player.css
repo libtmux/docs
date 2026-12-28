@@ -139,7 +139,7 @@
   .home-example-stage {
     grid-template-columns: minmax(0, 1fr) 19.5rem;
     grid-template-rows: minmax(0, 1fr);
-    height: 35rem;
+    height: clamp(22rem, calc(100dvh - 28.5rem), 35rem);
   }
 
   .home-example-stage > .home-example-code,

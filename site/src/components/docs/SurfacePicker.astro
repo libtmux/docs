@@ -49,13 +49,13 @@ const artwork = (id: string) => {
         data-surface-option={solutionsOnly ? undefined : ''} data-picker-option data-match={`Home ${entry.label}`}
         aria-current={!solutionsOnly && !alternative && surface.id === 'home' ? 'location' : undefined}>
         <DocumentationIcon name="home" /><span>Home</span>
-        {solutionsOnly ? <span class="surface-destination-arrow" aria-hidden="true">→</span>
+        {solutionsOnly ? <span class="surface-destination-arrow" aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></span>
           : !alternative && surface.id === 'home' && <span class="doc-picker-check" aria-hidden="true">✓</span>}
       </a> : solutionsOnly ? <a class="surface-destination doc-picker-option" href={entry.href}
         data-picker-option data-match={`${entry.label} ${descriptions[entry.id]}`}>
         <img class="surface-artwork" src={artwork(entry.id)} width="30" height="30" alt="" />
         <span class="surface-group-name"><strong><span class="surface-label" style={anchorOf(entry.id)}>{entry.label}</span></strong>{' '}<small>{descriptions[entry.id]}</small></span>
-        <span class="surface-destination-arrow" aria-hidden="true">→</span>
+        <span class="surface-destination-arrow" aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></span>
       </a> : <details class="surface-group" data-surface-group data-picker-group open={entry.id === surface.id}>
         <summary>{port || tool ? <img class="surface-artwork" src={artwork(entry.id)} width="30" height="30" alt="" /> : <TmuxLogo />}
           <span class="surface-group-name"><strong><span class="surface-label" style={anchorOf(entry.id)}>{entry.label}</span></strong>{' '}<small>{descriptions[entry.id]}</small></span>

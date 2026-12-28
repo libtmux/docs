@@ -491,7 +491,7 @@ describe('the player component', () => {
     expect(example, 'the toolbar is not placed over the code').not.toMatch(/\.home-example-(options|toolbar) \{[^}]*position: (absolute|fixed|sticky)/)
     // The wide stage keeps its height; the code's row, not the stage, gives up the toolbar's.
     expect(css).toMatch(/\.home-example-stage > \.home-example-code,[^{]*\{[^}]*height: 100%;/)
-    expect(css).toMatch(/@container core-player \(min-width: 44rem\) \{[\s\S]*grid-template-rows: minmax\(0, 1fr\);\s*height: 35rem;/)
+    expect(css).toMatch(/@container core-player \(min-width: 44rem\) \{[\s\S]*grid-template-rows: minmax\(0, 1fr\);\s*height: clamp\(22rem, calc\(100dvh - 28\.5rem\), 35rem\);/)
   })
 
   it('draws the rail as one slider of a segment per call, with the tooltip beside the track, not in it', async () => {

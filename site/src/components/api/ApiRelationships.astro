@@ -63,18 +63,19 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
 {owner && (callers || calls) && <RelationshipCollection id="api-call-network" label="Call neighborhood" kind="source calls"
   why="Direct calls this declaration makes and receives, as recorded from the source."
   limit={`Direct calls in this version${version ? ` (${version})` : ''}. Callback references appear separately below.${owner.doc?.summary ? '' : ` No summary is written in source for \`${owner.name}\`.`}`}>
-  <div class="api-call-network__columns">
+  <div class="api-call-network__columns" data-call-graph>
+    <svg class="api-call-network__svg" aria-hidden="true" data-call-graph-svg></svg>
     {sides.map((side, i) => <>
-      {i === 1 && <div class="api-call-network__current">
-        <span class="api-call-network__arrow" aria-hidden="true">→</span>
+      {i === 1 && <div class="api-call-network__current" data-graph-node="center">
+        <span class="api-call-network__arrow" aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></span>
         <a href={hrefFor(owner)} aria-current="page">{owner.name}</a>
-        <span class="api-call-network__arrow" aria-hidden="true">→</span>
+        <span class="api-call-network__arrow" aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></span>
       </div>}
-      <div class="api-call-network__side">
+      <div class="api-call-network__side" data-graph-side={i === 0 ? 'caller' : 'callee'}>
         <h3>{i === 0 ? 'Called by' : 'Calls'}</h3>
         {side ? <>
-          <ul>{side.items.slice(0, 5).map((symbol) => <li><a href={hrefFor(symbol)} title={qualifiedNameOf(symbol)}>{symbol.name}</a></li>)}</ul>
-          {side.items.length > 5 && <a class="api-call-network__more" href={`#${side.id}`}>All {side.items.length} {i === 0 ? 'callers' : 'calls'} ↓</a>}
+          <ul>{side.items.slice(0, 5).map((symbol, idx) => <li data-graph-node={`${i === 0 ? 'caller' : 'callee'}-${idx}`}><a href={hrefFor(symbol)} title={qualifiedNameOf(symbol)}>{symbol.name}</a></li>)}</ul>
+          {side.items.length > 5 && <a class="api-call-network__more ui-link-arrow" href={`#${side.id}`}><span>All {side.items.length} {i === 0 ? 'callers' : 'calls'}</span><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" /></svg></a>}
         </> : i === 0 && reachedBy.length ? <p class="api-call-network__none">None recorded. Reached through {reachedBy.slice(0, 3).map((symbol, j) => <>{j > 0 && (j === Math.min(reachedBy.length, 3) - 1 ? ' and ' : ', ')}<code>{symbol.name}</code></>)}{reachedBy.length > 3 && ` and ${reachedBy.length - 3} more`}, which reference it as a function pointer (a reference, not a call).</p> : <p class="api-call-network__none">None recorded.</p>}
       </div>
     </>)}
@@ -85,7 +86,7 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
   {paths.map((path) => <div class="api-source-path">
     <h3 class="text-sm font-semibold">{path.title}</h3>
     <ol>{path.symbols.map((symbol, i) => <li>
-      {i > 0 && <span class="api-source-path__edge">{path.edges[i - 1] === 'call' ? 'calls' : 'references'} →</span>}
+      {i > 0 && <span class="api-source-path__edge ui-link-arrow"><span>{path.edges[i - 1] === 'call' ? 'calls' : 'references'}</span><svg class="ui-arrow" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></span>}
       <a href={hrefFor(symbol)} aria-current={owner?.id === symbol.id ? 'page' : undefined} title={qualifiedNameOf(symbol)}>{symbol.name}</a>
     </li>)}</ol>
   </div>)}
@@ -103,21 +104,125 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
   </ul>
 </RelationshipCollection>)}
 
+<script>
+  const NS = 'http://www.w3.org/2000/svg'
+  const narrowMedia = matchMedia('(max-width: 640px)')
+  function mountGraph(root: HTMLElement) {
+    if (root.dataset.graphReady) return
+    root.dataset.graphReady = 'true'
+    const svg = root.querySelector<SVGSVGElement>('[data-call-graph-svg]')
+    const center = root.querySelector<HTMLElement>('[data-graph-node="center"] a')
+    if (!svg || !center) return
+    const draw = () => {
+      const box = root.getBoundingClientRect()
+      if (narrowMedia.matches || box.width === 0) {
+        svg.innerHTML = ''
+        root.removeAttribute('data-has-edges')
+        return
+      }
+      svg.setAttribute('viewBox', `0 0 ${Math.round(box.width)} ${Math.round(box.height)}`)
+      svg.setAttribute('width', String(Math.round(box.width)))
+      svg.setAttribute('height', String(Math.round(box.height)))
+      const cRect = center.getBoundingClientRect()
+      const cxLeft = cRect.left - box.left
+      const cxRight = cRect.right - box.left
+      const cy = cRect.top - box.top + cRect.height / 2
+      svg.innerHTML = ''
+      const links = root.querySelectorAll<HTMLElement>('[data-graph-side] li[data-graph-node]')
+      for (const li of links) {
+        const anchor = li.querySelector('a')
+        if (!anchor) continue
+        const r = anchor.getBoundingClientRect()
+        const id = li.dataset.graphNode ?? ''
+        const isCaller = id.startsWith('caller-')
+        const x1 = isCaller ? r.right - box.left : cxRight
+        const y1 = isCaller ? r.top - box.top + r.height / 2 : cy
+        const x2 = isCaller ? cxLeft : r.left - box.left
+        const y2 = isCaller ? cy : r.top - box.top + r.height / 2
+        const mx = (x1 + x2) / 2
+        const path = document.createElementNS(NS, 'path')
+        path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${mx.toFixed(1)} ${y1.toFixed(1)}, ${mx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`)
+        path.setAttribute('class', 'api-call-network__edge')
+        path.dataset.edge = id
+        svg.append(path)
+      }
+      root.setAttribute('data-has-edges', '')
+    }
+    let hovered: string | null = null
+    let focused: string | null = null
+    const setFocus = () => {
+      const active = focused ?? hovered
+      const edges = root.querySelectorAll<SVGPathElement>('[data-edge]')
+      const nodes = root.querySelectorAll<HTMLElement>('[data-graph-node]')
+      if (!active) {
+        for (const e of edges) e.classList.remove('is-lit', 'is-dim')
+        for (const n of nodes) n.classList.remove('is-dim')
+        return
+      }
+      for (const e of edges) {
+        const hit = active === 'center' || e.dataset.edge === active
+        e.classList.toggle('is-lit', hit)
+        e.classList.toggle('is-dim', !hit)
+      }
+      for (const n of nodes) {
+        const id = n.dataset.graphNode
+        n.classList.toggle('is-dim', !(active === 'center' || id === 'center' || id === active))
+      }
+    }
+    for (const node of root.querySelectorAll<HTMLElement>('[data-graph-node]')) {
+      const id = node.dataset.graphNode ?? null
+      node.addEventListener('pointerenter', () => { hovered = id; setFocus() })
+      node.addEventListener('pointerleave', () => { if (hovered === id) hovered = null; setFocus() })
+      node.addEventListener('focusin', () => { focused = id; setFocus() })
+      node.addEventListener('focusout', () => { if (focused === id) focused = null; setFocus() })
+    }
+    let aborted = false
+    const ro = new ResizeObserver(draw)
+    ro.observe(root)
+    narrowMedia.addEventListener('change', draw)
+    void document.fonts?.ready.then(() => { if (!aborted) draw() })
+    document.addEventListener('astro:before-swap', () => {
+      aborted = true
+      ro.disconnect()
+      narrowMedia.removeEventListener('change', draw)
+    }, { once: true })
+    draw()
+  }
+  const initGraphs = () => document.querySelectorAll<HTMLElement>('[data-call-graph]').forEach(mountGraph)
+  initGraphs()
+  document.addEventListener('astro:page-load', initGraphs)
+</script>
+
 <style>
   .api-call-network__none { margin: 0; font-size: .875rem; opacity: .7; }
-  .api-call-network__columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: .75rem; margin-top: 1rem; }
+  .api-call-network__columns { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1.5rem; margin-top: 1rem; }
+  .api-call-network__svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 0; }
+  .api-call-network__svg :global(.api-call-network__edge) { fill: none; stroke: var(--border-strong, var(--color-edge)); stroke-width: 1.5; transition: stroke 140ms ease, stroke-width 140ms ease, opacity 140ms ease; }
+  .api-call-network__svg :global(.api-call-network__edge.is-lit) { stroke: var(--color-link); stroke-width: 2.2; }
+  .api-call-network__svg :global(.api-call-network__edge.is-dim) { opacity: 0.22; }
+  .api-call-network__side, .api-call-network__current { position: relative; z-index: 1; }
+  .api-call-network__columns :is(.is-dim) > a { color: var(--color-foreground-muted); border-color: var(--border-subtle, var(--color-edge)); }
+  .api-call-network__columns[data-has-edges] .api-call-network__arrow { visibility: hidden; }
   .api-call-network__side { min-width: 0; }
-  .api-call-network__side h3 { font-size: .8rem; font-weight: 600; margin: 0 0 .5rem; }
+  .api-call-network__side h3 { font-size: .8125rem; font-weight: 600; margin: 0 0 .5rem; }
   .api-call-network__side ul { list-style: none; padding: 0; margin: 0; }
   .api-call-network__side li { margin: .4rem 0; }
-  .api-call-network__side li a, .api-call-network__current a { display: block; padding: .45rem .6rem; border: 1px solid var(--color-edge); border-radius: .35rem; font-family: var(--font-mono); font-size: .8rem; overflow-wrap: anywhere; text-decoration: none; }
-  .api-call-network__current { display: flex; align-items: center; gap: .35rem; min-width: 0; }
-  .api-call-network__current a { background: color-mix(in srgb, var(--theme-primary) 10%, transparent); font-weight: 600; }
-  .api-call-network__current a { min-width: 0; }
-  .api-call-network__more { font-size: .8rem; }
+  .api-call-network__side li a, .api-call-network__current a { display: block; padding: .45rem .6rem; border: 1px solid var(--border-subtle, var(--color-edge)); border-radius: .35rem; background: var(--surface-elevated, var(--background-color)); font-family: var(--font-mono); font-size: .8125rem; overflow-wrap: anywhere; text-decoration: none; box-shadow: var(--shadow-card, none); transition: border-color 140ms ease, color 140ms ease; }
+  .api-call-network__side li a:hover { border-color: var(--color-link); }
+  .api-call-network__current { display: flex; align-items: center; justify-content: center; gap: .35rem; min-width: 0; }
+  .api-call-network__current a { border-color: color-mix(in srgb, var(--theme-primary) 50%, var(--color-edge)); background: color-mix(in srgb, var(--theme-primary) 10%, var(--surface-elevated, var(--background-color))); font-weight: 600; }
+  .api-call-network__arrow { color: var(--color-muted); display: inline-flex; flex: none; }
+  .api-call-network__more { font-size: .8125rem; margin-top: .35rem; }
   .api-call-network a:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .api-call-network__svg :global(.api-call-network__edge),
+    .api-call-network__side li a,
+    .api-call-network__current a { transition: none; }
+  }
   @media (max-width: 640px) {
-    .api-call-network__columns { grid-template-columns: minmax(0, 1fr); }
+    .api-call-network__columns { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .api-call-network__svg { display: none; }
+    .api-call-network__columns[data-has-edges] .api-call-network__arrow { visibility: visible; }
     .api-call-network__current { flex-direction: column; }
     .api-call-network__arrow { rotate: 90deg; }
   }

@@ -24,17 +24,18 @@ const lacking = (['mcp', 'workspace'] as const)
 ---
 <div class="home-port" data-home-language={port.slug}>
   <div class="home-actions">
-    <a class="brand-action" href={portHomeUrl(port, version)}>Explore {port.name} →</a>
-    <a href={referenceUrl(port, version)}>API reference</a>
+    <a class="brand-action ui-btn-trail" href={portHomeUrl(port, version)}><span>Explore {port.name}</span><svg class="ui-arrow" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></a>
+    <a class="brand-action-secondary" href={referenceUrl(port, version)}>API reference</a>
   </div>
   {lacking.length > 0 && <p class="home-no-package" data-home-no-package>{port.name} has no {lacking.join(' or ')} package yet.</p>}
   <PortLanding port={port} version={version} />
 </div>
 
 <style>
-  .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; font-size: .875rem; }
-  .home-actions .brand-action { padding: .65rem .9rem; border-radius: .35rem; }
-  .home-no-package { margin-top: .75rem; font-size: .8125rem; color: var(--color-muted); }
-  /* The tabs follow the actions with one gap, as the port landing follows its hero. */
-  .home-port > :global(.port-landing) { margin-top: 1.5rem; }
+  .home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem .75rem; font-size: .875rem; }
+  .home-actions .brand-action { padding: 0 1rem; border-radius: var(--radius-md, .375rem); }
+  .home-actions .brand-action.ui-btn-trail { padding-inline: 1rem .75rem; }
+  .home-no-package { margin-top: .625rem; font-size: .8125rem; color: var(--color-muted); }
+  /* The tabs follow the actions with a tighter gap so the recorded player sits above the fold on desktop. */
+  .home-port > :global(.port-landing) { margin-top: 1.125rem; }
 </style>

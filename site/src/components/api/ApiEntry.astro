@@ -17,6 +17,7 @@ import EquivalentsTable from './EquivalentsTable.astro'
 import BehaviorFacts from './BehaviorFacts.astro'
 import { equivalentsFor } from '../../lib/api-equivalents'
 import ApiProse from './ApiProse.astro'
+import { partitionApiNotes } from '../../lib/api-notes'
 import ApiType from './ApiType.astro'
 import { asideFor } from '../../lib/aside'
 import { aliasDeclaration, apiErrorsLabel, apiCommandFacts, apiCommandRelatedLinks, apiOverloadId, apiOverloadIdentity, apiEntryFields, apiMethodDetails, apiMethodHasContent, anonymousDeclarationLabel, nativeSignatureText as unformattedNativeSignatureText, parameterBindingText, usesNativeSignatures } from '../../lib/api-sections'
@@ -278,6 +279,12 @@ const hasBody =
   commandRows.length > 0 ||
   catalogEntries.length > 0 ||
   elsewhere.length > 0
+const notes = [
+  ...(symbol.doc?.since && /\s/.test(symbol.doc.since) ? [{ kind: 'since' as const, type: 'note' as const, title: 'Added', text: symbol.doc.since }] : []),
+  ...(symbol.doc?.changed ? [{ kind: 'changed' as const, type: 'note' as const, title: 'Changed', text: symbol.doc.changed }] : []),
+  ...(symbol.doc?.admonitions ?? []).map((a) => ({ kind: 'admonition' as const, type: asideFor(a.kind).type, title: asideFor(a.kind).title, text: a.text })),
+]
+const { visibleNotes, extraNotes } = partitionApiNotes(notes)
 ---
 
 <dl
@@ -659,27 +666,30 @@ const hasBody =
     }
 
     {
-      symbol.doc?.since && /\s/.test(symbol.doc.since) && (
-        <Aside type="note" title="Added">
-          <ApiProse text={symbol.doc.since} index={index} context={symbol} />
-        </Aside>
-      )
-    }
-
-    {
-      symbol.doc?.changed && (
-        <Aside type="note" title="Changed">
-          <ApiProse text={symbol.doc.changed} index={index} context={symbol} />
-        </Aside>
-      )
-    }
-
-    {
-      (symbol.doc?.admonitions ?? []).map((a) => (
-        <Aside type={asideFor(a.kind).type} title={asideFor(a.kind).title}>
-          <ApiProse text={a.text} index={index} context={symbol} />
+      visibleNotes.map((a) => (
+        <Aside type={a.type} title={a.title}>
+          {a.kind === 'since' && symbol.doc?.since
+            ? <ApiProse text={symbol.doc.since} index={index} context={symbol} />
+            : a.kind === 'changed' && symbol.doc?.changed
+              ? <ApiProse text={symbol.doc.changed} index={index} context={symbol} />
+              : <ApiProse text={a.text} index={index} context={symbol} />}
         </Aside>
       ))
+    }
+
+    {
+      extraNotes.length > 0 && (
+        <details class="api-notes-more" data-notes-more>
+          <summary>Show remaining notes ({extraNotes.length})</summary>
+          <div class="api-notes-more__body">
+            {extraNotes.map((a) => (
+              <Aside type={a.type} title={a.title}>
+                <ApiProse text={a.text} index={index} context={symbol} />
+              </Aside>
+            ))}
+          </div>
+        </details>
+      )
     }
 
     {commandItems.length > 0 && <p class="gp-sphinx-api-mentions">
@@ -721,3 +731,15 @@ const hasBody =
   </dd>
   )}
 </dl>
+
+<script>
+  let closedBeforePrint: HTMLDetailsElement[] = []
+  window.addEventListener('beforeprint', () => {
+    closedBeforePrint = [...document.querySelectorAll<HTMLDetailsElement>('details[data-notes-more]:not([open])')]
+    for (const d of closedBeforePrint) d.open = true
+  })
+  window.addEventListener('afterprint', () => {
+    for (const d of closedBeforePrint) d.open = false
+    closedBeforePrint = []
+  })
+</script>

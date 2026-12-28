@@ -210,9 +210,10 @@ html[data-theme-mode='dark'] .lm-src code > span { color: var(--shiki-dark); }
 .lm-pane__foot { padding: .5rem .75rem; border-top: 1px solid var(--color-background-border); font-size: 0.75rem; line-height: 16px; color: var(--color-foreground-muted); }
 .lm-pane__foot [data-pane-crumbs] { font-family: var(--font-mono, ui-monospace, monospace); }
 
-/* A right column from 72rem, in the place the page's outline leaves while the pane is open. */
+/* A right column from 72rem, in the place the page's outline leaves while the pane is open. On standard desktops (72rem..95.99rem), hide the left navigation column cleanly so docs and source keep full reading width without squashing labels. */
 @media (min-width: 72rem) {
-  .api-reference-layout[data-pane-state='open'] { grid-template-columns: 16rem minmax(0, 1fr) var(--lm-pane-width) !important; }
+  .api-reference-layout[data-pane-state='open'] { grid-template-columns: minmax(0, 1fr) var(--lm-pane-width) !important; }
+  .api-reference-layout[data-pane-state='open'] > .api-nav-column,
   .api-reference-layout[data-pane-state='open'] > .api-page-contents { display: none; }
   .api-reference-layout[data-pane-state='open'] > .lm-pane {
     position: sticky;
@@ -221,14 +222,38 @@ html[data-theme-mode='dark'] .lm-src code > span { color: var(--shiki-dark); }
     height: calc(100dvh - var(--api-header-height, 0px));
   }
 }
-/* Below it, an overlay from the right, over an inert page. */
+@media (min-width: 96rem) {
+  .api-reference-layout[data-pane-state='open'] { grid-template-columns: 16rem minmax(0, 1fr) var(--lm-pane-width) !important; }
+  .api-reference-layout[data-pane-state='open'] > .api-nav-column { display: block; overflow-y: auto; opacity: 1; border-inline-end: 0; }
+}
+/* Below 72rem, an overlay from the right, over an inert page. */
 @media (max-width: 71.99rem) {
   .lm-pane {
     position: fixed;
     inset: 0 0 0 auto;
     z-index: var(--lm-z-pane);
     width: min(100%, var(--lm-pane-width));
-    box-shadow: -12px 0 32px rgb(0 0 0 / .16);
+    box-shadow: -12px 0 32px color-mix(in srgb, var(--text-color) 18%, transparent);
+  }
+}
+/* Duo dual-pane hinge-safe two-column split (1080px..1200px wide, short height). */
+@media (min-width: 1080px) and (max-width: 1200px) and (max-height: 780px) {
+  .api-reference-layout[data-pane-state='open'] {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    column-gap: var(--duo-hinge-gap, 32px);
+  }
+  .api-reference-layout[data-pane-state='open'] > .api-nav-column,
+  .api-reference-layout[data-pane-state='open'] > .api-page-contents { display: none; }
+  .api-reference-layout[data-pane-state='open'] > .lm-pane {
+    position: sticky;
+    inset: auto;
+    top: var(--api-header-height, 0px);
+    align-self: start;
+    width: auto;
+    height: calc(100dvh - var(--api-header-height, 0px));
+    box-shadow: none;
+    z-index: auto;
   }
 }
 @media (max-width: 40rem) {

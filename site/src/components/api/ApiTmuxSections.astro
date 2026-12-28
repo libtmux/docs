@@ -32,7 +32,7 @@ const flagOf = (scope: { flag: string; target?: string }) => scope.flag || scope
     {section.paths.map((path) => <div class="api-source-path">
       <h3 class="text-sm font-semibold">{path.title}</h3>
       <ol>{path.items.map((item, i) => <li>
-        {item.edge && <span class="api-source-path__edge">{item.edge === 'call' ? 'calls' : 'references'} →</span>}
+        {item.edge && <span class="api-source-path__edge ui-link-arrow"><span>{item.edge === 'call' ? 'calls' : 'references'}</span><svg class="ui-arrow" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></span>}
         <a href={item.href}><span class="api-source-path__edge">{item.degree}</span> <ApiBadge label={item.kind} variant="kind" value={item.kind} compact preview={false} /><code>{item.name}</code></a>
       </li>)}</ol>
     </div>)}

@@ -10,7 +10,7 @@
 import { kindMark, kindPalette, markClass } from './api-labels'
 import {
   PANE_CLOSED, backEntry, closeAction, paneOpen, paneTop, pushEntry, recordClose, recordOpen, restoreSlug, trailLabel,
-  PANE_COLUMN_FROM_REM, type PaneEntry, type PaneState,
+  PANE_COLUMN_FROM_REM, PANE_DUO_SPLIT_MEDIA, type PaneEntry, type PaneState,
 } from './source-state'
 
 /** What a source page holds that the pane shows. */
@@ -135,7 +135,7 @@ export function mountSourcePane(doc: Document = document): void {
   }
   let fitting = 0
   const refit = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fit) }
-  const overlay = () => !matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`).matches
+  const overlay = () => !(matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`).matches || matchMedia(PANE_DUO_SPLIT_MEDIA).matches)
   const applyMode = () => { inertPage(paneOpen(state) && overlay()); fit() }
 
   function renderHead() {
@@ -287,6 +287,7 @@ export function mountSourcePane(doc: Document = document): void {
   window.addEventListener('scroll', refit, { signal, passive: true })
   window.addEventListener('resize', refit, { signal })
   matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`).addEventListener('change', applyMode, { signal })
+  matchMedia(PANE_DUO_SPLIT_MEDIA).addEventListener('change', applyMode, { signal })
 
   void sync()
 }

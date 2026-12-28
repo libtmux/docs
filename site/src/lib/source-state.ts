@@ -121,4 +121,6 @@ export function restoreSlug(search: string, state: unknown): string | undefined 
 
 /** Whether the pane is a right column or an overlay, from the viewport width in rem. */
 export const PANE_COLUMN_FROM_REM = 72
+/** Dual-pane Duo layout (1080px..1200px wide, short height) shows docs and source side-by-side instead of an inert overlay. */
+export const PANE_DUO_SPLIT_MEDIA = '(min-width: 1080px) and (max-width: 1200px) and (max-height: 780px)'
 export const paneMode = (viewportRem: number): 'column' | 'overlay' => viewportRem >= PANE_COLUMN_FROM_REM ? 'column' : 'overlay'

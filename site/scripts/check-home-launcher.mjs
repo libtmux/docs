@@ -190,12 +190,14 @@ export async function checkHomeLauncher(browser, base) {
     assert.equal((await language.locator('summary').boundingBox()).width, previousWidth, 'Changing language leaves the adjacent solution selector in place')
     const landing = await page.locator(`.home-landing > [data-home-language="${port}"]`).evaluate((block) => ({
       brand: block.querySelector('.brand-action')?.textContent.trim(),
+      brandArrow: Boolean(block.querySelector('.brand-action svg.ui-arrow')),
       brandShown: Boolean(block.querySelector('.brand-action')?.getClientRects().length),
       core: Boolean(block.querySelector('[data-landing-panel="core"]')?.getClientRects().length),
       // A language with a single product has no tabs; with more, exactly one is chosen.
       tabs: [...block.querySelectorAll('.landing-products label')].map((label) => ({ shown: label.getClientRects().length > 0, checked: label.querySelector('input').checked })),
     }))
-    assert.equal(landing.brand, `Explore ${PORTS.find((entry) => entry.slug === port).name} →`, `${port}: the way into the language leads the block`)
+    assert.equal(landing.brand, `Explore ${PORTS.find((entry) => entry.slug === port).name}`, `${port}: the way into the language leads the block`)
+    assert(landing.brandArrow, `${port}: the primary CTA renders an inline SVG arrow`)
     assert(landing.brandShown && landing.core, `${port}: the way in and the core product are shown`)
     assert(landing.tabs.every((tab) => tab.shown) && (landing.tabs.length === 0 || landing.tabs.filter((tab) => tab.checked).length === 1), `${port}: the product tabs are shown with one chosen`)
   }

@@ -138,7 +138,8 @@ describe('the tmux C API of a method that creates a session', () => {
     expect(steps.map((step) => step.querySelector('code')!.textContent)).toEqual(['cmd_new_session_exec', 'spawn_window', 'spawn_pane', 'window_add_pane', 'window_pane_create'])
     expect(steps.map((step) => step.querySelector('a > .api-source-path__edge')!.textContent)).toEqual(['1', '2', '3', '4', '5'])
     expect(steps.map((step) => step.querySelectorAll(':scope > .api-source-path__edge').length)).toEqual([0, 1, 1, 1, 1])
-    expect(steps[1].querySelector(':scope > .api-source-path__edge')!.textContent).toBe('calls →')
+    expect(steps[1].querySelector(':scope > .api-source-path__edge')!.textContent).toBe('calls')
+    expect(steps[1].querySelector(':scope > .api-source-path__edge svg.ui-arrow')).not.toBeNull()
     // The degree-1 declarations stay as chips above the paths, and the degrees are explained once.
     expect(cApi.querySelectorAll(':scope > .tmux-usage a').length).toBe(2)
     expect(cApi.textContent!.match(/degree counts steps/g)).toHaveLength(1)
@@ -433,7 +434,7 @@ describe('the path steps of a symbol that splits a window', () => {
     ])
     const document = await html(sections('ts', symbol))
     const labels = [...document.querySelectorAll('#api-tmux-c-api ~ .api-source-path li > .api-source-path__edge')].map((edge) => edge.textContent)
-    expect(labels).toEqual(['references →', 'calls →', 'calls →'])
+    expect(labels).toEqual(['references', 'calls', 'calls'])
     const body = symbolMarkdown({ model: API_MODELS.ts, symbol }).split('## tmux C API\n')[1].split('\n## ')[0]
     const written = body.split('\n').filter((line) => /^[0-9][.] /.test(line)).map((line) => line.slice(0, line.indexOf('](') + 1))
     expect(written).toEqual([

@@ -1650,6 +1650,11 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   min-height: var(--touch-target);
 }
 
+/* Hide closed header menu panel layout boxes so hidden chips do not inflate viewport clipping checks. */
+.site-header__menu:not([open]) > .site-header__panel:not(:popover-open) {
+  display: none;
+}
+
 .site-header__panel-row {
   display: flex;
   flex-wrap: wrap;
@@ -1820,11 +1825,113 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   .site-header__bar { column-gap: .25rem; }
 }
 
+.brand-action,
+.brand-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--ui-control-h, 2.25rem);
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 0.375rem);
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: var(--shadow-card), var(--surface-sheen);
+  transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
+}
 .brand-action {
   background: var(--brand-solid);
   color: var(--brand-on-solid);
+  font-weight: 600;
 }
 .brand-action:hover {
-  background: color-mix(in srgb, var(--brand-solid), #000 12%);
+  background: color-mix(in srgb, var(--brand-solid), var(--brand-action-hover-mix, var(--shadow-base)) var(--brand-action-hover-share, 14%));
   color: var(--brand-on-solid);
+}
+.brand-action:active,
+.brand-action-secondary:active { transform: translateY(0.5px); }
+.brand-action-secondary {
+  background: var(--surface-elevated);
+  color: var(--text-color);
+  border-color: var(--border-strong, var(--control-border));
+  font-weight: 500;
+}
+.brand-action-secondary:hover {
+  background: var(--color-surface-hover);
+  color: var(--text-color);
+}
+.brand-action:focus-visible,
+.brand-action-secondary:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.ui-arrow { display: block; flex: none; }
+.ui-link-arrow { display: inline-flex; align-items: center; gap: 0.3rem; line-height: 1.25; }
+.ui-link-arrow .ui-arrow { transition: transform 140ms ease; }
+.ui-link-arrow:hover .ui-arrow { transform: translateX(2px); }
+
+/* Zero-specificity optical centering for single-line interactive controls. Truncated picker labels are excluded so underscores and descenders never clip. */
+:where(.brand-action, .brand-action-secondary, .topnav-chip, .landing-products label, .api-member-chips button, .api-eq-chipset button, .api-member-expand-all, .page-control, .toolbar-button, .lm-source-action, .site-header__search-hint) > :where(span:not(.doc-picker-label):not(.page-port-name):not(.page-port-short-name):not(.api-nav__name):not(.api-nav__kind):not(.api-badge)) {
+  display: block;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+:where(.brand-action, .brand-action-secondary, .topnav-chip, .api-member-chips button, .api-eq-chipset button, .api-member-expand-all, .site-header__search-hint):where(:not(:has(*))) {
+  text-box: trim-both cap alphabetic;
+  line-height: 1;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  :where(.brand-action, .brand-action-secondary, .topnav-chip, .api-member-chips button, .api-eq-chipset button, .page-control, .toolbar-button, .lm-source-action) {
+    align-items: center;
+  }
+}
+
+/* Custom optical <select> without double carets in modern Chromium. */
+.page-toolbar-controls--reference select,
+.ui-select {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  height: var(--ui-control-sm-h, 1.875rem);
+  line-height: calc(var(--ui-control-sm-h, 1.875rem) - 2px);
+  padding: 0 1.75rem 0 0.625rem;
+  border: 1px solid var(--border-strong, var(--control-border));
+  border-radius: var(--radius-md, 0.375rem);
+  background: var(--surface-elevated) var(--select-caret-svg) no-repeat right 0.55rem center / 0.75rem 0.75rem;
+  color: var(--text-color);
+  cursor: pointer;
+}
+:is(.page-toolbar-controls--reference select, .ui-select)::picker-icon { display: none; }
+@media (forced-colors: active) {
+  .page-toolbar-controls--reference select,
+  .ui-select {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 0.625rem;
+  }
+}
+
+/* Short landscape header tightening while keeping pseudo-element touch targets and notch safe areas intact. */
+@media (max-height: 480px) {
+  .site-header__bar {
+    min-height: 2.75rem;
+    padding-block: 0.25rem;
+    padding-inline-start: max(var(--site-gutter), env(safe-area-inset-left));
+    padding-inline-end: max(var(--site-gutter), env(safe-area-inset-right));
+  }
+}
+
+/* Keep truncated header picker labels unclipped on underscores and descenders. */
+.site-header :is(.page-port-name, .page-port-short-name),
+.doc-picker > summary :is(.page-port-name, .page-port-short-name) {
+  line-height: 1.3;
+  padding-block: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-action,
+  .brand-action-secondary,
+  .ui-link-arrow .ui-arrow { transition: none; }
 }

@@ -81,6 +81,24 @@
 
   /* How much of the text colour the signature header's ground takes over the page ground (record 0080). Dark takes less, so the approved --color-api-name red reaches 4.5:1 on it. */
   --signature-ground-share: 6%;
+
+  /* Tonal elevation, border hierarchy, and subtle shadows for cards, pickers, and buttons. */
+  --surface-elevated: var(--color-background-primary);
+  --surface-inset: var(--color-background-secondary);
+  --surface-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-background-primary) 75%, transparent);
+  --border-subtle: color-mix(in srgb, var(--color-background-border) 72%, transparent);
+  --border-strong: var(--control-border);
+  --shadow-base: #000;
+  --brand-action-hover-mix: #000;
+  --brand-action-hover-share: 14%;
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--text-color) 6%, transparent);
+  --shadow-elevated: 0 10px 28px color-mix(in srgb, var(--text-color) 12%, transparent), 0 1px 2px color-mix(in srgb, var(--text-color) 8%, transparent);
+  --duo-hinge-gap: 32px;
+  --ui-control-h: 2.25rem;
+  --ui-control-sm-h: 1.875rem;
+  --ui-nav-rail-w: 3rem;
+  /* Select caret matches --color-muted; CSS vars cannot interpolate inside data URIs, and forced-colors restores native appearance: auto. */
+  --select-caret-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%2353606d' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 html[data-theme-mode="dark"] {
@@ -121,6 +139,15 @@ html[data-theme-mode="dark"] {
   --tmux-usage-bracket: #ccced4;
   --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 85%);
   --signature-ground-share: 3%;
+  --surface-elevated: color-mix(in srgb, var(--color-background-secondary) 70%, var(--color-background-primary));
+  --surface-inset: color-mix(in srgb, var(--color-background-primary) 82%, var(--shadow-base));
+  --surface-sheen: inset 0 1px 0 color-mix(in srgb, var(--text-color) 6%, transparent);
+  --border-subtle: color-mix(in srgb, var(--color-background-border) 78%, transparent);
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--shadow-base) 35%, transparent);
+  --shadow-elevated: 0 14px 36px color-mix(in srgb, var(--shadow-base) 50%, transparent), 0 0 0 1px color-mix(in srgb, var(--text-color) 8%, transparent);
+  --brand-action-hover-mix: #fff;
+  --brand-action-hover-share: 8%;
+  --select-caret-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23b7c1cd' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
@@ -161,6 +188,15 @@ html[data-theme-mode="dark"] {
     --tmux-usage-bracket: #ccced4;
     --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 85%);
     --signature-ground-share: 3%;
+    --surface-elevated: color-mix(in srgb, var(--color-background-secondary) 70%, var(--color-background-primary));
+    --surface-inset: color-mix(in srgb, var(--color-background-primary) 82%, var(--shadow-base));
+    --surface-sheen: inset 0 1px 0 color-mix(in srgb, var(--text-color) 6%, transparent);
+    --border-subtle: color-mix(in srgb, var(--color-background-border) 78%, transparent);
+    --shadow-card: 0 1px 2px color-mix(in srgb, var(--shadow-base) 35%, transparent);
+    --shadow-elevated: 0 14px 36px color-mix(in srgb, var(--shadow-base) 50%, transparent), 0 0 0 1px color-mix(in srgb, var(--text-color) 8%, transparent);
+    --brand-action-hover-mix: #fff;
+    --brand-action-hover-share: 8%;
+    --select-caret-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23b7c1cd' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
 
