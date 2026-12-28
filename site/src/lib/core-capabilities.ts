@@ -175,6 +175,8 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   if (events !== undefined && (!events.includes('push') || new Set(events).size !== events.length || events.some((event) => !CLAIMABLE.includes(event)))) {
     problems.push('claims CI events other than push, or push and pull_request')
   }
+  // A pull request's plan depends on the files it changes, so no plan made here speaks for it.
+  if (entry.ci?.matrix && events?.join() !== 'push') problems.push('claims a planned matrix for events other than push')
   return problems
 }
 
@@ -391,6 +393,8 @@ export function workflowStep(workflow: string, ci: CapabilityEntry['ci'], events
   if (ci.events && !ci.events.every((event) => triggered(lines, event))) return false
   // A job that may not run, or may fail without failing the workflow, proves nothing.
   if (job.some((line) => mayNotRun(line) && !plannedRun(lines, job, line, ci) && !gateHolds(lines, job, line, ci))) return false
+  // Only a condition's first line is read below.
+  if (keyAt(job, 4, 'if')?.nested.some(isContent)) return false
   const planned = ci.matrix && plannedMatrixCell(lines, job, ci.job, ci.matrix, ci.events ?? CLAIMABLE, events)
   if (ci.matrix && !planned) return false
   // Each item of a planned list is a directory the step visits, which the caption names.
@@ -440,24 +444,33 @@ function jobSteps(job: string[]): { indent: string, steps: string[][] } | undefi
   return { indent, steps }
 }
 
-/** A key of the step itself, not one nested under `with:` or `env:`. */
-const stepKey = (indent: string, step: string[], name: string) => step.map((line) =>
-  new RegExp(`^${indent}(?:- | {2})${name}:\\s*(.+)$`).exec(line)?.[1]).find((value) => value !== undefined)
+/** A key at a column of its lines, first in a `- ` item or not: the text on its line, and the lines nested under it. */
+function keyAt(lines: string[], column: number, name: string): { text: string, nested: string[] } | undefined {
+  const key = new RegExp(`^(?: {${column}}${column < 2 ? '' : `| {${column - 2}}- `})${name}:(?:\\s+(.*))?$`)
+  const start = lines.findIndex((line) => key.test(line))
+  if (start < 0) return undefined
+  const rest = lines.slice(start + 1)
+  const end = rest.findIndex((line) => /\S/.test(line) && !/^\s*#/.test(line) && !line.startsWith(' '.repeat(column + 1)))
+  return { text: key.exec(lines[start]!)![1]?.trim() ?? '', nested: rest.slice(0, end < 0 ? undefined : end) }
+}
+
+/** A key of the step itself, not one nested under `with:` or `env:`. YAML folds the lines a value continues on. */
+function stepKey(indent: string, step: string[], name: string): string | undefined {
+  const found = keyAt(step, indent.length + 2, name)
+  return found && [found.text, ...found.nested.filter(isContent)].map((line) => line.trim()).filter(Boolean).join(' ')
+}
+
+const isContent = (line: string) => /\S/.test(line) && !/^\s*#/.test(line)
 
 /**
- * Whether a step may be skipped, or may fail without failing the job. It runs under a condition only when that is one
- * comparison of a matrix value, or several joined by `&&`, and each is true of the planned cell.
+ * Whether a step may be skipped, or may fail without failing the job. It runs under a condition only when the planned
+ * cell makes that true.
  */
 function mayNotRunStep(indent: string, step: string[], cell?: MatrixCell): boolean {
   const tolerated = stepKey(indent, step, 'continue-on-error')
   if (tolerated !== undefined && unquote(tolerated) !== 'false') return true
   const condition = stepKey(indent, step, 'if')
-  if (condition === undefined) return false
-  return !unquote(condition).replace(/^\$\{\{\s*|\s*\}\}$/g, '').split(/\s*&&\s*/).every((term) => {
-    const match = /^matrix\.([\w-]+)\s*(==|!=)\s*(['"])([^'"]+)\3$/.exec(term)
-    const value = match && cell?.[match[1]!]
-    return typeof value === 'string' && (match![2] === '==') === (value === match![4])
-  })
+  return condition !== undefined && evaluate(unquote(condition).replace(/^\$\{\{\s*|\s*\}\}$/g, ''), undefined, [], cell) !== true
 }
 
 /**
@@ -517,7 +530,7 @@ const publishesPlanOutput = (lines: string[], job: string[], name: string, plan:
   planOutputStep(lines, job, name, plan, flag) !== undefined
 
 /** The unconditional step of the plan job that writes `flag`, which that job publishes and this one waits for. */
-function planOutputStep(lines: string[], job: string[], name: string, plan: string, flag: string): { indent: string, step: string[] } | undefined {
+function planOutputStep(lines: string[], job: string[], name: string, plan: string, flag: string): { planned: string[], indent: string, step: string[] } | undefined {
   const listed = neededJobs(job)
   if (!listed.includes(plan) || plan === name) return undefined
   if (!listed.filter((other) => other !== plan).every((other) => alwaysRuns(lines, other, new Set([name])))) return undefined
@@ -537,37 +550,73 @@ function planOutputStep(lines: string[], job: string[], name: string, plan: stri
     const id = stepKey(parsed.indent, candidate, 'id')
     return id !== undefined && unquote(id) === stepId && !mayNotRunStep(parsed.indent, candidate)
   })
-  return step && { indent: parsed!.indent, step }
+  return step && { planned, indent: parsed!.indent, step }
 }
 
-/** The lines nested under a step's own key, without the indent they share. */
-function stepBlock(indent: string, step: string[], name: string): string[] {
-  const start = step.findIndex((line) => new RegExp(`^${indent}(?:- | {2})${name}:`).test(line))
-  if (start < 0) return []
-  const rest = step.slice(start + 1)
-  const end = rest.findIndex((line) => line.trim() !== '' && !line.startsWith(`${indent}   `))
-  const block = rest.slice(0, end < 0 ? undefined : end)
-  const shared = Math.min(...block.filter((line) => line.trim() !== '').map((line) => /^ */.exec(line)![0].length))
-  return block.map((line) => line.slice(shared).trimEnd())
+/** A one-line YAML text whose value is as it is written; undefined for any other form. */
+function scalar(text: string): string | undefined {
+  const quoted = /^(?:'((?:[^']|'')*)'|"([^"\\]*)")\s*(?:\s#.*)?$/.exec(text)
+  if (quoted) return quoted[1]?.replaceAll("''", "'") ?? quoted[2]!
+  const plain = stripComment(text).trim()
+  // YAML reads 3.10 as the number 3.1.
+  const shortened = plain !== '' && !Number.isNaN(Number(plain)) && String(Number(plain)) !== plain
+  return shortened || /^["'|>&*!%@`[{]/.test(plain) ? undefined : plain
 }
+
+/** The variables under an `env:` key at a column of its lines. */
+function variables(lines: string[], column: number): Record<string, string> {
+  const found = keyAt(lines, column, 'env')
+  if (!found) return {}
+  const written = found.nested.filter(isContent)
+  const depth = /^ */.exec(written[0] ?? '')![0].length
+  if (stripComment(` ${found.text}`).trim() || !written.length || written.some((line) => !new RegExp(`^ {${depth}}[A-Za-z_]\\w*:(?:\\s|$)`).test(line))) {
+    throw new Error('writes `env` in a form this does not read')
+  }
+  return Object.fromEntries(written.map((line) => {
+    const [, name, text] = /^\s*(\w+):\s*(.*)$/.exec(line)!
+    const value = scalar(text!)
+    if (value === undefined) throw new Error(`writes ${name} in a form this does not read`)
+    return [name!, value]
+  }))
+}
+
+/** Text of a workflow on a push: nothing is dispatched and there is no pull request, so what they would give is empty. */
+const onPush = (text: string) => text.replace(/\$\{\{\s*(.*?)\s*\}\}/g, (_, expression: string) => {
+  if (expression === 'github.event_name') return 'push'
+  if (/^(?:inputs|github\.event\.(?:inputs|pull_request))\.[\w.-]+$/.test(expression)) return ''
+  throw new Error(`reads \${{ ${expression} }}`)
+})
 
 /**
- * The step that plans the matrix of the entry's job: its command, its environment as the workflow writes it, and the
- * output the matrix reads. Undefined when the workflow does not take the matrix from a step that always runs.
+ * The step that plans the matrix of the entry's job, as GitHub runs it on a push: its command, its environment and the
+ * output the matrix reads. What this cannot read, or cannot know, is refused by name: a plan made without it could hold
+ * a job that GitHub leaves out.
  */
-export function planStep(workflow: string, ci: CapabilityEntry['ci']): { run: string, env: Record<string, string>, output: string } | undefined {
+export function planStep(workflow: string, ci: CapabilityEntry['ci']): { run: string, env: Record<string, string>, output: string } {
   const lines = workflow.replaceAll('\r', '').split('\n')
   const job = jobLines(lines, ci.job)
   const source = job && matrixSource(job, ci.matrix?.axis)
   const found = source && planOutputStep(lines, job, ci.job, source.plan, source.output)
-  const written = found && stepKey(found.indent, found.step, 'run')
-  if (!written) return undefined
-  const block = /^\|[+-]?$/.test(written.trim())
-  const env = stepBlock(found.indent, found.step, 'env').flatMap((line) => {
-    const pair = /^([A-Za-z_]\w*):\s*(.*)$/.exec(line)
-    return pair ? [[pair[1]!, unquote(pair[2]!)]] : []
-  })
-  return { run: block ? stepBlock(found.indent, found.step, 'run').join('\n').trimEnd() : unquote(written), env: Object.fromEntries(env), output: source.output }
+  if (!found) throw new Error(`no step that always runs plans the matrix of ${ci.job}`)
+  try {
+    const column = found.indent.length + 2
+    const keys = found.step.filter((line, index) => isContent(line) && (index === 0 || /^ */.exec(line)![0].length <= column))
+    for (const line of keys) {
+      const name = line.slice(column).split(':')[0]!
+      if (!['name', 'id', 'if', 'continue-on-error', 'env', 'run'].includes(name)) throw new Error(`sets \`${name}\`, which this does not follow`)
+    }
+    if (keyAt(lines, 0, 'defaults') || keyAt(found.planned, 4, 'defaults')) throw new Error('runs under `defaults`, which this does not follow')
+    const command = keyAt(found.step, column, 'run')
+    const block = command && /^\|[+-]?$/.test(stripComment(command.text))
+    const depth = Math.min(...(command?.nested ?? []).filter((line) => /\S/.test(line)).map((line) => /^ */.exec(line)![0].length))
+    const run = block ? command.nested.map((line) => line.slice(depth).trimEnd()).join('\n').trimEnd()
+      : command && !command.nested.some(isContent) ? scalar(command.text) : undefined
+    if (!run) throw new Error('has no command that this reads')
+    const env = { ...variables(lines, 0), ...variables(found.planned, 4), ...variables(found.step, column) }
+    return { run: onPush(run), env: Object.fromEntries(Object.entries(env).map(([name, value]) => [name, onPush(value)])), output: source.output }
+  } catch (error) {
+    throw new Error(`the step that plans the matrix of ${ci.job} ${(error as Error).message}`, { cause: error })
+  }
 }
 
 /**
@@ -660,13 +709,15 @@ function gateHolds(lines: string[], job: string[], condition: string, ci: Capabi
 }
 
 /** A GitHub expression's truth on one event, undefined when a term is unknown or the text is not one the reader parses. */
-function evaluate(expression: string, event: ClaimedEvent, needed: readonly string[]): Truth {
+function evaluate(expression: string, event: ClaimedEvent | undefined, needed: readonly string[], cell?: MatrixCell): Truth {
   const tokens = expression.match(/'(?:[^']|'')*'|&&|\|\||==|!=|[!()]|[A-Za-z_][\w.-]*|\S/g) ?? []
   let at = 0
   const fail = (): never => { throw new SyntaxError(expression) }
   const value = (token: string): string | undefined => {
     if (token.startsWith("'")) return token.slice(1, -1).replaceAll("''", "'")
     if (token === 'github.event_name') return event
+    const planned = /^matrix\.([\w-]+)$/.exec(token) && cell?.[token.slice('matrix.'.length)]
+    if (typeof planned === 'string') return planned
     const result = /^needs\.([\w-]+)\.result$/.exec(token)
     return result && needed.includes(result[1]!) ? 'success' : undefined
   }

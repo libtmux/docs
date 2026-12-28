@@ -99,10 +99,16 @@ one is no longer there. A change to that workflow or its scripts can therefore
 need a change to the entry.
 
 Some workflows plan a job's matrix with a script. The build then runs the
-planning step in the checkout and looks for the row that `ci.matrix` names. The
-step gets the event name and its own `env`, but no token and no other value
-from GitHub. The tools it uses must be on the docs job's `PATH`, and the
-checkout must have no uncommitted changes.
+planning step in the checkout, as it runs on a push, and looks for the row that
+`ci.matrix` names. Such an entry claims `"events": ["push"]`: what a pull
+request plans depends on the files it changes.
+
+- The docs job installs what the step needs, as the job that runs it in CI does.
+- The step gets its own `env`, but no token. A build stops at a step that reads
+  a secret, or anything else that only GitHub knows.
+- The checkout has no uncommitted changes to tracked files.
+- The build writes the plan, so a `core-example-matrices.json` in `docs/data/`
+  stops it.
 
 ## How a build puts the folder in place
 

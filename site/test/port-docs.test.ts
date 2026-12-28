@@ -113,6 +113,7 @@ describe('laying a port\'s docs folder over the renderer', () => {
     ['a folder that describes another port', 'rs', folder.bind(null, { go: record('go') }), /describes go, not rs/],
     ['an address another repository owns', 'go', folder.bind(null, { go: { name: 'Go', repo: 'someone/else' } }), /go belongs to libtmux\/libtmux-go/],
     ['a data file nothing reads', 'go', folder.bind(null, { go: record('go') }, { 'data/core-hoem.json': {} }), /nothing reads data\/core-hoem\.json/],
+    ['a CI plan, which the build makes', 'go', folder.bind(null, { go: record('go') }, { 'data/core-example-matrices.json': {} }), /nothing reads data\/core-example-matrices\.json/],
     ['rows about another port', 'go', folder.bind(null, { go: record('go') }, { 'data/tmux-usage-rules/claims.json': [{ port: 'rs' }] }), /go may not describe rs/],
   ])('refuses %s', (_, own, docs, message) => {
     expect(() => lay({ root: renderer(), own, docs: docs() })).toThrow(message)
@@ -148,13 +149,15 @@ describe('what the other ports published', () => {
 
   it('never stands in for what a build makes from the port\'s source, except while writing pages', () => {
     const model = { [`site/src/data/api/go.json`]: { revision: 'published' } }
-    const published = bundles({ go: { files: { ...model, [page('go', 'gone.md')]: 'gone' }, shares: { 'site/src/data/registry.json': { version: '1.0.0' } } } })
+    const published = bundles({ go: { files: { ...model, [page('go', 'gone.md')]: 'gone' }, shares: { 'site/src/data/registry.json': { version: '1.0.0' }, 'site/src/data/core-example-matrices.json': { revision: 'published' } } } })
     const docs = folder({ go: record('go') })
     const [build, dev] = [renderer(), renderer()]
     lay({ root: build, own: 'go', docs, bundles: published })
     expect(existsSync(join(build, 'site/src/data/api/go.json')), 'a build that failed to make its model must not pass on an old one').toBe(false)
     expect(read(build, 'site/src/data/registry.json').ports.go, 'the newest release is known before a build looks it up').toEqual({ version: '1.0.0' })
+    expect(read(build, 'site/src/data/core-example-matrices.json'), 'nor on an old plan of its CI').toEqual({})
     lay({ root: dev, own: 'go', docs, bundles: published, dev: true })
+    expect(read(dev, 'site/src/data/core-example-matrices.json')).toEqual({ go: { revision: 'published' } })
     expect(read(dev, 'site/src/data/api/go.json')).toEqual({ revision: 'published' })
     expect(existsSync(join(dev, page('go', 'gone.md'))), 'pages come from the folder alone').toBe(false)
   })

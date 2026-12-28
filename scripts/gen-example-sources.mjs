@@ -77,16 +77,13 @@ for (const [owner, products] of Object.entries(LANDING)) {
  */
 const CAPABILITIES = JSON.parse(readFileSync(join(root, 'site/src/data/core-capabilities.json'), 'utf8'))
 const choices = []
-/** Per port, the workflow job whose matrix its examples run in, and the events an entry claims it for. */
-const planned = new Map()
+/** Each example that runs in a matrix its port's CI plans. */
+const planned = []
 for (const [owner, capabilities] of Object.entries(CAPABILITIES)) {
   for (const entry of Object.values(capabilities)) {
     const source = entry.revision && sourceOf(owner, undefined, join(root, `site/src/data/api/${owner}.json`))
     if (!capabilityApplies(entry, source?.revision)) continue
-    if (entry.ci.matrix && !entry.revision) {
-      const claimed = entry.ci.events ?? ['push', 'pull_request']
-      planned.set(owner, { ci: entry.ci, events: [...new Set([...planned.get(owner)?.events ?? [], ...claimed])] })
-    }
+    if (entry.ci.matrix && !entry.revision) planned.push({ owner, ci: entry.ci })
     for (const files of capabilityFiles(entry)) {
       if (files.length > 1) choices.push({ owner, files })
       else wanted.set(exampleSourceKey(owner, files[0]), { owner, file: files[0] })
@@ -120,41 +117,57 @@ function holdsRevision(checkout, revision) {
 }
 
 /**
- * The cells a port's CI plans for each event. A script of the port writes them, so the planning step of its workflow
- * runs here as GitHub runs it on that event: with nothing dispatched, no pull request to compare with, and none of
- * this build's variables. A plan already held for the revision is `current`. Undefined when there is neither that nor a
- * clean checkout of the revision to run the step in.
+ * The matrix rows a port's CI plans on a push. A script of the port writes them, so the planning step of its workflow
+ * runs here, in the checkout and with none of this build's variables. Rows already held for the revision are `current`.
+ * Undefined when there are none and no checkout of the revision, without edits, to plan them in.
  */
-export function plannedEvents({ checkout, revision, ci, events, current }) {
-  if (current?.revision === revision && current.workflow === ci.workflow && events.every((event) => current.events[event])) return current.events
-  const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8', maxBuffer: 1 << 24, stdio: ['ignore', 'pipe', 'pipe'] })
+function plannedRows({ checkout, revision, ci, current }) {
+  if (current?.revision === revision && current.workflow === ci.workflow && current.events.push) return current.events.push
   if (!holdsRevision(checkout, revision)) return undefined
+  const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8', maxBuffer: 1 << 24, stdio: ['ignore', 'pipe', 'pipe'] })
   try { git('diff', '--quiet', revision) } catch { return undefined }
-  const step = planStep(git('show', `${revision}:${ci.workflow}`), ci)
-  if (!step) throw new Error(`${ci.workflow} at ${revision}: no step plans the matrix of ${ci.job}`)
   const directory = mkdtempSync(join(tmpdir(), 'libtmux-plan-'))
   try {
-    return Object.fromEntries(events.map((event) => {
-      const fill = (text) => text.replace(/\$\{\{\s*(.*?)\s*\}\}/g, (_, expression) => expression === 'github.event_name' ? event : '')
-      const output = join(directory, event)
-      writeFileSync(output, '')
-      execFileSync('bash', ['-e', '-c', fill(step.run)], {
-        cwd: checkout, stdio: ['ignore', 'ignore', 'inherit'], timeout: 60_000,
-        env: {
-          PATH: process.env.PATH, HOME: process.env.HOME, ...Object.fromEntries(Object.entries(step.env).map(([name, value]) => [name, fill(value)])),
-          GITHUB_EVENT_NAME: event, GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: join(directory, 'summary'),
-        },
-      })
-      const written = readFileSync(output, 'utf8').split('\n').findLast((line) => line.startsWith(`${step.output}=`))
-      if (!written) throw new Error(`the plan of ${ci.workflow} at ${revision} wrote no ${step.output} for ${event}`)
-      const value = JSON.parse(written.slice(step.output.length + 1))
-      const rows = Array.isArray(value) ? value : Object.keys(value).join() === 'include' ? value.include : undefined
-      if (!Array.isArray(rows)) throw new Error(`the plan of ${ci.workflow} at ${revision} wrote ${step.output} in a form this does not read`)
-      return [event, rows]
-    }))
+    const { run, env, output } = planStep(git('show', `${revision}:${ci.workflow}`), ci)
+    const written = join(directory, 'output')
+    writeFileSync(written, '')
+    execFileSync('bash', ['-e', '-c', run], {
+      cwd: checkout, stdio: ['ignore', 'ignore', 'inherit'], timeout: 60_000,
+      env: {
+        PATH: process.env.PATH, HOME: process.env.HOME, ...env, GITHUB_EVENT_NAME: 'push', GITHUB_WORKSPACE: checkout,
+        GITHUB_OUTPUT: written, GITHUB_STEP_SUMMARY: join(directory, 'summary'),
+      },
+    })
+    const line = readFileSync(written, 'utf8').split('\n').findLast((text) => text.startsWith(`${output}=`))
+    if (!line) throw new Error(`the plan of ${ci.job} wrote no ${output}`)
+    const value = JSON.parse(line.slice(output.length + 1))
+    const rows = Array.isArray(value) ? value : Object.keys(value).join() === 'include' ? value.include : undefined
+    if (!Array.isArray(rows)) throw new Error(`the plan of ${ci.job} wrote ${output} in a form this does not read`)
+    return rows
+  } catch (error) {
+    throw new Error(`${ci.workflow} at ${revision}: ${error.message}`, { cause: error })
   } finally {
     rmSync(directory, { recursive: true, force: true })
   }
+}
+
+/**
+ * The proof, for each port whose CI plans the jobs its examples run in, of what those jobs are at the documented commit.
+ * A port that cannot be planned here keeps the one its data came with, and its page refuses one of another commit.
+ */
+export function plannedMatrices(claims, held, at) {
+  const matrices = { ...held }
+  for (const [owner, own] of Map.groupBy(claims, (claim) => claim.owner)) {
+    const [{ ci }] = own
+    if (own.some((claim) => claim.ci.workflow !== ci.workflow || claim.ci.job !== ci.job || claim.ci.matrix.output !== ci.matrix.output)) {
+      throw new Error(`${owner}: its examples run in the matrices of two plans, and one is kept`)
+    }
+    const { revision, checkout } = at(owner)
+    const rows = plannedRows({ checkout, revision, ci, current: held[owner] })
+    // Ports pinned to the docs action's first commits read every port's plan and list its `inputs`, so it is there, empty.
+    if (rows) matrices[owner] = { revision, workflow: ci.workflow, inputs: {}, events: { push: rows } }
+  }
+  return matrices
 }
 
 /** Read committed bytes; a working tree can be dirty or on a different branch. */
@@ -236,16 +249,8 @@ export function run() {
     const resolved = cachedAlternative({ repository, revision: at, files, checkout, current })
     found[exampleSourceKey(owner, resolved.file)] = resolved.cached
   }
-  const matrices = JSON.parse(readFileSync(MATRICES, 'utf8'))
-  for (const [owner, { ci, events }] of planned) {
-    if (!present(owner)) continue
-    const { revision, checkout } = locate(owner)
-    const cells = plannedEvents({ checkout, revision, ci, events, current: check ? undefined : matrices[owner] })
-    // Without a plan what came with the port's data stands, and the port's page is refused if it is another revision's.
-    // Ports pinned to the docs action's first commits read every port's plan and list its `inputs`, so it is there, empty.
-    if (cells) matrices[owner] = { revision, workflow: ci.workflow, inputs: {}, events: cells }
-  }
-  const plans = `${JSON.stringify(matrices, null, 2)}\n`
+  const proofs = plannedMatrices(planned.filter(({ owner }) => present(owner)), JSON.parse(readFileSync(MATRICES, 'utf8')), locate)
+  const plans = `${JSON.stringify(proofs, null, 2)}\n`
   if (check && plans !== readFileSync(MATRICES, 'utf8')) throw new Error(`${MATRICES}: stale CI plans; run node scripts/gen-example-sources.mjs`)
   if (!check) writeFileSync(MATRICES, plans)
   const cache = Object.fromEntries(Object.entries(found).sort((a, b) => a[0].localeCompare(b[0])))
