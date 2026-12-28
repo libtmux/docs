@@ -202,6 +202,15 @@ describe('concept map', () => {
     expect(CONCEPTS['window-session'].symbols.swift).toBeUndefined()
   })
 
+  /**
+   * C# renamed these after 0.1.2. The saved copy keeps C# at that release, because PowerShell's reference draws its .NET
+   * types from it. Take a name out once the copy has it.
+   */
+  const NEWER_THAN_THE_COPY = [
+    'find-window csharp: LibTmux.Pane.OpenWindowFinderAsync',
+    'press-enter csharp: LibTmux.Pane.SendEnterAsync',
+  ]
+
   it.runIf(models.size)('every symbol it names exists', () => {
     const missing: string[] = []
     for (const [id, concept] of Object.entries(CONCEPTS)) {
@@ -218,7 +227,7 @@ describe('concept map', () => {
         }
       }
     }
-    expect(missing, `concept map names symbols that no longer exist:\n${missing.join('\n')}`).toEqual([])
+    expect(missing, `concept map names symbols that no longer exist:\n${missing.join('\n')}`).toEqual(NEWER_THAN_THE_COPY)
   })
 
   it('a port is either mapped or explained, never silently absent', () => {
