@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { partitionApiNotes, type ApiNoteItem } from '../src/lib/api-notes'
@@ -36,11 +36,40 @@ const hasSafeSectionBar = (apiCss: string) =>
   && /@media \(max-height: 480px\)[\s\S]*?html\[data-api-sections-measured\]\s*\.api-section-bar\[data-overflow\]\s*\{\s*position:\s*relative;\s*\}/.test(apiCss)
   && /\.api-section-bar\[data-start\]\s*>\s*\.api-section-bar__btn\[data-dir='-1'\]/.test(apiCss)
 
+const hasDistinctSidebarToggle = (markup: string) =>
+  markup.includes('M6 2.5v11') && !markup.includes('M2 4h12M2 8h12M2 12h12')
+
+const hasHighSpecSignatureArrowSuppression = (css: string) =>
+  /html\s+:is\(\.api-bases,\s*\.gp-sphinx-api-signature\)\s+a\[data-external-link\]:not\(\[data-external-link-icon\]\)::after\s*\{\s*content:\s*none;\s*display:\s*none;\s*\}/.test(css)
+  && /\.api-bases\s+\.api-badge\[data-link-preview\]:not\(:hover,\s*:focus-visible\)\s*>\s*\.api-badge__label/.test(css)
+
+const hasBakedToolCornerBadge = (markup: string) =>
+  /\.mcp-tool-card\s*\{[^}]*overflow:\s*hidden;/s.test(markup)
+  && /\.mcp-tool-card\s+\.mcp-tier\.mcp-tool-card__tier\s*\{[^}]*border-width:\s*1px 0 0 1px;[^}]*border-radius:\s*var\(--radius-sm,\s*6px\)\s+0\s+0\s+0;/s.test(markup)
+
+const hasCleanMcpReplay = (astro: string, css: string) => {
+  const logClose = astro.indexOf('</div>', astro.indexOf('class="mcp-replay__log"'))
+  const moreIdx = astro.indexOf('class="mcp-replay__more"')
+  return logClose > 0
+    && moreIdx > logClose
+    && /\.mcp-replay__more\s*\{[^}]*position:\s*sticky;/s.test(css)
+    && /\.mcp-tmux__screen--empty\s*\{[^}]*color:\s*var\(--term-muted\);/s.test(css)
+    && /@media \(min-height: 30rem\) and \(max-height: 60rem\)\s*\{\s*\.mcp-replay\s*\{\s*--mcp-stage:\s*clamp\(/s.test(css)
+}
+
+const hasScopedProductHeroFontAdjust = (astro: string) => {
+  const containerBlock = /\.port-hero--product\s*\{[^}]*\}/.exec(astro)?.[0] ?? ''
+  const titleBlock = /\.port-hero--product\s+\.port-hero__title\s*\{[^}]*\}/.exec(astro)?.[0] ?? ''
+  return !containerBlock.includes('font-size-adjust') && titleBlock.includes('font-size-adjust')
+}
+
+const stripComments = (source: string) =>
+  source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+
 describe('redesign UI invariants', () => {
   it('keeps kind badges undecorated when adjacent symbol links are hovered', () => {
     const apiCss = read('src/styles/api.css')
     expect(hasNonUnderlinedBadges(apiCss)).toBe(true)
-    // Negative control: removing the explicit text-decoration reset must fail.
     const broken = apiCss.replace(/(\.api-nav__kind,\s*\.api-badge,\s*\.api-badge__label\s*\{[^}]*)text-decoration:\s*none;/s, '$1')
     expect(hasNonUnderlinedBadges(broken)).toBe(false)
   })
@@ -50,7 +79,6 @@ describe('redesign UI invariants', () => {
     const links = read('src/components/HeaderLinks.astro')
     expect(hasExternalLinksInModal(header)).toBe(false)
     expect(hasExternalLinksInModal(links)).toBe(false)
-    // Negative control: a modal wrapping a header action must fail.
     expect(hasExternalLinksInModal('<dialog><a data-header-action href="https://example.com">GitHub</a></dialog>')).toBe(true)
   })
 
@@ -58,7 +86,6 @@ describe('redesign UI invariants', () => {
     const globalCss = read('src/styles/global.css')
     expect(hasSafeOpticalCentering(globalCss)).toBe(true)
     expect(globalCss).toMatch(/\.site-header\s*:is\(\.page-port-name,\s*\.page-port-short-name\)[\s\S]*?line-height:\s*1\.3;[\s\S]*?padding-block:\s*1px;/)
-    // Negative controls: dropping picker exclusion or ::picker-icon suppression must fail.
     expect(hasSafeOpticalCentering(globalCss.replace(':not(.page-port-name)', ''))).toBe(false)
     expect(hasSafeOpticalCentering(globalCss.replace('::picker-icon { display: none; }', ''))).toBe(false)
   })
@@ -69,10 +96,11 @@ describe('redesign UI invariants', () => {
     expect(memberList).toContain('aria-expanded="true"')
     expect(memberList).toContain('data-member-density')
     expect(memberList).toContain('data-groups-toggle-all')
+    expect(memberList).toContain('title={m.name}')
     expect(memberList).not.toMatch(/data-groups-toggle-all[^>]*aria-pressed=/)
     expect(apiCss).toMatch(/@media screen\s*\{\s*\.api-member-budget\[data-density='compact'\]/)
+    expect(apiCss).toMatch(/\.api-member-budget\[data-density='compact'\]\s+\.api-member-list\s*>\s*li\s*>\s*span:first-child\s*\{[^}]*grid-template-columns:\s*auto minmax\(0,\s*1fr\);/s)
     expect(apiCss).toMatch(/@media print\s*\{[\s\S]*?html\[data-js\]\s*\.api-member-group\[data-collapsed\]\s*>\s*\.api-member-list\s*\{\s*display:\s*block;\s*\}/)
-    // Negative control: SSR aria-expanded="false" must be caught.
     expect(memberList.replace('aria-expanded="true"', 'aria-expanded="false"')).not.toContain('aria-expanded="true"')
   })
 
@@ -87,27 +115,100 @@ describe('redesign UI invariants', () => {
     expect(extraNotes.some((n) => n.type === 'caution' || n.type === 'danger')).toBe(false)
     expect(visibleNotes).toHaveLength(6)
     expect(extraNotes).toHaveLength(9)
-    // Negative control: naive slicing hides critical warnings behind the fold.
-    const naiveExtra = notes.slice(3)
-    expect(naiveExtra.some((n) => n.type === 'caution' || n.type === 'danger')).toBe(true)
+    expect(notes.slice(3).some((n) => n.type === 'caution' || n.type === 'danger')).toBe(true)
   })
 
-  it('wires Duo 1114x720 Source split as a hinge-safe non-inert two-column layout after the overlay breakpoint', () => {
+  it('wires Duo 1114x720 Source split as a hinge-safe non-inert two-column layout with footer clearance and back aria-label', () => {
     expect(PANE_COLUMN_FROM_REM).toBe(72)
     expect(PANE_DUO_SPLIT_MEDIA).toBe('(min-width: 1080px) and (max-width: 1200px) and (max-height: 780px)')
     const sourceCss = read('src/styles/source.css')
+    const sourcePane = read('src/components/api/SourcePane.astro')
     const browserTs = read('src/lib/source-pane-browser.ts')
     expect(hasSafeDuoSplit(sourceCss, browserTs)).toBe(true)
-    // Negative control: omitting PANE_DUO_SPLIT_MEDIA leaves the docs column inert.
+    expect(sourcePane).toMatch(/data-pane-back\s+aria-label="Back to previous source view"/)
+    expect(sourceCss).toContain('max(var(--api-header-height, 0px), var(--topnav-height, 3.25rem))')
+    expect(sourceCss).toContain('env(safe-area-inset-bottom)')
     expect(hasSafeDuoSplit(sourceCss, browserTs.replaceAll('PANE_DUO_SPLIT_MEDIA', 'REMOVED'))).toBe(false)
   })
 
   it('reserves arrow clearance and short-landscape positioning on overflowing section bars', () => {
     const apiCss = read('src/styles/api.css')
     expect(hasSafeSectionBar(apiCss)).toBe(true)
-    // Negative control: removing inline padding on the bar wrapper lets arrows overlap tab labels.
     const broken = apiCss.replace(/(\.api-section-bar\[data-overflow\]\s*\{[^}]*)padding-inline:\s*2\.25rem;/s, '$1')
     expect(hasSafeSectionBar(broken)).toBe(false)
+  })
+
+  it('prevents duplicate header menus >= 48rem and uses a distinct sidebar-panel toggle icon', () => {
+    const base = read('src/layouts/BaseLayout.astro')
+    const docs = read('src/layouts/DocsLayout.astro')
+    const apiRef = read('src/components/api/ApiReference.astro')
+    const header = read('src/components/SiteHeader.astro')
+    const navButtons = read('src/components/docs/DocumentationNavigationButtons.astro')
+    expect(base).toContain('hasContext?: boolean')
+    expect(base).toContain("documentationContext={hasContext || Astro.slots.has('context')}")
+    expect(docs).toContain('hasContext={hasContext}')
+    expect(apiRef).toContain('hasContext={Boolean(model)}')
+    expect(header).toMatch(/documentationContext && 'site-header__menu--overflow'/)
+    expect(hasDistinctSidebarToggle(navButtons)).toBe(true)
+    expect(hasDistinctSidebarToggle(apiRef.slice(apiRef.indexOf('api-nav-toggle'), apiRef.indexOf('api-nav-toggle') + 600))).toBe(true)
+    expect(hasDistinctSidebarToggle('<path d="M2 4h12M2 8h12M2 12h12" />')).toBe(false)
+  })
+
+  it('optically centers SidebarHead labels and scopes the header maturity pill to port pages', () => {
+    const sidebarHead = read('src/components/docs/SidebarHead.astro')
+    const header = read('src/components/SiteHeader.astro')
+    const globalCss = read('src/styles/global.css')
+    expect(sidebarHead).toContain('text-box: trim-both cap alphabetic')
+    expect(header).toContain('{port && !isTmux && (')
+    expect(globalCss).toMatch(/body:has\(\.product-notice\)\s+\.site-header\s+\.surface-current__badge\s*\{\s*display:\s*none;\s*\}/)
+    expect(header.replace('{port && !isTmux && (', '{!isTmux && (')).not.toContain('{port && !isTmux && (')
+  })
+
+  it('keeps McpReplay continuation bar sticky outside the log with readable empty-terminal contrast and fold clamping', () => {
+    const astro = read('src/components/mcp/McpReplay.astro')
+    const css = read('src/styles/mcp-replay.css')
+    expect(hasCleanMcpReplay(astro, css)).toBe(true)
+    expect(hasCleanMcpReplay(astro, css.replace('color: var(--term-muted);', 'color: var(--color-muted);'))).toBe(false)
+    expect(hasCleanMcpReplay(astro, css.replace('position: sticky;', 'position: static;'))).toBe(false)
+  })
+
+  it('bakes MCP tool tier badges flush into the bottom-right corner and avoids contract drivel links', () => {
+    const protocol = read('src/components/mcp/ProtocolReference.astro')
+    expect(hasBakedToolCornerBadge(protocol)).toBe(true)
+    expect(hasBakedToolCornerBadge(protocol.replace('border-width: 1px 0 0 1px;', 'border-width: 1px;'))).toBe(false)
+    const portsDir = join(SITE_ROOT, 'src/content/docs/ports')
+    for (const entry of readdirSync(portsDir)) {
+      const mcpIndex = join(portsDir, entry, 'mcp/index.md')
+      let text = ''
+      try {
+        text = readFileSync(mcpIndex, 'utf8')
+      } catch {
+        continue
+      }
+      expect(text, `${entry}/mcp/index.md`).not.toMatch(/\b(?:Module|Package|Library) contract\b/i)
+    }
+  })
+
+  it('uses unique HeaderPicker placements, scoped SurfacePicker status IDs, and zero non-comment em dashes in install-matrix', () => {
+    const header = read('src/components/SiteHeader.astro')
+    const surfacePicker = read('src/components/docs/SurfacePicker.astro')
+    const headerPicker = read('src/components/HeaderPicker.astro')
+    expect(header).toContain('placement="bar"')
+    expect(header).toContain('placement="ext"')
+    expect(header).toContain('placement="menu"')
+    expect(headerPicker).toContain("placement: 'bar' | 'ext' | 'menu'")
+    expect(surfacePicker).toContain("solutionsOnly ? `${port ?? 'tmux'}-` : ''")
+    const installMatrixCode = stripComments(read('src/lib/install-matrix.ts'))
+    expect(installMatrixCode).not.toContain('\u2014')
+  })
+
+  it('suppresses external-link arrows inside signatures and base chips with sufficient specificity and scopes product hero font-size-adjust', () => {
+    const apiCss = read('src/styles/api.css')
+    const hero = read('src/components/DocumentationHero.astro')
+    expect(hasHighSpecSignatureArrowSuppression(apiCss)).toBe(true)
+    expect(hasHighSpecSignatureArrowSuppression(apiCss.replace('html :is(.api-bases, .gp-sphinx-api-signature)', '.api-bases'))).toBe(false)
+    expect(hasScopedProductHeroFontAdjust(hero)).toBe(true)
+    expect(hasScopedProductHeroFontAdjust(hero.replace('.port-hero--product {', '.port-hero--product { font-size-adjust: ch-width 0.5;'))).toBe(false)
   })
 
   it('defines mode-aware hover polarity in tokens.css and avoids em dashes in touched UI scripts/components', () => {
