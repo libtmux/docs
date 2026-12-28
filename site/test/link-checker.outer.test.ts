@@ -114,3 +114,26 @@ it('checks a large corpus in a small heap and still rejects missing pages and an
     rmSync(root, { recursive: true, force: true })
   }
 }, 15_000)
+
+it('checks one port\'s own links when nothing else of the site is built', () => {
+  const root = mkdtempSync(join(tmpdir(), 'libtmux-link-within-'))
+  const check = () => spawnSync(process.execPath, [checker, root, '--all', '--within', 'go'], { encoding: 'utf8' })
+  const write = (path: string, html: string) => { mkdirSync(join(root, path, '..'), { recursive: true }); writeFileSync(join(root, path), html) }
+  try {
+    write('go/index.html', '<a href="guides/">Guides</a><a href="/go/guides/#start">Start</a><a href="/rs/">Rust</a><a href="../ts/x/">TypeScript</a><a href="/go-kit/">Not Go</a>')
+    write('go/guides/index.html', '<h2 id="start">Start</h2>')
+    write('reference/index.html', '<a href="/missing/">A page of the shared site</a>')
+    const valid = check()
+    expect(valid.stdout).toContain('2 pages, 2 links checked, 0 broken')
+    expect(valid.status, valid.stderr).toBe(0)
+
+    write('go/guides/index.html', '<h2 id="begin">Start</h2><a href="../nowhere/">Nowhere</a>')
+    const invalid = check()
+    expect(invalid.status).toBe(1)
+    expect(invalid.stdout).toContain('2 pages, 3 links checked, 2 broken')
+    expect(invalid.stdout).toMatch(/no page +\.\.\/nowhere\//)
+    expect(invalid.stdout).toMatch(/no anchor +\/go\/guides\/#start/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

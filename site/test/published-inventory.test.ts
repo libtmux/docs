@@ -210,6 +210,20 @@ describe('links from the shared pages into published trees', () => {
   })
 })
 
+describe('links from one port into the rest of the site', () => {
+  it('warns about a page the site does not hold, and leaves the port\'s own links to the check of its tree', () => {
+    const path = temporary()
+    write(path, 'go/index.html', '<a href="/go/new-guide/">own</a><a href="/rs/guides/">there</a><a href="/rs/gone/">gone</a>')
+    write(path, 'trees/trees.json', { docs: 'a'.repeat(40), trees: { go: 'a', rs: 'b' } })
+    write(path, 'trees/go/build-provenance.json', { docs: { sha: 'a'.repeat(40) }, files: [{ path: 'index.html' }] })
+    write(path, 'trees/rs/build-provenance.json', { docs: { sha: 'a'.repeat(40) }, files: [{ path: 'index.html' }, { path: 'guides/index.html' }] })
+    const { status, stdout } = spawnSync(process.execPath, [join(root, 'scripts/check-published-links.mjs'), '--site', join(path, 'go'), '--trees', join(path, 'trees'), '--port', 'go'], { encoding: 'utf8' })
+    expect(stdout).toContain('"links":2,"missing":1')
+    expect(stdout).toContain('::warning::/rs/gone/ has no page on the site; linked from index.html')
+    expect(status).toBe(0)
+  })
+})
+
 describe('the data a port publishes for the shared pages', () => {
   it.each(['go/reference/index.html', 'ts/../go/reference/index.html'])('refuses the search record %s, or a page, outside the tree it came from', (record) => {
     const path = temporary()

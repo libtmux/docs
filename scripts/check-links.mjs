@@ -10,7 +10,7 @@
  * it — every page existed, so nothing was wrong except where the reader
  * landed.
  *
- * Usage: node scripts/check-links.mjs <site-dir> [--all]
+ * Usage: node scripts/check-links.mjs <site-dir> [--all] [--within <tree>]
  *
  * Without --all only `class="api-mention"` links are checked, which is the
  * fast path after a reference change and is meaningful against any build.
@@ -19,6 +19,9 @@
  * assembly: every port-and-version path like `/py/` is produced by a
  * different `astro build`, so a root-only build reports thousands of them
  * missing and is right to.
+ *
+ * --within checks one tree of a partial build, such as a port's: its own pages, and only their links into the same
+ * tree. Links to the rest of the site are left alone, since nothing here holds what they lead to.
  */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -32,6 +35,7 @@ const ignoredTargetPrefixes = process.argv
   .filter((v) => typeof v === 'string')
   .map((v) => v.replace(/^\/+/, '').replace(/\/*$/, ''))
   .filter(Boolean)
+const within = process.argv.includes('--within') ? `${process.argv[process.argv.indexOf('--within') + 1]}/` : ''
 const isIgnoredTarget = (target) => ignoredTargetPrefixes.some(
   (prefix) => target === prefix || target.startsWith(`${prefix}/`),
 )
@@ -61,7 +65,7 @@ if (!root) {
   process.exit(2)
 }
 
-const pages = globSync('**/*.html', { cwd: root })
+const pages = globSync(`${within}**/*.html`, { cwd: root })
 // V8 substrings can retain the full HTML behind a cached path or ID.
 const copyText = (value) => value && Buffer.from(value).toString()
 const ids = new Map()
@@ -152,7 +156,6 @@ for (const page of pages) {
       if (anchor && !hasAnchor(idsOf(page), anchor)) recordBrokenLink(page, '', anchor, 'no anchor')
       continue
     }
-    checked++
     // The trailing slash has to come from the href, not from the resolved
     // path: `..` and `.` segments are dropped while joining, so
     // `../libtmux.pane/` and `../libtmux.pane` resolve identically and only
@@ -162,6 +165,8 @@ for (const page of pages) {
     const resolved = resolveHref(page, clean)
     const target = !clean ? page
       : clean.endsWith('/') || resolved === '' ? `${resolved}/index.html`.replace(/^\//, '') : resolved
+    if (!target.startsWith(within)) continue
+    checked++
     if (isIgnoredTarget(target)) continue
     const targetIds = idsOf(target)
     if (targetIds === undefined) recordBrokenLink(page, path, anchor, 'no page')
