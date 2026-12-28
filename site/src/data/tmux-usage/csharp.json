@@ -94,7 +94,7 @@
   ],
   "port": "csharp",
   "repo": "libtmux/libtmux-dotnet",
-  "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+  "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux.Client.GetAsync": [
@@ -124,7 +124,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/LibTmux/Window.Relations.cs:123",
+          "src/LibTmux/Window.Relations.cs:131",
           "src/LibTmux/Client.Administration.cs:142",
           "src/LibTmux/Client.Administration.cs:172"
         ],
@@ -250,7 +250,7 @@
       {
         "command": "choose-buffer",
         "evidence": [
-          "src/LibTmux/Pane.Display.cs:335"
+          "src/LibTmux/Pane.Display.cs:339"
         ],
         "scope": null
       }
@@ -259,7 +259,7 @@
       {
         "command": "choose-client",
         "evidence": [
-          "src/LibTmux/Pane.Display.cs:341"
+          "src/LibTmux/Pane.Display.cs:345"
         ],
         "scope": null
       }
@@ -268,8 +268,8 @@
       {
         "command": "choose-tree",
         "evidence": [
-          "src/LibTmux/Pane.Display.cs:353",
-          "src/LibTmux/Pane.Display.cs:352",
+          "src/LibTmux/Pane.Display.cs:357",
+          "src/LibTmux/Pane.Display.cs:356",
           "src/LibTmux/Pane.Display.cs:60"
         ],
         "scope": null
@@ -299,7 +299,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/LibTmux/Pane.Display.cs:274"
+          "src/LibTmux/Pane.Display.cs:278"
         ],
         "scope": null
       }
@@ -324,20 +324,11 @@
         "scope": null
       }
     ],
-    "LibTmux.Pane.EnterAsync": [
-      {
-        "command": "send-keys",
-        "evidence": [
-          "src/LibTmux/Pane.Input.cs:145"
-        ],
-        "scope": null
-      }
-    ],
     "LibTmux.Pane.EnterClockModeAsync": [
       {
         "command": "clock-mode",
         "evidence": [
-          "src/LibTmux/Pane.Display.cs:322"
+          "src/LibTmux/Pane.Display.cs:326"
         ],
         "scope": null
       }
@@ -346,8 +337,8 @@
       {
         "command": "copy-mode",
         "evidence": [
-          "src/LibTmux/Pane.Display.cs:315",
-          "src/LibTmux/Pane.Display.cs:314",
+          "src/LibTmux/Pane.Display.cs:319",
+          "src/LibTmux/Pane.Display.cs:318",
           "src/LibTmux/Pane.Display.cs:103"
         ],
         "scope": null
@@ -357,18 +348,7 @@
       {
         "command": "customize-mode",
         "evidence": [
-          "src/LibTmux/Pane.Display.cs:328"
-        ],
-        "scope": null
-      }
-    ],
-    "LibTmux.Pane.FindWindowAsync": [
-      {
-        "command": "find-window",
-        "evidence": [
-          "src/LibTmux/Pane.Display.cs:366",
-          "src/LibTmux/Pane.Display.cs:365",
-          "src/LibTmux/Pane.Display.cs:135"
+          "src/LibTmux/Pane.Display.cs:332"
         ],
         "scope": null
       }
@@ -396,6 +376,17 @@
         "command": "move-pane",
         "evidence": [
           "src/LibTmux/Pane.Topology.cs:285"
+        ],
+        "scope": null
+      }
+    ],
+    "LibTmux.Pane.OpenWindowFinderAsync": [
+      {
+        "command": "find-window",
+        "evidence": [
+          "src/LibTmux/Pane.Display.cs:370",
+          "src/LibTmux/Pane.Display.cs:369",
+          "src/LibTmux/Pane.Display.cs:135"
         ],
         "scope": null
       }
@@ -471,6 +462,15 @@
         "scope": null
       }
     ],
+    "LibTmux.Pane.SendEnterAsync": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "src/LibTmux/Pane.Input.cs:145"
+        ],
+        "scope": null
+      }
+    ],
     "LibTmux.Pane.SendKeysAndWaitAsync": [
       {
         "command": "send-keys",
@@ -479,7 +479,7 @@
           "src/LibTmux/Pane.Input.cs:71",
           "src/LibTmux/Pane.Input.cs:94",
           "src/LibTmux/Pane.Input.cs:100",
-          "src/LibTmux/Pane.Waiting.cs:179"
+          "src/LibTmux/Pane.Waiting.cs:180"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -517,8 +517,8 @@
           "src/LibTmux/Pane.Input.cs:71",
           "src/LibTmux/Pane.Input.cs:94",
           "src/LibTmux/Pane.Input.cs:100",
-          "src/LibTmux/Pane.Waiting.cs:179",
-          "src/LibTmux/Pane.Waiting.cs:113"
+          "src/LibTmux/Pane.Waiting.cs:180",
+          "src/LibTmux/Pane.Waiting.cs:114"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -577,9 +577,9 @@
       {
         "command": "attach-session",
         "evidence": [
-          "src/LibTmux/Session.Lifecycle.cs:424",
-          "src/LibTmux/Server.Lifecycle.cs:358",
-          "src/LibTmux/Server.Lifecycle.cs:357"
+          "src/LibTmux/Session.Lifecycle.cs:496",
+          "src/LibTmux/Server.Lifecycle.cs:418",
+          "src/LibTmux/Server.Lifecycle.cs:417"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -629,7 +629,7 @@
       {
         "command": "clear-prompt-history",
         "evidence": [
-          "src/LibTmux/Server.Interaction.cs:75"
+          "src/LibTmux/Server.Interaction.cs:94"
         ],
         "scope": null
       }
@@ -638,8 +638,8 @@
       {
         "command": "server-access",
         "evidence": [
-          "src/LibTmux/Server.Administration.cs:39",
-          "src/LibTmux/Server.Administration.cs:37",
+          "src/LibTmux/Server.Administration.cs:43",
+          "src/LibTmux/Server.Administration.cs:41",
           "src/LibTmux/Server.Administration.cs:12"
         ],
         "scope": null
@@ -649,9 +649,9 @@
       {
         "command": "confirm-before",
         "evidence": [
-          "src/LibTmux/Server.Interaction.cs:138",
-          "src/LibTmux/Server.Interaction.cs:137",
-          "src/LibTmux/Server.Interaction.cs:102"
+          "src/LibTmux/Server.Interaction.cs:169",
+          "src/LibTmux/Server.Interaction.cs:168",
+          "src/LibTmux/Server.Interaction.cs:126"
         ],
         "scope": null
       }
@@ -660,8 +660,8 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:297",
-          "src/LibTmux/Server.Lifecycle.cs:262"
+          "src/LibTmux/Server.Lifecycle.cs:356",
+          "src/LibTmux/Server.Lifecycle.cs:321"
         ],
         "scope": null
       }
@@ -670,10 +670,10 @@
       {
         "command": "new-session",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:374",
-          "src/LibTmux/Server.Lifecycle.cs:179",
-          "src/LibTmux/Server.Lifecycle.cs:141",
-          "src/LibTmux/Server.Lifecycle.cs:334"
+          "src/LibTmux/Server.Lifecycle.cs:434",
+          "src/LibTmux/Server.Lifecycle.cs:238",
+          "src/LibTmux/Server.Lifecycle.cs:181",
+          "src/LibTmux/Server.Lifecycle.cs:394"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -684,9 +684,9 @@
       {
         "command": "new-session",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:374",
-          "src/LibTmux/Server.Lifecycle.cs:179",
-          "src/LibTmux/Server.Lifecycle.cs:141"
+          "src/LibTmux/Server.Lifecycle.cs:434",
+          "src/LibTmux/Server.Lifecycle.cs:238",
+          "src/LibTmux/Server.Lifecycle.cs:181"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -697,9 +697,9 @@
       {
         "command": "new-session",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:179",
-          "src/LibTmux/Server.Lifecycle.cs:179",
-          "src/LibTmux/Server.Lifecycle.cs:374"
+          "src/LibTmux/Server.Lifecycle.cs:238",
+          "src/LibTmux/Server.Lifecycle.cs:238",
+          "src/LibTmux/Server.Lifecycle.cs:434"
         ],
         "scope": null
       }
@@ -728,9 +728,9 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/LibTmux/Server.Display.cs:65",
-          "src/LibTmux/Server.Display.cs:62",
-          "src/LibTmux/Server.Display.cs:18"
+          "src/LibTmux/Server.Display.cs:77",
+          "src/LibTmux/Server.Display.cs:74",
+          "src/LibTmux/Server.Display.cs:21"
         ],
         "scope": null
       }
@@ -739,7 +739,7 @@
       {
         "command": "refresh-client",
         "evidence": [
-          "src/LibTmux/Server.ControlMode.cs:107",
+          "src/LibTmux/Server.ControlMode.cs:108",
           "src/LibTmux/Server.ControlMode.cs:36"
         ],
         "scope": null
@@ -749,10 +749,10 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:125",
+          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
           "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
           "src/LibTmux/Materialization/RelationReader.cs:53",
-          "src/LibTmux/Server.Identity.cs:303"
+          "src/LibTmux/Server.Identity.cs:359"
         ],
         "reviewed": true,
         "scope": null
@@ -762,12 +762,19 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:125",
+          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
           "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
           "src/LibTmux/Materialization/RelationReader.cs:53",
           "src/LibTmux/Server.Identity.cs:229"
         ],
         "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "list-sessions",
+        "evidence": [
+          "src/LibTmux/Server.Identity.cs:278"
+        ],
         "scope": null
       }
     ],
@@ -775,10 +782,10 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:125",
+          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
           "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
           "src/LibTmux/Materialization/RelationReader.cs:53",
-          "src/LibTmux/Server.Identity.cs:266"
+          "src/LibTmux/Server.Identity.cs:322"
         ],
         "reviewed": true,
         "scope": null
@@ -807,7 +814,7 @@
       {
         "command": "list-commands",
         "evidence": [
-          "src/LibTmux/Server.Administration.cs:111"
+          "src/LibTmux/Server.Administration.cs:115"
         ],
         "scope": null
       }
@@ -816,7 +823,7 @@
       {
         "command": "show-messages",
         "evidence": [
-          "src/LibTmux/Server.Administration.cs:92"
+          "src/LibTmux/Server.Administration.cs:96"
         ],
         "scope": null
       }
@@ -825,11 +832,11 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:125",
+          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
           "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
           "src/LibTmux/Materialization/RelationReader.cs:53",
-          "src/LibTmux/Server.Identity.cs:303",
-          "src/LibTmux/Server.Identity.cs:288"
+          "src/LibTmux/Server.Identity.cs:359",
+          "src/LibTmux/Server.Identity.cs:344"
         ],
         "reviewed": true,
         "scope": null
@@ -848,7 +855,7 @@
       {
         "command": "show-prompt-history",
         "evidence": [
-          "src/LibTmux/Server.Interaction.cs:92"
+          "src/LibTmux/Server.Interaction.cs:111"
         ],
         "scope": null
       }
@@ -857,7 +864,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:125",
+          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
           "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
           "src/LibTmux/Materialization/RelationReader.cs:53",
           "src/LibTmux/Server.Identity.cs:229",
@@ -880,11 +887,11 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:125",
+          "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:141",
           "src/LibTmux/Materialization/TmuxMaterializationQuery.cs:107",
           "src/LibTmux/Materialization/RelationReader.cs:53",
-          "src/LibTmux/Server.Identity.cs:266",
-          "src/LibTmux/Server.Identity.cs:251"
+          "src/LibTmux/Server.Identity.cs:322",
+          "src/LibTmux/Server.Identity.cs:307"
         ],
         "reviewed": true,
         "scope": null
@@ -903,7 +910,7 @@
       {
         "command": "has-session",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:119"
+          "src/LibTmux/Server.Lifecycle.cs:159"
         ],
         "scope": null
       }
@@ -912,9 +919,9 @@
       {
         "command": "if-shell",
         "evidence": [
-          "src/LibTmux/Server.Execution.cs:122",
-          "src/LibTmux/Server.Execution.cs:122",
-          "src/LibTmux/Server.Execution.cs:127"
+          "src/LibTmux/Server.Execution.cs:140",
+          "src/LibTmux/Server.Execution.cs:140",
+          "src/LibTmux/Server.Execution.cs:145"
         ],
         "scope": null
       }
@@ -932,16 +939,25 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:44"
+          "src/LibTmux/Server.Lifecycle.cs:45"
         ],
         "scope": null
       }
     ],
     "LibTmux.Server.KillAsync": [
       {
+        "command": "display-message",
+        "evidence": [
+          "src/LibTmux/Server.Lifecycle.cs:520",
+          "src/LibTmux/Server.Lifecycle.cs:88"
+        ],
+        "scope": null
+      },
+      {
         "command": "kill-server",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:75"
+          "src/LibTmux/Server.Lifecycle.cs:545",
+          "src/LibTmux/Server.Lifecycle.cs:101"
         ],
         "scope": null
       }
@@ -950,7 +966,7 @@
       {
         "command": "kill-session",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:95"
+          "src/LibTmux/Server.Lifecycle.cs:135"
         ],
         "scope": null
       }
@@ -959,7 +975,7 @@
       {
         "command": "lock-server",
         "evidence": [
-          "src/LibTmux/Server.Administration.cs:72"
+          "src/LibTmux/Server.Administration.cs:76"
         ],
         "scope": null
       }
@@ -986,9 +1002,9 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/LibTmux/Server.Execution.cs:106",
-          "src/LibTmux/Server.Execution.cs:83",
-          "src/LibTmux/Server.Execution.cs:17"
+          "src/LibTmux/Server.Execution.cs:124",
+          "src/LibTmux/Server.Execution.cs:121",
+          "src/LibTmux/Server.Execution.cs:22"
         ],
         "scope": null
       }
@@ -998,7 +1014,7 @@
         "command": "list-clients",
         "evidence": [
           "src/LibTmux/Server.Clients.cs:41",
-          "src/LibTmux/Server.Queries.cs:41",
+          "src/LibTmux/Server.Queries.cs:150",
           "src/LibTmux/Query/NativeFilterSearch.cs:68"
         ],
         "forwardable": true,
@@ -1037,9 +1053,9 @@
       {
         "command": "command-prompt",
         "evidence": [
-          "src/LibTmux/Server.Interaction.cs:59",
-          "src/LibTmux/Server.Interaction.cs:58",
-          "src/LibTmux/Server.Interaction.cs:11"
+          "src/LibTmux/Server.Interaction.cs:78",
+          "src/LibTmux/Server.Interaction.cs:77",
+          "src/LibTmux/Server.Interaction.cs:16"
         ],
         "scope": null
       }
@@ -1048,9 +1064,9 @@
       {
         "command": "display-menu",
         "evidence": [
-          "src/LibTmux/Server.Interaction.cs:199",
-          "src/LibTmux/Server.Interaction.cs:198",
-          "src/LibTmux/Server.Interaction.cs:148"
+          "src/LibTmux/Server.Interaction.cs:252",
+          "src/LibTmux/Server.Interaction.cs:251",
+          "src/LibTmux/Server.Interaction.cs:184"
         ],
         "scope": null
       }
@@ -1059,7 +1075,7 @@
       {
         "command": "source-file",
         "evidence": [
-          "src/LibTmux/Server.Administration.cs:65"
+          "src/LibTmux/Server.Administration.cs:69"
         ],
         "scope": null
       }
@@ -1068,7 +1084,7 @@
       {
         "command": "start-server",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:26"
+          "src/LibTmux/Server.Lifecycle.cs:27"
         ],
         "scope": null
       }
@@ -1095,7 +1111,7 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/LibTmux/Server.Lifecycle.cs:61"
+          "src/LibTmux/Server.Lifecycle.cs:62"
         ],
         "scope": null
       }
@@ -1104,9 +1120,9 @@
       {
         "command": "wait-for",
         "evidence": [
-          "src/LibTmux/Server.Execution.cs:170",
-          "src/LibTmux/Server.Execution.cs:170",
-          "src/LibTmux/Server.Execution.cs:256"
+          "src/LibTmux/Server.Execution.cs:188",
+          "src/LibTmux/Server.Execution.cs:188",
+          "src/LibTmux/Server.Execution.cs:274"
         ],
         "scope": null
       }
@@ -1115,9 +1131,9 @@
       {
         "command": "attach-session",
         "evidence": [
-          "src/LibTmux/Session.Lifecycle.cs:278",
-          "src/LibTmux/Session.Lifecycle.cs:279",
-          "src/LibTmux/Session.Lifecycle.cs:424"
+          "src/LibTmux/Session.Lifecycle.cs:336",
+          "src/LibTmux/Session.Lifecycle.cs:337",
+          "src/LibTmux/Session.Lifecycle.cs:496"
         ],
         "scope": null
       }
@@ -1126,10 +1142,10 @@
       {
         "command": "new-window",
         "evidence": [
-          "src/LibTmux/Session.Lifecycle.cs:470",
-          "src/LibTmux/Session.Lifecycle.cs:343",
-          "src/LibTmux/Session.Lifecycle.cs:342",
-          "src/LibTmux/Session.Lifecycle.cs:295",
+          "src/LibTmux/Session.Lifecycle.cs:542",
+          "src/LibTmux/Session.Lifecycle.cs:415",
+          "src/LibTmux/Session.Lifecycle.cs:414",
+          "src/LibTmux/Session.Lifecycle.cs:353",
           "src/LibTmux/Session.WindowNavigation.cs:32"
         ],
         "forwardable": true,
@@ -1141,10 +1157,10 @@
       {
         "command": "new-window",
         "evidence": [
-          "src/LibTmux/Session.Lifecycle.cs:470",
-          "src/LibTmux/Session.Lifecycle.cs:343",
-          "src/LibTmux/Session.Lifecycle.cs:342",
-          "src/LibTmux/Session.Lifecycle.cs:295"
+          "src/LibTmux/Session.Lifecycle.cs:542",
+          "src/LibTmux/Session.Lifecycle.cs:415",
+          "src/LibTmux/Session.Lifecycle.cs:414",
+          "src/LibTmux/Session.Lifecycle.cs:353"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -1155,10 +1171,10 @@
       {
         "command": "new-window",
         "evidence": [
-          "src/LibTmux/Session.Lifecycle.cs:470",
-          "src/LibTmux/Session.Lifecycle.cs:343",
-          "src/LibTmux/Session.Lifecycle.cs:342",
-          "src/LibTmux/Session.Lifecycle.cs:321"
+          "src/LibTmux/Session.Lifecycle.cs:542",
+          "src/LibTmux/Session.Lifecycle.cs:415",
+          "src/LibTmux/Session.Lifecycle.cs:414",
+          "src/LibTmux/Session.Lifecycle.cs:393"
         ],
         "forwardable": true,
         "reviewed": true,
@@ -1262,7 +1278,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/LibTmux/Session.Lifecycle.cs:243"
+          "src/LibTmux/Session.Lifecycle.cs:301"
         ],
         "scope": "session"
       }
@@ -1271,7 +1287,7 @@
       {
         "command": "list-windows",
         "evidence": [
-          "src/LibTmux/Session.Lifecycle.cs:222"
+          "src/LibTmux/Session.Lifecycle.cs:280"
         ],
         "scope": "session"
       }
@@ -1446,8 +1462,8 @@
       {
         "command": "show-hooks",
         "evidence": [
-          "src/LibTmux/Hooks/TmuxHooks.cs:449",
-          "src/LibTmux/Hooks/TmuxHooks.cs:118"
+          "src/LibTmux/Hooks/TmuxHooks.cs:492",
+          "src/LibTmux/Hooks/TmuxHooks.cs:132"
         ],
         "scope": null
       }
@@ -1456,8 +1472,8 @@
       {
         "command": "show-hooks",
         "evidence": [
-          "src/LibTmux/Hooks/TmuxHooks.cs:449",
-          "src/LibTmux/Hooks/TmuxHooks.cs:99"
+          "src/LibTmux/Hooks/TmuxHooks.cs:492",
+          "src/LibTmux/Hooks/TmuxHooks.cs:113"
         ],
         "scope": null
       }
@@ -1466,9 +1482,9 @@
       {
         "command": "set-hook",
         "evidence": [
-          "src/LibTmux/Hooks/TmuxHooks.cs:313",
-          "src/LibTmux/Hooks/TmuxHooks.cs:313",
-          "src/LibTmux/Hooks/TmuxHooks.cs:130"
+          "src/LibTmux/Hooks/TmuxHooks.cs:348",
+          "src/LibTmux/Hooks/TmuxHooks.cs:348",
+          "src/LibTmux/Hooks/TmuxHooks.cs:144"
         ],
         "scope": null
       }
@@ -1477,9 +1493,9 @@
       {
         "command": "set-hook",
         "evidence": [
-          "src/LibTmux/Hooks/TmuxHooks.cs:214",
-          "src/LibTmux/Hooks/TmuxHooks.cs:244",
-          "src/LibTmux/Hooks/TmuxHooks.cs:247"
+          "src/LibTmux/Hooks/TmuxHooks.cs:228",
+          "src/LibTmux/Hooks/TmuxHooks.cs:271",
+          "src/LibTmux/Hooks/TmuxHooks.cs:274"
         ],
         "reviewed": true,
         "scope": null
@@ -1489,7 +1505,7 @@
       {
         "command": "set-hook",
         "evidence": [
-          "src/LibTmux/Hooks/TmuxHooks.cs:330"
+          "src/LibTmux/Hooks/TmuxHooks.cs:373"
         ],
         "scope": null
       }
@@ -1511,7 +1527,7 @@
       {
         "command": "list-keys",
         "evidence": [
-          "src/LibTmux/Server.Keys.cs:69",
+          "src/LibTmux/Server.Keys.cs:78",
           "src/LibTmux/Keys/TmuxKeys.cs:56"
         ],
         "scope": null
@@ -1534,9 +1550,9 @@
       {
         "command": "show-options",
         "evidence": [
-          "src/LibTmux/Options/TmuxOptions.cs:155",
-          "src/LibTmux/Options/TmuxOptions.cs:154",
-          "src/LibTmux/Options/TmuxOptions.cs:94"
+          "src/LibTmux/Options/TmuxOptions.cs:162",
+          "src/LibTmux/Options/TmuxOptions.cs:161",
+          "src/LibTmux/Options/TmuxOptions.cs:101"
         ],
         "scope": null
       }
@@ -1545,9 +1561,9 @@
       {
         "command": "show-options",
         "evidence": [
-          "src/LibTmux/Options/TmuxOptions.cs:83",
-          "src/LibTmux/Options/TmuxOptions.cs:82",
-          "src/LibTmux/Options/TmuxOptions.cs:55"
+          "src/LibTmux/Options/TmuxOptions.cs:90",
+          "src/LibTmux/Options/TmuxOptions.cs:89",
+          "src/LibTmux/Options/TmuxOptions.cs:62"
         ],
         "scope": null
       }
@@ -1556,9 +1572,9 @@
       {
         "command": "set-option",
         "evidence": [
-          "src/LibTmux/Options/TmuxOptions.cs:204",
-          "src/LibTmux/Options/TmuxOptions.cs:200",
-          "src/LibTmux/Options/TmuxOptions.cs:170"
+          "src/LibTmux/Options/TmuxOptions.cs:264",
+          "src/LibTmux/Options/TmuxOptions.cs:260",
+          "src/LibTmux/Options/TmuxOptions.cs:230"
         ],
         "scope": null
       }
@@ -1567,9 +1583,9 @@
       {
         "command": "set-option",
         "evidence": [
-          "src/LibTmux/Options/TmuxOptions.cs:253",
-          "src/LibTmux/Options/TmuxOptions.cs:250",
-          "src/LibTmux/Options/TmuxOptions.cs:226"
+          "src/LibTmux/Options/TmuxOptions.cs:313",
+          "src/LibTmux/Options/TmuxOptions.cs:310",
+          "src/LibTmux/Options/TmuxOptions.cs:286"
         ],
         "scope": null
       }
@@ -1587,7 +1603,7 @@
       {
         "command": "new-window",
         "evidence": [
-          "src/LibTmux/Window.Lifecycle.cs:164"
+          "src/LibTmux/Window.Lifecycle.cs:180"
         ],
         "scope": null
       }
@@ -1596,7 +1612,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/LibTmux/Window.Display.cs:79"
+          "src/LibTmux/Window.Display.cs:83"
         ],
         "scope": null
       }
@@ -1605,7 +1621,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/LibTmux/Window.Relations.cs:123",
+          "src/LibTmux/Window.Relations.cs:131",
           "src/LibTmux/Window.Panes.cs:112"
         ],
         "forwardable": true,
@@ -1617,7 +1633,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/LibTmux/Window.Relations.cs:141"
+          "src/LibTmux/Window.Relations.cs:149"
         ],
         "scope": "window"
       }
@@ -1626,14 +1642,14 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/LibTmux/Window.Relations.cs:172"
+          "src/LibTmux/Window.Relations.cs:180"
         ],
         "scope": null
       },
       {
         "command": "list-windows",
         "evidence": [
-          "src/LibTmux/Window.Relations.cs:161"
+          "src/LibTmux/Window.Relations.cs:169"
         ],
         "scope": "server"
       }
@@ -1642,7 +1658,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/LibTmux/Window.Relations.cs:123",
+          "src/LibTmux/Window.Relations.cs:131",
           "src/LibTmux/Window.Panes.cs:112",
           "src/LibTmux/Window.Panes.cs:98"
         ],
@@ -1654,7 +1670,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/LibTmux/Window.Relations.cs:121"
+          "src/LibTmux/Window.Relations.cs:129"
         ],
         "scope": "window"
       }
@@ -1748,7 +1764,7 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/LibTmux/Window.Panes.cs:298"
+          "src/LibTmux/Window.Panes.cs:333"
         ],
         "scope": "window"
       }
