@@ -2,7 +2,8 @@
 import ColorSchemeSwitcher from './ColorSchemeSwitcher.astro'
 import HeaderLinks from './HeaderLinks.astro'
 import { portHeaderLinks } from '../lib/header-links'
-import { portTree, PORT_BY_SLUG, portPageUrl, productAvailable } from '../lib/ports'
+import { portTree, PORT_BY_SLUG, portPageUrl, productAvailable, releaseMaturity } from '../lib/ports'
+import { registryFor } from '../lib/registry'
 import { withRoot } from '../lib/site-root'
 
 interface Props {
@@ -25,29 +26,46 @@ const {
  */
 const port = portSlug ? PORT_BY_SLUG[portSlug] : undefined
 const links = port ? portHeaderLinks(port) : undefined
+const isTmux = !port && /^tmux(?:\/|$)/.test(pagePath)
+const unreleased = port && releaseMaturity(registryFor(port), port.tagGrammar) === 'unreleased'
+const maturityLabel = unreleased ? 'Unreleased' : 'Early release'
 ---
 
 {/* The first tab stop on every page (record 0077). It is hidden until focused and leads to `main#content`; the script below covers a native page, whose article is not a `main`. */}
 <a class="skip-link" href="#content">Skip to content</a>
 
-<header
-  class="site-header sticky top-0 z-40 border-b border-edge"
-  style="background: var(--topnav-background);"
->
+<header class="site-header sticky top-0 z-40">
   <div class="site-header__bar">
-    <a href={withRoot('/')} class="site-header__mark font-mono text-lg font-semibold tracking-tight">
+    <a href={withRoot('/')} class="site-header__mark font-mono font-bold tracking-tight" aria-label="libtmux home">
+      <svg class="site-header__logo" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <rect x="2" y="2" width="20" height="20" rx="5" fill="var(--brand-solid, var(--color-link))" opacity="0.16" />
+        <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="4.25" fill="none" stroke="var(--brand-solid, var(--color-link))" stroke-width="1.5" />
+        <path d="M12 3v18M12 12h9" stroke="var(--brand-solid, var(--color-link))" stroke-width="1.5" />
+        <rect x="4.5" y="17.5" width="15" height="2.2" rx="1.1" fill="var(--tmux-green)" />
+      </svg>
       <span class="site-header__wordmark">libtmux</span>
     </a>
 
-    <slot name="navigation" />
+    <div class="site-header__ctx">
+      <slot name="navigation" />
+    </div>
+
+    {!isTmux && (
+      <span
+        class:list={['site-header__maturity', unreleased && 'site-header__maturity--unreleased']}
+        title={unreleased ? `${port.packageName} has not been released yet; APIs may change.` : 'Published as an early release; APIs may still change between releases.'}
+      >
+        <span class="site-header__maturity-dot" aria-hidden="true"></span>
+        <span class="site-header__maturity-label">{maturityLabel}</span>
+      </span>
+    )}
 
     <div class="site-header__spacer"></div>
 
     {/*
-      The repository and package host are ordinary links, always one click
-      away; the disclosure beside them lists every other package and source
-      directory. They fit the bar from 48rem; below that the Menu panel holds
-      a second copy and CSS leaves one of the two shown.
+      Direct inline external links on wide desktop (>= 1180px), non-modal
+      anchored <details> menu on medium widths (768..1179px), and inside Menu
+      panel below 768px.
     */}
     {
       port && links && links.actions.length > 0 && (
@@ -57,12 +75,28 @@ const links = port ? portHeaderLinks(port) : undefined
       )
     }
 
-    {/* Keep search and colour controls visible at every width. They and the Menu button share one group, so a bar that wraps moves them together and never leaves the button alone on a row. */}
+    {
+      port && links && links.actions.length > 0 && (
+        <details class="site-header__ext-menu" data-header-ext-menu data-pagefind-ignore="all">
+          <summary class="site-header__ext-trigger" aria-label="External links">
+            <span>Links</span>
+            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <div class="site-header__ext-panel">
+            <HeaderLinks port={port} links={links} placement="menu" pagePath={pagePath} />
+          </div>
+        </details>
+      )
+    }
+
+    {/* Keep search and colour controls visible at every width. */}
     <div class="site-header__controls">
     <div class="site-header__always">
       <a
         href={portSlug ? withRoot(`/${portTree(portSlug, version)}search/`) : withRoot('/search/')}
-        class="topnav-chip site-header__search border border-control"
+        class="topnav-chip site-header__search"
         aria-label="Search the documentation"
         aria-keyshortcuts="Control+K Meta+K"
       >
@@ -71,24 +105,11 @@ const links = port ? portHeaderLinks(port) : undefined
           <path d="M10.2 10.2 14 14" stroke-linecap="round" />
         </svg>
         <span class="site-header__search-label">Search</span>
-        {/* The shortcut is announced by aria-keyshortcuts; the cap is for sighted readers. Apple keyboards get the Command glyph from the script below. */}
         <kbd class="site-header__search-hint" aria-hidden="true" data-search-hint>Ctrl K</kbd>
       </a>
       <ColorSchemeSwitcher />
     </div>
 
-    {/*
-      One disclosure rather than a scripted drawer. `<details>` brings its own
-      toggle semantics, its own keyboard handling and a closed state that is
-      genuinely out of the tab order, none of which has to be kept true by
-      hand.
-
-      The button shows only when it holds something the bar does not. Under a
-      ContextStrip the panel's content is the bar's destinations below 48rem
-      and two links the product picker already offers above it, so from 48rem
-      the whole disclosure goes and its panel stays in the document for the
-      first-paint hold below.
-    */}
     <details class:list={['site-header__menu', documentationContext && 'site-header__menu--overflow']} data-header-menu>
       <summary class="topnav-chip site-header__menu-button" aria-label="More navigation">
         <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -124,6 +145,28 @@ const links = port ? portHeaderLinks(port) : undefined
     for (const hint of document.querySelectorAll('[data-search-hint]')) hint.textContent = '⌘K'
   }
 
+  /** Close the non-modal external links menu on Escape (returning focus) or outside click. */
+  function bindExtMenu() {
+    for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-header-ext-menu]')) {
+      if (menu.dataset.bound) continue
+      menu.dataset.bound = 'yes'
+      menu.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menu.open) {
+          event.preventDefault()
+          menu.open = false
+          menu.querySelector<HTMLElement>('summary')?.focus()
+        }
+      })
+      document.addEventListener('click', (event) => {
+        if (menu.open && !menu.contains(event.target as Node)) menu.open = false
+      })
+    }
+  }
+
   nameSearchKey()
-  document.addEventListener('astro:after-swap', nameSearchKey)
+  bindExtMenu()
+  document.addEventListener('astro:after-swap', () => {
+    nameSearchKey()
+    bindExtMenu()
+  })
 </script>

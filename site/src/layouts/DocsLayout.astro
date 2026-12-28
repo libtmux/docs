@@ -239,14 +239,18 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
   repository={tool?.repo ?? (product && port ? API_MODELS[port]?.sources?.find((source) => source.product === product)?.repo : undefined)}
 >
   {hasContext && <div slot="header-navigation" class="site-header-language">
+    <span class="site-header__sep" aria-hidden="true">/</span>
     <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port && !tool} tool={tool} reserveLabelWidth />
+    <span class="site-header__sep site-header__sep--ctx" aria-hidden="true">/</span>
+    <div class="site-header-context-inline">
+      <DocumentationContext port={port} version={contextVersion}
+        sourcePath={sourcePathOf(Astro.url.pathname)} tableOfContents={tocItems.length > 0}
+        reference={documentationLayout === 'reference'}>
+        <DocumentationNavigationButtons slot="navigation" tableOfContents={tocItems.length > 0} api={Boolean(apiNavigation)} />
+      </DocumentationContext>
+    </div>
   </div>}
   {port && statusProduct && <ProductNotice slot="status" port={port} product={statusProduct} />}
-  {hasContext && <DocumentationContext slot="context" port={port} version={contextVersion}
-    sourcePath={sourcePathOf(Astro.url.pathname)} tableOfContents={tocItems.length > 0}
-    reference={documentationLayout === 'reference'}>
-    <DocumentationNavigationButtons slot="navigation" tableOfContents={tocItems.length > 0} api={Boolean(apiNavigation)} />
-  </DocumentationContext>}
   <CodeTabs />
   {!hasContext && <div class:list={['mobile-toolbar', tocItems.length > 0 && 'mobile-toolbar--contents']}><DocumentationNavigationButtons tableOfContents={tocItems.length > 0} api={Boolean(apiNavigation)} /></div>}
 
