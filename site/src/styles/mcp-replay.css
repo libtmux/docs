@@ -784,10 +784,10 @@ html[data-theme-mode="dark"] .mcp-replay {
   place-content: center;
   justify-items: center;
   gap: 0.375rem;
-  border: 1px dashed var(--color-edge);
+  border: 1px dashed var(--term-border);
   border-radius: 0.25rem;
-  background: color-mix(in srgb, var(--color-background-secondary) 50%, transparent);
-  color: var(--color-muted);
+  background: var(--term-pane);
+  color: var(--term-muted);
   font-size: 0.75rem;
 }
 
