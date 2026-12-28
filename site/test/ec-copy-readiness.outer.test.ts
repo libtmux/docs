@@ -11,7 +11,8 @@ const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.met
 /** The layouts that place code frames in a box of their own. A component's rules lose the wrapper Astro reads. */
 const layouts = [
   read('styles/tokens.css').match(/^ {2}--(?:touch-target|control-sm):.*$/gm)!.join('\n').replace(/^/, ':root {') + '}',
-  read('styles/global.css').match(/^ {2}--(?:scrollbar-room|code-bar):.*$/gm)!.join('\n').replace(/^/, ':root {') + '}',
+  read('styles/global.css').match(/^ {2}--code-bar:.*$/m)![0].replace(/^/, ':root {') + '}',
+  read('styles/scrollbars.css'),
   read('styles/core-player.css'), read('styles/mcp-replay.css'), read('styles/workspace-showcase.css'),
   read('components/HomeExample.astro').match(/^ {2}\.home-example\[data-fixed\].*$/gm)!.join('\n').replace(/:global\(([^)]*)\)/g, '$1'),
   read('components/CodeTabs.astro').match(/<style[^>]*>([^]*)<\/style>/)![1],
