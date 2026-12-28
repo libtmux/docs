@@ -1071,6 +1071,8 @@ const LANGUAGE_PLACEMENTS: Record<string, Record<string, string[]>> = {
     ],
     queries: scalaFacades('IterableOnce.matching'),
   },
+  // What a split or a resize asks for, in cells or percent.
+  csharp: { pane: ['LibTmux.TmuxSize'] },
   fsharp: {
     queries: ['LibTmux.FSharp.Selection'],
     commands: ['LibTmux.FSharp.Chain', 'LibTmux.FSharp.Retry'],
