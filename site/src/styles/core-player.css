@@ -325,7 +325,7 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .home-example-player.is-stepping .expressive-code .ec-line:not(.is-current):not(.is-hover):not(.is-line-hover) {
-  opacity: 0.85;
+  opacity: 0.92;
 }
 
 /*
