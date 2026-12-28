@@ -14,7 +14,7 @@ interface Props {
 }
 const { panel, port } = Astro.props as Props
 ---
-{panel.install && <div class="landing-install">
+{panel.install && <div class="landing-install" id={`landing-install-${panel.product}`}>
   <h3>Install{panel.packageName && <>{' '}<code>{panel.packageName}</code></>}</h3>
   {panel.product === 'core' && <PackageInstall ports={[port]} />}
   {panel.product === 'workspace' && panel.install.widget === 'package' && <>
