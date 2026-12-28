@@ -66,6 +66,12 @@ describe('capability pages', () => {
     expect([...document.querySelectorAll('td .capability-text')].map((cell) => cell.textContent)).toEqual(['Needs 3.4+', 'Needs 3.7+'])
   })
 
+  it('adds what a library asks of tmux beyond its oldest release', async () => {
+    const lead = async (port: string) => [...(await page(port)).querySelectorAll('p')].map((p) => p.textContent).find((text) => text?.includes('requires tmux'))
+    expect(await lead('php')).toBe('PHP requires tmux 3.3a or newer. It refuses development builds and release candidates.')
+    expect(await lead('go')).toMatch(/or newer\.$/)
+  })
+
   it('keeps the port’s own summaries on its detail page', async () => {
     const document = await page('go')
     expect(document.querySelectorAll('.capability-legend + .capability-matrix')).toHaveLength(2)

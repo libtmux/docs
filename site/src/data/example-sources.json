@@ -205,73 +205,73 @@
   },
   "php:examples/batch.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "6a5e09616d0681500af20c5c0e818847bcef0618fc656636c7fd19af93bb249e",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$server = Server::createPrivate();\ntry {\n    $server->newSession('work', Program::argv('cat', '-u'));\n    $items = $server->batch([\n        ['set-option', '-g', '@project', 'work'],\n        ['show-options', '-gqv', '@project'],\n    ]);\n    echo $items[1]->state->value, ' ', $items[1]->result?->stdout;\n} finally {\n    $server->close();\n}\n"
   },
   "php:examples/filter-exchange.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "4062f7e40430df2d87952a59e41e2d8428380d9174dcb63dd1a073fe8a5f247c",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Model\\Pane;\nuse LibTmux\\Query\\FilterCodec;\nuse LibTmux\\Query\\PaneFields;\nuse LibTmux\\Query\\WireProfile;\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$server = Server::createPrivate();\ntry {\n    $server->newSession('work', Program::argv('cat', '-u'));\n    $panes = $server->snapshot()->panes();\n    $active = PaneFields::active()->eq(true);\n    foreach (WireProfile::cases() as $profile) {\n        $json = FilterCodec::encode($active, $profile);\n        $saved = FilterCodec::decode(Pane::class, $json, $profile);\n        echo $json, \"\\n\", $panes->matching($saved)->one()->id, \"\\n\";\n    }\n} finally {\n    $server->close();\n}\n"
   },
   "php:examples/layout.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "1ca9bbe3b6c82e8eb73dee19d348562e4aae00f751de41319e4a019b1c96f9fc",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$server = Server::createPrivate();\ntry {\n    $first = $server->newSession('work', Program::argv('cat', '-u'));\n    $first->pane->splitHorizontal(Program::argv('cat', '-u'));\n    $window = $server->snapshot()->windows()->one();\n    $root = $window->layout->root;\n    echo $root->type, ' split with ', count($root->children), \" panes\\n\";\n    echo $window->panes()->first()?->placementKind()->value, \"\\n\";\n} finally {\n    $server->close();\n}\n"
   },
   "php:examples/ownership.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "8ce1fb242370635fb0021d8e0cc912933eaec9ad8660ddbc7a666de48ca3b2b7",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Server;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$server = Server::createPrivate();\ntry {\n    $borrowed = Server::connect(socketPath: $server->socketPath);\n    try {\n        $sessions = $borrowed->snapshot()->sessions()->count();\n        echo $borrowed->endpointSource, \" socket, $sessions sessions\\n\";\n    } finally {\n        $borrowed->close();\n    }\n} finally {\n    $server->close();\n}\n"
   },
   "php:examples/query-plan.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "13adf75b0c9d4cc45a5b4709a2edd64479833a3ac30973226117fc7403c5cbe5",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Query\\PaneFields;\nuse LibTmux\\Query\\Pushdown;\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$server = Server::createPrivate();\ntry {\n    $server->newSession('work', Program::argv('cat', '-u'));\n    $query = $server->queryPanes()->matching(PaneFields::width()->gte(40));\n    echo $query->explain()->nativePredicate, \"\\n\";\n    echo $query->fetch(Pushdown::Require)->one()->id, \"\\n\";\n} finally {\n    $server->close();\n}\n"
   },
   "php:examples/quickstart.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "f205c89f0254fc0be1da25855251edce9c4ed7cd5c9b0446396f056aa90c10b7",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$server = Server::createPrivate();\ntry {\n    $session = $server->newSession('work', Program::argv('cat', '-u'));\n    echo $session->pane->id->value, PHP_EOL;\n} finally {\n    $server->close();\n}\n"
   },
   "php:examples/recover-reference.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "05af5276d4646fb31cadeb6ff8e2006696793ff02b88e9be1eaa7fb86a1ed783",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Exception\\StaleReference;\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Deadline;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$first = Server::createPrivate();\ntry {\n    $next = Server::createPrivate();\n    try {\n        $first->newSession('first', Program::argv('cat', '-u'));\n        $code = 'echo \"replacement ready\\n\"; fgets(STDIN);';\n        $next->newSession('next', Program::argv(PHP_BINARY, '-r', $code));\n        $socket = $first->socketPath\n            ?? throw new RuntimeException('Missing owned socket.');\n        $alias = dirname($socket) . '/current';\n        link($socket, $alias);\n        $borrowed = Server::connect(socketPath: $alias);\n        try {\n            $saved = $borrowed->snapshot()->panes()->one()->ref;\n            $replacement = $next->socketPath\n                ?? throw new RuntimeException('Missing replacement socket.');\n            link($replacement, $alias . '.next');\n            rename($alias . '.next', $alias);\n            try {\n                $borrowed->pane($saved)->capture();\n            } catch (StaleReference) {\n                $current = $borrowed->snapshot()->panes()->one();\n                $pane = $borrowed->pane($current->ref);\n                $end = Deadline::afterSeconds(2);\n                $pane->waitForText('replacement ready', $end);\n                printf(\n                    \"The endpoint changed. Selected %s on the new server.\\n\",\n                    $current->id,\n                );\n            }\n        } finally {\n            $borrowed->close();\n            unlink($alias);\n        }\n    } finally {\n        $next->close();\n    }\n} finally {\n    $first->close();\n}\n"
   },
   "php:examples/retained-program.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "00c6879b4775b3b8a8154b288b42332d22fe9a7dd0f5b7da1149a1b943879885",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Deadline;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$expected = $argv[1] ?? '42';\n$status = 0;\n$server = $job = null;\ntry {\n    $end = Deadline::afterSeconds(5);\n    $server = Server::createPrivate(deadline: $end);\n    $program = Program::argv(PHP_BINARY, '-r', 'echo \"42\\n\"; exit(23);');\n    $job = $server->startProgram($program, $end);\n    $result = $job->wait($end);\n    // The launcher can return 126 or 127 if it cannot execute the program.\n    $matched = in_array($expected, $result->completeLines(), true);\n    if ($result->exitCode !== 23 || !$matched) {\n        throw new RuntimeException(\"Expected the line $expected and \"\n            . \"exit code 23.\");\n    }\n    echo $expected, PHP_EOL;\n} catch (Throwable $failure) {\n    fwrite(STDERR, $failure->getMessage() . PHP_EOL);\n    $status = 1;\n} finally {\n    foreach ([$job, $server] as $resource) {\n        try {\n            $resource?->close();\n        } catch (Throwable $cleanup) {\n            fprintf(STDERR, \"Cleanup failed: %s\\n\", $cleanup->getMessage());\n            if ($status === 0) {\n                $status = 70;\n            }\n        }\n    }\n}\nexit($status);\n"
   },
   "php:examples/select-pane.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "46f4f700a8601d41b28b63b7b33078af4632360953fcffa4045bc4e4de52bdb0",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Model\\Pane;\nuse LibTmux\\Model\\Session;\nuse LibTmux\\Model\\WindowLink;\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$server = Server::createPrivate();\ntry {\n    $program = Program::argv('cat', '-u');\n    $server->newSession('other', $program);\n    $server->newSession('work', $program);\n\n    $snapshot = $server->snapshot();\n    $session = $snapshot->sessions()\n        ->filter(static fn(Session $session): bool => $session->name === 'work')\n        ->one();\n    $link = $session->windowLinks()\n        ->filter(static fn(WindowLink $link): bool => $link->active)\n        ->one();\n    $pane = $link->window()->panes()\n        ->filter(static fn(Pane $pane): bool => $pane->active)\n        ->one();\n    echo $pane->id->value, \" is active in $session->name\\n\";\n} finally {\n    $server->close();\n}\n"
   },
   "php:examples/shared-links.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "79229ba1850f23360f36040ab80de3ac9227959dc2196890c1605ded0fd70ba2",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Query\\PaneFields;\nuse LibTmux\\Query\\SessionFields;\nuse LibTmux\\Query\\WindowFields;\nuse LibTmux\\Query\\WindowLinkFields;\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$server = Server::createPrivate();\ntry {\n    $first = $server->newSession('first', Program::argv('cat', '-u'));\n    $second = $server->newSession('second', Program::argv('cat', '-u'));\n    $pane = PaneFields::id()->eq($first->pane->id);\n    $snapshot = $server->snapshot();\n    $window = $snapshot->panes()->matching($pane)->one()->window();\n    $destination = $snapshot->sessionById($second->id);\n    $server->linkWindow($window->id, $first->id, 5);\n    $server->linkObservedWindow($window->ref, $destination->ref, 7);\n    $snapshot = $server->snapshot();\n    $link = WindowLinkFields::window()->is(WindowFields::panes()->any($pane));\n    $containingPane = SessionFields::windowLinks()->any($link);\n    $sessions = $snapshot->sessions()->matching($containingPane)->count();\n    echo \"$sessions sessions contain the first pane\\n\";\n    printf(\n        \"%d physical panes, %d pane rows\\n\",\n        $snapshot->panes()->count(),\n        $snapshot->paneRows()->count(),\n    );\n} finally {\n    $server->close();\n}\n"
   },
   "php:examples/split-and-capture.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "ef4803588bbcb460e31f2ae48c906da3fd67f3e17fada78c3836ef6b130543a6",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Deadline;\nuse LibTmux\\Transport\\Key;\nuse LibTmux\\Transport\\Program;\n\nrequire __DIR__ . '/bootstrap.php';\n\n$server = Server::createPrivate();\ntry {\n    $server->newSession('work', Program::argv('cat', '-u'));\n    $observed = $server->snapshot()->panes()->one();\n    $code = <<<'PHP'\n        $line = fgets(STDIN);\n        echo \"reply=\", $line;\n        fgets(STDIN);\n        PHP;\n    $worker = Program::argv(PHP_BINARY, '-r', $code);\n    $right = $server->pane($observed->ref)->splitHorizontal($worker);\n    $right->sendText('ready');\n    $right->sendKeys(Key::Enter);\n    $right->waitForText('reply=ready', Deadline::afterSeconds(2));\n    echo \"Captured reply=ready on $right->id\\n\";\n} finally {\n    $server->close();\n}\n"
   },
   "php:examples/watch-output.php": {
     "repository": "libtmux/libtmux-php",
-    "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+    "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
     "sha256": "aee05c46dcf36d6bf19031c58c54ae43d95a94b377466dfce7b09fb249ae2294",
     "content": "<?php\n\ndeclare(strict_types=1);\n\nuse LibTmux\\Exception\\UnsupportedFeature;\nuse LibTmux\\Server;\nuse LibTmux\\Transport\\Deadline;\nuse LibTmux\\Transport\\Key;\nuse LibTmux\\Transport\\Program;\nuse LibTmux\\Transport\\RevoltRunner;\n\nrequire __DIR__ . '/bootstrap.php';\n\ntry {\n    $end = Deadline::afterSeconds(5);\n    $server = Server::createPrivate(deadline: $end, runner: new RevoltRunner());\n    try {\n        $code = <<<'PHP'\n            $n = (int) fgets(STDIN);\n            printf(\"answer=%d\\n\", 7 * $n);\n            fgets(STDIN);\n            PHP;\n        $program = Program::argv(PHP_BINARY, '-r', $code);\n        $worker = $server->newSession('calculator', $program, $end);\n        $session = $server->snapshot($end)->sessions()->one();\n        $feed = $server->watchOutput($session, $end);\n        try {\n            $worker->pane->sendText('6', $end);\n            $worker->pane->sendKeys(Key::Enter, $end);\n            $tail = \"\\n\";\n            $answerLine = '/[\\r\\n](answer=[0-9]+)\\r?\\n/';\n            while (($chunk = $feed->next($end)) !== null) {\n                if ($chunk->paneId->value !== $worker->pane->id->value) {\n                    continue;\n                }\n                $tail .= $chunk->bytes;\n                if (preg_match($answerLine, $tail, $match) === 1) {\n                    echo $match[1], \"\\n\";\n                    return;\n                }\n                $tail = substr($tail, -32);\n            }\n            throw new RuntimeException('The feed closed before the answer.');\n        } finally {\n            $feed->close();\n        }\n    } finally {\n        $server->close();\n    }\n} catch (UnsupportedFeature $failure) {\n    fwrite(STDERR, $failure::class . ': ' . $failure->getMessage() . \"\\n\");\n    exit(78);\n}\n"
   },

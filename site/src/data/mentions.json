@@ -21590,6 +21590,13 @@
   },
   {
    "port": "php",
+   "symbol": "LibTmux\\Exception\\EndpointUnavailable",
+   "page": "/php/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "php",
    "symbol": "LibTmux\\Exception\\UnrepresentableFilter",
    "page": "/php/topics/observation-fields/",
    "title": "Observation fields",
@@ -22045,13 +22052,6 @@
   },
   {
    "port": "php",
-   "symbol": "LibTmux\\Server::$socketPath",
-   "page": "/php/guides/getting-started/",
-   "title": "Getting started",
-   "section": "guides"
-  },
-  {
-   "port": "php",
    "symbol": "LibTmux\\Server::connect",
    "page": "/php/guides/getting-started/",
    "title": "Getting started",
@@ -22084,6 +22084,13 @@
    "page": "/php/core/",
    "title": "tmux client library for PHP",
    "section": "core"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Server::snapshot",
+   "page": "/php/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
   },
   {
    "port": "php",

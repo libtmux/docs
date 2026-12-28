@@ -94,7 +94,7 @@
   ],
   "port": "php",
   "repo": "libtmux/libtmux-php",
-  "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
+  "revision": "5d339f2901cf28b3217a94ea5eab82dce124bb0a",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux\\Exception\\ProgramStartFailed::recover": [
@@ -253,7 +253,7 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "src/PaneTarget.php:167",
+          "src/PaneTarget.php:168",
           "src/TargetsPanes.php:37"
         ],
         "reviewed": true,
@@ -262,7 +262,7 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/PaneTarget.php:171",
+          "src/PaneTarget.php:172",
           "src/TargetsPanes.php:37"
         ],
         "reviewed": true,
@@ -273,7 +273,7 @@
         "evidence": [
           "src/Server.php:222",
           "src/TargetsPanes.php:33",
-          "src/PaneTarget.php:171"
+          "src/PaneTarget.php:172"
         ],
         "incidental": true,
         "reviewed": true,
@@ -317,10 +317,10 @@
         "evidence": [
           "src/Transport/Endpoint.php:121",
           "src/Server.php:259",
-          "src/ReadsSnapshots.php:54",
+          "src/ReadsSnapshots.php:56",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:73"
+          "src/Query/PaneQuery.php:75"
         ],
         "incidental": true,
         "reviewed": true,
@@ -330,10 +330,10 @@
       {
         "command": "list-clients",
         "evidence": [
-          "src/ReadsSnapshots.php:59",
+          "src/ReadsSnapshots.php:61",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:73"
+          "src/Query/PaneQuery.php:75"
         ],
         "incidental": true,
         "reviewed": true,
@@ -346,7 +346,7 @@
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:46",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:73"
+          "src/Query/PaneQuery.php:75"
         ],
         "reviewed": true,
         "scope": "server"
@@ -354,10 +354,10 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/ReadsSnapshots.php:56",
+          "src/ReadsSnapshots.php:58",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:73"
+          "src/Query/PaneQuery.php:75"
         ],
         "incidental": true,
         "reviewed": true,
@@ -366,10 +366,10 @@
       {
         "command": "list-windows",
         "evidence": [
-          "src/ReadsSnapshots.php:57",
+          "src/ReadsSnapshots.php:59",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:73"
+          "src/Query/PaneQuery.php:75"
         ],
         "incidental": true,
         "reviewed": true,
@@ -381,10 +381,10 @@
         "evidence": [
           "src/Server.php:222",
           "src/Server.php:281",
-          "src/ReadsSnapshots.php:54",
+          "src/ReadsSnapshots.php:56",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:73"
+          "src/Query/PaneQuery.php:75"
         ],
         "incidental": true,
         "reviewed": true,
@@ -398,7 +398,7 @@
           "src/Transport/Endpoint.php:121",
           "src/Server.php:259",
           "src/Server.php:313",
-          "src/PerformsActions.php:117"
+          "src/PerformsActions.php:120"
         ],
         "incidental": true,
         "reviewed": true,
@@ -408,9 +408,9 @@
       {
         "command": "link-window",
         "evidence": [
+          "src/PerformsActions.php:121",
           "src/PerformsActions.php:118",
-          "src/PerformsActions.php:115",
-          "src/PerformsActions.php:128"
+          "src/PerformsActions.php:131"
         ],
         "scope": null
       },
@@ -420,7 +420,7 @@
           "src/Server.php:222",
           "src/Server.php:281",
           "src/Server.php:313",
-          "src/PerformsActions.php:117"
+          "src/PerformsActions.php:120"
         ],
         "incidental": true,
         "reviewed": true,
@@ -431,9 +431,9 @@
       {
         "command": "link-window",
         "evidence": [
-          "src/PerformsActions.php:88",
-          "src/PerformsActions.php:85",
-          "src/PerformsActions.php:128"
+          "src/PerformsActions.php:90",
+          "src/PerformsActions.php:87",
+          "src/PerformsActions.php:131"
         ],
         "scope": null
       },
@@ -441,7 +441,7 @@
         "command": "run-shell",
         "evidence": [
           "src/Server.php:222",
-          "src/PerformsActions.php:87"
+          "src/PerformsActions.php:89"
         ],
         "incidental": true,
         "reviewed": true,
@@ -486,7 +486,7 @@
         "evidence": [
           "src/Transport/Endpoint.php:121",
           "src/Server.php:259",
-          "src/ReadsSnapshots.php:54"
+          "src/ReadsSnapshots.php:56"
         ],
         "incidental": true,
         "reviewed": true,
@@ -496,7 +496,7 @@
       {
         "command": "list-clients",
         "evidence": [
-          "src/ReadsSnapshots.php:59"
+          "src/ReadsSnapshots.php:61"
         ],
         "reviewed": true,
         "scope": null,
@@ -505,8 +505,8 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/ReadsSnapshots.php:58",
-          "src/ReadsSnapshots.php:69"
+          "src/ReadsSnapshots.php:60",
+          "src/ReadsSnapshots.php:71"
         ],
         "reviewed": true,
         "scope": "server",
@@ -515,15 +515,15 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/ReadsSnapshots.php:73"
+          "src/ReadsSnapshots.php:75"
         ],
         "scope": null
       },
       {
         "command": "list-windows",
         "evidence": [
-          "src/ReadsSnapshots.php:57",
-          "src/ReadsSnapshots.php:69"
+          "src/ReadsSnapshots.php:59",
+          "src/ReadsSnapshots.php:71"
         ],
         "reviewed": true,
         "scope": "server",
@@ -534,7 +534,7 @@
         "evidence": [
           "src/Server.php:222",
           "src/Server.php:281",
-          "src/ReadsSnapshots.php:54"
+          "src/ReadsSnapshots.php:56"
         ],
         "incidental": true,
         "reviewed": true,
@@ -621,7 +621,7 @@
         "command": "attach-session",
         "evidence": [
           "src/Transport/ControlConnection.php:104",
-          "src/PerformsActions.php:224"
+          "src/PerformsActions.php:228"
         ],
         "reviewed": true,
         "scope": null
@@ -632,7 +632,7 @@
           "src/Transport/Endpoint.php:121",
           "src/Server.php:259",
           "src/Server.php:302",
-          "src/PerformsActions.php:206"
+          "src/PerformsActions.php:210"
         ],
         "incidental": true,
         "reviewed": true,
@@ -644,7 +644,7 @@
         "evidence": [
           "src/Transport/ControlConnection.php:122",
           "src/Transport/ControlConnection.php:72",
-          "src/PerformsActions.php:224"
+          "src/PerformsActions.php:228"
         ],
         "incidental": true,
         "reviewed": true,
@@ -656,7 +656,7 @@
           "src/Transport/ControlConnection.php:161",
           "src/Transport/ControlConnection.php:100",
           "src/Transport/ControlConnection.php:72",
-          "src/PerformsActions.php:224"
+          "src/PerformsActions.php:228"
         ],
         "incidental": true,
         "reviewed": true,
