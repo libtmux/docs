@@ -1,3 +1,7 @@
 {
-  "commit": "179052f82f7214e1d15d1f32e772254e85a0f3cc"
+  "commit": "179052f82f7214e1d15d1f32e772254e85a0f3cc",
+  "newer": [
+    "find-window csharp: LibTmux.Pane.OpenWindowFinderAsync",
+    "press-enter csharp: LibTmux.Pane.SendEnterAsync"
+  ]
 }

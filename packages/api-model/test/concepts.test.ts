@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { CONCEPTS, conceptsFor, conceptTarget } from '../src/concepts.ts'
 import type { ApiModel } from '../src/model.ts'
 import { API_MODEL_PORTS } from '../../../site/src/lib/ports.ts'
+import saved from '../../../scripts/test-data.json' with { type: 'json' }
 
 /**
  * The concept map is hand-maintained, so this is what keeps it true.
@@ -17,6 +18,7 @@ import { API_MODEL_PORTS } from '../../../site/src/lib/ports.ts'
 const here = dirname(fileURLToPath(import.meta.url))
 const DATA = join(here, '../../../site/src/data/api')
 const PORTS = API_MODEL_PORTS.map((port) => port.slug)
+const testData: { newer?: string[] } = saved
 
 const models = new Map<string, ApiModel>()
 for (const port of PORTS) {
@@ -202,15 +204,6 @@ describe('concept map', () => {
     expect(CONCEPTS['window-session'].symbols.swift).toBeUndefined()
   })
 
-  /**
-   * C# renamed these after 0.1.2. The saved copy keeps C# at that release, because PowerShell's reference draws its .NET
-   * types from it. Take a name out once the copy has it.
-   */
-  const NEWER_THAN_THE_COPY = [
-    'find-window csharp: LibTmux.Pane.OpenWindowFinderAsync',
-    'press-enter csharp: LibTmux.Pane.SendEnterAsync',
-  ]
-
   it.runIf(models.size)('every symbol it names exists', () => {
     const missing: string[] = []
     for (const [id, concept] of Object.entries(CONCEPTS)) {
@@ -227,7 +220,7 @@ describe('concept map', () => {
         }
       }
     }
-    expect(missing, `concept map names symbols that no longer exist:\n${missing.join('\n')}`).toEqual(NEWER_THAN_THE_COPY)
+    expect(missing, `concept map names symbols that no longer exist:\n${missing.join('\n')}`).toEqual(testData.newer ?? [])
   })
 
   it('a port is either mapped or explained, never silently absent', () => {

@@ -10,6 +10,9 @@
  *
  * To move the tests to what the ports publish today: fetch-published.mjs DIR, port-docs.mjs lay --bundles DIR, save, and
  * push the commit it prints to `test-data`.
+ *
+ * `newer` in test-data.json lists what the concept map names that the saved copy lacks. The copy keeps C# at 0.1.2,
+ * because PowerShell's reference draws its .NET types from the release its module pins. A new copy starts without a list.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
