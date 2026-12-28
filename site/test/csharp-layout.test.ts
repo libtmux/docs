@@ -5,7 +5,7 @@ import { fromMarkdown } from 'mdast-util-from-markdown'
 import { describe, expect, it } from 'vitest'
 import { parameterId, SymbolIndex, type ApiModel, type ApiSymbol, type Signature } from '@libtmux/api-model/reference'
 import { apiEntryFields, nativeSignatureText, usesNativeSignatures } from '../src/lib/api-sections'
-import { apiSignatureLayouts, CODE_COLUMNS, codeWidthFailures, signatureSpans, supportsCSharpSignatures } from '../src/lib/code-layout'
+import { apiSignatureLayouts, CODE_COLUMNS, codeWidthFailures, csharpParameters, signatureSpans, supportsCSharpSignatures } from '../src/lib/code-layout'
 import { csharpDeclaration, formatCSharpDeclaration } from '../src/lib/csharp-code-layout'
 import { symbolMarkdownWithLayout } from '../src/lib/symbol-markdown'
 import { displayedSignature, signatureComponent } from './signature-component'
@@ -142,6 +142,11 @@ describe('C# declarations', () => {
     expect(csharpDeclaration(constructor, constructor.signatures[0]!)).toBe('TmuxCommand(string Name, IReadOnlyList<string> Arguments)')
     const record = find('LibTmux.ClientAttachment')
     expect(csharpDeclaration(record, record.signatures[0]!)).toBe(record.signatures[0]!.raw)
+  })
+
+  it('declares a collection that takes the remaining arguments', () => {
+    const signature = { params: [{ name: 'name', type: 'string' }, { name: 'arguments', type: 'ReadOnlySpan<string>', variadic: 'positional' as const }] }
+    expect(csharpParameters(signature)?.map((parameter) => parameter.text)).toEqual(['string name', 'params ReadOnlySpan<string> arguments'])
   })
 
   it('declares an extracted params array under its own name and anchor', async () => {
