@@ -42,7 +42,7 @@
 .miller__row:hover { background: var(--color-surface-hover); }
 /* The current row keeps a tint and weight; never a start-edge bar. */
 .miller__row[aria-selected='true'], .miller__ti[aria-selected='true'] > .miller__row { background: var(--color-surface); font-weight: 600; }
-.miller__col.is-active .miller__row[aria-selected='true'], .miller__ti[aria-selected='true'] > .miller__row { background: color-mix(in srgb, var(--theme-accent) 18%, transparent); }
+.miller__col.is-active .miller__row[aria-selected='true'], .miller__ti[aria-selected='true'] > .miller__row { background: var(--current-row-bg); color: var(--text-color); }
 .miller__row:focus { outline: none; }
 .miller__row:focus-visible, .miller__ti:focus-visible > .miller__row { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
 .miller__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

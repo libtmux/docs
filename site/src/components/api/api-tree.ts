@@ -26,6 +26,76 @@ let controller: AbortController | undefined
 
 const stateKey = (nav: HTMLElement) => `libtmux:api-tree:${nav.dataset.base}${nav.dataset.stateScope ? `:${nav.dataset.stateScope}` : ''}`
 const configurations = new WeakMap<HTMLElement, AbortController>()
+const collapsedMore = new WeakMap<HTMLElement, HTMLElement>()
+
+function reindexGroup(group: HTMLElement) {
+  const siblings = [...group.children]
+  siblings.forEach((li, i) => {
+    const row = li.matches(ITEM) ? li : li.querySelector<HTMLElement>(ITEM)
+    row?.setAttribute('aria-setsize', String(siblings.length))
+    row?.setAttribute('aria-posinset', String(i + 1))
+  })
+}
+
+async function expandMore(nav: HTMLElement, item: HTMLElement) {
+  const lazyKey = item.dataset.lazy ?? ''
+  const group = item.parentElement as HTMLElement | null
+  const tree = nav.querySelector<HTMLElement>('[role="tree"]')
+  if (!lazyKey.startsWith('more:') || !group || !tree || item.getAttribute('aria-busy') === 'true') return
+  item.setAttribute('aria-busy', 'true')
+  try {
+    const json = sidebarInventory(await load(nav.dataset.src ?? ''))
+    if (!item.isConnected || !group.isConnected) return
+    const level = Number(item.getAttribute('aria-level')) || 1
+    const base = nav.dataset.base ?? '/'
+    const mode = (nav.dataset.presentation as SidebarPresentation) || 'outline'
+    const nodes = sidebarNodes(json, base, mode, nav.dataset.symbol ?? '', false, { lazy: lazyKey, level })
+    const revealed = presentationRows(nodes)
+    for (const li of revealed) li.dataset.moreRevealed = lazyKey
+
+    const collapseLi = document.createElement('li')
+    collapseLi.setAttribute('role', 'treeitem')
+    collapseLi.className = 'api-nav__item api-nav__item--more-collapse'
+    collapseLi.tabIndex = -1
+    collapseLi.dataset.moreCollapse = lazyKey
+    collapseLi.setAttribute('aria-level', String(level))
+    const row = document.createElement('div')
+    row.className = 'api-nav__row'
+    row.style.setProperty('--level', String(level))
+    row.append(label('Show fewer'))
+    collapseLi.append(row)
+    collapsedMore.set(collapseLi, item)
+
+    const leading = !item.previousElementSibling && Boolean(item.nextElementSibling)
+    const inserted = leading ? [collapseLi, ...revealed] : [...revealed, collapseLi]
+    item.after(...inserted)
+    item.remove()
+    selectPresentation(nav)
+    initializeApiTree(nav, false)
+    reindexGroup(group)
+    const first = revealed[0]
+    const target = first ? (first.matches(ITEM) ? first : first.querySelector<HTMLElement>(ITEM)) : collapseLi
+    focusRow(tree, target)
+  } finally {
+    item.removeAttribute('aria-busy')
+  }
+}
+
+function collapseMore(nav: HTMLElement, item: HTMLElement) {
+  const lazyKey = item.dataset.moreCollapse
+  const group = item.parentElement as HTMLElement | null
+  const tree = nav.querySelector<HTMLElement>('[role="tree"]')
+  if (!lazyKey || !group || !tree) return
+  const original = collapsedMore.get(item)
+  if (!original) return
+  item.before(original)
+  for (const child of [...group.children]) {
+    if (child.getAttribute('data-more-revealed') === lazyKey) child.remove()
+  }
+  item.remove()
+  reindexGroup(group)
+  focusRow(tree, original)
+}
 
 /** Capture the outgoing tree before Astro replaces it, also for full loads. */
 export function saveApiTreeState(event?: Event) {
@@ -70,6 +140,7 @@ async function restoreTree(nav: HTMLElement, tree: HTMLElement, signal: AbortSig
     const restore = async (root: HTMLElement) => {
       for (const item of root.querySelectorAll<HTMLElement>(':scope > [role="treeitem"][data-lazy]')) {
         if (signal.aborted || interacted) return
+        if (item.dataset.lazy?.startsWith('more:')) continue
         const current = Boolean(item.querySelector('[aria-current="page"]'))
         const open = current || selection?.path.includes(item.dataset.lazy!) || saved?.branches[item.dataset.lazy!] === true
         let group = item.querySelector<HTMLElement>(':scope > [role="group"]')
@@ -800,6 +871,10 @@ function animate(group: HTMLElement, open: boolean) {
 }
 
 async function toggle(nav: HTMLElement, item: HTMLElement, open: boolean) {
+  if (item.dataset.lazy?.startsWith('more:')) {
+    if (open) await expandMore(nav, item)
+    return
+  }
   if (!isBranch(item) || isOpen(item) === open || item.getAttribute('aria-busy') === 'true') return
   let group = item.querySelector<HTMLElement>(':scope > [role="group"]')
   if (open && !group && item.dataset.lazy) {
@@ -862,6 +937,8 @@ function initTree(nav: HTMLElement, tree: HTMLElement, signal: AbortSignal) {
         case 'Enter': {
           // A leaf is a link, and Enter on a link already follows it.
           if (item.matches('a')) return
+          if (item.dataset.moreCollapse) { collapseMore(nav, item); break }
+          if (item.dataset.lazy?.startsWith('more:')) { void expandMore(nav, item); break }
           const link = item.querySelector<HTMLAnchorElement>(':scope > .api-nav__row > a')
           if (link) link.click()
           else void toggle(nav, item, !isOpen(item))
@@ -888,7 +965,16 @@ function initTree(nav: HTMLElement, tree: HTMLElement, signal: AbortSignal) {
       if (target.closest('a')) return
       const row = target.closest<HTMLElement>('.api-nav__row')
       const item = row?.parentElement
-      if (!item || !isBranch(item)) return
+      if (!item) return
+      if (item.dataset.moreCollapse) {
+        collapseMore(nav, item)
+        return
+      }
+      if (item.dataset.lazy?.startsWith('more:')) {
+        void expandMore(nav, item)
+        return
+      }
+      if (!isBranch(item)) return
       void toggle(nav, item, !isOpen(item))
       focusRow(tree, item)
     },

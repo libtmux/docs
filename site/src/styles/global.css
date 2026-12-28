@@ -1113,9 +1113,10 @@ body[data-documentation-layout='reference'] {
      own box is what makes the three read as one line. */
   display: inline-flex;
   align-items: center;
+  border: 1px solid var(--st-warn-bd);
   border-radius: 0.25rem;
-  background: var(--brand-solid);
-  color: var(--brand-on-solid);
+  background: var(--st-warn-bg);
+  color: var(--st-warn-fg);
   padding: 0.2rem 0.4rem;
   font-size: 0.75rem;
   line-height: 1;

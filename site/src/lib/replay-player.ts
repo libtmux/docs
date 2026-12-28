@@ -457,6 +457,8 @@ export interface PreviewOptions {
   places?: { parent: HTMLElement; before?: Element | null }[]
   /** Legacy Show preview class when no in-place `toggle` is supplied. */
   showClass?: string
+  /** Optional listener invoked when the user toggles the preview state. */
+  onChange?: (hidden: boolean) => void
 }
 
 /**
@@ -464,7 +466,7 @@ export interface PreviewOptions {
  * With an in-place controls button (`toggle`), that button stays visible and switches its label and icon between
  * Hide preview and Show preview. Legacy callers passing `head` and `places` inject separate Hide/Show buttons.
  */
-export function bindPreview(root: HTMLElement, { key, column, toggle, head, places = [], showClass = '' }: PreviewOptions) {
+export function bindPreview(root: HTMLElement, { key, column, toggle, head, places = [], showClass = '', onChange }: PreviewOptions) {
   const doc = root.ownerDocument
   if (!column.id) column.id = `replay-preview-${++previews}`
   if (toggle) {
@@ -480,6 +482,7 @@ export function bindPreview(root: HTMLElement, { key, column, toggle, head, plac
       const hidden = !root.hasAttribute('data-preview-hidden')
       apply(hidden)
       remember(key, hidden)
+      onChange?.(hidden)
     })
     apply(hiddenBefore(key))
     return

@@ -1584,10 +1584,6 @@ html[data-api-sections-measured] .api-section-bar {
 @media (forced-colors: active) {
   .api-section-bar > .api-section-links { -webkit-mask-image: none; mask-image: none; }
 }
-.api-section-links a[aria-current="location"] {
-  color: var(--color-link);
-  border-bottom-color: currentColor;
-}
 .api-section-links span {
   margin-left: 0.25rem;
 }

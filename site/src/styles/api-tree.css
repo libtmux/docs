@@ -107,12 +107,13 @@ html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .ap
   line-height: 1.25rem;
 }
 .api-nav[data-presentation] .api-nav__item[data-api-kind] > .api-nav__row > .api-nav__label { font-weight: 500; }
-/* A folded run has no kind mark, so it keeps the mark's gutter and its label lines up with the rows it stands for. */
-.api-nav[data-presentation] .api-nav__item[data-lazy^='more:'] { margin-bottom: 0.2rem; }
-.api-nav[data-presentation] .api-nav__item[data-lazy^='more:'] > .api-nav__row { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
-.api-nav[data-presentation] .api-nav__item[data-lazy^='more:'] > .api-nav__row:hover { color: var(--text-color); background: var(--surface-hover); }
-.api-nav[data-presentation] .api-nav__item[data-lazy^='more:'] > .api-nav__row > .api-nav__label,
-.api-nav[data-presentation] .api-nav__item[data-lazy^='more:'] > .api-nav__row > noscript > .api-nav__label { margin-inline-start: calc(var(--api-nav-mark) + 0.5rem); font-weight: 500; color: inherit; }
+/* A folded run has no kind mark and expands inline at the same level, so hide the folder chevron and align the label with its siblings. */
+.api-nav[data-presentation] .api-nav__item:is([data-lazy^='more:'], [data-more-collapse]) { margin-block: 0.125rem; }
+.api-nav[data-presentation] .api-nav__item:is([data-lazy^='more:'], [data-more-collapse]) > .api-nav__row { font-size: 0.75rem; font-weight: 500; color: var(--color-muted); }
+.api-nav[data-presentation] .api-nav__item:is([data-lazy^='more:'], [data-more-collapse]) > .api-nav__row:hover { color: var(--text-color); background: var(--surface-hover); }
+.api-nav[data-presentation] .api-nav__item:is([data-lazy^='more:'], [data-more-collapse]) > .api-nav__row > .api-nav__chevron { display: none; }
+.api-nav[data-presentation] .api-nav__item:is([data-lazy^='more:'], [data-more-collapse]) > .api-nav__row > .api-nav__label,
+.api-nav[data-presentation] .api-nav__item:is([data-lazy^='more:'], [data-more-collapse]) > .api-nav__row > noscript > .api-nav__label { margin-inline-start: calc(var(--api-nav-mark) + 0.5rem); font-weight: 500; color: inherit; }
 .api-nav[data-presentation] .api-nav__item[data-lazy^='group:'] > .api-nav__row > .api-nav__label { margin-inline-start: calc(var(--api-nav-mark) + 0.5rem); }
 .api-nav[data-presentation] .api-nav__leaf[aria-current='page'] > .api-nav__label,
 .api-nav[data-presentation] .api-nav__row:has(> [aria-current='page']) > .api-nav__label { font-weight: 600; color: var(--text-color); }

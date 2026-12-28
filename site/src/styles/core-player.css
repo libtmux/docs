@@ -145,7 +145,7 @@ html[data-theme-mode='dark'] .home-example-player {
   .home-example-stage {
     grid-template-columns: minmax(0, 1.32fr) minmax(17.5rem, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    height: clamp(19.5rem, calc(100dvh - 28.5rem), 29rem);
+    height: clamp(21rem, calc(100dvh - 24rem), 31rem);
   }
 
   .home-example-stage > .home-example-code,
@@ -274,6 +274,14 @@ html[data-js] .home-example-player {
   .home-example-player[data-preview-hidden] > .home-example-stage > .core-player__side,
   html[data-core-preview] .home-example-player:not([data-live]) > .home-example-stage > .core-player__side {
     display: none;
+  }
+}
+
+@media (height >= 30rem) {
+  @container core-player (width >= 36rem) and (width < 48rem) {
+    .home-example[data-player] :is(.home-example-player[data-preview-hidden], html[data-core-preview] .home-example-player:not([data-live])) .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
+      height: calc(clamp(25rem, calc(100dvh - 19rem), 34rem) - var(--home-toolbar-row, 0rem));
+    }
   }
 }
 

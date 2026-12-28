@@ -22,6 +22,8 @@
   .doc-picker-option[aria-current],
   .pw__panel.is-active > .pw__head,
   .pw__panellist button[aria-pressed='true'],
+  .miller__col.is-active .miller__row[aria-selected='true'],
+  .miller__ti[aria-selected='true'] > .miller__row,
   [aria-pressed='true'],
   [role='tab'][aria-selected='true'] {
     forced-color-adjust: none;
@@ -39,6 +41,8 @@
   .doc-picker-option[aria-current] *,
   .pw__panel.is-active > .pw__head *,
   .pw__panellist button[aria-pressed='true'] *,
+  .miller__col.is-active .miller__row[aria-selected='true'] *,
+  .miller__ti[aria-selected='true'] > .miller__row *,
   [aria-pressed='true'] *,
   [role='tab'][aria-selected='true'] * {
     color: HighlightText !important;

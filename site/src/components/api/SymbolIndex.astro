@@ -143,7 +143,7 @@ const filterLabel = `Filter the ${portName ?? ''} API index`.replace('  ', ' ')
     border-radius: 9999px; background: transparent; color: var(--text-color); font: inherit; font-size: 0.8125rem; cursor: pointer;
   }
   .symidx__chips button span { color: var(--color-foreground-muted); }
-  .symidx__chips button[aria-pressed='true'] { background: color-mix(in oklab, var(--theme-primary) 10%, transparent); color: var(--theme-primary); font-weight: 600; }
+  .symidx__chips button[aria-pressed='true'] { background: var(--selection-bg); border-color: var(--control-border-hover, var(--border-strong)); color: var(--text-color); font-weight: 600; }
   .symidx__chips button[aria-pressed='true'] span { color: inherit; }
   .symidx__field input:focus-visible, .symidx__chips button:focus-visible, .symidx__arrow:focus-visible, .symidx__letters a:focus-visible, .symidx__row a:focus-visible, .symidx__row summary:focus-visible {
     outline: 2px solid var(--focus-ring-color, var(--theme-primary)); outline-offset: 2px;
@@ -157,11 +157,11 @@ const filterLabel = `Filter the ${portName ?? ''} API index`.replace('  ', ' ')
   }
   .symidx__letters::-webkit-scrollbar { display: none; }
   .symidx__letters a {
-    display: grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 0.25rem; border-radius: var(--radius-xs, 0.25rem);
-    color: var(--color-link); font: 600 0.8125rem/1 var(--font-mono); text-decoration: none; scroll-snap-align: center;
+    display: grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 0.25rem; border: 1px solid transparent; border-radius: var(--radius-xs, 0.25rem);
+    color: var(--text-secondary); font: 600 0.8125rem/1 var(--font-mono); text-decoration: none; scroll-snap-align: center;
   }
-  .symidx__letters a:hover { background: var(--color-api-background-hover); }
-  .symidx__letters a[aria-current='page'] { background: var(--theme-primary); color: var(--background-color); }
+  .symidx__letters a:hover { background: var(--surface-hover); color: var(--text-color); }
+  .symidx__letters a[aria-current='page'] { background: var(--selection-bg); border-color: var(--control-border-hover, var(--border-strong)); color: var(--text-color); font-weight: 600; }
   .symidx__arrow {
     flex: none; width: 1.75rem; height: 1.75rem; border: 1px solid var(--control-border, var(--color-background-border)); border-radius: var(--radius-xs, 0.25rem);
     background: transparent; color: var(--text-color); font-size: 1rem; line-height: 1; cursor: pointer;

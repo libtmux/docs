@@ -255,7 +255,7 @@ it('marks only the declaration as the current page, never the category that link
   expect([...plain.nav.querySelectorAll('[aria-current="page"]')].map((link) => link.matches('.api-nav__leaf'))).toEqual([true])
 })
 
-it('opens the members a window folded away in place, one level in', async () => {
+it('expands folded members inline at the same level with a Show fewer toggle', async () => {
   const members = Array.from({ length: 200 }, (_, i): [string, string, string, string] => [`m${i}`, `big-m${i}`, `big.m${i}`, 'method'])
   const big: ApiTreeJson = { port: 'sample', buckets: [{ id: 'objects', label: 'Objects', count: 1, slug: 'big', children: [], types: [
     { id: 'big', name: 'Big', slug: 'big', m: 1, kind: 'class', category: 'types' }] }], members: { big: members } }
@@ -267,13 +267,23 @@ it('opens the members a window folded away in place, one level in', async () => 
   const before = nav.querySelectorAll('.api-nav__tree a[href*="big-m"]').length
   expect(before).toBeLessThan(200)
   const last = folded.at(-1)!
+  const parentGroup = last.parentElement!
   ;(last.querySelector('.api-nav__row') as HTMLElement).click()
-  await vi.waitFor(() => expect(last.getAttribute('aria-expanded')).toBe('true'))
-  const revealed = [...last.querySelectorAll<HTMLElement>(':scope > [role="group"] a[href]')]
-  expect(revealed.map((row) => row.getAttribute('aria-level'))).toEqual(revealed.map(() => '4'))
+  await vi.waitFor(() => expect(parentGroup.querySelector('[data-more-collapse]')).not.toBeNull())
+  expect(last.isConnected).toBe(false)
+  const revealed = [...parentGroup.querySelectorAll<HTMLElement>(':scope > [data-more-revealed] a[href]')]
+  expect(revealed.length).toBeGreaterThan(0)
+  expect(revealed.map((row) => row.getAttribute('aria-level'))).toEqual(revealed.map(() => '3'))
   expect(revealed.at(-1)?.getAttribute('href')).toBe('/sample/reference/big-m199/')
+  expect(parentGroup.querySelectorAll(':scope > [data-more-revealed] [role="group"]')).toHaveLength(0)
   expect(nav.querySelectorAll('.api-nav__tree a[href*="big-m"]').length).toBe(before + revealed.length)
   expect(nav.querySelectorAll('[aria-current="page"]')).toHaveLength(1)
+  const collapse = parentGroup.querySelector<HTMLElement>('[data-more-collapse]')!
+  expect(collapse.textContent?.trim()).toBe('Show fewer')
+  ;(collapse.querySelector('.api-nav__row') as HTMLElement).click()
+  await vi.waitFor(() => expect(parentGroup.querySelector('[data-more-collapse]')).toBeNull())
+  expect(nav.querySelectorAll('.api-nav__tree a[href*="big-m"]').length).toBe(before)
+  expect(parentGroup.querySelectorAll('[data-lazy^="more:"]')).toHaveLength(2)
 })
 
 it('restores the sidebar tools a reader turned on after a page swap drops the root attributes', async () => {

@@ -552,7 +552,26 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         frame.append(button, said)
       }
     }
-    bindPreview(card, { key: PREVIEW_KEY, column: side, toggle: card.querySelector<HTMLButtonElement>('[data-action="preview"]') })
+    bindPreview(card, {
+      key: PREVIEW_KEY,
+      column: side,
+      toggle: card.querySelector<HTMLButtonElement>('[data-action="preview"]'),
+      onChange: (hidden) => {
+        document.documentElement.toggleAttribute('data-core-preview', hidden)
+        const label = hidden ? 'Show preview' : 'Hide preview'
+        const showcase = card.closest('[data-core-showcase]') ?? document
+        for (const sibling of showcase.querySelectorAll<HTMLElement>('.home-example-player')) {
+          if (sibling === card) continue
+          sibling.toggleAttribute('data-preview-hidden', hidden)
+          const btn = sibling.querySelector<HTMLButtonElement>('[data-action="preview"]')
+          if (btn) {
+            btn.setAttribute('aria-expanded', String(!hidden))
+            btn.setAttribute('aria-label', label)
+            btn.title = label
+          }
+        }
+      },
+    })
 
     const code = root.querySelector<HTMLElement>('.home-example-stage')!
     new ResizeObserver(matchProgramSize).observe(code)

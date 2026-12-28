@@ -258,4 +258,47 @@ describe('redesign UI invariants', () => {
     expect(apiTreeCss).toContain('env(safe-area-inset-top)')
     expect(kindMarksCss).not.toMatch(/:is\(\.api-nav,\s*\.api-member-list/)
   })
+
+  it('keeps active section bar tab neutral without stale port-accent override', () => {
+    const apiCss = read('src/styles/api.css')
+    expect(apiCss).toMatch(/\.api-section-links a\[aria-current='location'\],\s*\.api-section-links a\[aria-current='true'\]\s*\{[^}]*background:\s*var\(--selection-bg\);[^}]*color:\s*var\(--text-color\);/s)
+    expect(apiCss).not.toMatch(/\.api-section-links a\[aria-current="location"\]\s*\{\s*color:\s*var\(--color-link\);/s)
+  })
+
+  it('merges DocumentationContext into SiteHeader on A-Z symbol index and tmux catalog', () => {
+    const symbols = read('src/pages/reference/symbols/[letter].astro')
+    const catalog = read('src/components/tmux/Catalog.astro')
+    for (const [name, src] of [['symbols/[letter].astro', symbols], ['Catalog.astro', catalog]] as const) {
+      expect(src, name).not.toContain('slot="context"')
+      expect(src, name).toContain('site-header-context-inline')
+      expect(src, name).toContain('hasContext')
+    }
+  })
+
+  it('suppresses double native select carets and matches height on AgentPrompt select', () => {
+    const prompt = read('src/components/widgets/AgentPrompt.astro')
+    expect(prompt).toMatch(/\.lm-agent-prompt__select\s*\{[^}]*appearance:\s*none;[^}]*min-height:\s*2\.25rem;/s)
+    expect(prompt).toMatch(/\.lm-agent-prompt__select::picker-icon\s*\{\s*display:\s*none;\s*\}/s)
+    expect(prompt).toMatch(/<RerollButton size="lg"/)
+  })
+
+  it('expands folded API sidebar members inline at the same level with Show fewer', () => {
+    const treeTs = read('src/components/api/api-tree.ts')
+    const treeCss = read('src/styles/api-tree.css')
+    expect(treeTs).toContain('async function expandMore(')
+    expect(treeTs).toContain('function collapseMore(')
+    expect(treeTs).toContain("row.append(label('Show fewer'))")
+    expect(treeTs).toMatch(/if \(item\.dataset\.lazy\?\.startsWith\('more:'\)\) continue/)
+    expect(treeCss).toMatch(/\[data-lazy\^='more:'\], \[data-more-collapse\]\) > \.api-nav__row > \.api-nav__chevron\s*\{\s*display:\s*none;\s*\}/)
+  })
+
+  it('expands CorePlayer code height when stacked preview is hidden and collapses inactive showcase panels', () => {
+    const corePlayerCss = read('src/styles/core-player.css')
+    const coreShowcase = read('src/components/CoreShowcase.astro')
+    const corePlayer = read('src/components/core/CorePlayer.astro')
+    expect(corePlayerCss).toMatch(/@container core-player \(width >= 36rem\) and \(width < 48rem\)[\s\S]*?clamp\(25rem,\s*calc\(100dvh - 19rem\),\s*34rem\)/)
+    expect(coreShowcase).toMatch(/\.core-showcase__panel\s*\{[^}]*height:\s*0;\s*overflow:\s*hidden;\s*pointer-events:\s*none;/s)
+    expect(coreShowcase).toContain('min(calc(34rem - var(--home-toolbar-row, 0rem)), clamp(21rem, calc(100dvh - 24rem), 31rem))')
+    expect(corePlayer).toContain("document.documentElement.toggleAttribute('data-core-preview', hidden)")
+  })
 })
