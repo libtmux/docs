@@ -433,6 +433,9 @@ export interface Port {
    * "unknown package", which is the error that corrected this line.
    */
   installNote?: string
+
+  /** What the library asks of tmux beyond its oldest release, on its tmux capabilities page. */
+  tmuxNote?: string
 }
 
 const ERLANG_SOURCE_INSTALL = `{deps, [
@@ -1630,7 +1633,7 @@ target_link_libraries(your_target PRIVATE libtmux::libtmux)`,
     packages: [{ id: 'core', name: 'libtmux/libtmux-php', coordinate: 'libtmux/libtmux-php', require: 'libtmux/libtmux-php', source: { path: 'src', ref: 'master' } }],
     installs: [
       { label: 'Composer', target: 'Terminal', lang: 'console', code: "composer require 'libtmux/libtmux-php:^{version}'",
-        note: 'Requires 64-bit Linux, PHP 8.4 or later and tmux 3.3a or later. Packagist has only prereleases so far, and Composer installs one when the constraint names it.' },
+        note: 'Requires 64-bit Linux, PHP 8.4 or later and tmux 3.3a or later. Composer installs a prerelease only when the constraint names one.' },
       { label: 'Composer (Git)', target: 'Terminal', lang: 'console',
         code: 'composer require libtmux/libtmux-php:dev-master',
         note: 'Install the default branch instead of a tagged prerelease.' },
@@ -1642,6 +1645,7 @@ target_link_libraries(your_target PRIVATE libtmux::libtmux)`,
       git: { lang: 'console', code: 'composer require libtmux/libtmux-php:dev-master' },
     },
     installNote: 'The API is experimental and may change between prereleases. Watching pane output also needs revolt/event-loop and matching tmux 3.7, 3.7a or 3.8 clients and daemons. Workspace and MCP products are not published.',
+    tmuxNote: 'It refuses development builds and release candidates.',
   },
 
 ] as const

@@ -130,7 +130,7 @@ const manifest = source ? new URL(`https://github.com/${source.repo}/blob/${sour
   ]}
 >
   {port ? (
-    <p>{name} requires tmux {floor} or newer.{port === 'php' && ' It refuses development builds and release candidates.'}</p>
+    <p>{name} requires tmux {floor} or newer.{PORT_BY_SLUG[port].tmuxNote && ` ${PORT_BY_SLUG[port].tmuxNote}`}</p>
   ) : (
     <p>
       Of the {libraryCount} libraries, {columns.length} {columns.length === 1 ? 'records' : 'record'} a tmux version requirement or workaround.

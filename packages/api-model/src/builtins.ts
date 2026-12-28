@@ -197,8 +197,8 @@ export const BUILTINS: Record<string, Record<string, string>> = {
     self: phpType('relative-class-types'),
     static: phpType('relative-class-types'),
     ...Object.fromEntries([
-      'BackedEnum', 'Closure', 'Countable', 'InvalidArgumentException', 'IteratorAggregate', 'LogicException', 'RuntimeException', 'Stringable',
-      'Throwable', 'Traversable', 'UnitEnum',
+      'BackedEnum', 'Closure', 'Countable', 'InvalidArgumentException', 'IteratorAggregate', 'LengthException', 'LogicException', 'RuntimeException',
+      'Stringable', 'Throwable', 'Traversable', 'UnexpectedValueException', 'UnitEnum',
     ].map(phpClass)),
   },
   erlang: {

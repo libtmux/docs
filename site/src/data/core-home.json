@@ -521,7 +521,7 @@
       "ids": "LibTmux\\Model\\PaneId",
       "queries": "LibTmux\\Query\\Selection::filter",
       "errors": "LibTmux\\Exception\\CommandFailed",
-      "servers": "LibTmux\\Server::createPrivate",
+      "servers": "LibTmux\\Server",
       "connect": "LibTmux\\Server::connect",
       "traversal": "LibTmux\\Server::snapshot",
       "send-keys": "LibTmux\\PaneTarget::sendKeys",

@@ -22045,6 +22045,20 @@
   },
   {
    "port": "php",
+   "symbol": "LibTmux\\Server::$socketPath",
+   "page": "/php/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Server::connect",
+   "page": "/php/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "php",
    "symbol": "LibTmux\\Server::createPrivate",
    "page": "/php/guides/select-a-pane/",
    "title": "Select a pane from a snapshot",

@@ -3803,7 +3803,7 @@
     },
     "php": {
       "repo": "libtmux/libtmux-php",
-      "revision": "2d64e7e5c25ea07fad13bc14c2079da698936527",
+      "revision": "0fe39a333c864501343393a0ac31f09b6f327c51",
       "floor": {
         "minimum": "3.3a"
       },

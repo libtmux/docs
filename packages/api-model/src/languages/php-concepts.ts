@@ -83,6 +83,12 @@ const gaps: Record<string, string> = {
   'set-buffer': 'Pass `set-buffer -b` with a buffer name and the text to `Server::raw()`.',
   'delete-buffer': 'Pass `delete-buffer -b` with a buffer name to `Server::raw()`. It needs tmux 3.4.',
   'run-shell': 'Pass `run-shell` with one command to `Server::raw()`. It is refused on tmux 3.3a and 3.4, which can send the output to a pane.',
+  ...Object.fromEntries(['session', 'window', 'pane'].map((object) => [`refresh-${object}`, `Take a new snapshot with \`Server::snapshot()\`, and select the ${object} in it again.`])),
+  ...Object.fromEntries(['session', 'window', 'pane', 'client'].map((object) => [`${object}-server`, 'A snapshot holds no connection. Keep the `Server` that took it.'])),
+  'window-linked': 'Count the rows of `Snapshot::windowLinks()` that have the window’s ID.',
+  'server-alive': 'Call `Server::snapshot()`. It throws `EndpointUnavailable` when no server answers.',
+  'raise-if-dead': 'Call `Server::snapshot()`. It throws `EndpointUnavailable` when no server answers.',
+  'split-window': 'Filter `Window::panes()` on `active`, and pass the pane’s `ref` to `Server::pane()` for a target that can split.',
   'break-pane': 'Pass `break-pane -d -s` with a pane ID to `Server::raw()`. It is refused on tmux 3.7, which misnames the new window.',
 }
 

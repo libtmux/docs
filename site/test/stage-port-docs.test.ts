@@ -689,6 +689,12 @@ describe('staged port guide links', () => {
     expect(pages.filter((page) => page.includes('<h1'))).toEqual([])
   })
 
+  it('links the PHP guides to the reference instead of the package’s API file', () => {
+    const pages = [...stagedPortGuides('php', phpGuides).values()].join('\n')
+    expect(pages).toContain('../../reference/libtmux-server-createprivate/')
+    expect(pages).not.toContain('docs/api.md')
+  })
+
   it('stages canonical routes with aliases and reader domain metadata', () => {
     const guides = Object.keys(stagedRoutesFor('ruby')).map((path) => ({ path, content: '# Guide\n\nbody\n' }))
     const files = stagedPortGuides('ruby', {
