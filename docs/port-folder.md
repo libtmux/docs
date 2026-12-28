@@ -90,6 +90,28 @@ of each:
 shared page sees it. The path must match the version of this repository that the
 port's workflow is pinned to, so check overrides when moving the pin.
 
+## Core examples and the CI that runs them
+
+`docs/data/core-capabilities.json` lists the examples on the Core page. Each
+entry names the workflow step that runs the example and the lines that check
+its result. A build reads them all at the commit it documents, and stops when
+one is no longer there. A change to that workflow or its scripts can therefore
+need a change to the entry.
+
+Some workflows plan a job's matrix with a script. The build then runs the
+planning step in the checkout, as it runs on a push, and looks for the row that
+`ci.matrix` names. Such an entry claims `"events": ["push"]`: what a pull
+request plans depends on the files it changes.
+
+- The docs job installs what the step needs, as the job that runs it in CI does.
+- The step gets the `env` of its workflow, its job and itself, and the values
+  GitHub gives it for the event, commit and branch. It gets no token.
+- A build stops at a workflow it cannot follow, and names the part: a secret,
+  who pushed, a container, or a step that writes to `GITHUB_ENV`.
+- The checkout has no uncommitted changes to tracked files.
+- The build writes the plan, so a `core-example-matrices.json` in `docs/data/`
+  stops it.
+
 ## How a build puts the folder in place
 
 `scripts/port-docs.mjs lay` copies the folder to where the site reads it, beside

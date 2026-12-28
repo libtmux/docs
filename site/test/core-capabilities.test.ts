@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  alternatives, CAPABILITIES, capabilityApplies, capabilityCacheKey, capabilityFiles, evidenceProblems, fileProblems, hygieneProblems, MAX_PROGRAM_LINES, portCapabilities, programProblems, setupProblems, validateCapability, workflowStep,
+  alternatives, CAPABILITIES, capabilityApplies, capabilityCacheKey, capabilityFiles, evidenceProblems, fileProblems, hygieneProblems, MAX_PROGRAM_LINES, planStep, portCapabilities, programProblems, setupProblems, validateCapability, workflowStep,
   type CapabilityEntry, type CapabilityId, type CapabilityTable,
 } from '../src/lib/core-capabilities'
 import { LANG_TO_PORT, checkoutFor, parseMeta, readFence } from '../src/plugins/remark-port-code.mjs'
@@ -176,7 +176,7 @@ describe('the capability showcase data', () => {
 
   it.each(entries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s shows a whole program at the revision its API model records', (_name, { owner, id, entry }) => {
     const pinned = model(owner)
-    for (const files of capabilityFiles(entry, owner)) {
+    for (const files of capabilityFiles(entry)) {
       const cached = files.map((file) => cache[capabilityCacheKey(owner, file)]).find((found) => found !== undefined)
       expect(cached, `${files.join(' or ')} is in the example cache`).toBeDefined()
       expect(cached).toMatchObject({ repository: pinned.repo, revision: pinned.revision })
@@ -237,8 +237,25 @@ describe('the capability showcase data', () => {
     }
     // A port whose examples are library functions, not programs, offers none.
     expect(portCapabilities('ts', table, cache)).toEqual([])
-    const launcherRevision = '0395620d362ef75c74cd488f9577afda68922586'
-    expect(portCapabilities('lua', table, cache, launcherRevision)).toEqual([])
+  })
+
+  it.each(['go', 'lua'])('shows every %s example, whose jobs its CI plans at the revision being documented', (owner) => {
+    const revision = model(owner).revision
+    expect(portCapabilities(owner, table, cache, revision).map((item) => item.id)).toEqual(ids.filter((id) => table[owner]![id as CapabilityId]))
+    // A plan proves nothing about another commit, so sources that moved without it are refused rather than left out.
+    const moved = Object.fromEntries(Object.entries(cache).map(([key, source]) => [key, key.startsWith(`${owner}:`) ? { ...source, revision: 'f'.repeat(40) } : source]))
+    expect(() => portCapabilities(owner, table, moved, 'f'.repeat(40))).toThrow(/has no plan of its CI at f{40}/)
+    // One file read at another commit is refused too.
+    const [first] = Object.values(table[owner]!)
+    const key = capabilityCacheKey(owner, first!.ci.workflow)
+    expect(() => portCapabilities(owner, table, { ...cache, [key]: { ...cache[key]!, revision: 'f'.repeat(40) } }, revision)).toThrow(/is missing sources at/)
+  })
+
+  it('shows an entry that names a revision only there', () => {
+    const { revision } = model('go')
+    const bound = (at: string) => ({ go: { watch: { ...table.go!.watch!, revision: at } } })
+    expect(portCapabilities('go', bound(revision), cache, revision)).toHaveLength(1)
+    expect(portCapabilities('go', bound('f'.repeat(40)), cache, revision)).toEqual([])
   })
 
   it('shows a program without the comments its port\'s tooling reads, and keeps the file for the recording', () => {
@@ -385,22 +402,6 @@ describe('the capability showcase data', () => {
   }
 })
 
-describe('the offline Lua showcase cache', () => {
-  const revision = model('lua').revision
-  const files = ['new_window.lua', 'watch_pane.lua', 'send_keys.lua', 'refresh.lua', 'README.md']
-  it.runIf(revision === MATRICES.lua.revision).each(files)('rejects edited %s with a valid cache checksum', (name) => {
-    const file = `examples/api/${name}`
-    const key = capabilityCacheKey('lua', file)
-    const source = cache[key]!
-    const content = (name === 'README.md' ? '# Edited setup\n' : '-- Edited program\n') + source.content
-    const current = { ...source, content, sha256: createHash('sha256').update(content).digest('hex') }
-    const loaded = cachedExample({ repository: source.repository, revision, file, checkout: undefined, current })
-    expect(loaded).toEqual(current)
-    expect(() => portCapabilities('lua', table, { ...cache, [key]: loaded }, revision))
-      .toThrow(`matrix proof source differs for ${file}`)
-  })
-})
-
 describe('a step in a matrix produced by the CI plan', () => {
   const workflow = `name: CI
 on:
@@ -431,6 +432,8 @@ jobs:
   it('accepts a condition that is true in an actual cell on both usual events', () => {
     expect(workflowStep(workflow, ci, plan)).toBe(true)
     expect(workflowStep(workflow.replace("matrix.gate != 'unit'", "${{ matrix.gate == 'outer' }}"), ci, plan)).toBe(true)
+    expect(workflowStep(workflow.replace("matrix.gate != 'unit'", "matrix.gate != 'unit' && matrix.name == 'Examples'"), ci, plan)).toBe(true)
+    expect(workflowStep(workflow.replace("matrix.gate != 'unit'", ">-\n          matrix.gate != 'unit'\n          && matrix.name == 'Examples'"), ci, plan)).toBe(true)
   })
 
   it('refuses a missing proof or a planner that no longer emits that cell', () => {
@@ -445,6 +448,15 @@ jobs:
   it.each([
     ["matrix.gate != 'unit'", "matrix.gate == 'unit'"],
     ["matrix.gate != 'unit'", "matrix.gate != 'unit' && false"],
+    ["matrix.gate != 'unit'", "matrix.gate != 'unit' && matrix.name != 'Examples'"],
+    ["matrix.gate != 'unit'", "matrix.gate != 'unit' && matrix.other == 'yes'"],
+    ["matrix.gate != 'unit'", "matrix.gate == 'unit' || matrix.other == 'yes'"],
+    // GitHub compares text without regard to case.
+    ["matrix.gate != 'unit'", "matrix.gate != 'Outer'"],
+    ["matrix.gate != 'unit'", "matrix.gate != 'unit'\n          && false"],
+    ["matrix.gate != 'unit'", '\n          false'],
+    ["matrix.gate != 'unit'", '|\n          false'],
+    ["matrix.gate != 'unit'", 'always()'],
     ['        run: check-examples', '        continue-on-error: true\n        run: check-examples'],
     ['        run: check-examples', '        run: echo check-examples'],
     ['      - name: Check examples', '      - name: Changed'],
@@ -455,6 +467,127 @@ jobs:
     ['steps.plan.outputs.matrix', 'steps.plan.outputs.missing'],
   ])('refuses a workflow with %s changed', (before, after) => {
     expect(workflowStep(workflow.replace(before, after), ci, plan)).toBe(false)
+  })
+})
+
+describe('the step that plans a matrix', () => {
+  const workflow = (step: string, { top = '', job = '' } = {}) => `on:
+  push:
+${top}jobs:
+  plan:
+${job}    outputs:
+      cells: \${{ steps.plan.outputs.cells }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Plan
+        id: plan
+${step}
+  test:
+    needs: plan
+    env:
+      SCOPE: not the plan's
+    strategy:
+      matrix:
+        group: \${{ fromJSON(needs.plan.outputs.cells) }}
+    steps:
+      - run: check
+`
+  const ci = { workflow: '.github/workflows/ci.yml', job: 'test', command: 'check', matrix: { output: 'cells', axis: 'group', cell: { name: 'all' } } }
+  const github = { event_name: 'push', ref: 'refs/heads/main', sha: 'c0de' }
+  const run = '        run: python3 plan.py'
+
+  it('is read as GitHub runs it on a push, where nothing is dispatched and there is no pull request', () => {
+    expect(planStep(workflow(`        env:
+          # GitHub fills these in.
+          EVENT: \${{ github.event_name }}
+          AT: \${{ github.ref }}@\${{ github.sha }}
+          FULL: true
+          SCOPE: \${{ inputs.scope }} # when dispatched
+          BASE: \${{ github.event.pull_request.base.sha }}
+          NOTE: 'it''s # here'
+          EMPTY:
+          UNSET: # nothing by default
+        timeout-minutes: 2
+${run}`), ci, github)).toEqual({ run: 'python3 plan.py', env: { EVENT: 'push', AT: 'refs/heads/main@c0de', FULL: 'true', SCOPE: '', BASE: '', NOTE: "it's # here", EMPTY: '', UNSET: '' }, output: 'cells' })
+  })
+
+  it('has the environment of its workflow and its job, each closer one first', () => {
+    const [top, job] = ["env:\n  A: top\n# a note\n  B: top\n  C: '3.10'\n", '    env:\n      B: job\n      D: job\n']
+    expect(planStep(workflow(`        env:\n          D: step\n${run}`, { top, job }), ci, github).env).toEqual({ A: 'top', B: 'job', C: '3.10', D: 'step' })
+  })
+
+  it('may write its command over several lines, with more keys after it', () => {
+    expect(planStep(workflow(`        run: |
+          plan --event "\${{ github.event_name }}" \\
+            --out "$GITHUB_OUTPUT"
+
+          # and
+          check
+        env:
+          SCOPE: edges`), ci, github)).toEqual({ run: 'plan --event "push" \\\n  --out "$GITHUB_OUTPUT"\n\n# and\ncheck', env: { SCOPE: 'edges' }, output: 'cells' })
+  })
+
+  it('ends its command at a line further left, which YAML reads as a comment', () => {
+    expect(planStep(workflow(`        run: |
+          python3 - <<'PY'
+          print('cells=[]')
+          PY
+      # The next job
+    # reads this.`), ci, github).run).toBe("python3 - <<'PY'\nprint('cells=[]')\nPY")
+  })
+
+  it('may be in a list at the column of its key, in a file that starts with a marker', () => {
+    const text = workflow(run).replace(/^ {6}- (?:.*\n {8})*.*$/gm, (step) => step.replace(/^ {2}/gm, ''))
+    expect(text).toContain('\n    - name: Plan\n      id: plan\n')
+    expect(planStep(`---\n${text}`, ci, github).run).toBe('python3 plan.py')
+  })
+
+  it('may have more keys of its job after the steps', () => {
+    expect(planStep(workflow(run).replace('  test:\n', '    env:\n        shell: fish\n  test:\n'), ci, github)).toEqual({ run: 'python3 plan.py', env: { shell: 'fish' }, output: 'cells' })
+  })
+
+  it.each([
+    ['reads another expression', `        env:\n          SCOPE: \${{ github.event_name == 'push' && 'custom' || inputs.scope }}\n${run}`, 'reads ${{ github.event_name =='],
+    ['reads a secret', '        run: plan ${{ secrets.TOKEN }}', 'reads ${{ secrets.TOKEN }}'],
+    ['writes its environment on one line', `        env: { SCOPE: custom }\n${run}`, 'env'],
+    ['writes a variable over several lines', `        env:\n          SCOPE: |\n            custom\n${run}`, 'env'],
+    ['continues a variable on the next line', `        env:\n          SCOPE: a\n            b\n${run}`, 'env'],
+    ['escapes a character', `        env:\n          SCOPE: "a\\tb"\n${run}`, 'SCOPE'],
+    ['writes a truth that GitHub respells', `        env:\n          FULL: True\n${run}`, 'FULL'],
+    ['writes nothing as a word', `        env:\n          FULL: null\n${run}`, 'FULL'],
+    ['reads a value not known here', '        run: plan ${{ github.actor }}', 'reads ${{ github.actor }}'],
+    ['writes a number that YAML shortens', `        env:\n          TMUX: 3.10\n${run}`, 'TMUX'],
+    ['continues its command on the next line', '        run: plan --event push\n          --scope custom', 'command'],
+    ['folds its command', '        run: >-\n          plan', 'command'],
+    ['runs elsewhere', `        working-directory: tools\n${run}`, 'working-directory'],
+    ['runs in another shell', `        shell: python\n${run}`, 'shell'],
+    ['runs an action', '        uses: ./plan', 'uses'],
+    ['has no command', '        env:\n          SCOPE: edges', 'command'],
+  ])('is refused when it %s', (_case, step, reason) => {
+    expect(() => planStep(workflow(step), ci, github)).toThrow(reason)
+  })
+
+  it.each([
+    ['defaults for the workflow', { top: 'defaults:\n  run:\n    shell: python\n' }, 'defaults'],
+    ['defaults for its job', { job: '    defaults:\n      run:\n        working-directory: tools\n' }, 'defaults'],
+    ['a container', { job: '    container:\n      image: alpine\n      env:\n        SCOPE: custom\n' }, 'container'],
+    ['a matrix of its own', { job: '    strategy:\n      matrix:\n        scope: [custom]\n' }, 'strategy'],
+    ['a quoted key', { job: '    "env":\n      SCOPE: custom\n' }, '"env"'],
+  ])('is refused under %s', (_case, places, reason) => {
+    expect(() => planStep(workflow(run, places), ci, github)).toThrow(`uses \`${reason}\``)
+  })
+
+  it('is refused when another step can set its variables', () => {
+    const text = workflow(run).replace('      - name: Plan\n', '      - run: echo SCOPE=custom >> "$GITHUB_ENV"\n      - name: Plan\n')
+    expect(() => planStep(text, ci, github)).toThrow('GITHUB_ENV')
+  })
+
+  it.each([
+    ['another step writes the output', workflow(run).replace('id: plan', 'id: other')],
+    ['the step may be skipped', workflow(`        if: false\n${run}`)],
+    ['the condition is on the next line', workflow(`        if:\n          false\n${run}`)],
+  ])('is not found when %s', (_case, text) => {
+    expect(() => planStep(text, ci, github)).toThrow('no step')
   })
 })
 
@@ -564,11 +697,17 @@ jobs:
   })
 
   it('refuses claimed events without push', () => {
-    const ok = { ...table.lua!['watch']!, ci: { ...table.lua!['watch']!.ci, events: ['push'] as const } }
-    expect(validateCapability(ok)).toEqual([])
+    const ok = table.rs!['send-keys']!
     expect(validateCapability({ ...ok, ci: { ...ok.ci, events: ['push', 'pull_request'] } })).toEqual([])
     for (const events of [[], ['pull_request'], ['push', 'push'], ['push', 'schedule']]) {
       expect(validateCapability({ ...ok, ci: { ...ok.ci, events: events as never } }), events.join()).toEqual(['claims CI events other than push, or push and pull_request'])
+    }
+  })
+
+  it('refuses a planned matrix on a pull request, whose plan depends on the files it changes', () => {
+    const ok = table.lua!['watch']!
+    for (const events of [undefined, ['push', 'pull_request']] as const) {
+      expect(validateCapability({ ...ok, ci: { ...ok.ci, events } })).toEqual(['claims a planned matrix for events other than push'])
     }
   })
 
@@ -576,7 +715,7 @@ jobs:
     const ok = table.lua!['watch']!
     expect(ok.ci.matrix).toBeDefined()
     expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group' } } })).toEqual([])
-    expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group.name' } } })).toEqual(['names no revision-bound matrix cell'])
+    expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group.name' } } })).toEqual(['names no matrix cell'])
   })
 })
 
@@ -653,6 +792,7 @@ jobs:
     ['an unclosed parenthesis', "(github.event_name != 'pull_request'"],
     ['a trailing operator', "github.event_name != 'pull_request' &&"],
     ['a block scalar', ">-\n      github.event_name != 'pull_request'"],
+    ['a part on the next line', "github.event_name != 'pull_request'\n      && false"],
   ])('refuses %s', (_name, condition) => {
     expect(workflowStep(workflow.replace(gate, condition), ci)).toBe(false)
   })

@@ -68,7 +68,7 @@ export const TABLES = {
   'site/src/data/core-home.json': byPort(),
   'site/src/data/home-examples.json': byPort(),
   'site/src/data/landing-examples.json': byPort(),
-  'site/src/data/core-example-matrices.json': byPort(),
+  'site/src/data/core-example-matrices.json': { ...byPort(), built: true },
   'site/src/data/api-behavior-curated.json': byPort(),
   'site/src/data/mcp-wraps.json': byPort(),
   'site/src/data/manifest-packages.json': byPort({ schema: 1, ports: {} }, 'ports'),

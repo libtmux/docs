@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** Cache example files at the exact revision recorded by each port's documentation. */
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -10,12 +11,14 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const plugin = join(root, 'site/src/plugins/remark-port-code.mjs')
 const { LANG_TO_PORT, checkoutFor, parseMeta } = await import(`file://${plugin}`)
 const { exampleSourceKey } = await import(`file://${join(root, 'site/src/lib/example-source.ts')}`)
+const { PORT_BY_SLUG } = await import(`file://${join(root, 'site/src/lib/ports.ts')}`)
 const { landingCacheKey } = await import(`file://${join(root, 'site/src/lib/port-landing.ts')}`)
-const { capabilityApplies, capabilityFiles } = await import(`file://${join(root, 'site/src/lib/core-capabilities.ts')}`)
+const { capabilityApplies, capabilityFiles, planStep } = await import(`file://${join(root, 'site/src/lib/core-capabilities.ts')}`)
 
 const CONTENT = join(root, 'site/src/content/docs')
 const outArg = process.argv.indexOf('--out')
 const OUT = outArg === -1 ? join(root, 'site/src/data/example-sources.json') : resolve(process.argv[outArg + 1])
+const MATRICES = join(root, 'site/src/data/core-example-matrices.json')
 const check = process.argv.includes('--check')
 
 /** Every Markdown file under the content collection. */
@@ -75,11 +78,14 @@ for (const [owner, products] of Object.entries(LANDING)) {
  */
 const CAPABILITIES = JSON.parse(readFileSync(join(root, 'site/src/data/core-capabilities.json'), 'utf8'))
 const choices = []
+/** Each example that runs in a matrix its port's CI plans. */
+const planned = []
 for (const [owner, capabilities] of Object.entries(CAPABILITIES)) {
   for (const entry of Object.values(capabilities)) {
     const source = entry.revision && sourceOf(owner, undefined, join(root, `site/src/data/api/${owner}.json`))
     if (!capabilityApplies(entry, source?.revision)) continue
-    for (const files of capabilityFiles(entry, owner)) {
+    if (entry.ci.matrix && !entry.revision) planned.push({ owner, ci: entry.ci })
+    for (const files of capabilityFiles(entry)) {
       if (files.length > 1) choices.push({ owner, files })
       else wanted.set(exampleSourceKey(owner, files[0]), { owner, file: files[0] })
     }
@@ -109,6 +115,65 @@ function holdsRevision(checkout, revision) {
   } catch {
     return false
   }
+}
+
+/**
+ * The matrix rows a port's CI plans on a push. A script of the port writes them, so the planning step of its workflow
+ * runs here, in the checkout and with none of this build's variables. Rows already held for the revision are `current`.
+ * Undefined when there are none and no checkout of the revision, without edits, to plan them in.
+ */
+function plannedRows({ owner, repository, checkout, revision, ci, current }) {
+  if (current?.revision === revision && current.workflow === ci.workflow && current.events.push) return current.events.push
+  if (!holdsRevision(checkout, revision)) return undefined
+  const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8', maxBuffer: 1 << 24, stdio: ['ignore', 'pipe', 'pipe'] })
+  try { git('diff', '--quiet', revision) } catch { return undefined }
+  const directory = mkdtempSync(join(tmpdir(), 'libtmux-plan-'))
+  const branch = PORT_BY_SLUG[owner]?.defaultBranch ?? 'master'
+  const github = { event_name: 'push', repository, sha: revision, ref: `refs/heads/${branch}`, ref_name: branch, ref_type: 'branch' }
+  try {
+    const { run, env, output } = planStep(git('show', `${revision}:${ci.workflow}`), ci, github)
+    const written = join(directory, 'output')
+    writeFileSync(written, '')
+    execFileSync('bash', ['-e', '-c', run], {
+      cwd: checkout, stdio: ['ignore', 'ignore', 'inherit'], timeout: 60_000,
+      env: {
+        PATH: process.env.PATH, HOME: process.env.HOME, CI: 'true', ...env, GITHUB_ACTIONS: 'true', GITHUB_WORKSPACE: checkout,
+        ...Object.fromEntries(Object.entries(github).map(([name, value]) => [`GITHUB_${name.toUpperCase()}`, value])),
+        // What was pushed is not known here, so a plan that reads it finds no file and stops.
+        GITHUB_EVENT_PATH: join(directory, 'event.json'),
+        GITHUB_OUTPUT: written, GITHUB_STEP_SUMMARY: join(directory, 'summary'),
+      },
+    })
+    const line = readFileSync(written, 'utf8').split('\n').findLast((text) => text.startsWith(`${output}=`))
+    if (!line) throw new Error(`the plan of ${ci.job} wrote no ${output}`)
+    const value = JSON.parse(line.slice(output.length + 1))
+    const rows = Array.isArray(value) ? value : Object.keys(value).join() === 'include' ? value.include : undefined
+    if (!Array.isArray(rows)) throw new Error(`the plan of ${ci.job} wrote ${output} in a form this does not read`)
+    return rows
+  } catch (error) {
+    throw new Error(`${ci.workflow} at ${revision}: ${error.message}`, { cause: error })
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+}
+
+/**
+ * The proof, for each port whose CI plans the jobs its examples run in, of what those jobs are at the documented commit.
+ * A port that cannot be planned here keeps the one its data came with, and its page refuses one of another commit.
+ */
+export function plannedMatrices(claims, held, at) {
+  const matrices = { ...held }
+  for (const [owner, own] of Map.groupBy(claims, (claim) => claim.owner)) {
+    const [{ ci }] = own
+    if (own.some((claim) => claim.ci.workflow !== ci.workflow || claim.ci.job !== ci.job || claim.ci.matrix.output !== ci.matrix.output)) {
+      throw new Error(`${owner}: its examples run in the matrices of two plans, and one is kept`)
+    }
+    const source = at(owner)
+    const rows = plannedRows({ owner, ...source, ci, current: held[owner] })
+    // Ports pinned to the docs action's first commits read every port's plan and list its `inputs`, so it is there, empty.
+    if (rows) matrices[owner] = { revision: source.revision, workflow: ci.workflow, inputs: {}, events: { push: rows } }
+  }
+  return matrices
 }
 
 /** Read committed bytes; a working tree can be dirty or on a different branch. */
@@ -190,6 +255,10 @@ export function run() {
     const resolved = cachedAlternative({ repository, revision: at, files, checkout, current })
     found[exampleSourceKey(owner, resolved.file)] = resolved.cached
   }
+  const proofs = plannedMatrices(planned.filter(({ owner }) => present(owner)), JSON.parse(readFileSync(MATRICES, 'utf8')), locate)
+  const plans = `${JSON.stringify(proofs, null, 2)}\n`
+  if (check && plans !== readFileSync(MATRICES, 'utf8')) throw new Error(`${MATRICES}: stale CI plans; run node scripts/gen-example-sources.mjs`)
+  if (!check) writeFileSync(MATRICES, plans)
   const cache = Object.fromEntries(Object.entries(found).sort((a, b) => a[0].localeCompare(b[0])))
   const merged = `${JSON.stringify(cache, null, 2)}\n`
   if (check && merged !== current) throw new Error(`${OUT}: stale example sources; run node scripts/gen-example-sources.mjs`)

@@ -64,10 +64,10 @@ type MatrixCell = Readonly<Record<string, string>>
 type MatrixRow = Readonly<Record<string, string | readonly string[]>>
 type MatrixEvents = Readonly<Partial<Record<ClaimedEvent, readonly MatrixRow[]>>>
 
+/** The cells a port's CI planned at one revision, written by gen-example-sources.mjs, which runs the plan. */
 interface MatrixProof {
   revision: string
   workflow: string
-  inputs: Readonly<Record<string, string>>
   events: MatrixEvents
 }
 
@@ -77,7 +77,11 @@ export interface CapabilityEntry {
   /** Program paths, newest first; the selected source revision supplies one. */
   file: Alternatives
   lang: string
-  /** The source model revision this entry was verified at, when the release pin differs. */
+  /**
+   * The only revision the entry is shown at. A port that published before its
+   * plan ran with the build still names one; an entry without it is checked at
+   * whatever revision the docs are built from.
+   */
   revision?: string
   /** The program's setup instructions at the same revision. */
   setup?: string
@@ -133,12 +137,11 @@ export type CapabilityTable = Readonly<Record<string, Partial<Record<CapabilityI
 export { capabilityCacheKey }
 
 /** Every file an entry relies on, as the paths it may have: the example, then what checks it. */
-export function capabilityFiles(entry: CapabilityEntry, owner?: string): (readonly string[])[] {
-  const proof = owner && entry.ci.matrix ? matrixProofs[owner] : undefined
+export function capabilityFiles(entry: CapabilityEntry): (readonly string[])[] {
   return [
     alternatives(entry.file),
     ...(entry.setup ? [[entry.setup]] : []),
-    ...(proof ? Object.keys(proof.inputs).map((file) => [file]) : []),
+    ...(entry.ci.matrix ? [[entry.ci.workflow]] : []),
     ...entry.checkedBy.map((item) => alternatives(item.file)),
   ]
 }
@@ -155,9 +158,9 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   if (entry.setup !== undefined && !/^[\w.-]+(?:\/[\w.-]+)+\.md$/.test(entry.setup)) problems.push('names no setup guide')
   if (entry.ci?.matrix) {
     const { output, cell, axis } = entry.ci.matrix
-    if (!entry.revision || !/^[\w-]+$/.test(output) || (axis !== undefined && !/^[\w-]+$/.test(axis)) || !Object.keys(cell).length ||
+    if (!/^[\w-]+$/.test(output) || (axis !== undefined && !/^[\w-]+$/.test(axis)) || !Object.keys(cell).length ||
         Object.entries(cell).some(([key, value]) => !/^[\w-]+$/.test(key) || !value.trim())) {
-      problems.push('names no revision-bound matrix cell')
+      problems.push('names no matrix cell')
     }
   }
   if (entry.from !== undefined || entry.to !== undefined || entry.more !== undefined) problems.push('quotes an excerpt; a showcase entry is a whole program')
@@ -172,6 +175,8 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   if (events !== undefined && (!events.includes('push') || new Set(events).size !== events.length || events.some((event) => !CLAIMABLE.includes(event)))) {
     problems.push('claims CI events other than push, or push and pull_request')
   }
+  // A pull request's plan depends on the files it changes, so no plan made here speaks for it.
+  if (entry.ci?.matrix && events?.join() !== 'push') problems.push('claims a planned matrix for events other than push')
   return problems
 }
 
@@ -328,19 +333,12 @@ export function evidenceProblems(owner: string, item: ExitEvidence, cache: Cache
 
 function matrixProblems(owner: string, entry: CapabilityEntry, source: CachedSource, cache: Cache): string[] {
   const proof = matrixProofs[owner]
-  if (!proof || proof.revision !== source.revision || proof.workflow !== entry.ci.workflow) return ['has no matrix proof for its revision']
-  const displayed = entry.setup ? [...alternatives(entry.file), entry.setup] : alternatives(entry.file)
-  if ([proof.workflow, ...displayed].some((file) => !proof.inputs[file])) return ['has missing matrix proof input hashes']
-
-  const digest = (content: string) => createHash('sha256').update(content).digest('hex')
-  for (const [file, hash] of Object.entries(proof.inputs)) {
-    const input = cache[capabilityCacheKey(owner, file)]
-    if (!input || input.revision !== source.revision || input.repository !== source.repository || digest(input.content) !== hash) {
-      return [`matrix proof source differs for ${file}`]
-    }
+  if (!proof || proof.revision !== source.revision || proof.workflow !== entry.ci.workflow) {
+    return [`has no plan of its CI at ${source.revision}; run node scripts/gen-example-sources.mjs with a clean checkout of it`]
   }
   const workflow = cache[capabilityCacheKey(owner, proof.workflow)]
-  if (!workflow || !workflowStep(workflow.content, entry.ci, proof.events)) return ['its example step is not run by the recorded matrix']
+  if (!workflow || workflow.revision !== source.revision || workflow.repository !== source.repository) return [`has no ${proof.workflow} at ${source.revision}`]
+  if (!workflowStep(workflow.content, entry.ci, proof.events)) return [`names ${entry.ci.step ?? entry.ci.command}, which is not sure to run in the ${entry.ci.job} job its CI plans`]
   return entry.checkedBy.flatMap((item) => evidenceProblems(owner, item, cache))
 }
 
@@ -355,10 +353,11 @@ export function portCapabilities(owner: string, table: CapabilityTable, cache: C
     const file = files.find((candidate) => cache[capabilityCacheKey(owner, candidate)])
     if (file === undefined) throw new Error(`core-capabilities: none of ${files.join(', ')} is in the example cache; run node scripts/gen-example-sources.mjs`)
     const cached = cache[capabilityCacheKey(owner, file)]!
-    if (entry.revision && capabilityFiles(entry, owner).some((candidates) => {
+    const at = entry.revision ?? cached.revision
+    if ((entry.revision || entry.ci.matrix) && capabilityFiles(entry).some((candidates) => {
       const input = candidates.map((candidate) => cache[capabilityCacheKey(owner, candidate)]).find(Boolean)
-      return !input || input.repository !== cached.repository || input.revision !== revision
-    })) throw new Error(`core-capabilities: ${owner}/${id} is missing sources at ${revision}`)
+      return !input || input.repository !== cached.repository || input.revision !== at
+    })) throw new Error(`core-capabilities: ${owner}/${id} is missing sources at ${at}`)
     if (entry.ci.matrix) {
       const problems = matrixProblems(owner, entry, cached, cache)
       if (problems.length) throw new Error(`core-capabilities: ${owner}/${id} ${problems.join('; ')}`)
@@ -394,6 +393,8 @@ export function workflowStep(workflow: string, ci: CapabilityEntry['ci'], events
   if (ci.events && !ci.events.every((event) => triggered(lines, event))) return false
   // A job that may not run, or may fail without failing the workflow, proves nothing.
   if (job.some((line) => mayNotRun(line) && !plannedRun(lines, job, line, ci) && !gateHolds(lines, job, line, ci))) return false
+  // Only a condition's first line is read below.
+  if (keyAt(job, 4, 'if')?.nested.some(isContent)) return false
   const planned = ci.matrix && plannedMatrixCell(lines, job, ci.job, ci.matrix, ci.events ?? CLAIMABLE, events)
   if (ci.matrix && !planned) return false
   // Each item of a planned list is a directory the step visits, which the caption names.
@@ -432,7 +433,9 @@ function jobLines(lines: string[], name: string): string[] | undefined {
 function jobSteps(job: string[]): { indent: string, steps: string[][] } | undefined {
   const first = job.findIndex((line) => /^\s*steps:\s*$/.test(line))
   if (first < 0) return undefined
-  const body = job.slice(first + 1)
+  const rest = job.slice(first + 1)
+  const end = rest.findIndex((line) => /^ {0,4}[^\s#-]/.test(line))
+  const body = rest.slice(0, end < 0 ? undefined : end)
   const indent = /^(\s*)-\s/.exec(body.find((line) => /^\s*-\s/.test(line)) ?? '')?.[1]
   if (indent === undefined) return undefined
   const steps: string[][] = []
@@ -443,22 +446,33 @@ function jobSteps(job: string[]): { indent: string, steps: string[][] } | undefi
   return { indent, steps }
 }
 
-/** A key of the step itself, not one nested under `with:` or `env:`. */
-const stepKey = (indent: string, step: string[], name: string) => step.map((line) =>
-  new RegExp(`^${indent}(?:- | {2})${name}:\\s*(.+)$`).exec(line)?.[1]).find((value) => value !== undefined)
+/** A key at a column of its lines, first in a `- ` item or not: the text on its line, and the lines nested under it. */
+function keyAt(lines: string[], column: number, name: string): { text: string, nested: string[] } | undefined {
+  const key = new RegExp(`^(?: {${column}}${column < 2 ? '' : `| {${column - 2}}- `})${name}:(?:\\s+(.*))?$`)
+  const start = lines.findIndex((line) => key.test(line))
+  if (start < 0) return undefined
+  const rest = lines.slice(start + 1)
+  const end = rest.findIndex((line) => /\S/.test(line) && !/^\s*#/.test(line) && !line.startsWith(' '.repeat(column + 1)))
+  return { text: key.exec(lines[start]!)![1]?.trim() ?? '', nested: rest.slice(0, end < 0 ? undefined : end) }
+}
 
-/** Whether a step carries a condition, or may fail without failing the job. */
+/** A key of the step itself, not one nested under `with:` or `env:`, with the lines its value continues on as one. */
+function stepKey(indent: string, step: string[], name: string): string | undefined {
+  const found = keyAt(step, indent.length + 2, name)
+  return found && [found.text.replace(/^[|>][+-]?$/, ''), ...found.nested.filter(isContent)].map((line) => line.trim()).filter(Boolean).join(' ')
+}
+
+const isContent = (line: string) => /\S/.test(line) && !/^\s*#/.test(line)
+
+/**
+ * Whether a step may be skipped, or may fail without failing the job. It runs under a condition only when the planned
+ * cell makes that true.
+ */
 function mayNotRunStep(indent: string, step: string[], cell?: MatrixCell): boolean {
   const tolerated = stepKey(indent, step, 'continue-on-error')
   if (tolerated !== undefined && unquote(tolerated) !== 'false') return true
   const condition = stepKey(indent, step, 'if')
-  if (condition === undefined) return false
-  const match = /^matrix\.([\w-]+)\s*(==|!=)\s*(['"])([^'"]+)\3$/.exec(
-    unquote(condition).replace(/^\$\{\{\s*|\s*\}\}$/g, ''),
-  )
-  const value = match && cell?.[match[1]!]
-  if (typeof value !== 'string') return true
-  return match![2] === '==' ? value !== match![4] : value === match![4]
+  return condition !== undefined && evaluate(unquote(condition).replace(/^\$\{\{\s*|\s*\}\}$/g, ''), undefined, [], cell) !== true
 }
 
 /**
@@ -514,26 +528,111 @@ function plannedRun(lines: string[], job: string[], condition: string, ci: Capab
   return publishesPlanOutput(lines, job, ci.job, match[1]!, flag)
 }
 
-function publishesPlanOutput(lines: string[], job: string[], name: string, plan: string, flag: string): boolean {
+const publishesPlanOutput = (lines: string[], job: string[], name: string, plan: string, flag: string): boolean =>
+  planOutputStep(lines, job, name, plan, flag) !== undefined
+
+/** The unconditional step of the plan job that writes `flag`, which that job publishes and this one waits for. */
+function planOutputStep(lines: string[], job: string[], name: string, plan: string, flag: string): { planned: string[], indent: string, step: string[] } | undefined {
   const listed = neededJobs(job)
-  if (!listed.includes(plan) || plan === name) return false
-  if (!listed.filter((other) => other !== plan).every((other) => alwaysRuns(lines, other, new Set([name])))) return false
+  if (!listed.includes(plan) || plan === name) return undefined
+  if (!listed.filter((other) => other !== plan).every((other) => alwaysRuns(lines, other, new Set([name])))) return undefined
   const planned = jobLines(lines, plan)
-  if (!planned || planned.some((line) => /^ {4}needs:/.test(line) || mayNotRun(line))) return false
+  if (!planned || planned.some((line) => /^ {4}needs:/.test(line) || mayNotRun(line))) return undefined
   const outputs = planned.findIndex((line) => /^ {4}outputs:\s*$/.test(line))
-  if (outputs < 0) return false
+  if (outputs < 0) return undefined
   const block = planned.slice(outputs + 1)
   const blockEnd = block.findIndex((line) => !/^ {6}\S/.test(line))
   const published = block.slice(0, blockEnd < 0 ? undefined : blockEnd)
     .map((line) => new RegExp(`^ {6}${flag}:\\s*(.+)$`).exec(stripComment(line))?.[1])
     .find((value) => value !== undefined)
   const stepId = published === undefined ? undefined : new RegExp(`^\\$\\{\\{\\s*steps\\.([\\w-]+)\\.outputs\\.${flag}\\s*\\}\\}$`).exec(unquote(published))?.[1]
-  if (!stepId) return false
+  if (!stepId) return undefined
   const parsed = jobSteps(planned)
-  return parsed !== undefined && parsed.steps.some((step) => {
-    const id = stepKey(parsed.indent, step, 'id')
-    return id !== undefined && unquote(id) === stepId && !mayNotRunStep(parsed.indent, step)
+  const step = parsed?.steps.find((candidate) => {
+    const id = stepKey(parsed.indent, candidate, 'id')
+    return id !== undefined && unquote(id) === stepId && !mayNotRunStep(parsed.indent, candidate)
   })
+  return step && { planned, indent: parsed!.indent, step }
+}
+
+/** Stops at a key, at a column of its lines, that is not one of these: it can change what runs, or how. */
+function followOnly(lines: string[], column: number, names: readonly string[]): void {
+  const keys = lines.filter((line, index) => isContent(line) && (index === 0 || /^ */.exec(line)![0].length === column))
+  const other = keys.map((line) => line.slice(column)).filter((key) => !/^(?:- |---$)/.test(key)).map((key) => key.split(':')[0]!).find((name) => !names.includes(name))
+  if (other !== undefined) throw new Error(`uses \`${other}\`, which this does not follow`)
+}
+
+/** A one-line YAML text whose value is as it is written; undefined for any other form. */
+function scalar(text: string): string | undefined {
+  const quoted = /^\s*(?:'((?:[^']|'')*)'|"([^"\\]*)")\s*(?:\s#.*)?$/.exec(text)
+  if (quoted) return quoted[1]?.replaceAll("''", "'") ?? quoted[2]!
+  const plain = stripComment(text).trim()
+  // YAML reads 3.10 as the number 3.1, True as true and null as nothing.
+  const respelled = plain !== '' && !Number.isNaN(Number(plain)) && String(Number(plain)) !== plain
+    || /^(?:True|TRUE|False|FALSE|null|Null|NULL|~)$/.test(plain)
+  return respelled || /^["'|>&*!%@`[{]/.test(plain) ? undefined : plain
+}
+
+/** The variables under an `env:` key at a column of its lines. */
+function variables(lines: string[], column: number): Record<string, string> {
+  const found = keyAt(lines, column, 'env')
+  if (!found) return {}
+  const written = found.nested.filter(isContent)
+  const depth = /^ */.exec(written[0] ?? '')![0].length
+  if (stripComment(` ${found.text}`).trim() || !written.length || written.some((line) => !new RegExp(`^ {${depth}}[A-Za-z_]\\w*:(?:\\s|$)`).test(line))) {
+    throw new Error('writes `env` in a form this does not read')
+  }
+  return Object.fromEntries(written.map((line) => {
+    const [, name, text] = /^\s*(\w+):(.*)$/.exec(line)!
+    const value = scalar(text!)
+    if (value === undefined) throw new Error(`writes ${name} in a form this does not read`)
+    return [name!, value]
+  }))
+}
+
+/** Text of a workflow on a push: nothing is dispatched and there is no pull request, so what they would give is empty. */
+const onPush = (text: string, github: Readonly<Record<string, string>>) => text.replace(/\$\{\{\s*(.*?)\s*\}\}/g, (_, expression: string) => {
+  const known = expression.startsWith('github.') ? github[expression.slice('github.'.length)] : undefined
+  if (known !== undefined) return known
+  if (/^(?:inputs|github\.event\.(?:inputs|pull_request))\.[\w.-]+$/.test(expression)) return ''
+  throw new Error(`reads \${{ ${expression} }}`)
+})
+
+/**
+ * The step that plans the matrix of the entry's job, as GitHub runs it on a push: its command, its environment and the
+ * output the matrix reads. `github` holds the values of that context known here. What this cannot read, or cannot know, is refused by name: a plan made without it could hold
+ * a job that GitHub leaves out.
+ */
+export function planStep(
+  workflow: string, ci: CapabilityEntry['ci'], github: Readonly<Record<string, string>>,
+): { run: string, env: Record<string, string>, output: string } {
+  const lines = workflow.replaceAll('\r', '').split('\n')
+  const job = jobLines(lines, ci.job)
+  const source = job && matrixSource(job, ci.matrix?.axis)
+  const found = source && planOutputStep(lines, job, ci.job, source.plan, source.output)
+  if (!found) throw new Error(`no step that always runs plans the matrix of ${ci.job}`)
+  try {
+    const column = found.indent.length + 2
+    followOnly(lines, 0, ['name', 'run-name', 'on', 'permissions', 'env', 'concurrency', 'jobs'])
+    followOnly(found.planned, 4, ['name', 'runs-on', 'permissions', 'timeout-minutes', 'concurrency', 'continue-on-error', 'outputs', 'env', 'steps'])
+    followOnly(found.step, column, ['name', 'id', 'if', 'continue-on-error', 'timeout-minutes', 'env', 'run'])
+    if (found.planned.some((line) => isContent(line) && line.includes('GITHUB_ENV'))) throw new Error('is in a job that writes to GITHUB_ENV, which this does not follow')
+    const command = keyAt(found.step, column, 'run')
+    const block = command && /^\|[+-]?$/.test(stripComment(command.text))
+    const depth = /^ */.exec(command?.nested.find((line) => /\S/.test(line)) ?? '')![0].length
+    // A line further left than the block's first is outside it, and so a comment.
+    const end = command?.nested.findIndex((line) => /\S/.test(line) && !line.startsWith(' '.repeat(depth))) ?? -1
+    const run = block ? command.nested.slice(0, end < 0 ? undefined : end).map((line) => line.slice(depth).trimEnd()).join('\n').trimEnd()
+      : command && !command.nested.some(isContent) ? scalar(command.text) : undefined
+    if (!run) throw new Error('has no command that this reads')
+    const env = { ...variables(lines, 0), ...variables(found.planned, 4), ...variables(found.step, column) }
+    return {
+      run: onPush(run, github), output: source.output,
+      env: Object.fromEntries(Object.entries(env).map(([name, value]) => [name, onPush(value, github)])),
+    }
+  } catch (error) {
+    throw new Error(`the step that plans the matrix of ${ci.job} ${(error as Error).message}`, { cause: error })
+  }
 }
 
 /**
@@ -626,13 +725,15 @@ function gateHolds(lines: string[], job: string[], condition: string, ci: Capabi
 }
 
 /** A GitHub expression's truth on one event, undefined when a term is unknown or the text is not one the reader parses. */
-function evaluate(expression: string, event: ClaimedEvent, needed: readonly string[]): Truth {
+function evaluate(expression: string, event: ClaimedEvent | undefined, needed: readonly string[], cell?: MatrixCell): Truth {
   const tokens = expression.match(/'(?:[^']|'')*'|&&|\|\||==|!=|[!()]|[A-Za-z_][\w.-]*|\S/g) ?? []
   let at = 0
   const fail = (): never => { throw new SyntaxError(expression) }
   const value = (token: string): string | undefined => {
     if (token.startsWith("'")) return token.slice(1, -1).replaceAll("''", "'")
     if (token === 'github.event_name') return event
+    const planned = /^matrix\.([\w-]+)$/.exec(token) && cell?.[token.slice('matrix.'.length)]
+    if (typeof planned === 'string') return planned
     const result = /^needs\.([\w-]+)\.result$/.exec(token)
     return result && needed.includes(result[1]!) ? 'success' : undefined
   }
