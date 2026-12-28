@@ -40,6 +40,7 @@ console.log('data attributes', targets.join(' '))
 const tabs = ['typed-graph', 'watch', 'run-applications']
 for (const id of tabs) {
   await page.evaluate((phase) => { window.__phase = phase }, `${id}:select`)
+  await show.locator('.core-showcase__menu > summary').click()
   await show.locator(`[data-capability-option="${id}"]`).click()
   await page.waitForTimeout(900)
   heights[`${id}:select`] = await height()

@@ -98,8 +98,7 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
     return <div class="landing-panel" id={panelId(panel.product)} data-landing-panel={panel.product}>
     {panel.product === 'core' ? <>
       <h2 class="sr-only">{panel.label}</h2>
-      {task}
-      <CoreShowcase port={port.slug} apis={false} />
+      <CoreShowcase port={port.slug} apis={false}><Fragment slot="heading">{task}</Fragment></CoreShowcase>
       <LandingInstall panel={panel} port={port.slug} />
     </> : panel.product === 'mcp' ? <>
       <h2 class="sr-only">{panel.label}</h2>
@@ -116,11 +115,12 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
       {excerpt}
     </> : <>
       <h2 class="sr-only">{panel.label}</h2>
-      {task}
+      {!(workspace && workspaceExample && workspaceTopic && offersPicker(workspace)) && task}
       {workspace && workspaceExample && workspaceTopic
         ? <div class="landing-example" data-landing-example="workspace">
           {offersPicker(workspace)
             ? <WorkspacePicker showcase={workspace} landing={{ first: workspaceExample.topic, program: workspaceProgram?.program }}>
+              <Fragment slot="heading">{task}</Fragment>
               <LandingInstall slot="install" panel={panel} port={port.slug} />
             </WorkspacePicker>
             : <>

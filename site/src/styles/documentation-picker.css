@@ -99,7 +99,7 @@ a.header-picker__option[data-external-link]:not([data-external-link-icon])::afte
 @media (width < 30rem), (pointer: coarse) {
   .doc-panel-close { width: var(--touch-target); height: var(--touch-target); }
 }
-:is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"] > :is(.doc-picker-panel, .site-header__panel) { --panel-head: 3.25rem; }
+:is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"] > :is(.doc-picker-panel, .site-header__panel) { --panel-head: 3.25rem; scroll-padding-top: var(--panel-head); }
 :is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"] > :is(.doc-picker-panel, .site-header__panel) > .doc-picker-title {
   position: sticky; top: -.75rem; z-index: 2; display: flex; box-sizing: border-box; min-height: var(--panel-head);
   margin: -.75rem -.75rem .5rem; padding: 0 .75rem 0 calc(.75rem + var(--picker-inset, .5rem));

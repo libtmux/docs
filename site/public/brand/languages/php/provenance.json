@@ -1,6 +1,19 @@
 {
   "name": "PHP",
   "asset": "icon.svg",
-  "sourceUrl": "https://github.com/libtmux/assets/blob/6a3dae171442d315a303fb4d194c5c7c02b98cc9/assets/php/library/logo.svg",
-  "sha256": "0a36f7810a5eb8fae8c5d4f5ddc0159a9d675e7d3e302159e5a676bf2af1b541"
+  "sourceUrl": "https://raw.githubusercontent.com/php/web-php/b24d3106d45cc39e34ae0055386a1ae387019a20/public/images/logos/new-php-logo.svg",
+  "resolvedUrl": "https://raw.githubusercontent.com/php/web-php/b24d3106d45cc39e34ae0055386a1ae387019a20/public/images/logos/new-php-logo.svg",
+  "sourcePage": "https://www.php.net/download-logos.php",
+  "retrievedAt": "2026-12-28T13:38:25+00:00",
+  "sha256": "2132ce6951ad588f001d6e17d7b8d6389de2f64d659c5eeb2615551ade79a9aa",
+  "copyright": "PHP logo by Colin Viebrock. The source does not specify a copyright year.",
+  "license": {
+    "name": "CC-BY-SA-4.0",
+    "urls": [
+      "https://creativecommons.org/licenses/by-sa/4.0/",
+      "https://www.php.net/download-logos.php"
+    ],
+    "notes": "Credit Colin Viebrock and link the license. This separate, unchanged artwork retains its license; it does not relicense the surrounding site. PHP's page also offers an alternative logo by Levi Morrison without stating its terms, so that file is not used."
+  },
+  "modifications": "None. The downloaded SVG bytes are preserved."
 }

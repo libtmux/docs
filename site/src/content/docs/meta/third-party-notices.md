@@ -36,9 +36,6 @@ URL, retrieval time, file hash, copyright information and usage terms.
 These marks identify their respective languages and do not imply endorsement
 of libtmux.
 
-PHP is the exception: its entry shows libtmux's own tile for the PHP library,
-not the PHP logo.
-
 The SVG files are copied unchanged except for Scala, Common Lisp and Rust.
 Scala's and Common Lisp's empty surrounding canvases are cropped; their paths,
 gradients and colors are preserved, and each original SVG is retained beside
@@ -54,6 +51,7 @@ lightens the mark on a dark theme instead.
 | Ruby | Copyright © 2006, Yukihiro Matsumoto. The [Ruby logo](https://www.ruby-lang.org/en/about/logo/) is licensed under [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). | [Ruby provenance](/brand/languages/ruby/provenance.json) |
 | Lua | Copyright © 1998 Lua.org; graphic design by Alexandre Nakonechnyj. The Devicon copy carries its [MIT notice](/brand/languages/lua/LICENSE.txt); [Lua's logo terms](https://www.lua.org/images/) also apply. Visit [Lua.org](https://www.lua.org/). | [Lua provenance](/brand/languages/lua/provenance.json) |
 | Julia | Devicon collection copyright (c) 2015 konpa, with its [MIT notice](/brand/languages/julia/LICENSE.txt). The Julia mark belongs to the Julia project. | [Julia provenance](/brand/languages/julia/provenance.json) |
+| PHP | The [PHP logo](https://www.php.net/download-logos.php) is by Colin Viebrock, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). | [PHP provenance](/brand/languages/php/provenance.json) |
 | TypeScript | Microsoft. The [official branding terms](https://www.typescriptlang.org/branding/) govern the mark; the website repository licenses exclude logo and trademark rights. | [TypeScript provenance](/brand/languages/ts/provenance.json) |
 | Perl | Devicon collection copyright (c) 2015 konpa, with its [MIT notice](/brand/languages/perl/LICENSE.txt). The Perl mark belongs to the Perl project. | [Perl provenance](/brand/languages/perl/provenance.json) |
 | Rust | The Rust Foundation. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and the [Rust trademark policy](https://rustfoundation.org/policy/rust-trademark-policy/) apply. | [Rust provenance](/brand/languages/rs/provenance.json) |

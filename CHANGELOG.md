@@ -5,6 +5,9 @@
 - Read the PHP library's guides, runnable programs and API reference at
   [/php/](https://libtmux.org/php/). A method that other languages also have
   links to it there. (#578)
+- Choose a Core example from one dropdown, on the front page and in the
+  Go, OCaml, Ruby and Rust docs. It shows your place in the list, and
+  the button beside it opens the next example. (#581)
 - Run four Lean programs in a new Lake project. The install guide and
   API source links use the same Git revision, including recovery when a
   moved window link leaves its old slot vacant. Search for `Connection`
