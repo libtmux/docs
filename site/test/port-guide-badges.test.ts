@@ -71,6 +71,7 @@ describe('localizeBadges', () => {
   it.each([
     ['lua', 'https://img.shields.io/luarocks/v/tony/libtmux', '0.1.0-1', 'luarocks: v0.1.0-1'],
     ['elixir', 'https://img.shields.io/hexpm/v/libtmux', '0.1.0', 'hex: v0.1.0'],
+    ['php', 'https://img.shields.io/packagist/v/libtmux/libtmux-php', '0.0.1-alpha.2', 'packagist: v0.0.1-alpha.2'],
     ['kotlin', 'https://img.shields.io/maven-central/v/io.github.libtmux/libtmux-kotlin', '0.1.0', 'maven-central: v0.1.0'],
     ['scala', 'https://img.shields.io/maven-central/v/io.github.libtmux/libtmux-scala_3', '0.1.0', 'maven-central: v0.1.0'],
     ['perl', 'https://img.shields.io/cpan/v/LibTmux', '0.003', 'cpan: v0.003'],
@@ -81,6 +82,11 @@ describe('localizeBadges', () => {
     expect(svg).toContain('fill="#ea7233"')
     const [labelled] = localizeBadges(`![x](${url}?label=libtmux)`, port, data).files.values()
     expect(labelled).toContain(`aria-label="libtmux: v${version}"`)
+  })
+
+  it('renders a Packagist badge that asks for prereleases', () => {
+    const [svg] = localizeBadges('![a](https://img.shields.io/packagist/v/libtmux/libtmux-php?include_prereleases)', 'php', { ports: { php: { version: '0.0.1-alpha.2' } } }).files.values()
+    expect(svg).toContain('aria-label="packagist: v0.0.1-alpha.2"')
   })
 
   it('does not double the v of a registry version that has one', () => {

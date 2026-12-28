@@ -21589,6 +21589,503 @@
    "section": "topics"
   },
   {
+   "port": "php",
+   "symbol": "LibTmux\\Exception\\UnrepresentableFilter",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Exception\\UnverifiableTarget",
+   "page": "/php/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\PaneTarget::capture",
+   "page": "/php/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\ClientFields::created",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\ClientFields::name",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\ClientFields::pid",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\ClientFields::session",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\ClientFields::sessionId",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\ClientFields::tty",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\FilterCodec::decode",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\FilterCodec::encode",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\IntField::between",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\IntField::gt",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\IntField::gte",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\IntField::lt",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\IntField::lte",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\ManyField::all",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\ManyField::any",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\ManyField::none",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\OneField::is",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\OneField::isNot",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::active",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::currentCommand",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::dead",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::exitStatus",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::floating",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::height",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::id",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::left",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::modal",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::placementKind",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::title",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::top",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::width",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::window",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::windowId",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneFields::z",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneQuery::explain",
+   "page": "/php/examples/programs/",
+   "title": "Runnable programs",
+   "section": "examples"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\PaneQuery::fetch",
+   "page": "/php/examples/programs/",
+   "title": "Runnable programs",
+   "section": "examples"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\Selection::matching",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\Selection::one",
+   "page": "/php/guides/select-a-pane/",
+   "title": "Select a pane from a snapshot",
+   "section": "guides"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\Selection::oneOrNull",
+   "page": "/php/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\SessionFields::id",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\SessionFields::linkCount",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\SessionFields::name",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\SessionFields::windowLinks",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\TextField::contains",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\TextField::endsWith",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\TextField::startsWith",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowFields::height",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowFields::id",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowFields::name",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowFields::paneCount",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowFields::panes",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowFields::rawLayout",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowFields::rawVisibleLayout",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowFields::width",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowFields::zoomed",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowLinkFields::active",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowLinkFields::index",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowLinkFields::session",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowLinkFields::sessionId",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowLinkFields::window",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Query\\WindowLinkFields::windowId",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Server::createPrivate",
+   "page": "/php/guides/select-a-pane/",
+   "title": "Select a pane from a snapshot",
+   "section": "guides"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Server::pane",
+   "page": "/php/core/",
+   "title": "tmux client library for PHP",
+   "section": "core"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Server::snapshot",
+   "page": "/php/core/",
+   "title": "tmux client library for PHP",
+   "section": "core"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Server::snapshot",
+   "page": "/php/guides/select-a-pane/",
+   "title": "Select a pane from a snapshot",
+   "section": "guides"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Server::watchOutput",
+   "page": "/php/core/",
+   "title": "tmux client library for PHP",
+   "section": "core"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Server::watchOutput",
+   "page": "/php/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
+   "port": "php",
+   "symbol": "LibTmux\\Transport\\RevoltRunner",
+   "page": "/php/guides/getting-started/",
+   "title": "Getting started",
+   "section": "guides"
+  },
+  {
    "port": "powershell",
    "symbol": "LibTmux",
    "page": "/powershell/guides/commands/",
@@ -24016,6 +24513,13 @@
    "page": "/rs/concepts/queries/",
    "title": "Filtering and queries",
    "section": "concepts"
+  },
+  {
+   "port": "rs",
+   "symbol": "libtmux_core.query.FilterExpr.and",
+   "page": "/php/topics/observation-fields/",
+   "title": "Observation fields",
+   "section": "topics"
   },
   {
    "port": "rs",

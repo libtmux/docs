@@ -1,0 +1,309 @@
+{
+  "commands": [
+    "attach-session",
+    "bind-key",
+    "break-pane",
+    "capture-pane",
+    "choose-buffer",
+    "choose-client",
+    "choose-tree",
+    "clear-history",
+    "clear-prompt-history",
+    "clock-mode",
+    "command-prompt",
+    "confirm-before",
+    "copy-mode",
+    "customize-mode",
+    "delete-buffer",
+    "detach-client",
+    "display-menu",
+    "display-message",
+    "display-panes",
+    "display-popup",
+    "find-window",
+    "has-session",
+    "if-shell",
+    "join-pane",
+    "kill-pane",
+    "kill-server",
+    "kill-session",
+    "kill-window",
+    "last-pane",
+    "last-window",
+    "link-window",
+    "list-buffers",
+    "list-clients",
+    "list-commands",
+    "list-keys",
+    "list-panes",
+    "list-sessions",
+    "list-windows",
+    "load-buffer",
+    "lock-client",
+    "lock-server",
+    "lock-session",
+    "move-pane",
+    "move-window",
+    "new-pane",
+    "new-session",
+    "new-window",
+    "next-layout",
+    "next-window",
+    "paste-buffer",
+    "pipe-pane",
+    "previous-layout",
+    "previous-window",
+    "refresh-client",
+    "rename-session",
+    "rename-window",
+    "resize-pane",
+    "resize-window",
+    "respawn-pane",
+    "respawn-window",
+    "rotate-window",
+    "run-shell",
+    "save-buffer",
+    "select-layout",
+    "select-pane",
+    "select-window",
+    "send-keys",
+    "send-prefix",
+    "server-access",
+    "set-buffer",
+    "set-environment",
+    "set-hook",
+    "set-option",
+    "set-window-option",
+    "show-buffer",
+    "show-environment",
+    "show-hooks",
+    "show-messages",
+    "show-options",
+    "show-prompt-history",
+    "show-window-options",
+    "source-file",
+    "split-window",
+    "start-server",
+    "suspend-client",
+    "swap-pane",
+    "swap-window",
+    "switch-client",
+    "unbind-key",
+    "unlink-window",
+    "wait-for"
+  ],
+  "port": "php",
+  "repo": "libtmux/libtmux-php",
+  "revision": "35b2ee010befa92d85ff82db8c1e98fb347af3fc",
+  "schemaVersion": 1,
+  "symbols": {
+    "LibTmux\\PaneTarget::capture": [
+      {
+        "command": "capture-pane",
+        "evidence": [
+          "src/PaneTarget.php:58",
+          "src/TargetsPanes.php:36"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "LibTmux\\PaneTarget::sendKeys": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "src/PaneTarget.php:97",
+          "src/TargetsPanes.php:36"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "LibTmux\\PaneTarget::sendText": [
+      {
+        "command": "send-keys",
+        "evidence": [
+          "src/PaneTarget.php:79",
+          "src/TargetsPanes.php:36"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "LibTmux\\PaneTarget::splitHorizontal": [
+      {
+        "command": "split-window",
+        "evidence": [
+          "src/PaneTarget.php:116",
+          "src/TargetsPanes.php:36"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "LibTmux\\PaneTarget::waitForText": [
+      {
+        "command": "capture-pane",
+        "evidence": [
+          "src/PaneTarget.php:141",
+          "src/TargetsPanes.php:36"
+        ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/PaneTarget.php:145",
+          "src/TargetsPanes.php:36"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "LibTmux\\ProgramJob::close": [
+      {
+        "command": "kill-session",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:527",
+          "src/ProgramJob.php:43"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "LibTmux\\ProgramJob::wait": [
+      {
+        "command": "capture-pane",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:466",
+          "src/ProgramJob.php:32"
+        ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:404",
+          "src/ProgramJob.php:32"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "LibTmux\\Query\\PaneQuery::fetch": [
+      {
+        "command": "list-panes",
+        "evidence": [
+          "src/PlansQueries.php:37",
+          "src/PlansQueries.php:46",
+          "src/PlansQueries.php:27",
+          "src/Query/PaneQuery.php:70"
+        ],
+        "reviewed": true,
+        "scope": "server"
+      }
+    ],
+    "LibTmux\\Server::linkObservedWindow": [
+      {
+        "command": "link-window",
+        "evidence": [
+          "src/PerformsActions.php:104",
+          "src/PerformsActions.php:101",
+          "src/PerformsActions.php:114"
+        ],
+        "scope": null
+      }
+    ],
+    "LibTmux\\Server::linkWindow": [
+      {
+        "command": "link-window",
+        "evidence": [
+          "src/PerformsActions.php:79",
+          "src/PerformsActions.php:76",
+          "src/PerformsActions.php:114"
+        ],
+        "scope": null
+      }
+    ],
+    "LibTmux\\Server::newSession": [
+      {
+        "command": "new-session",
+        "evidence": [
+          "src/PerformsActions.php:56"
+        ],
+        "scope": null
+      }
+    ],
+    "LibTmux\\Server::snapshot": [
+      {
+        "command": "list-clients",
+        "evidence": [
+          "src/ReadsSnapshots.php:54"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "the server has a session"
+      },
+      {
+        "command": "list-panes",
+        "evidence": [
+          "src/ReadsSnapshots.php:53",
+          "src/ReadsSnapshots.php:64"
+        ],
+        "reviewed": true,
+        "scope": "server",
+        "when": "the server has a session"
+      },
+      {
+        "command": "list-sessions",
+        "evidence": [
+          "src/ReadsSnapshots.php:68"
+        ],
+        "scope": null
+      },
+      {
+        "command": "list-windows",
+        "evidence": [
+          "src/ReadsSnapshots.php:52",
+          "src/ReadsSnapshots.php:64"
+        ],
+        "reviewed": true,
+        "scope": "server",
+        "when": "the server has a session"
+      }
+    ],
+    "LibTmux\\Server::startProgram": [
+      {
+        "command": "new-session",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:94",
+          "src/RunsPrograms.php:56"
+        ],
+        "reviewed": true,
+        "scope": null
+      },
+      {
+        "command": "respawn-pane",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:106",
+          "src/RunsPrograms.php:56"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
+    "LibTmux\\Server::watchOutput": [
+      {
+        "command": "attach-session",
+        "evidence": [
+          "src/Transport/ControlConnection.php:104",
+          "src/PerformsActions.php:206"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ]
+  }
+}

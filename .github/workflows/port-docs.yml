@@ -766,6 +766,19 @@ jobs:
         if: matrix.port == 'raku'
         run: zef install --/test JSON::Fast
 
+      # The exporter runs on any supported PHP and records the version it used.
+      - name: Install PHP for the selected export
+        if: matrix.port == 'php'
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: none
+      - name: Export the selected PHP declarations and field catalogue
+        if: matrix.port == 'php'
+        working-directory: port
+        run: php scripts/site/export.php --native
+
       - name: Install the selected Lua tooling
         if: matrix.port == 'lua'
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
@@ -1113,6 +1126,11 @@ jobs:
         if: matrix.port == 'raku'
         working-directory: docs
         run: time node site/node_modules/vitest/vitest.mjs run --root packages/api-model test/raku.test.ts
+
+      - name: Check the PHP native model adapter
+        if: matrix.port == 'php'
+        working-directory: docs
+        run: time node site/node_modules/vitest/vitest.mjs run --root packages/api-model test/php.test.ts
 
       # The port's own folder: its contents become <port>/, or a preview's
       # folder below it.

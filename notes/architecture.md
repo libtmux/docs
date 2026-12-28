@@ -36,7 +36,7 @@ renderer; there is no `'none'` value or off-site-only mode:
 | Renderer | Ports | What feeds it |
 |---|---|---|
 | `sphinx` | Python, C++ | Python: upstream Sphinx + `sphinx-gp-theme` docs. C++: Doxygen XML -> Breathe -> the same Sphinx theme, so no Doxygen-produced HTML is published (running a GPL tool is fine, importing a GPL Sphinx extension is not; see `notes/research/00-DECISIONS.md` §2.6). Both ports also ship extracted API models at `/<port>/reference/`. |
-| `astro` | Ruby, Lua, PowerShell, Julia, Erlang, Elixir, Haskell, Common Lisp, TypeScript, Rust, Go, Java, C#, OCaml, Perl, Raku, Lean, plus Clojure, Kotlin, Scala, and F# | Language-specific compiler, doc-chunk, AST, or metadata artifacts normalized by `packages/api-model/` into `site/src/data/api/<port>.json` and rendered directly by Astro at `/<port>/reference/`. |
+| `astro` | Ruby, Lua, PowerShell, Julia, Erlang, Elixir, Haskell, Common Lisp, TypeScript, Rust, Go, Java, C#, OCaml, Perl, PHP, Raku, Lean, plus Clojure, Kotlin, Scala, and F# | Language-specific compiler, doc-chunk, AST, or metadata artifacts normalized by `packages/api-model/` into `site/src/data/api/<port>.json` and rendered directly by Astro at `/<port>/reference/`. |
 | `native-skinned` | Swift | Apple's DocC (`swift-docc-plugin`), skinned with the site's CSS and shell fragments, alongside Swift's SymbolGraph model at `/swift/reference/`. |
 
 Ports whose ecosystems also run a canonical external API host set optional
@@ -197,8 +197,8 @@ rather than silently fixed, since fixing these files is not this note's job:
   only TypeScript, .NET, and Go through Astro while keeping skinned `rustdoc`
   and Dokka HTML for Rust and Java/Kotlin (scored against a "Thin Shell"
   fallback that delegated Rust, Go, and Java to `docs.rs`, `pkg.go.dev`, and
-  `javadoc.io`). `ports.ts` instead grew to 20 core ports and 4 JVM and .NET
+  `javadoc.io`). `ports.ts` instead grew to 21 core ports and 4 JVM and .NET
   companion libraries and converged on `packages/api-model/` plus
-  `renderer: 'astro'` across 21 of the 24 ports, keeping `sphinx` for Python
+  `renderer: 'astro'` across 22 of the 25 ports, keeping `sphinx` for Python
   and C++, `native-skinned` DocC for Swift, and `ecosystemHost` as an external
   companion link beside the self-hosted reference.

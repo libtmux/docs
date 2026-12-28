@@ -1022,6 +1022,21 @@ compile-time code, so the scanner reads only reviewed library revisions. CI
 reads the compiler from the committed API model and installs `JSON::Fast`
 before it runs the fixture.
 
+### PHP source-bound documentation checks
+
+`php scripts/site/export.php --native` in a clean PHP checkout writes
+`build/site/api.json`. Reflection reads the declarations, so the export needs
+PHP 8.5 and no Composer install. Generate the reference from it:
+
+```console
+$ LIBTMUX_DOCS_CHECKOUT_PHP=/workspace/libtmux-php \
+    node scripts/gen-api-model.mjs \
+    --port php
+```
+
+The adapter refuses an export whose sources, revision or package reference
+differ from the checkout. Without PHP, the site keeps the committed model.
+
 ### Perl source-bound documentation checks
 
 The reusable port builder checks the selected Perl artifact after rendering.

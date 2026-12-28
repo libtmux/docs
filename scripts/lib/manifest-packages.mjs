@@ -285,6 +285,14 @@ const READERS = {
     return { distributions: [{ name, version, manifest: 'META6.json' }], units: [] }
   },
 
+  /** composer.json names the package, and Packagist reads its versions from tags. */
+  php(repo) {
+    const { name } = JSON.parse(repo.read('composer.json'))
+    const version = newestTag(repo.tags(), 'v')
+    if (typeof name !== 'string' || !version) throw new Error('Invalid PHP package: composer.json has no name, or the repository has no release tag')
+    return { distributions: [{ name, version, manifest: 'composer.json' }], units: [] }
+  },
+
   /** One source distribution exports the non-test ASDF systems and workspace script. */
   lisp(repo) {
     const manifest = 'libtmux.asd'
@@ -306,6 +314,7 @@ const READER_FOR = {
   lean: 'lean',
   lisp: 'lisp', erlang: 'erlang',
   raku: 'raku',
+  php: 'php',
 }
 
 /**

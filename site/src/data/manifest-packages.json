@@ -1067,6 +1067,20 @@
         }
       ],
       "units": []
+    },
+    "php": {
+      "repo": "libtmux/libtmux-php",
+      "revision": "35b2ee010befa92d85ff82db8c1e98fb347af3fc",
+      "distributions": [
+        {
+          "name": "libtmux/libtmux-php",
+          "version": "0.0.1-alpha.2",
+          "manifest": "composer.json",
+          "repo": "libtmux/libtmux-php",
+          "revision": "35b2ee010befa92d85ff82db8c1e98fb347af3fc"
+        }
+      ],
+      "units": []
     }
   }
 }

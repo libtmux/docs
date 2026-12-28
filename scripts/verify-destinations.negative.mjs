@@ -189,6 +189,13 @@ const FAMILIES = [
     },
   },
   {
+    host: 'packagist', variants: REPORTS_REPOSITORY, coordinate: (id) => `demo/${id}`, destination: (id) => ({ package: { host: 'packagist', url: `https://packagist.org/packages/demo/${id}` } }),
+    serve: (id, { shown, repo }) => {
+      routes[`/packagist.org/packages/demo/${id}`] = () => [200, 'text/html', html(`demo/${shown} - Packagist.org`)]
+      routes[`/repo.packagist.org/p2/demo/${id}.json`] = () => text({ packages: { [`demo/${id}`]: [{ version: 'v1.0.0', ...(repo ? { source: { url: `https://github.com/${repo}.git` } } : {}) }] } })
+    },
+  },
+  {
     host: 'hexdocs', variants: NAMED_BY_URL, coordinate: (id) => id, destination: (id) => ({ api: { host: 'hexdocs', url: `https://${id}.hexdocs.pm/` } }),
     serve: (id, { shown }) => {
       // The reported name leads the title of the package's root page and of the page for its release.
@@ -275,7 +282,7 @@ const server = createServer((request, response) => {
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
 const base = `http://127.0.0.1:${server.address().port}`
 const ORIGINS = ['fastapi.metacpan.org', 'github.com', 'pypi.org', 'rubygems.org', 'javadoc.io', 'registry.npmjs.org', 'www.npmjs.com', 'crates.io', 'repo1.maven.org', 'central.sonatype.com',
-  'www.nuget.org', 'api.nuget.org', 'www.powershellgallery.com', 'luarocks.org', 'pkg.go.dev', 'proxy.golang.org', 'docs.rs', 'swiftpackageindex.com', 'hex.pm', 'raku.land',
+  'www.nuget.org', 'api.nuget.org', 'www.powershellgallery.com', 'luarocks.org', 'pkg.go.dev', 'proxy.golang.org', 'docs.rs', 'swiftpackageindex.com', 'hex.pm', 'raku.land', 'packagist.org', 'repo.packagist.org',
   // HexDocs gives each package a host of its own, so each package a case serves is an origin.
   ...NAMED_BY_URL.map((variant) => `hexdocs-${variant}.hexdocs.pm`)]
 const rewrite = JSON.stringify(Object.fromEntries(ORIGINS.map((host) => [`https://${host}`, `${base}/${host}`])))

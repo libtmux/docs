@@ -36,6 +36,9 @@ URL, retrieval time, file hash, copyright information and usage terms.
 These marks identify their respective languages and do not imply endorsement
 of libtmux.
 
+PHP is the exception: its entry shows libtmux's own tile for the PHP library,
+not the PHP logo.
+
 The SVG files are copied unchanged except for Scala, Common Lisp and Rust.
 Scala's and Common Lisp's empty surrounding canvases are cropped; their paths,
 gradients and colors are preserved, and each original SVG is retained beside

@@ -11,7 +11,8 @@ type Declared = [label: string, shown: string, id: string, name?: string]
 interface Row {
   type: [label: string, shown: string]
   method?: Declared
-  function: Declared
+  /** PHP declares no function outside a class. */
+  function?: Declared
   property: Declared
   /** The owner, the member's name and id, and what a page writes away from the owner's page and on it. */
   member?: [owner: string, name: string, id: string, away: string, home: string]
@@ -20,6 +21,7 @@ interface Row {
 const ROWS: Record<string, Row> = {
   ocaml: { type: ['Libtmux::Snapshot.t', 'Libtmux.Snapshot.t'], method: ['Client.capture', 'Client.capture', 'Libtmux_unix.Client.capture'], function: ['Query.matching', 'Query.matching', 'Libtmux.Query.matching'], property: ['Generation.value', 'Generation.value', 'Libtmux.Generation.t.value'], member: ['error', 'No_match', 'Libtmux.Cardinality.error.No_match', 'No_match', 'No_match'] },
   perl: { type: ['LibTmux::Server', 'LibTmux::Server'], method: ['LibTmux::Server/snapshot', 'LibTmux::Server/snapshot', 'LibTmux::Server::snapshot'], function: ['grep', 'grep', 'LibTmux::Selection::grep'], property: ['Pane/width', 'Pane/width', 'LibTmux::Pane::width'], member: ['Mode', 'active', 'LibTmux::Mode::active', 'active', 'active'] },
+  php: { type: ['LibTmux\\Server', 'LibTmux\\Server'], method: ['Server::snapshot', 'Server::snapshot', 'LibTmux\\Server::snapshot'], property: ['Pane::$width', 'Pane::$width', 'LibTmux\\Model\\Pane::$width'], member: ['Key', 'Enter', 'LibTmux\\Transport\\Key::Enter', 'Enter', 'Enter'] },
   raku: { type: ['LibTmux::Server', 'LibTmux::Server'], method: ['Server.start', 'Server.start', 'LibTmux::Server.start'], function: ['Layout.decode-layout', 'Layout.decode-layout', 'LibTmux::Layout.decode-layout'], property: ['Pane.width', 'Pane.width', 'LibTmux::Model::Pane.width'], member: ['Outcome', 'Complete', 'LibTmux::Types::Outcome.Complete', 'Complete', 'Complete'] },
   clojure: { type: ['libtmux.core', 'libtmux.core'], method: ['libtmux.core/open!', 'libtmux.core/open!', 'libtmux.core/open!'], function: ['active?', 'active?', 'libtmux.core/active?'], property: [':pane/id', ':pane/id', 'pane/id'], member: ['Direction', ':right', ':right', ':right', ':right'] },
   py: { type: ['libtmux::Server', 'libtmux.Server'], method: ['Server.list_sessions', 'Server.list_sessions()', 'libtmux.Server.list_sessions'], function: ['get_version', 'get_version()', 'libtmux.get_version'], property: ['Server.socket_name', 'Server.socket_name', 'libtmux.Server.socket_name'], member: ['Direction', 'UP', 'libtmux.Direction.UP', 'Direction.UP', 'Direction.UP'] },
@@ -74,8 +76,8 @@ describe('how a language writes a linked symbol', () => {
       expect(writtenForm({ lang, kind: 'method', label, symbol: declared('method', id, name) })).toBe(shown)
     })
 
-    it('writes a standalone function by the same rule', () => {
-      const [label, shown, id, name] = row.function
+    if (row.function) it('writes a standalone function by the same rule', () => {
+      const [label, shown, id, name] = row.function!
       expect(writtenForm({ lang, kind: 'function', label, symbol: declared('function', id, name) })).toBe(shown)
     })
 

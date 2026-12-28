@@ -484,6 +484,20 @@ const PORT_DOCUMENTATION: Readonly<Record<string, PortDocumentation>> = {
     ],
     redirects: [{ path: 'mcp', target: '' }, { path: 'workspace', target: '' }],
   },
+  php: {
+    domains: [libraryDomain('Read a tmux snapshot, select a pane and send commands to it from PHP.')],
+    sections: {
+      guides: 'Install the package, start a private server and select a pane.',
+      examples: 'Run complete PHP programs and compare each with its expected output.',
+      topics: 'Look up the fields a filter can test on panes, windows, sessions and clients.',
+    },
+    sourceGuides: [
+      guide('README.md', 'guides/getting-started', 'core', { title: 'Getting started', aliases: [], sidebar: { group: 'Guides', order: 1 } }),
+      guide('docs/site/getting-started.md', 'guides/select-a-pane', 'core', { aliases: [], sidebar: { group: 'Guides', order: 2 } }),
+      guide('docs/site/examples.md', 'examples/programs', 'core', { title: 'Runnable programs', aliases: [] }),
+      guide('docs/fields.md', 'topics/observation-fields', 'core', { aliases: [] }),
+    ],
+  },
   raku: {
     domains: [
       libraryDomain('Typed tmux snapshots, local selections and explicit commands for Raku programs.'),

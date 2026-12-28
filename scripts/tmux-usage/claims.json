@@ -49120,6 +49120,360 @@
       "conditional": true
     },
     {
+      "port": "php",
+      "symbol": "LibTmux\\PaneTarget::capture",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/PaneTarget.php",
+          "has": [
+            "($this->dispatch)(['capture-pane', '-p'"
+          ],
+          "in": "LibTmux\\PaneTarget::capture"
+        },
+        {
+          "at": "src/TargetsPanes.php",
+          "has": [
+            "$this->guardedCommand($arguments, $identity"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\PaneTarget::sendText",
+      "command": "send-keys",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/PaneTarget.php",
+          "has": [
+            "['send-keys', '-H'"
+          ],
+          "in": "LibTmux\\PaneTarget::sendText"
+        },
+        {
+          "at": "src/TargetsPanes.php",
+          "has": [
+            "$this->guardedCommand($arguments, $identity"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\PaneTarget::sendKeys",
+      "command": "send-keys",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/PaneTarget.php",
+          "has": [
+            "['send-keys', '-t'"
+          ],
+          "in": "LibTmux\\PaneTarget::sendKeys"
+        },
+        {
+          "at": "src/TargetsPanes.php",
+          "has": [
+            "$this->guardedCommand($arguments, $identity"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\PaneTarget::splitHorizontal",
+      "command": "split-window",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/PaneTarget.php",
+          "has": [
+            "['split-window', '-d', '-h'"
+          ],
+          "in": "LibTmux\\PaneTarget::splitHorizontal"
+        },
+        {
+          "at": "src/TargetsPanes.php",
+          "has": [
+            "$this->guardedCommand($arguments, $identity"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\PaneTarget::waitForText",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/PaneTarget.php",
+          "has": [
+            "$this->capture(joinWrapped: true"
+          ],
+          "in": "LibTmux\\PaneTarget::waitForText"
+        },
+        {
+          "at": "src/TargetsPanes.php",
+          "has": [
+            "$this->guardedCommand($arguments, $identity"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\PaneTarget::waitForText",
+      "command": "display-message",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/PaneTarget.php",
+          "has": [
+            "['display-message', '-p'"
+          ],
+          "in": "LibTmux\\PaneTarget::waitForText"
+        },
+        {
+          "at": "src/TargetsPanes.php",
+          "has": [
+            "$this->guardedCommand($arguments, $identity"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\Server::snapshot",
+      "command": "list-windows",
+      "scope": "server",
+      "evidence": [
+        {
+          "at": "src/ReadsSnapshots.php",
+          "has": [
+            "'list-windows' => new Projection("
+          ],
+          "in": "LibTmux\\Server::snapshot"
+        },
+        {
+          "at": "src/ReadsSnapshots.php",
+          "has": [
+            "? ['-a'] : []"
+          ],
+          "in": "LibTmux\\Server::snapshot"
+        }
+      ],
+      "when": "the server has a session"
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\Server::snapshot",
+      "command": "list-panes",
+      "scope": "server",
+      "evidence": [
+        {
+          "at": "src/ReadsSnapshots.php",
+          "has": [
+            "'list-panes' => new Projection("
+          ],
+          "in": "LibTmux\\Server::snapshot"
+        },
+        {
+          "at": "src/ReadsSnapshots.php",
+          "has": [
+            "? ['-a'] : []"
+          ],
+          "in": "LibTmux\\Server::snapshot"
+        }
+      ],
+      "when": "the server has a session"
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\Server::snapshot",
+      "command": "list-clients",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/ReadsSnapshots.php",
+          "has": [
+            "'list-clients' => new Projection("
+          ],
+          "in": "LibTmux\\Server::snapshot"
+        }
+      ],
+      "when": "the server has a session"
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\Query\\PaneQuery::fetch",
+      "command": "list-panes",
+      "scope": "server",
+      "evidence": [
+        {
+          "at": "src/PlansQueries.php",
+          "has": [
+            "$this->snapshot($deadline, $cancelled)"
+          ],
+          "within": "fetchPanes"
+        },
+        {
+          "at": "src/PlansQueries.php",
+          "has": [
+            "['list-panes', '-a', '-f'"
+          ],
+          "within": "fetchPanes"
+        },
+        {
+          "at": "src/PlansQueries.php",
+          "has": [
+            "new PaneQuery($this->fetchPanes(...))"
+          ]
+        },
+        {
+          "at": "src/Query/PaneQuery.php",
+          "has": [
+            "($this->execute)("
+          ],
+          "in": "LibTmux\\Query\\PaneQuery::fetch"
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\Server::startProgram",
+      "command": "new-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/Transport/ProgramExecution.php",
+          "has": [
+            "['new-session', '-d'"
+          ],
+          "within": "start"
+        },
+        {
+          "at": "src/RunsPrograms.php",
+          "has": [
+            "$execution->start($program"
+          ],
+          "in": "LibTmux\\Server::startProgram"
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\Server::startProgram",
+      "command": "respawn-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/Transport/ProgramExecution.php",
+          "has": [
+            "['respawn-pane', '-k'"
+          ],
+          "within": "start"
+        },
+        {
+          "at": "src/RunsPrograms.php",
+          "has": [
+            "$execution->start($program"
+          ],
+          "in": "LibTmux\\Server::startProgram"
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\Server::watchOutput",
+      "command": "attach-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/Transport/ControlConnection.php",
+          "has": [
+            "'-C', 'attach-session'"
+          ]
+        },
+        {
+          "at": "src/PerformsActions.php",
+          "has": [
+            "$connection->subscribe("
+          ],
+          "in": "LibTmux\\Server::watchOutput"
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\ProgramJob::wait",
+      "command": "display-message",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/Transport/ProgramExecution.php",
+          "has": [
+            "['display-message', '-p', '-t', $target, self::STATUS]"
+          ],
+          "within": "wait"
+        },
+        {
+          "at": "src/ProgramJob.php",
+          "has": [
+            "$this->execution->wait("
+          ],
+          "in": "LibTmux\\ProgramJob::wait"
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\ProgramJob::wait",
+      "command": "capture-pane",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/Transport/ProgramExecution.php",
+          "has": [
+            "['capture-pane', '-p', '-J', '-t', $target]"
+          ],
+          "within": "capture"
+        },
+        {
+          "at": "src/ProgramJob.php",
+          "has": [
+            "$this->execution->wait("
+          ],
+          "in": "LibTmux\\ProgramJob::wait"
+        }
+      ]
+    },
+    {
+      "port": "php",
+      "symbol": "LibTmux\\ProgramJob::close",
+      "command": "kill-session",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/Transport/ProgramExecution.php",
+          "has": [
+            "['kill-session', '-t'"
+          ],
+          "within": "killOwnedSession"
+        },
+        {
+          "at": "src/ProgramJob.php",
+          "has": [
+            "$this->execution->remove()"
+          ],
+          "in": "LibTmux\\ProgramJob::close"
+        }
+      ]
+    },
+    {
       "port": "clojure",
       "symbol": "libtmux.core/snapshot!",
       "command": "list-sessions",

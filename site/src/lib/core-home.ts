@@ -64,7 +64,7 @@ const CAPABILITY_EVIDENCE: Record<CapabilityKey, { needs: string; test: (symbol:
   queries: { needs: 'a filter, query or selection', test: (symbol) => /filter|query|select|where|expr/i.test(symbol.name) },
   errors: { needs: 'an error, exception or failure type', test: (symbol) => symbol.kind === 'exception' || /error|exception|failure/i.test(symbol.name) },
   traversal: { needs: 'a panes, windows, sessions or snapshot accessor', test: (symbol) => /panes|windows|sessions|snapshot/i.test(symbol.name) },
-  argv: { needs: 'a command or run symbol', test: (symbol) => /cmd|command|run|exec|invoke/i.test(symbol.name) },
+  argv: { needs: 'a command or run symbol', test: (symbol) => /cmd|command|run|exec|invoke|^raw$/i.test(symbol.name) },
   'version-gate': { needs: 'a version or unsupported-feature error', test: (symbol) => /version|unsupported|capabilit/i.test(symbol.name) },
   servers: { needs: 'a server, connect, open, start or create symbol', test: (symbol) => /server|connect|open|start|new|create|attach/i.test(symbol.name) },
   connect: { needs: 'a server, connect or open symbol', test: (symbol) => /server|connect|open|attach/i.test(symbol.name) },

@@ -50,6 +50,8 @@ function titleAndBody(content, sourcePath) {
     const inner = html ? `# ${html[1]}\n${centered[1].slice(html[0].length)}` : centered[1]
     if (/^#\s/.test(inner)) content = `${inner}\n\n${content.slice(centered[0].length)}`
   }
+  // The PHP README centers the title on its own, outside a wrapper.
+  content = content.replace(/^<h1 align=["']center["']>([^<\n]+)<\/h1>[ \t]*(?=\n|$)/, '# $1')
   const match = /^#\s+(.+)\n+/.exec(content)
   return {
     title: match?.[1]?.trim() ?? posix.basename(sourcePath, '.md'),
@@ -288,6 +290,12 @@ export function stagedPortGuides(port, artifact, apiModel) {
       linkRoutes[file] = [route]
       nativeReferenceFiles.add(file)
     }
+  }
+  if (port === 'php') {
+    const { revision, symbols } = JSON.parse(readFileSync(join(root, 'site/src/data/api/php.json'), 'utf8'))
+    if (revision !== artifact.source.revision) throw new Error('php: guide source differs from the PHP API model')
+    linkRoutes['docs/api.md'] = ['reference']
+    for (const symbol of symbols) linkRoutes[`docs/api.md#${symbol.anchor}`] = [`reference/${symbol.slug}`]
   }
   if (port === 'haskell') {
     const model = JSON.parse(readFileSync(join(root, 'site/src/data/api/haskell.json'), 'utf8'))

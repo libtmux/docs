@@ -12,7 +12,7 @@ import { nativeKind } from './api-labels'
 import { apiDocLinkRewriter } from './port-documentation'
 import { attachBehavior, type BehaviorSidecar } from './api-behavior'
 
-const PORT_ORDER = 'perl raku erlang powershell julia elixir lean haskell lisp py ruby lua ts rs go java csharp cxx swift kotlin scala ocaml fsharp clojure'.split(' ')
+const PORT_ORDER = 'perl raku php erlang powershell julia elixir lean haskell lisp py ruby lua ts rs go java csharp cxx swift kotlin scala ocaml fsharp clojure'.split(' ')
 
 /** Every port's file of one kind, in the ports' own order. A port without one fails the build. */
 function portData<T>(files: Record<string, unknown>, suffix: string): Record<string, T> {
@@ -91,6 +91,7 @@ export { isMemberOwner, OWNER_KINDS } from '@libtmux/api-model/reference'
 export const PORT_NAME: Record<string, string> = {
   perl: 'Perl',
   raku: 'Raku',
+  php: 'PHP',
   erlang: 'Erlang',
   powershell: 'PowerShell',
   julia: 'Julia',

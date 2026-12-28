@@ -136,6 +136,8 @@
   {"port":"lua","symbol":"libtmux.Window","literal":"previous","word":"previous","target":"libtmux.LayoutOptions.previous","reason":"Window:layout takes LayoutOptions, whose previous option the sentence names; the model relates a class to no option type its methods take"},
   {"port":"lua","symbol":"libtmux.Window","literal":"restore","word":"restore","target":"libtmux.LayoutOptions.restore","reason":"Window:layout takes LayoutOptions, whose restore option the sentence names; the model relates a class to no option type its methods take"},
   {"port":"lua","symbol":"libtmux.Window","literal":"smallest","word":"smallest","target":"libtmux.ResizeWindowOptions.smallest","reason":"Window:resize takes ResizeWindowOptions, whose smallest option the sentence names; the model relates a class to no option type its methods take"},
+  {"port":"php","symbol":"LibTmux\\Exception\\CommandFailed::diagnostics","literal":"array{stdout: string, stderr: string}","word":"stderr","target":"LibTmux\\Transport\\CommandResult::$stderr"},
+  {"port":"php","symbol":"LibTmux\\Exception\\CommandFailed::diagnostics","literal":"array{stdout: string, stderr: string}","word":"stdout","target":"LibTmux\\Transport\\CommandResult::$stdout"},
   {"port":"py","symbol":"libtmux.exc.TmuxCommandTimeout.__reduce__","literal":"timeout","word":"timeout","target":"libtmux.server.Server.timeout"},
   {"port":"py","symbol":"libtmux.server.Server.cmd","literal":"tmux -L ... new-window -P -F#{window_id}","word":"window","target":"libtmux.pane.Pane.window"},
   {"port":"py","symbol":"libtmux.server.Server.cmd","literal":"tmux -L ... split-window -P -F#{pane_id}","word":"window","target":"libtmux.pane.Pane.window"},

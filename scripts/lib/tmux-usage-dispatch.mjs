@@ -34,10 +34,11 @@ export const TRANSPORT = {
   elixir: { pattern: /\bsend_port\(/, files: /transport\/oneshot\.ex$/ },
   ocaml: { pattern: /Unix\.write_substring\b/, files: /unix\/runtime_io\.ml$/ },
   lisp: { pattern: /uiop:launch-program/, files: /process-sbcl\.lisp$/ },
+  php: { pattern: /\bproc_open\(\$argv,/, files: /^src\/Transport\/ChildProcess\.php$/ },
   erlang: { pattern: /open_port\(\{spawn_executable,/, files: /^apps\/libtmux_erlang\/src\/tmux_transport\.erl$/ },
 }
 
-const CONSTRUCTOR = /^(?:__init__|constructor|init|new|initialize)$/
+const CONSTRUCTOR = /^(?:__init__|__construct|constructor|init|new|initialize)$/
 
 /** `Server.cmd`, `Server#cmd` and `cmd(...)` all name `cmd`. */
 export const bareName = (name) => name.replace(/\(.*$/s, '').replace(/`/g, '').split(/[.:#\\]+/).filter(Boolean).at(-1) ?? name

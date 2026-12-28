@@ -137,7 +137,7 @@ describe('the rendered table', () => {
     expect(document.querySelector('tr[data-port="ts"]')!.textContent).toContain('None recorded in the model')
     const lean = document.querySelector('tr[data-port="lean"]')!
     expect(lean.querySelector('td a')!.getAttribute('href')).toContain('/lean/reference/tmux-connection-capturetext/')
-    expect(document.querySelector('.api-collection__count')!.textContent).toBe('18 other ports mapped')
+    expect(document.querySelector('.api-collection__count')!.textContent).toBe('19 other ports mapped')
   })
 
   it('names the recorded absence as a block and the generic reasons as one sentence', async () => {

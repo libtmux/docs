@@ -40,6 +40,7 @@ interface Language {
 export const FORMS: Record<string, Language | 'as-written'> = {
   perl: 'as-written',
   raku: 'as-written',
+  php: 'as-written',
   py: { qualifier: '.', call: true },
   ts: { qualifier: '.', call: true },
   rs: { qualifier: '::', call: true },

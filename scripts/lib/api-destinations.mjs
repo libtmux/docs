@@ -67,7 +67,7 @@ export const API_HOSTS = new Set([
   'clojure.org', 'clojure.github.io',
   'gofastmcp.com', 'csharp.sdk.modelcontextprotocol.io', 'ts.sdk.modelcontextprotocol.io', 'modelcontextprotocol.io', 'cmake.org',
   'www.haskell.org', 'downloads.haskell.org', 'cabal.readthedocs.io',
-  'lean-lang.org',
+  'lean-lang.org', 'www.php.net',
 ])
 
 export const apiHostOf = (url) => {
@@ -129,6 +129,11 @@ export const PAGE_EXCEPTIONS = [
     [`${CPP}types/integral_constant`, ['std::false_type', 'std::true_type'], 'the integral_constant page lists true_type and false_type among its specializations'],
     [`${CPP}ranges/all_view`, ['std::views::all_t'], 'the all_view page documents views::all with its all_t helper alias'],
   ].map(([url, names, reason]) => ({ tier: 'listed', url, names: names.map((name) => `cxx:${name}`), reason })),
+  ...Object.entries({ string: ['string'], integer: ['int'], array: ['array'], callable: ['callable'], boolean: ['bool'], float: ['float'], object: ['object'],
+    iterable: ['iterable'], 'relative-class-types': ['self', 'static'] }).map(([page, names]) => ({
+    tier: 'listed', url: `https://www.php.net/manual/en/language.types.${page}.php`, names: names.map((name) => `php:${name}`),
+    reason: 'the page documents the type under a title that names its plural, its full word or its group',
+  })),
   ...[['string/basic_string', 'std::string'], ['string/basic_string_view', 'std::string_view']].map(([page, name]) => ({
     tier: 'listed', url: `${CPP}${page}`, names: [`cxx:${name}`], words: name,
     reason: `the page lists the ${name} typedef for char beside the template`,

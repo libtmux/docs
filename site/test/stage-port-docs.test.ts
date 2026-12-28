@@ -19,6 +19,7 @@ import haskellGuides from '../src/data/port-guides/haskell.json'
 import clojureGuides from '../src/data/port-guides/clojure.json'
 import lispGuides from '../src/data/port-guides/lisp.json'
 import lispModel from '../src/data/api/lisp.json'
+import phpGuides from '../src/data/port-guides/php.json'
 import luaGuides from '../src/data/port-guides/lua.json'
 
 afterEach(() => vi.unstubAllEnvs())
@@ -374,6 +375,7 @@ describe('staged port guide links', () => {
     else if (port === 'lean') expect(cards.slice(0, 2).map((card: { label: string }) => card.label))
       .toEqual(['Install with Lake and run the examples', 'Handle zero, one and many matches'])
     else if (port === 'raku') expect(cards.map((card: { label: string }) => card.label)).toEqual(['Getting started'])
+    else if (port === 'php') expect(cards.map((card: { label: string }) => card.label)).toEqual(['Getting started', 'Select a pane from a snapshot'])
     else if (port !== 'ocaml') expect(cards[1].label).toBe('Attaching to tmux')
     if (port === 'perl') {
       const example = files.get('perl/examples/orchestration/index.md')!
@@ -669,6 +671,13 @@ describe('staged port guide links', () => {
     expect(overview).toContain('Drive tmux from Erlang.')
     expect(overview).toMatch(/<img src="\/badges\/[0-9a-f]{12}\.svg" alt="libtmux\.org">/)
     expect(overview).not.toContain('img.shields.io')
+  })
+
+  it('extracts the PHP title, which is centered on its own', () => {
+    expect(phpGuides.guides.find((guide) => guide.path === 'README.md')!.content).toContain('<h1 align="center">')
+    const pages = [...stagedPortGuides('php', phpGuides).values()]
+    expect(pages.length).toBeGreaterThan(0)
+    expect(pages.filter((page) => page.includes('<h1'))).toEqual([])
   })
 
   it('stages canonical routes with aliases and reader domain metadata', () => {

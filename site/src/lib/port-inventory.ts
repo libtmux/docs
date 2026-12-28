@@ -81,14 +81,14 @@ export type PackageHostId =
   | 'pypi' | 'rubygems' | 'luarocks' | 'powershell-gallery' | 'npm' | 'crates' | 'pkg-go-dev'
   | 'maven-central' | 'nuget' | 'swift-package-index' | 'hex'
   | 'metacpan'
-  | 'raku-land'
+  | 'raku-land' | 'packagist'
 export type ApiHostId = 'docs-rs' | 'pkg-go-dev' | 'javadoc-io' | 'swift-package-index' | 'hexdocs'
   | 'metacpan'
 export type HostIcon = 'github' | 'pypi' | 'npm' | 'crates' | 'go' | 'maven' | 'nuget' | 'swift' | 'rubygems' | 'luarocks'
   | 'powershell' | 'docsrs' | 'javadoc' | 'docc' | 'hex' | 'hexdocs'
   | 'cpan'
   | 'pod'
-  | 'raku-land'
+  | 'raku-land' | 'packagist'
 
 export interface HostIdentity {
   name: string
@@ -117,6 +117,7 @@ export const PACKAGE_HOSTS: Readonly<Record<PackageHostId, HostIdentity>> = {
   hex: { name: 'Hex', hostname: 'hex.pm', icon: 'hex' },
   metacpan: { name: 'MetaCPAN', hostname: 'metacpan.org', icon: 'cpan' },
   'raku-land': { name: 'Raku Land', hostname: 'raku.land', icon: 'raku-land' },
+  packagist: { name: 'Packagist', hostname: 'packagist.org', icon: 'packagist' },
 }
 
 export const API_HOSTS: Readonly<Record<ApiHostId, HostIdentity>> = {
@@ -246,6 +247,11 @@ const rakuDist = (authority: string, name: string): Located => ({
   coordinate: name,
   package: { host: 'raku-land', url: `https://raku.land/${authority}/${name}` },
 })
+/** A Composer package on Packagist; the site serves no API reference for it. */
+const packagist = (name: string): Located => ({
+  coordinate: name,
+  package: { host: 'packagist', url: `https://packagist.org/packages/${name}` },
+})
 const MAVEN_GROUP = 'io.github.libtmux'
 const central = (artifact: string): Located => ({
   coordinate: `${MAVEN_GROUP}:${artifact}`,
@@ -281,6 +287,7 @@ const julia = family('libtmux/libtmux-julia')
 const juliaSource = fromGit(julia, 'Installs from Git; the General registry does not carry it.')
 const elixir = family('libtmux/libtmux-elixir', 'main')
 const raku = family('libtmux/libtmux-raku')
+const php = family('libtmux/libtmux-php')
 const lean = family('libtmux/libtmux-lean', LEAN_REVISION)
 const leanSource = fromGit(lean, 'Install the Lean package from Git with Lake.')
 const haskell = family('libtmux/libtmux-haskell')
@@ -343,6 +350,10 @@ export const INVENTORY: Readonly<Record<string, readonly InventoryEntry[]>> = {
   raku: [
     raku({ id: 'LibTmux', kind: 'library', product: 'core', unit: 'Raku distribution', label: 'LibTmux', ...rakuDist('zef:libtmux', 'LibTmux'), aliases: ['use LibTmux', 'LibTmux:auth<zef:libtmux>'], path: 'lib' }),
     raku({ id: 'repository', kind: 'source', product: 'core', label: 'libtmux-raku', coordinate: 'libtmux/libtmux-raku' }),
+  ],
+  php: [
+    php({ id: 'libtmux/libtmux-php', kind: 'library', product: 'core', unit: 'Composer package', label: 'libtmux/libtmux-php', ...packagist('libtmux/libtmux-php'), aliases: ['composer require libtmux/libtmux-php', 'use LibTmux\\Server'], path: 'src' }),
+    php({ id: 'repository', kind: 'source', product: 'core', label: 'libtmux-php', coordinate: 'libtmux/libtmux-php' }),
   ],
   ocaml: [
     ocaml({ id: 'libtmux', kind: 'library', product: 'core', unit: 'opam package', label: 'libtmux', aliases: ['Libtmux'], path: 'lib' }),

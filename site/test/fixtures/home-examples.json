@@ -2145,6 +2145,66 @@
           "execution": "owned-tmux"
         }
       }
+    },
+    {
+      "port": "php",
+      "page": "home",
+      "sourceRepository": "libtmux/libtmux-php",
+      "sourceRevision": "7aa3125eb94495a71ff4078ebafb840abcdab4f3",
+      "sourceTree": "f47c7f043c5936463c4e4d2d9ec4ca7ab579baad",
+      "files": [
+        {
+          "name": "select-pane.php",
+          "sha256": "f89f2ed42fe874d23c1f8cb864f11603623dd40af1481ba0a978314270c860bd",
+          "clipboardSha256": "d2dccf7766b2a7126be5b9662c3c312371e784bb8513830c7d2f408fc0642840"
+        }
+      ],
+      "shellRecipe": [
+        "composer require 'libtmux/libtmux-php:^0.0.1@alpha'",
+        "php select-pane.php"
+      ],
+      "expectedOutputs": [
+        [],
+        [
+          "%1 is active in work"
+        ]
+      ],
+      "excerptSha256": "d2dccf7766b2a7126be5b9662c3c312371e784bb8513830c7d2f408fc0642840",
+      "tmuxVersions": [
+        "3.4"
+      ],
+      "variants": {
+        "concise": {
+          "files": [
+            {
+              "name": "select-pane.php",
+              "sha256": "f89f2ed42fe874d23c1f8cb864f11603623dd40af1481ba0a978314270c860bd",
+              "clipboardSha256": "d2dccf7766b2a7126be5b9662c3c312371e784bb8513830c7d2f408fc0642840"
+            }
+          ],
+          "excerptSha256": "d2dccf7766b2a7126be5b9662c3c312371e784bb8513830c7d2f408fc0642840"
+        },
+        "errors": {
+          "files": [
+            {
+              "name": "select-pane.php",
+              "sha256": "f89f2ed42fe874d23c1f8cb864f11603623dd40af1481ba0a978314270c860bd",
+              "clipboardSha256": "d2dccf7766b2a7126be5b9662c3c312371e784bb8513830c7d2f408fc0642840"
+            }
+          ],
+          "excerptSha256": "d2dccf7766b2a7126be5b9662c3c312371e784bb8513830c7d2f408fc0642840"
+        },
+        "cleanup": {
+          "files": [
+            {
+              "name": "select-pane.php",
+              "sha256": "f89f2ed42fe874d23c1f8cb864f11603623dd40af1481ba0a978314270c860bd",
+              "clipboardSha256": "d2dccf7766b2a7126be5b9662c3c312371e784bb8513830c7d2f408fc0642840"
+            }
+          ],
+          "excerptSha256": "d2dccf7766b2a7126be5b9662c3c312371e784bb8513830c7d2f408fc0642840"
+        }
+      }
     }
   ]
 }
