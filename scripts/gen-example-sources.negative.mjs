@@ -119,8 +119,8 @@ try {
     return commit('Plan')
   }
   /** The proofs a build at `revision` ends with when it starts with `held`. */
-  const proofs = (revision, { held = {}, claims = [ci], checkout = scratch } = {}) =>
-    generator.plannedMatrices(claims.map((claim) => ({ owner: 'go', ci: claim })), held, () => ({ repository: 'libtmux/libtmux-go', branch: 'main', revision, checkout }))
+  const proofs = (revision, { held = {}, claims = [ci], checkout = scratch, owner = 'go' } = {}) =>
+    generator.plannedMatrices(claims.map((claim) => ({ owner, ci: claim })), held, () => ({ repository: `libtmux/libtmux-${owner}`, revision, checkout }))
   const proof = (revision, rows) => ({ revision, workflow, inputs: {}, events: { push: rows } })
   const other = { lua: { revision: 'other' } }
 
@@ -133,8 +133,8 @@ echo "log=1" >> "$GITHUB_OUTPUT"
 `)
   process.env.GITHUB_TOKEN = process.env.AWS_SECRET_ACCESS_KEY = 'secret'
   const rows = [{
-    on: 'push', scope: '', github: `true true push libtmux/libtmux-go refs/heads/main branch main ${first}`,
-    names: 'CI,EVENT,GITHUB_ACTIONS,GITHUB_EVENT_NAME,GITHUB_OUTPUT,GITHUB_REF,GITHUB_REF_NAME,GITHUB_REF_TYPE,GITHUB_REPOSITORY,GITHUB_SHA,GITHUB_STEP_SUMMARY,GITHUB_WORKSPACE,HOME,PATH,SCOPE',
+    on: 'push', scope: '', github: `true true push libtmux/libtmux-go refs/heads/master branch master ${first}`,
+    names: 'CI,EVENT,GITHUB_ACTIONS,GITHUB_EVENT_NAME,GITHUB_EVENT_PATH,GITHUB_OUTPUT,GITHUB_REF,GITHUB_REF_NAME,GITHUB_REF_TYPE,GITHUB_REPOSITORY,GITHUB_SHA,GITHUB_STEP_SUMMARY,GITHUB_WORKSPACE,HOME,PATH,SCOPE',
   }]
   try {
     assert.deepEqual(proofs(first, { held: other, claims: [ci, { ...ci, command: 'other' }] }), { ...other, go: proof(first, rows) })
@@ -142,6 +142,9 @@ echo "log=1" >> "$GITHUB_OUTPUT"
     delete process.env.GITHUB_TOKEN
     delete process.env.AWS_SECRET_ACCESS_KEY
   }
+  const elixir = proofs(first, { owner: 'elixir' }).elixir.events.push[0].github
+  assert.equal(elixir, `true true push libtmux/libtmux-elixir refs/heads/main branch main ${first}`, 'a port names its own default branch')
+  assert.throws(() => proofs(planner('cat "$GITHUB_EVENT_PATH"\n')), /ci\.yml at [0-9a-f]{40}/, 'what was pushed is not known here')
   assert.deepEqual(proofs(planner(`echo 'cells=[{"name":"all"}]' >> "$GITHUB_OUTPUT"\n`)).go.events.push, [{ name: 'all' }], 'an axis is a plain list')
   console.log('ok   the planning step runs as on a push, and none of the build\'s own variables reach it')
 

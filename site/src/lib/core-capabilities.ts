@@ -338,7 +338,7 @@ function matrixProblems(owner: string, entry: CapabilityEntry, source: CachedSou
   }
   const workflow = cache[capabilityCacheKey(owner, proof.workflow)]
   if (!workflow || workflow.revision !== source.revision || workflow.repository !== source.repository) return [`has no ${proof.workflow} at ${source.revision}`]
-  if (!workflowStep(workflow.content, entry.ci, proof.events)) return ['has no step that is sure to run it in a job its CI plans']
+  if (!workflowStep(workflow.content, entry.ci, proof.events)) return [`names ${entry.ci.step ?? entry.ci.command}, which is not sure to run in the ${entry.ci.job} job its CI plans`]
   return entry.checkedBy.flatMap((item) => evidenceProblems(owner, item, cache))
 }
 
@@ -567,9 +567,10 @@ function scalar(text: string): string | undefined {
   const quoted = /^\s*(?:'((?:[^']|'')*)'|"([^"\\]*)")\s*(?:\s#.*)?$/.exec(text)
   if (quoted) return quoted[1]?.replaceAll("''", "'") ?? quoted[2]!
   const plain = stripComment(text).trim()
-  // YAML reads 3.10 as the number 3.1.
-  const shortened = plain !== '' && !Number.isNaN(Number(plain)) && String(Number(plain)) !== plain
-  return shortened || /^["'|>&*!%@`[{]/.test(plain) ? undefined : plain
+  // YAML reads 3.10 as the number 3.1, True as true and null as nothing.
+  const respelled = plain !== '' && !Number.isNaN(Number(plain)) && String(Number(plain)) !== plain
+    || /^(?:True|TRUE|False|FALSE|null|Null|NULL|~)$/.test(plain)
+  return respelled || /^["'|>&*!%@`[{]/.test(plain) ? undefined : plain
 }
 
 /** The variables under an `env:` key at a column of its lines. */
@@ -590,18 +591,21 @@ function variables(lines: string[], column: number): Record<string, string> {
 }
 
 /** Text of a workflow on a push: nothing is dispatched and there is no pull request, so what they would give is empty. */
-const onPush = (text: string) => text.replace(/\$\{\{\s*(.*?)\s*\}\}/g, (_, expression: string) => {
-  if (expression === 'github.event_name') return 'push'
+const onPush = (text: string, github: Readonly<Record<string, string>>) => text.replace(/\$\{\{\s*(.*?)\s*\}\}/g, (_, expression: string) => {
+  const known = expression.startsWith('github.') ? github[expression.slice('github.'.length)] : undefined
+  if (known !== undefined) return known
   if (/^(?:inputs|github\.event\.(?:inputs|pull_request))\.[\w.-]+$/.test(expression)) return ''
   throw new Error(`reads \${{ ${expression} }}`)
 })
 
 /**
  * The step that plans the matrix of the entry's job, as GitHub runs it on a push: its command, its environment and the
- * output the matrix reads. What this cannot read, or cannot know, is refused by name: a plan made without it could hold
+ * output the matrix reads. `github` holds the values of that context known here. What this cannot read, or cannot know, is refused by name: a plan made without it could hold
  * a job that GitHub leaves out.
  */
-export function planStep(workflow: string, ci: CapabilityEntry['ci']): { run: string, env: Record<string, string>, output: string } {
+export function planStep(
+  workflow: string, ci: CapabilityEntry['ci'], github: Readonly<Record<string, string>>,
+): { run: string, env: Record<string, string>, output: string } {
   const lines = workflow.replaceAll('\r', '').split('\n')
   const job = jobLines(lines, ci.job)
   const source = job && matrixSource(job, ci.matrix?.axis)
@@ -622,7 +626,10 @@ export function planStep(workflow: string, ci: CapabilityEntry['ci']): { run: st
       : command && !command.nested.some(isContent) ? scalar(command.text) : undefined
     if (!run) throw new Error('has no command that this reads')
     const env = { ...variables(lines, 0), ...variables(found.planned, 4), ...variables(found.step, column) }
-    return { run: onPush(run), env: Object.fromEntries(Object.entries(env).map(([name, value]) => [name, onPush(value)])), output: source.output }
+    return {
+      run: onPush(run, github), output: source.output,
+      env: Object.fromEntries(Object.entries(env).map(([name, value]) => [name, onPush(value, github)])),
+    }
   } catch (error) {
     throw new Error(`the step that plans the matrix of ${ci.job} ${(error as Error).message}`, { cause: error })
   }

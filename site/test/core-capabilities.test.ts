@@ -493,24 +493,27 @@ ${step}
       - run: check
 `
   const ci = { workflow: '.github/workflows/ci.yml', job: 'test', command: 'check', matrix: { output: 'cells', axis: 'group', cell: { name: 'all' } } }
+  const github = { event_name: 'push', ref: 'refs/heads/main', sha: 'c0de' }
   const run = '        run: python3 plan.py'
 
   it('is read as GitHub runs it on a push, where nothing is dispatched and there is no pull request', () => {
     expect(planStep(workflow(`        env:
           # GitHub fills these in.
           EVENT: \${{ github.event_name }}
+          AT: \${{ github.ref }}@\${{ github.sha }}
+          FULL: true
           SCOPE: \${{ inputs.scope }} # when dispatched
           BASE: \${{ github.event.pull_request.base.sha }}
           NOTE: 'it''s # here'
           EMPTY:
           UNSET: # nothing by default
         timeout-minutes: 2
-${run}`), ci)).toEqual({ run: 'python3 plan.py', env: { EVENT: 'push', SCOPE: '', BASE: '', NOTE: "it's # here", EMPTY: '', UNSET: '' }, output: 'cells' })
+${run}`), ci, github)).toEqual({ run: 'python3 plan.py', env: { EVENT: 'push', AT: 'refs/heads/main@c0de', FULL: 'true', SCOPE: '', BASE: '', NOTE: "it's # here", EMPTY: '', UNSET: '' }, output: 'cells' })
   })
 
   it('has the environment of its workflow and its job, each closer one first', () => {
     const [top, job] = ["env:\n  A: top\n# a note\n  B: top\n  C: '3.10'\n", '    env:\n      B: job\n      D: job\n']
-    expect(planStep(workflow(`        env:\n          D: step\n${run}`, { top, job }), ci).env).toEqual({ A: 'top', B: 'job', C: '3.10', D: 'step' })
+    expect(planStep(workflow(`        env:\n          D: step\n${run}`, { top, job }), ci, github).env).toEqual({ A: 'top', B: 'job', C: '3.10', D: 'step' })
   })
 
   it('may write its command over several lines, with more keys after it', () => {
@@ -521,7 +524,7 @@ ${run}`), ci)).toEqual({ run: 'python3 plan.py', env: { EVENT: 'push', SCOPE: ''
           # and
           check
         env:
-          SCOPE: edges`), ci)).toEqual({ run: 'plan --event "push" \\\n  --out "$GITHUB_OUTPUT"\n\n# and\ncheck', env: { SCOPE: 'edges' }, output: 'cells' })
+          SCOPE: edges`), ci, github)).toEqual({ run: 'plan --event "push" \\\n  --out "$GITHUB_OUTPUT"\n\n# and\ncheck', env: { SCOPE: 'edges' }, output: 'cells' })
   })
 
   it('ends its command at a line further left, which YAML reads as a comment', () => {
@@ -530,17 +533,17 @@ ${run}`), ci)).toEqual({ run: 'python3 plan.py', env: { EVENT: 'push', SCOPE: ''
           print('cells=[]')
           PY
       # The next job
-    # reads this.`), ci).run).toBe("python3 - <<'PY'\nprint('cells=[]')\nPY")
+    # reads this.`), ci, github).run).toBe("python3 - <<'PY'\nprint('cells=[]')\nPY")
   })
 
   it('may be in a list at the column of its key, in a file that starts with a marker', () => {
     const text = workflow(run).replace(/^ {6}- (?:.*\n {8})*.*$/gm, (step) => step.replace(/^ {2}/gm, ''))
     expect(text).toContain('\n    - name: Plan\n      id: plan\n')
-    expect(planStep(`---\n${text}`, ci).run).toBe('python3 plan.py')
+    expect(planStep(`---\n${text}`, ci, github).run).toBe('python3 plan.py')
   })
 
   it('may have more keys of its job after the steps', () => {
-    expect(planStep(workflow(run).replace('  test:\n', '    timeout-minutes: 5\n  test:\n'), ci).run).toBe('python3 plan.py')
+    expect(planStep(workflow(run).replace('  test:\n', '    env:\n        shell: fish\n  test:\n'), ci, github)).toEqual({ run: 'python3 plan.py', env: { shell: 'fish' }, output: 'cells' })
   })
 
   it.each([
@@ -550,6 +553,9 @@ ${run}`), ci)).toEqual({ run: 'python3 plan.py', env: { EVENT: 'push', SCOPE: ''
     ['writes a variable over several lines', `        env:\n          SCOPE: |\n            custom\n${run}`, 'env'],
     ['continues a variable on the next line', `        env:\n          SCOPE: a\n            b\n${run}`, 'env'],
     ['escapes a character', `        env:\n          SCOPE: "a\\tb"\n${run}`, 'SCOPE'],
+    ['writes a truth that GitHub respells', `        env:\n          FULL: True\n${run}`, 'FULL'],
+    ['writes nothing as a word', `        env:\n          FULL: null\n${run}`, 'FULL'],
+    ['reads a value not known here', '        run: plan ${{ github.actor }}', 'reads ${{ github.actor }}'],
     ['writes a number that YAML shortens', `        env:\n          TMUX: 3.10\n${run}`, 'TMUX'],
     ['continues its command on the next line', '        run: plan --event push\n          --scope custom', 'command'],
     ['folds its command', '        run: >-\n          plan', 'command'],
@@ -558,21 +564,22 @@ ${run}`), ci)).toEqual({ run: 'python3 plan.py', env: { EVENT: 'push', SCOPE: ''
     ['runs an action', '        uses: ./plan', 'uses'],
     ['has no command', '        env:\n          SCOPE: edges', 'command'],
   ])('is refused when it %s', (_case, step, reason) => {
-    expect(() => planStep(workflow(step), ci)).toThrow(reason)
+    expect(() => planStep(workflow(step), ci, github)).toThrow(reason)
   })
 
   it.each([
     ['defaults for the workflow', { top: 'defaults:\n  run:\n    shell: python\n' }, 'defaults'],
     ['defaults for its job', { job: '    defaults:\n      run:\n        working-directory: tools\n' }, 'defaults'],
     ['a container', { job: '    container:\n      image: alpine\n      env:\n        SCOPE: custom\n' }, 'container'],
+    ['a matrix of its own', { job: '    strategy:\n      matrix:\n        scope: [custom]\n' }, 'strategy'],
     ['a quoted key', { job: '    "env":\n      SCOPE: custom\n' }, '"env"'],
   ])('is refused under %s', (_case, places, reason) => {
-    expect(() => planStep(workflow(run, places), ci)).toThrow(`uses \`${reason}\``)
+    expect(() => planStep(workflow(run, places), ci, github)).toThrow(`uses \`${reason}\``)
   })
 
   it('is refused when another step can set its variables', () => {
     const text = workflow(run).replace('      - name: Plan\n', '      - run: echo SCOPE=custom >> "$GITHUB_ENV"\n      - name: Plan\n')
-    expect(() => planStep(text, ci)).toThrow('GITHUB_ENV')
+    expect(() => planStep(text, ci, github)).toThrow('GITHUB_ENV')
   })
 
   it.each([
@@ -580,7 +587,7 @@ ${run}`), ci)).toEqual({ run: 'python3 plan.py', env: { EVENT: 'push', SCOPE: ''
     ['the step may be skipped', workflow(`        if: false\n${run}`)],
     ['the condition is on the next line', workflow(`        if:\n          false\n${run}`)],
   ])('is not found when %s', (_case, text) => {
-    expect(() => planStep(text, ci)).toThrow('no step')
+    expect(() => planStep(text, ci, github)).toThrow('no step')
   })
 })
 

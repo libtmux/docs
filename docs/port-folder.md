@@ -104,10 +104,10 @@ planning step in the checkout, as it runs on a push, and looks for the row that
 request plans depends on the files it changes.
 
 - The docs job installs what the step needs, as the job that runs it in CI does.
-- The step gets the `env` of its workflow, its job and itself, and the variables
-  GitHub sets for the event, commit and branch. It gets no token.
+- The step gets the `env` of its workflow, its job and itself, and the values
+  GitHub gives it for the event, commit and branch. It gets no token.
 - A build stops at a workflow it cannot follow, and names the part: a secret,
-  another `github` value, a container, or a step that writes to `GITHUB_ENV`.
+  who pushed, a container, or a step that writes to `GITHUB_ENV`.
 - The checkout has no uncommitted changes to tracked files.
 - The build writes the plan, so a `core-example-matrices.json` in `docs/data/`
   stops it.
