@@ -1,6 +1,6 @@
 ---
 title: Inputs and outputs
-description: Look up every input of the setup-tmux GitHub Action with its default, and every output that later steps in the job can read.
+description: Look up every input of the setup-tmux GitHub Action with its default, the inputs that do not combine, and every output for later steps.
 supportedPorts: []
 sidebar:
   label: Inputs and outputs
@@ -24,7 +24,7 @@ Every input is optional. This step sets one input, and the next reads an output:
 | --- | --- | --- |
 | `version` | empty, which means `latest` | Selects a release (`3.8`, `3.5a`), `latest`, `preview` or a git ref (`rev:`, `tag:`, `branch:`, `ref:`). |
 | `version-file` | empty | Reads the version from a `.tmux-version`, `.tool-versions` or `mise.toml` file. |
-| `prefix` | empty | Installs to `<prefix>/bin/tmux`. The default is a directory below `RUNNER_TEMP`. |
+| `prefix` | empty | Installs to `<prefix>/bin/tmux`. Name a new or empty directory, because the Action deletes what is in it. The default is a directory below `RUNNER_TEMP`. |
 | `add-to-path` | `true` | Adds `<prefix>/bin` to `PATH` for later steps. |
 | `compile` | `false` | Builds from source even when the release has a prebuilt binary. |
 | `configure-args` | empty | Passes arguments to `./configure`. Flags that set an install directory are refused. Builds from source. |
@@ -35,6 +35,19 @@ Every input is optional. This step sets one input, and the next reads an output:
 | `install-dependencies` | `true` | Installs missing build packages with `apt-get` or Homebrew when a build from source is not in the cache. |
 | `skip-smoke-test` | `false` | Skips starting an isolated tmux server after `tmux -V`. |
 | `github-token` | the job's `github.token` | Looks up releases through GitHub's API. The Action never writes the token to `GITHUB_ENV`. |
+
+## Inputs that do not combine
+
+The Action stops with an error for these:
+
+- `version` with `version-file`.
+- The version `preview` with `compile`, `configure-args`, `patches` or
+  `bundle-libevent: "true"`. Build `branch:master` instead.
+- `repo` without a branch, tag or commit of that repository in `version`. The
+  Action looks up `latest` and `preview` only for tmux's own repository.
+
+`configure-args` takes one line, so a YAML `|` block fails. `patches` takes
+paths, not URLs.
 
 ## Outputs
 

@@ -92,12 +92,16 @@ computer and in the workflow:
     version-file: mise.toml
 ```
 
-Check out the repository first, because the path starts at the job's working
-directory. The Action reads the file itself, so the runner needs no mise.
+Check out the repository first. The path starts at the root of the workspace,
+even in a job with a working directory of its own. The Action reads the file
+itself, so the runner needs no mise.
 
 - **It reads the version.** That is `tmux` under `[tools]`, or
   `"vfox:libtmux/mise-tmux"` when there is no `tmux`. The value can be text, a
   table with a `version`, or a list, whose first version it takes.
+- **The version must be complete.** That is a release such as `3.8`, `latest`,
+  `preview` or a git ref, and `rev:` needs the full commit id. mise also accepts
+  the start of a version, such as `3`, but the Action does not.
 - **It reads no other option.** To build with `compile`, `configure_args` or
   `patches` in the workflow too, set the Action's
   [own inputs](/setup-tmux/inputs/).

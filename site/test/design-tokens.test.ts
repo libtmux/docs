@@ -570,7 +570,7 @@ describe('pickers, touch targets, focus and labels', () => {
   })
 
   it('names the language controls for what they choose', () => {
-    expect(source('components/PagePortSwitcher.astro')).toContain('choose a programming language or tmux documentation')
+    expect(source('components/PagePortSwitcher.astro')).toContain('choose a programming language, a tool or tmux documentation')
     expect(source('components/widgets/AgentPrompt.astro')).toContain('aria-label="Programming language"')
     for (const file of ['components/PagePortSwitcher.astro', 'components/widgets/AgentPrompt.astro']) {
       expect(source(file), file).not.toMatch(/aria-label="Language"|>Language</)

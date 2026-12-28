@@ -1,6 +1,6 @@
 ---
 title: Tool options
-description: Look up every option of the tmux entry in mise.toml that mise-tmux reads, with its type, default and effect.
+description: Look up every option of the tmux entry in mise.toml that mise-tmux reads, with its default and effect, and the options that do not combine.
 supportedPorts: []
 sidebar:
   label: Tool options
@@ -8,31 +8,35 @@ sidebar:
 tableOfContents: false
 ---
 
-Options belong to the tmux entry in `mise.toml`. `version` is the only one an
-install needs:
+Options go in the `[tools.tmux]` table of `mise.toml`, beside `version`, as in
+[Change how a release is built](/mise-tmux/versions/#change-how-a-release-is-built).
+An option with the default `[]` takes a list of strings.
 
-```toml title="mise.toml"
-[tools.tmux]
-version = "3.8"
-compile = true
-configure_args = ["--disable-utf8proc"]
-```
-
-| Option | Type | Default | Effect |
-| --- | --- | --- | --- |
-| `compile` | bool | `false` | Builds the release from source even when it has a prebuilt binary. |
-| `base` | string | none | Names the release, such as `"3.8"`, that a custom version name builds from source. |
-| `repo` | string | `https://github.com/tmux/tmux.git` | Sets the git repository for builds from a git ref. |
-| `source` | string | none | Builds a local tmux checkout. The plugin copies the directory and never changes it. |
-| `git_ref` | string | none | Names the branch, tag, commit or `refs/pull/<n>/head` in `repo` or `source` that a custom version name builds. |
-| `patches` | string[] | `[]` | Applies local patch files in order before `./configure`. Builds from source. |
-| `configure_args` | string[] | `[]` | Passes arguments to `./configure`. Flags that set an install directory are refused. Builds from source. |
-| `bundle_libevent` | bool | `false` | Builds from source with a static libevent 2.1.12. This is automatic when the system has no libevent 2 or newer. |
-| `skip_smoke_test` | bool | `false` | Skips starting an isolated tmux server after `tmux -V`. |
+| Option | Default | Effect |
+| --- | --- | --- |
+| `compile` | `false` | Builds the release from source even when it has a prebuilt binary. |
+| `base` | none | Names the release, such as `"3.8"`, that a custom version name builds from source. |
+| `repo` | `https://github.com/tmux/tmux.git` | Sets the git repository for builds from a git ref. |
+| `source` | none | Builds a local tmux checkout. The plugin copies the directory and never changes it. |
+| `git_ref` | none | Names the branch, tag, commit or `refs/pull/<n>/head` in `repo` or `source` that a custom version name builds. |
+| `patches` | `[]` | Applies local patch files in order before `./configure`. Builds from source. |
+| `configure_args` | `[]` | Passes arguments to `./configure`. Flags that set an install directory are refused. Builds from source. |
+| `bundle_libevent` | `false` | Builds from source with a static libevent 2.1.12. This is automatic when the system has no libevent 2 or newer. |
+| `skip_smoke_test` | `false` | Skips starting an isolated tmux server after `tmux -V`. |
 
 Relative paths in `patches` and `source` start at the directory of
 `mise.toml`. To install from a subdirectory, begin the path with
-`{{ config_root }}/`.
+`{{ config_root }}/`. Neither option takes a URL.
+
+## Options that do not combine
+
+The install stops with an error for these:
+
+- `source` with `repo`.
+- `base` with `source`, `repo` or a git ref.
+- `git_ref` with a version that is a git ref already, such as `rev:<sha>`.
+- The version `preview` with `compile`, `patches`, `configure_args` or
+  `bundle_libevent`. Build `ref:master` instead.
 
 [Versions and builds](/mise-tmux/versions/) has an example for each kind of
 build. In GitHub Actions, set the matching

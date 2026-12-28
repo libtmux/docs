@@ -13,7 +13,7 @@ cards:
     body: Install older releases and previews, or build a commit, a fork, a patch or a local checkout.
   - label: Tool options
     href: /mise-tmux/options/
-    body: Look up each setting of the tmux entry in mise.toml, with its type and default.
+    body: Look up each setting of the tmux entry in mise.toml, with its default.
   - label: setup-tmux
     href: /setup-tmux/
     body: Install the version from your mise.toml in GitHub Actions, and cache it between runs.
@@ -52,19 +52,24 @@ tmux 3.8
 Commit `mise.toml`, and everyone who runs `mise install` in the project gets
 the same tmux.
 
-## Pin it from the command line
+## Pin a release from the command line
 
-Install the plugin:
-
-```console
-$ mise plugins install tmux https://github.com/libtmux/mise-tmux
-```
-
-Then choose a release for the current directory:
+One command writes the plugin and the version to `mise.toml`, and installs both:
 
 ```console
-$ mise use tmux@3.8
+$ mise use vfox:libtmux/mise-tmux@3.8
 ```
+
+`vfox:` tells mise to install a plugin from the GitHub repository that follows
+it. That name is now in the file, so your teammates get the same plugin:
+
+```toml title="mise.toml"
+[tools]
+"vfox:libtmux/mise-tmux" = "3.8"
+```
+
+The other examples on these pages use the name `tmux`, which needs the
+`[plugins]` entry.
 
 ## Pin or update the plugin
 
@@ -76,8 +81,14 @@ the plugin, add its tag to the address:
 tmux = "https://github.com/libtmux/mise-tmux#v0.1.0"
 ```
 
-mise reads `[plugins]` when it first installs the plugin. Update a plugin you
-already have with this command:
+mise reads `[plugins]` only when it installs a plugin. If you already have
+mise-tmux, install it again from the file:
+
+```console
+$ mise plugins install --force tmux
+```
+
+Without a tag in the address, get the plugin's newest version with:
 
 ```console
 $ mise plugins update tmux
