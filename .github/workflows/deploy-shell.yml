@@ -491,4 +491,7 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsS --retry 3 --max-time 60 -o 404.html "$LIBTMUX_DOCS_SITE/404.html"
-          node publisher/scripts/publish-cloudflare.mjs --shared libtmux-org-cf-dev dist --not-found 404.html
+          # This build renders tmux's guides too, and those are the shared pages'.
+          mapfile -t only < <(jq -r '.tmux[] | "--only=tmux/\(.)"' shell-paths.json)
+          ((${#only[@]})) || { echo '::error::shell-paths.json names no tmux folder' >&2; exit 1; }
+          node publisher/scripts/publish-cloudflare.mjs --shared libtmux-org-cf-dev dist "${only[@]}" --not-found 404.html

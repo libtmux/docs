@@ -200,6 +200,26 @@ describe('publishing a folder to a Cloudflare Worker', { timeout: 30_000 }, () =
       ])
     })
 
+    // tmux's build renders its guides too, and those belong to the shared pages.
+    it('publishes only the folders it is given', async () => {
+      const { url, seen } = await cloudflare()
+      const files = ['tmux/latest/index.html', 'tmux/_astro/a.css', 'tmux/index.html', 'tmux/capabilities.md', 'tmux/latest-guide/index.html', '_astro/b.css']
+      const result = await publish(url, ['--shared', 'docs', tree(Object.fromEntries(files.map((file) => [file, file]))), '--only', 'tmux/latest', '--only', 'tmux/_astro', '--not-found', missing()])
+      expect(result.status, result.output).toBe(0)
+      expect(seen.deployed).toEqual([
+        ['docs-tmux-latest', ['/404.html', '/tmux/latest/index.html']],
+        ['docs-tmux-3-2a', ['/404.html', '/tmux/_astro/a.css']],
+      ])
+    })
+
+    it('stops when a folder it is given is not in the build', async () => {
+      const { url, seen } = await cloudflare()
+      const result = await publish(url, ['--shared', 'docs', tree({ 'tmux/latest/index.html': 'x' }), '--only', 'tmux/latest', '--only', 'tmux/3.7c', '--not-found', missing()])
+      expect(result.status).toBe(1)
+      expect(result.output).toMatch(/::error::.*tmux\/3\.7c/)
+      expect(seen.calls).toEqual([])
+    })
+
     // A deploy removes what the Worker held, so these few files would replace every shared page.
     it('sends nothing when a tmux version has no Worker of its own', async () => {
       const { url, seen } = await cloudflare()

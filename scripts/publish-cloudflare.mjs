@@ -5,13 +5,14 @@
  *
  * The shared pages are more files than one Worker holds. publish-cloudflare.mjs --shared SITE FOLDER spreads them over
  * the Workers in infra/cloudflare-workers.json, each named SITE-<name>, and leaves alone those it has no files for.
+ * Each --only NAME limits it to that folder of FOLDER.
  *
  * It needs a token that may deploy those Workers. Addresses belong to whoever creates the Worker, so nothing here
  * asks for them. Cloudflare says which files it lacks, so a second run sends only what changed.
  */
 import { createHash } from 'node:crypto'
-import { readFileSync, readdirSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { extname, join, relative } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 import { gzipSync } from 'node:zlib'
@@ -35,7 +36,7 @@ function content(path) {
   return body.length > LIMIT && /\.(?:json|inv)$/.test(path) ? { body: gzipSync(body, { level: 9 }), suffix: '.gz' } : { body, suffix: '' }
 }
 
-function list(folder, prefix, notFound) {
+function list(folder, prefix, notFound, only = ['']) {
   const manifest = {}, files = new Map()
   const add = (path, address) => {
     const { body, suffix } = content(path)
@@ -45,10 +46,14 @@ function list(folder, prefix, notFound) {
     manifest[address + suffix] = { hash, size: body.length }
     files.set(hash, { path, type: TYPES[extname(address + suffix)] ?? 'application/octet-stream' })
   }
-  for (const entry of readdirSync(folder, { recursive: true, withFileTypes: true })) {
-    if (entry.isDirectory()) continue
-    const path = join(entry.parentPath, entry.name)
-    add(path, `${prefix ? `/${prefix}` : ''}${path.slice(folder.length)}`)
+  for (const name of only) {
+    const root = join(folder, name)
+    if (!existsSync(root)) fail(`${folder} has no ${name}`)
+    for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+      if (entry.isDirectory()) continue
+      const path = join(entry.parentPath, entry.name)
+      add(path, `${prefix ? `/${prefix}` : ''}/${relative(folder, path)}`)
+    }
   }
   if (notFound) add(notFound, '/404.html')
   return { manifest, files }
@@ -93,12 +98,14 @@ function spread({ manifest, files }, site) {
 }
 
 async function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { shared: { type: 'string' }, prefix: { type: 'string' }, 'not-found': { type: 'string' } } })
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: {
+    shared: { type: 'string' }, only: { type: 'string', multiple: true }, prefix: { type: 'string' }, 'not-found': { type: 'string' },
+  } })
   const [worker, folder] = values.shared ? [values.shared, ...positionals] : positionals
-  if (!worker || !folder) fail('usage: publish-cloudflare.mjs (WORKER FOLDER [--prefix PORT] | --shared SITE FOLDER) [--not-found 404.html]')
+  if (!worker || !folder) fail('usage: publish-cloudflare.mjs (WORKER FOLDER [--prefix PORT] | --shared SITE FOLDER [--only NAME]...) [--not-found 404.html]')
   const secret = (name) => process.env[name] || fail(`${name} is not set`)
   const token = secret('CLOUDFLARE_API_TOKEN'), account = `/accounts/${secret('CLOUDFLARE_ACCOUNT_ID')}`
-  const listed = list(folder.replace(/\/+$/, ''), values.prefix, values['not-found'])
+  const listed = list(folder.replace(/\/+$/, ''), values.prefix, values['not-found'], values.only)
   for (const part of values.shared ? spread(listed, worker) : [{ worker, ...listed }]) await deploy(part, token, account)
 }
 

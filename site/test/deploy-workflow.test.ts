@@ -520,6 +520,21 @@ describe('where the shared pages are published', () => {
     expect(body.indexOf('bash publish-root.sh')).toBeLessThan(body.indexOf(step))
     expect(shell.match(/secrets\.CLOUDFLARE_API_TOKEN/g)).toHaveLength(2)
   })
+
+  it('gives Cloudflare the same tmux folders as Amazon, and no other page of that build', () => {
+    const directory = mkdtempSync(join(tmpdir(), 'libtmux-shell-cloudflare-'))
+    try {
+      writeFileSync(join(directory, 'shell-paths.json'), JSON.stringify({ schema: 1, ports: ['go'], tmux: ['_astro', 'latest', '3.7c'] }))
+      for (const [name, body] of [['curl', ':'], ['node', 'printf "%s\\n" "$@"']]) writeFileSync(join(directory, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 })
+      const result = spawnSync('bash', ['-c', stepBody(job(shell, 'publish-tmux'), 'Publish them to the Cloudflare test site')], {
+        cwd: directory, encoding: 'utf8', timeout: 5000, env: { PATH: `${directory}:${process.env.PATH}`, LIBTMUX_DOCS_SITE: 'https://dev.libtmux.org' },
+      })
+      expect(result.status, result.stderr).toBe(0)
+      expect(result.stdout.split('\n').filter((line) => line.startsWith('--only'))).toEqual(['--only=tmux/_astro', '--only=tmux/latest', '--only=tmux/3.7c'])
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  })
 })
 
 describe('shell publish', () => {
