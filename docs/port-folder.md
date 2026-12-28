@@ -32,6 +32,10 @@ Name the port when the repository has several:
 $ npx github:libtmux/docs dev kotlin
 ```
 
+The first start downloads the site and takes about a minute. npm can stall on
+that download without a message: if nothing appears after two minutes, stop the
+command and start it again.
+
 From a clone of this repository, `node ../docs/scripts/libtmux-docs.mjs dev`
 does the same with that clone's code.
 
