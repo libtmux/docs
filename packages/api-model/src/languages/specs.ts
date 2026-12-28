@@ -475,6 +475,11 @@ export const JAVA: LanguageSpec = {
 export const CSHARP: LanguageSpec = {
   grammar: 'csharp',
   docDialect: 'xml',
+  // The grammar knows `params` only before an array, and reports a collection there as an error.
+  parameter: (node) => {
+    const [, type, name] = /^,?\s*params\s+(.+)\s+(@?\w+)$/s.exec(node.text) ?? []
+    return type && name ? { name, type: type.replace(/\s+/g, ' '), variadic: 'positional' } : undefined
+  },
   positionalProperties: (node) => ['record_declaration', 'record_struct_declaration'].includes(node.type)
     && Boolean(node.childForFieldName('parameters')),
   // C# writes bounds in `where` clauses after the header rather than in the parameter list.
