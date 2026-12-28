@@ -401,9 +401,38 @@ const memberGates = clientModes ? (member: ApiSymbol) => extraFeatures(clientMod
 // A row dims only by features the build menu can turn on.
 const memberDims = clientModes ? (member: ApiSymbol) => dimmedBy(clientModes, member, ownFeatures) : undefined
 const buildFeatures = clientModes && portModel && owner && inCrate(clientModes, owner) ? menuFeatures(clientModes, portModel) : []
-// The `use` line is for a client's own types: a member is reached through its type, and a shared type has no client to name.
-const useLine = clientModes && owner && !owner.parent && ownClient ? `use ${rustPublicPath(owner)};` : undefined
-const useLineHtml = useLine ? await highlightInline(useLine, 'rust') : undefined
+// Quick-import statement for top-level symbols across ports (matching prototype .lt-use-bar).
+const portImportStatement = (): { text: string; lang: string; label: string; done: string } | undefined => {
+  if (!owner || owner.parent) return undefined
+  if (clientModes && ownClient) return { text: `use ${rustPublicPath(owner)};`, lang: 'rust', label: 'Copy the use statement', done: 'Use statement copied' }
+  if (!port || !owner.name) return undefined
+  const name = owner.name
+  switch (port) {
+    case 'py': return { text: `from libtmux import ${name}`, lang: 'python', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'ts': return { text: `import { ${name} } from 'libtmux'`, lang: 'typescript', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'go': return { text: `import "github.com/libtmux/libtmux-go"`, lang: 'go', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'ruby': return { text: `require "libtmux"`, lang: 'ruby', label: 'Copy the require statement', done: 'Require statement copied' }
+    case 'lua': return { text: `local libtmux = require("libtmux")`, lang: 'lua', label: 'Copy the require statement', done: 'Require statement copied' }
+    case 'php': return { text: `use LibTmux\\${name};`, lang: 'php', label: 'Copy the use statement', done: 'Use statement copied' }
+    case 'csharp': return { text: `using LibTmux;`, lang: 'csharp', label: 'Copy the using directive', done: 'Using directive copied' }
+    case 'cxx': return { text: `#include <libtmux/libtmux.hpp>`, lang: 'cpp', label: 'Copy the include directive', done: 'Include directive copied' }
+    case 'elixir': return { text: `alias Libtmux.${name}`, lang: 'elixir', label: 'Copy the alias statement', done: 'Alias statement copied' }
+    case 'haskell': return { text: `import LibTmux`, lang: 'haskell', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'julia': return { text: `using LibTmux`, lang: 'julia', label: 'Copy the using statement', done: 'Using statement copied' }
+    case 'swift': return { text: `import LibTmux`, lang: 'swift', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'java': return { text: `import com.libtmux.${name};`, lang: 'java', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'kotlin': return { text: `import com.libtmux.${name}`, lang: 'kotlin', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'scala': return { text: `import com.libtmux.${name}`, lang: 'scala', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'fsharp': return { text: `open LibTmux`, lang: 'fsharp', label: 'Copy the open statement', done: 'Open statement copied' }
+    case 'ocaml': return { text: `open Libtmux`, lang: 'ocaml', label: 'Copy the open statement', done: 'Open statement copied' }
+    case 'perl': return { text: `use LibTmux;`, lang: 'perl', label: 'Copy the use statement', done: 'Use statement copied' }
+    case 'raku': return { text: `use LibTmux;`, lang: 'raku', label: 'Copy the use statement', done: 'Use statement copied' }
+    default: return undefined
+  }
+}
+const importMeta = portImportStatement()
+const useLine = importMeta?.text
+const useLineHtml = importMeta ? await highlightInline(importMeta.text, importMeta.lang) : undefined
 const glossaryContext = apiGlossary(`${refBase}glossary/`)
 const pageSections: ApiSection[] = glossary ? apiGlossaryHeadings(glossaryContext.path).map((heading) => ({
   id: heading.slug, label: heading.text, nested: heading.depth === 3,
@@ -487,17 +516,21 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
   breadcrumbs={breadcrumbs}
 >
   {model && <div slot="header-navigation" class="site-header-language">
+    <span class="site-header__sep" aria-hidden="true">/</span>
     <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port} reserveLabelWidth />
-  </div>}
-  {model && <DocumentationContext slot="context" port={port} version={version}
-    sourcePath={sourcePathOf(Astro.url.pathname)} reference>
-    <button type="button" class="api-nav-toggle" slot="navigation" data-api-nav-toggle data-pagefind-ignore="all" aria-controls="api-nav" aria-expanded="false">
+    <span class="site-header__sep site-header__sep--ctx" aria-hidden="true">/</span>
+    <div class="site-header-context-inline">
+      <DocumentationContext port={port} version={version}
+        sourcePath={sourcePathOf(Astro.url.pathname)} reference>
+        <button type="button" class="api-nav-toggle" slot="navigation" data-api-nav-toggle data-pagefind-ignore="all" aria-controls="api-nav" aria-expanded="false">
           <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
             <path stroke-linecap="round" d="M2 4h12M2 8h12M2 12h8" />
           </svg>
           <span class="sr-only">{label} API contents</span>
         </button>
-  </DocumentationContext>}
+      </DocumentationContext>
+    </div>
+  </div>}
   {model && sidebarInventory && <ApiColumnsBar port={port} portName={label} base={refBase} glossary={glossary} />}
   <!-- Flush: the tree's column runs from the header to the footer against the
        viewport's edge, as Learn's does, and only the text column is padded. -->
@@ -566,7 +599,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
               </span>
             </p>
           })}
-          {useLine && <ApiCopyLine text={useLine} html={useLineHtml} label="Copy the use statement" done="Use statement copied" />}
+          {useLine && importMeta && <ApiCopyLine text={useLine} html={useLineHtml} label={importMeta.label} done={importMeta.done} />}
           {bases.length > 0 && <div class="api-reference-relationships">
             <span>Base types</span>
             {bases.map((base) => <ApiType type={base} index={index} context={owner} chip />)}
