@@ -451,6 +451,38 @@ it('closes from the Close button a side sheet pins beside its title, and returns
   expect(focus).toHaveBeenCalledWith({ preventScroll: true })
 })
 
+it('opens a list without a search at its current entry, which has the focus', () => {
+  win.document.body.innerHTML = `<details data-doc-picker><summary>Example</summary><div data-picker-panel>
+    <a data-picker-option href="?a">A</a><a data-picker-option href="?b" aria-current="true">B</a></div></details>`
+  const picker = win.document.querySelector('details')!
+  const panel = picker.querySelector<HTMLElement>('[data-picker-panel]')!
+  const current = picker.querySelector<HTMLElement>('[aria-current]')!
+  Object.defineProperty(panel, 'clientHeight', { value: 240 })
+  Object.defineProperties(current, { offsetTop: { value: 300 }, offsetHeight: { value: 40 } })
+  initDocumentationNavigation()
+  picker.open = true
+  picker.dispatchEvent(new win.Event('toggle'))
+  expect(win.document.activeElement).toBe(current)
+  expect(panel.scrollTop, 'the entry stands in the middle of the panel').toBe(200)
+})
+
+it('lines a wide menu up with the side of the page its trigger is on', () => {
+  Object.defineProperty(win.document.documentElement, 'clientWidth', { value: 1280 })
+  initDocumentationNavigation()
+  const picker = win.document.querySelector('details')!
+  const panel = picker.querySelector<HTMLElement>('[data-picker-panel]')!
+  const at = (left: number, width: number) => () => new win.DOMRect(left, 10, width, 30)
+  panel.getBoundingClientRect = at(0, 416)
+  for (const [trigger, left] of [[100, '100px'], [908, '780px'], [1100, '856px']] as const) {
+    picker.querySelector('summary')!.getBoundingClientRect = at(trigger, trigger === 1100 ? 172 : 288)
+    picker.open = true
+    picker.dispatchEvent(new win.Event('toggle'))
+    expect(panel.style.left, `a trigger at ${trigger}px`).toBe(left)
+    picker.open = false
+    picker.dispatchEvent(new win.Event('toggle'))
+  }
+})
+
 it('opens as a bottom sheet on a phone in portrait and as a popover under its trigger otherwise', () => {
   const portraitPhone = (query: string) => query.includes('max-width: 29.999rem')
   let sheet = true
