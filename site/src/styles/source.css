@@ -202,13 +202,13 @@ html[data-theme-mode='dark'] .lm-src code > span { color: var(--shiki-dark); }
   color: var(--color-foreground-muted);
 }
 .lm-pane__prov a { color: var(--color-link); font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); }
-.lm-pane__body { position: relative; overflow: auto; overscroll-behavior: contain; min-height: 0; background: var(--lm-src-bg); }
+.lm-pane__body { position: relative; overflow: auto; overscroll-behavior: contain; min-height: 0; padding-bottom: 0.75rem; background: var(--lm-src-bg); }
 .lm-pane__body .lm-src { overflow: visible; }
 .lm-pane__body .lm-src > span { scroll-margin-top: .5rem; }
 .lm-pane__body[aria-busy='true'] { opacity: .6; }
 .lm-pane__state { margin: .75rem; font-size: 0.8125rem; line-height: 19.5px; color: var(--lm-src-fg); }
 .lm-pane__state p { margin: .25rem 0 0; color: var(--color-foreground-muted); }
-.lm-pane__foot { padding: .5rem .75rem; border-top: 1px solid var(--color-background-border); font-size: 0.75rem; line-height: 16px; color: var(--color-foreground-muted); }
+.lm-pane__foot { padding: .5rem max(.75rem, env(safe-area-inset-right)) .5rem max(.75rem, env(safe-area-inset-left)); border-top: 1px solid var(--border-subtle); background: var(--surface-subtle); font-size: 0.75rem; line-height: 16px; color: var(--color-foreground-muted); }
 .lm-pane__foot [data-pane-crumbs] { font-family: var(--font-mono, ui-monospace, monospace); }
 
 /* A right column from 72rem, in the place the page's outline leaves while the pane is open. On standard desktops (72rem..95.99rem), hide the left navigation column cleanly so docs and source keep full reading width without squashing labels. */

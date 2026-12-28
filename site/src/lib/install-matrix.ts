@@ -167,7 +167,7 @@ const CODEX_SCOPES: readonly Scope[] = [
     id: 'project',
     label: 'Project',
     configFile: '.codex/config.toml (in repo)',
-    note: "Codex's CLI doesn't support project scope yet — paste this into .codex/config.toml at the repo root.",
+    note: "Codex CLI does not support project scope yet. Paste this into .codex/config.toml at the repo root.",
   },
 ]
 

@@ -78,12 +78,12 @@ const shown = rendered.replace(PAGE_ASSETS, '')
 </script>
 
 <style>
-  .home-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+  .home-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .home-preview > * { min-width: 0; }
-  .home-intro { max-width: 44rem; }
-  h1 { font-size: clamp(2.1rem, 4.1vw, 3.2rem); font-weight: 700; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; color: var(--text-color); margin: 0; }
-  .home-noscript { max-width: 36ch; margin-top: 0.5rem; font-size: .8125rem; color: var(--color-muted); }
-  .home-lede { max-width: 54ch; margin-top: .5rem; font-size: 0.98rem; color: var(--text-secondary); line-height: 1.48; }
+  .home-intro { max-width: 46rem; }
+  h1 { font-size: clamp(2rem, 3.6vw, 2.75rem); font-weight: 700; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; color: var(--text-color); margin: 0; }
+  .home-noscript { max-width: 36ch; margin-top: 0.4rem; font-size: .8125rem; color: var(--color-muted); }
+  .home-lede { max-width: 58ch; margin-top: .35rem; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.44; text-wrap: balance; }
   .home-landing { position: relative; }
   /* The default block is hidden but keeps its height while another language arrives; its place is a quiet surface that names the wait. */
   .home-landing[aria-busy='true']:not([data-home-settled])::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--color-edge); border-radius: .5rem; background: var(--color-surface); }

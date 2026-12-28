@@ -31,7 +31,7 @@
   /* A code block's copy button: its offset from the top of the block plus its 2rem square. */
   --core-copy-reach: 2.5rem;
   /* The edge above code that has scrolled: subtle in light mode, deeper in dark mode. */
-  --core-scroll-shade: rgba(15, 19, 26, 0.10);
+  --core-scroll-shade: rgb(15 19 26 / 0.10);
   --core-scroll-shadow: inset 0 var(--space-2) var(--space-2) calc(-1 * var(--space-2)) var(--core-scroll-shade);
   border: var(--mcp-edge) solid var(--border-subtle, var(--color-edge));
   border-radius: var(--radius-md, 10px);
@@ -42,7 +42,7 @@
 }
 
 html[data-theme-mode='dark'] .home-example-player {
-  --core-scroll-shade: rgba(0, 0, 0, 0.35);
+  --core-scroll-shade: rgb(0 0 0 / 0.35);
 }
 
 .home-example-player:has([data-hang-n='2']) { --hang-n: 2; }
@@ -141,11 +141,11 @@ html[data-theme-mode='dark'] .home-example-player {
 }
 
 /* Named, because the code column is a container of its own (the font size follows its width) and must not answer for the player. */
-@container core-player (min-width: 40rem) {
+@container core-player (min-width: 48rem) {
   .home-example-stage {
-    grid-template-columns: minmax(0, 1.35fr) minmax(15.5rem, 0.95fr);
+    grid-template-columns: minmax(0, 1.32fr) minmax(17.5rem, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    height: clamp(22rem, calc(100dvh - 21rem), 34rem);
+    height: clamp(19.5rem, calc(100dvh - 28.5rem), 29rem);
   }
 
   .home-example-stage > .home-example-code,
@@ -207,7 +207,7 @@ html[data-js] .home-example-player {
   }
 }
 
-@container core-player (width < 40rem) {
+@container core-player (width < 48rem) {
   .home-example-player > .home-example-stage {
     grid-row: 1 / span 4;
     grid-template-rows: subgrid;
@@ -709,8 +709,12 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .core-player__tmux .mcp-tmux {
-  width: min(100%, 19.5rem);
+  width: min(100%, 21.5rem);
   margin-inline: auto;
+}
+
+.core-player__tmux .mcp-pane {
+  font-size: 0.7rem;
 }
 
 /* The results are as tall as the tallest step's (the steps share one grid cell below), so no result scrolls (record 0099). */

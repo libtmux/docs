@@ -672,7 +672,7 @@ const noteTopics = [...new Set(notes.map((note) => note.topic))] as NoteTopic[]
           <div class="api-notes-ledger__head">
             <div>
               <h3 class="api-notes-ledger__title">Behavior notes and caveats</h3>
-              <p class="api-notes-ledger__sub">Critical contracts show first. Filter by topic to scan without stacked alert banners.</p>
+              <p class="api-notes-ledger__sub">Filter by topic to inspect specific behavior constraints.</p>
             </div>
           </div>
           {notes.length > 3 && noteTopics.length > 1 && (
@@ -709,7 +709,11 @@ const noteTopics = [...new Set(notes.map((note) => note.topic))] as NoteTopic[]
                       <span class="api-notes-ledger__cat">{NOTE_TOPIC_LABELS[a.topic]}</span>
                       <div class="api-notes-ledger__body">
                         <span class="api-notes-ledger__lead">{a.title}: </span>
-                        <ApiProse text={a.text} index={index} context={symbol} />
+                        {a.kind === 'since' && symbol.doc?.since
+                          ? <ApiProse text={symbol.doc.since} index={index} context={symbol} />
+                          : a.kind === 'changed' && symbol.doc?.changed
+                            ? <ApiProse text={symbol.doc.changed} index={index} context={symbol} />
+                            : <ApiProse text={a.text} index={index} context={symbol} />}
                       </div>
                       <span class="api-notes-ledger__kind">{a.type}</span>
                     </li>

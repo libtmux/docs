@@ -153,14 +153,18 @@ html:not([data-js]) .mcp-replay .mcp-frame[data-off] {
 }
 
 .mcp-replay__more {
+  position: sticky;
+  bottom: -0.75rem;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 0.75rem;
-  margin-top: 0.75rem;
-  padding: 0.625rem 0.625rem 0.25rem;
-  border-top: 1px dashed var(--border-subtle, var(--color-edge));
+  margin: 0.75rem -1rem -0.75rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--border-subtle, var(--color-edge));
+  background: var(--surface-elevated, var(--color-surface));
   font-size: 0.8125rem;
   line-height: 1.4;
   color: var(--color-muted);

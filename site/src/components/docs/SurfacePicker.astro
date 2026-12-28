@@ -87,7 +87,7 @@ const artwork = (id: string) => {
           </a>)}
         </div>}
       </details>}
-      {entry.status && <StatusBadge status={entry.status} product={entry.label} id={`surface-status-${entry.id}`} class="surface-entry__badge" />}
+      {entry.status && <StatusBadge status={entry.status} product={entry.label} id={`surface-status-${solutionsOnly ? `${port ?? 'tmux'}-` : ''}${entry.id}`} class="surface-entry__badge" />}
       </div>)}
     </nav>
     <p class="doc-picker-empty" data-surface-empty data-picker-empty hidden>No matching documentation.</p>

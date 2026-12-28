@@ -715,6 +715,20 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
   display: block;
 }
 
+.api-bases a[data-external-link]::after,
+.gp-sphinx-api-signature a[data-external-link]::after {
+  content: none;
+  display: none;
+}
+
+.api-bases .api-badge {
+  padding-block: 0.15rem;
+}
+
+.api-bases .api-symbol-link__name {
+  text-underline-offset: 0.18em;
+}
+
 .api-bases-label {
   margin-inline-end: 0.35rem;
 }
@@ -1522,7 +1536,7 @@ html[data-api-sections-measured] .api-section-bar {
 .api-section-bar[data-start] { padding-inline-start: 0; }
 .api-section-bar[data-end] { padding-inline-end: 0; }
 .api-section-bar[data-overflow] > .api-section-links {
-  --api-section-fade: 1.5rem;
+  --api-section-fade: 2.5rem;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--api-section-fade), #000 calc(100% - var(--api-section-fade)), transparent);
   mask-image: linear-gradient(to right, transparent, #000 var(--api-section-fade), #000 calc(100% - var(--api-section-fade)), transparent);
 }
@@ -1978,7 +1992,8 @@ html[data-js] .api-member-tools { display: flex; }
 }
 .api-member-search > input:focus-visible,
 .api-member-chips button:focus-visible { outline: 2px solid var(--focus-ring-color, var(--theme-primary)); outline-offset: 2px; }
-.api-member-chips { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.api-member-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.api-member-chips__label { margin-inline-end: 0.15rem; font-size: 0.75rem; font-weight: 600; color: var(--color-muted); }
 .api-member-chips button {
   display: inline-flex;
   align-items: center;
@@ -2086,10 +2101,24 @@ html[data-js] .api-member-group[data-collapsed] > h3 { border-bottom-color: tran
   .api-member-budget[data-density='compact'] .api-member-list > li {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     padding: 0.3rem 0.4rem;
     border: 0;
     border-radius: var(--radius-xs, 4px);
+    min-width: 0;
+  }
+  .api-member-budget[data-density='compact'] .api-member-list > li > span:first-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    width: 100%;
+  }
+  .api-member-budget[data-density='compact'] .api-member-link {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .api-member-budget[data-density='compact'] .api-member-list > li:not([hidden]) ~ li:not([hidden]) { border-top: 0; }
   .api-member-budget[data-density='compact'] :is(.api-member-summary, .api-member-type, .api-member-badges) { display: none; }

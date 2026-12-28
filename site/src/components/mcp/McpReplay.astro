@@ -184,11 +184,18 @@ const note = (frame: Frame) => {
       },
     })
     if (!player) return
+    let ignoreHoverUntil = 0
     nextBtn?.addEventListener('click', () => {
+      ignoreHoverUntil = Date.now() + 450
       const current = player.state()
       player.go(current.rest && current.step !== 1 ? 1 : current.step + 1)
+      player.hover(null)
     })
-    allBtn?.addEventListener('click', () => player.go(total))
+    allBtn?.addEventListener('click', () => {
+      ignoreHoverUntil = Date.now() + 600
+      player.go(total)
+      player.hover(null)
+    })
     // Below 36rem the resting turn's result opens closed, so its summary stays in view (record 0099); the page drew it closed already. A replay with no width yet (not laid out) keeps it open.
     const width = root.clientWidth
     if (width > 0 && width < 36 * parseFloat(getComputedStyle(root.ownerDocument.documentElement).fontSize)) root.querySelector('.mcp-result[data-rest]')?.removeAttribute('open')
@@ -199,8 +206,14 @@ const note = (frame: Frame) => {
       if (index >= total) return
       const frame = index + 1
       if (!canHover) return
-      turn.addEventListener('mouseenter', () => player.hover(frame))
-      turn.addEventListener('mouseleave', () => player.hover(null))
+      turn.addEventListener('mouseenter', () => {
+        if (Date.now() < ignoreHoverUntil) return
+        player.hover(frame)
+      })
+      turn.addEventListener('mouseleave', () => {
+        if (Date.now() < ignoreHoverUntil) return
+        player.hover(null)
+      })
     })
   }
 

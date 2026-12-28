@@ -53,10 +53,12 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
     <input type="search" placeholder={`Filter members of ${budget.owner}`} autocomplete="off" spellcheck="false" data-member-q />
   </label>
   {showGroups && <div class="api-member-chips" role="group" aria-label="Member group" data-member-groups>
+    <span class="api-member-chips__label">Group</span>
     <button type="button" aria-pressed="true" data-v="">All <span>{all.length}</span></button>
     {groups.map((group) => <button type="button" aria-pressed="false" data-v={group.id}>{group.label} <span>{group.members.length}</span></button>)}
   </div>}
   {mixed && kinds.length > 1 && <div class="api-member-chips" role="group" aria-label="Member kind" data-member-kinds>
+    <span class="api-member-chips__label">Kind</span>
     <button type="button" aria-pressed="true" data-v="">All <span>{all.length}</span></button>
     {kinds.map((kind) => <button type="button" aria-pressed="false" data-v={kind}>{plural(kind)} <span>{all.filter((member) => kindOf(member) === kind).length}</span></button>)}
   </div>}

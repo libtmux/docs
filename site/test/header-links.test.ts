@@ -153,12 +153,11 @@ describe('header links in the ordinary shell', () => {
         expect(picker.querySelectorAll('label[data-picker-search-label][hidden]').length, slug).toBe(searchable ? 1 : 0)
         expect(picker.querySelectorAll('[data-picker-empty][hidden]').length, slug).toBe(searchable ? 1 : 0)
         expect(picker.querySelectorAll('[data-picker-status][role="status"]').length, slug).toBe(searchable ? 1 : 0)
-        expect(picker.querySelector('.doc-picker-count')!.textContent, slug).toBe(String(expected.rows.length))
       }
     }
     const { document } = await portPage('rs')
     const picker = disclosures(document, 'bar')[0]!
-    expect(picker.querySelector('.doc-picker-title')!.textContent.replace(/\s+/g, ' ')).toBe('Packages and source 16')
+    expect(picker.querySelector('.doc-picker-title')!.textContent.replace(/\s+/g, ' ').trim()).toBe('Packages and source')
     expect(picker.querySelector('[data-picker-empty]')!.textContent).toBe('No matching destinations.')
     expect(picker.querySelector('.header-picker__footer')!.textContent.replace(/\s+/g, ' ')).toBe('Rust · libtmux/libtmux-rs')
   })
@@ -213,10 +212,10 @@ describe('header links in the ordinary shell', () => {
     const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8')
     expect(css).toMatch(/@media \(max-width: 47\.999rem\) \{\s*\.site-header__destinations \{ display: none; \}/)
     expect(css).toMatch(/@media \(min-width: 48rem\) \{\s*\.site-header__panel-destinations \{ display: none; \}/)
-    // A host's name is longer than the search label, so its label waits for 80rem.
-    expect(css).toMatch(/@media \(max-width: 79\.999rem\) \{\s*\.site-header__destinations :is\(\.header-link__label, \.header-picker__label\) \{ display: none; \}/)
+    // A host's name is longer than the search label, so inline links show from 1180px.
+    expect(css).toMatch(/@media \(max-width: 1179px\) \{\s*\.site-header__destinations :is\(\.header-link__label, \.header-picker__label\) \{ display: none; \}/)
     // A direct link has the disclosure trigger's height, and the hint glyph never widens it.
-    expect(css).toMatch(/\.site-header \.header-link,\s*\.site-header \.header-picker > summary \{[^}]*height: 1\.75rem/)
+    expect(css).toMatch(/\.site-header \.header-link,\s*\.site-header \.header-picker > summary \{[^}]*height: 30px/)
     expect(css).toMatch(/\.site-header a\.header-link\[data-external-link\]::after \{\s*content: none;/)
   })
 
@@ -332,9 +331,9 @@ describe('header links in the ordinary shell', () => {
     const lua = await portPage('lua')
     expect(actions(lua.document, 'bar').map((link) => link.dataset.headerAction)).toEqual(['source', 'package'])
     expect(lua.document.querySelectorAll('[data-header-picker]')).toHaveLength(0)
-    // Control: a port that has more has one, in each copy.
+    // Control: a port that has more has one in each copy (bar, ext, menu).
     const kotlin = await portPage('kotlin')
-    expect(kotlin.document.querySelectorAll('[data-header-picker]')).toHaveLength(2)
+    expect(kotlin.document.querySelectorAll('[data-header-picker]')).toHaveLength(3)
   })
 
   it('reaches every destination without a script: ordinary links, a native disclosure, a search that waits for the script', async () => {
