@@ -946,7 +946,7 @@ html[data-theme="purple"][data-theme-mode="dark"] {
   }
 
   /* The first cell names its row, so the name in it stays whole. */
-  .prose :where(td:first-child code) {
+  .prose td:first-child code {
     overflow-wrap: break-word;
   }
 
