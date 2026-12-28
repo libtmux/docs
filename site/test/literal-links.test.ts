@@ -223,6 +223,7 @@ const KNOWN_LOSSES: Record<string, string> = {
   'scala ox.flow.Flow.decodeUtf8 reset() reset()': 'the method decodes through a PaneOutputDecoder, which declares reset, and takes and returns none; the model relates a page only to the types its signature names',
   'scala ox.flow.Flow.decodeUtf8 finish() finish()': 'the method decodes through a PaneOutputDecoder, which declares finish, and takes and returns none; the model relates a page only to the types its signature names',
   'scala io.github.libtmux.scaladsl.streaming.Iterator.decodeUtf8 read read': 'the Observation.read that the same sentence names in full in another literal, which links there',
+  'php LibTmux\\Query\\Pushdown::Auto and and': 'the sentence names a filter that Filter::and builds, and the page is related only to its own enum',
 }
 
 const FIXTURE = new URL('./fixtures/literal-links-dropped.json', import.meta.url)

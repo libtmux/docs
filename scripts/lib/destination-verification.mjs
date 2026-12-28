@@ -433,6 +433,24 @@ const VERIFIERS = {
           && [...page.text.matchAll(/<option\s+value="([^"]+)"([^>]*)>/g)].some(([, value, attributes]) => value === wanted && /\bselected\b/.test(attributes))
       } })
   },
+  async packagist({ url }, { get }) {
+    // The page and the metadata name one package; the metadata lists every release with its repository.
+    const [, name] = /^https:\/\/packagist\.org\/packages\/([^/?#]+\/[^/?#]+)$/.exec(url) ?? []
+    if (!name) return fail('identity', `${url} is not a package page on packagist.org`)
+    const page = await get(url)
+    const missing = answered(page, url)
+    if (missing) return missing
+    const title = titleOf(page.text)
+    if (title !== `${name} - Packagist.org` && title !== `${name} - Packagist`) return fail('identity', `title is "${title}", expected the package ${name}`, { status: 200, requested: url })
+    const requested = `https://repo.packagist.org/p2/${name}.json`
+    const metadata = await get(requested, { accept: 'application/json' })
+    const releases = json(metadata.text)?.packages?.[name]
+    if (metadata.status !== 200 || !Array.isArray(releases) || !releases.length) return fail('identity', `Packagist lists no release of ${name}`, { status: metadata.status, requested })
+    // Composer names a release by its tag, so v1.2.3 is the version 1.2.3.
+    const versions = releases.map((release) => String(release.version).replace(/^v/, ''))
+    return pass({ status: 200, requested: url, identity: name, version: versions[0], versions,
+      repository: reposOf([releases[0].source?.url]) })
+  },
 }
 
 /**
@@ -452,6 +470,7 @@ export const VERSION_SUPPORT = {
   'maven-central': true, 'swift-package-index': true, 'pkg-go-dev': true, 'docs-rs': true, 'javadoc-io': true, hex: true, hexdocs: true,
   metacpan: true,
   'raku-land': true,
+  packagist: true,
 }
 /**
  * Where a host never lists a kind of version, so a manifest that declares one has not claimed a release. PAUSE
@@ -460,14 +479,14 @@ export const VERSION_SUPPORT = {
 export const DEVELOPER_VERSION = { metacpan: /^\d+\.\d+_\d+$/ }
 /** Hosts whose records must name the repository the host reports. */
 export const REPOSITORY_HOSTS = new Set(['pypi', 'npm', 'crates', 'rubygems', 'powershell-gallery', 'nuget', 'luarocks', 'maven-central', 'swift-package-index', 'javadoc-io', 'hex', 'metacpan',
-  'raku-land'])
+  'raku-land', 'packagist'])
 
 const HOSTNAMES = {
   'pypi.org': 'pypi', 'www.npmjs.com': 'npm', 'crates.io': 'crates', 'rubygems.org': 'rubygems',
   'www.powershellgallery.com': 'powershell-gallery', 'www.nuget.org': 'nuget', 'luarocks.org': 'luarocks',
   'central.sonatype.com': 'maven-central', 'swiftpackageindex.com': 'swift-package-index', 'pkg.go.dev': 'pkg-go-dev',
   'docs.rs': 'docs-rs', 'javadoc.io': 'javadoc-io', 'github.com': 'github', 'hex.pm': 'hex', 'metacpan.org': 'metacpan',
-  'raku.land': 'raku-land',
+  'raku.land': 'raku-land', 'packagist.org': 'packagist',
 }
 /** The host id of a URL; HexDocs serves each package from a subdomain of `hexdocs.pm`. */
 export const hostOf = (url) => {

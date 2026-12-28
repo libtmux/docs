@@ -231,6 +231,7 @@ jobs:
           echo "lisp=$(jq -r .revision site/src/data/api/lisp.json)" >> "$GITHUB_OUTPUT"
           echo "erlang=$(jq -r .revision site/src/data/api/erlang.json)" >> "$GITHUB_OUTPUT"
           echo "raku=$(jq -r .revision site/src/data/api/raku.json)" >> "$GITHUB_OUTPUT"
+          echo "php=$(jq -r .revision site/src/data/api/php.json)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
         with:
@@ -298,6 +299,14 @@ jobs:
           ref: ${{ steps.integrated-sources.outputs.raku }}
           path: .port-sources/raku
           persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: libtmux/libtmux-php
+          ref: ${{ steps.integrated-sources.outputs.php }}
+          path: .port-sources/php
+          persist-credentials: false
+          # Composer reads a package's version from the newest release tag behind the commit.
+          fetch-depth: 0
 
       # The ordinary integrated build must reproduce both the checked-in public
       # declarations and the guides at the commit a Lake consumer installs.
@@ -424,6 +433,7 @@ jobs:
           LIBTMUX_DOCS_CHECKOUT_LISP: ${{ github.workspace }}/.port-sources/lisp
           LIBTMUX_DOCS_CHECKOUT_ERLANG: ${{ github.workspace }}/.port-sources/erlang
           LIBTMUX_DOCS_CHECKOUT_RAKU: ${{ github.workspace }}/.port-sources/raku
+          LIBTMUX_DOCS_CHECKOUT_PHP: ${{ github.workspace }}/.port-sources/php
         run: |
           node scripts/stage-port-docs.mjs --from-source
           node scripts/stage-port-docs.mjs --cached --check
@@ -450,6 +460,7 @@ jobs:
           LIBTMUX_DOCS_CHECKOUT_OCAML: ${{ github.workspace }}/.port-sources/ocaml
           LIBTMUX_DOCS_CHECKOUT_LISP: ${{ github.workspace }}/.port-sources/lisp
           LIBTMUX_DOCS_CHECKOUT_RAKU: ${{ github.workspace }}/.port-sources/raku
+          LIBTMUX_DOCS_CHECKOUT_PHP: ${{ github.workspace }}/.port-sources/php
           LIBTMUX_DOCS_CHECKOUT_LEAN: ${{ github.workspace }}/.port-sources/lean
           LIBTMUX_DOCS_CHECKOUT_LEAN_EXPORTER: ${{ github.workspace }}/.port-sources/lean-exporter
           LIBTMUX_DOCS_LEAN_EXPORTER_SHA: ${{ steps.lean-revisions.outputs.exporter }}
@@ -461,7 +472,7 @@ jobs:
           # OCaml's checkout also feeds source-derived usage checks. Its
           # compiled API is qualified by the owning port's exporter job.
           # Common Lisp's checkout stays available here so example sources are checked against the exact revision.
-          LIBTMUX_DOCS_SKIP_NATIVE_MODEL_PORTS: ruby,lua,powershell,julia,elixir,ocaml,haskell,perl,lisp,erlang,raku
+          LIBTMUX_DOCS_SKIP_NATIVE_MODEL_PORTS: ruby,lua,powershell,julia,elixir,ocaml,haskell,perl,lisp,erlang,raku,php
 
       - name: Upload audited preview
         if: github.event_name == 'pull_request'

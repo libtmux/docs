@@ -226,7 +226,7 @@ const declaringMention = declaringType ? plainMention(nativeKind(declaringType, 
 const ownerModule = owner ? moduleOf(declaringType ?? owner) : undefined
 const moduleAnchors = new Set(model ? modulesIn(model).map((m) => m.name) : [])
 const moduleLabel = ['java', 'kotlin', 'scala', 'go'].includes(port ?? '') ? 'Package'
-  : ['csharp', 'fsharp', 'cxx'].includes(port ?? '') ? 'Namespace' : 'Module'
+  : ['csharp', 'fsharp', 'cxx', 'php'].includes(port ?? '') ? 'Namespace' : 'Module'
 
 const sourceUrl = (symbol: ApiSymbol): string | undefined => model
   ? apiSourceUrl(model, symbol, refBase)

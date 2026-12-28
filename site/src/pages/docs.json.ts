@@ -16,6 +16,7 @@ import { catalogKindForSegment, tmuxCatalogDescription, tmuxCatalogPageTitle, tm
 import { referenceIndexSections, referenceIndexSectionsFor } from '../lib/api-tree.ts'
 import { tmuxManualDescription, tmuxManualHeadings, tmuxManualTitle, tmuxManualRoutes, tmuxManualUrl } from '../lib/tmux-manual-data.ts'
 import { glossaryPages } from '../lib/api-glossary-routes.ts'
+import { toolOf } from '../lib/tools.ts'
 
 /**
  * `/docs.json` — the agent manifest.
@@ -55,7 +56,7 @@ export const GET: APIRoute = async ({ site }) => {
     pages.push({
       title: agentTitle(entry.data),
       description: entry.data.description ?? '',
-      section: entry.data.sidebar?.group ?? 'Documentation',
+      section: entry.data.sidebar?.group ?? toolOf(entry.id)?.name ?? 'Documentation',
       url: `${origin}${entry.data.product && !port ? refBase : base}${route}`,
       markdownUrl: `${origin}${markdownPath(`${entry.data.product && !port ? refBase : base}${route}`, isIndexSource(entry.filePath))}`,
       ...(entry.data.equivalence ? { equivalence: entry.data.equivalence } : {}),

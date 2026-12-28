@@ -14,7 +14,7 @@ import PageToolbar from '../components/PageToolbar.astro'
 import SymbolName from '../components/api/SymbolName.astro'
 import PagePortSwitcher from '../components/PagePortSwitcher.astro'
 import DocumentationContext from '../components/docs/DocumentationContext.astro'
-import { getSidebar, pageBreadcrumbs, withSidebarBreadcrumbs, type BreadcrumbItem, type SidebarItem } from '../lib/sidebar'
+import { getSidebar, pageBreadcrumbs, rootSection, withSidebarBreadcrumbs, type BreadcrumbItem, type SidebarItem } from '../lib/sidebar'
 import { currentDocumentation, getDocumentationSurfaces } from '../lib/documentation-navigation'
 import { sidebarHead } from '../lib/sidebar-head'
 import { pageEnd, pageNeeds } from '../lib/page-end'
@@ -24,6 +24,7 @@ import type { PagePortLink } from '../lib/page-port-links'
 import { pagePortsFor } from '../lib/page-ports-for'
 import ProductNotice from '../components/ProductNotice.astro'
 import DocumentationHero from '../components/DocumentationHero.astro'
+import PortLinks from '../components/PortLinks.astro'
 import BaseLayout from './BaseLayout.astro'
 import type { PageSource } from '../lib/markdown-twins'
 import { API_MODELS } from '../lib/api-models'
@@ -33,6 +34,7 @@ import { searchApi, apiTreeHref } from '../lib/api-search'
 import { branding } from '../lib/branding'
 import { withRoot, sourcePathOf } from '../lib/site-root'
 import { contentKind } from '../lib/docs-paths'
+import { toolOf } from '../lib/tools'
 import '../styles/content-pages.css'
 import { DOC_PRODUCTS, PORT_BY_SLUG, portPageUrl, referenceUrl, type DocProduct } from '../lib/ports'
 
@@ -84,9 +86,9 @@ interface Props {
   /** Suppress the on-page table of contents (frontmatter `tableOfContents`). */
   tableOfContents?: boolean
   /**
-   * The page is a product overview: a port's Core Library, MCP or Workspace Manager home (record 0090).
+   * The page is a product overview: a port's Core Library, MCP or Workspace Manager home (record 0090), or a tool's home.
    *
-   * Its player is the page, so it draws no "On this page" rail at any width and no mobile control for it, and the
+   * What it opens with is the page, so it draws no "On this page" rail at any width and no mobile control for it, and the
    * main column takes the width the rail held. Prose keeps `--measure-prose`.
    */
   overview?: boolean
@@ -178,13 +180,15 @@ const version = requestedVersion ?? buildTarget(process.env).version
 // reading it directly means this layout doesn't have to trust that every
 // caller formats `pagePath` the same way BaseLayout does.
 const currentPath = Astro.url.pathname
-const hasContext = Boolean(port) || /^(tmux|guides|topics|concepts|examples)(\/|$)/.test(pagePath)
+const tool = port ? undefined : toolOf(pagePath)
+const hasContext = Boolean(port || tool) || /^(tmux|guides|topics|concepts|examples)(\/|$)/.test(pagePath)
 const documentationLayout = requestedLayout ?? (hasContext ? 'prose' : undefined)
 const contextVersion = port ? version : pagePath.match(/^tmux\/([^/]+)\/(?:reference|manual)/)?.[1] ?? 'latest'
 
 const tocItems =
   tableOfContents && !overview && headings.length > 0 ? generateToC(headings) : []
-const pagePorts = requestedPagePorts ?? await pagePortsFor(sourcePath ?? pagePath, port, version)
+// No port has a copy of a tool's page, so the picker leads to each port's home, as it does from tmux's overview.
+const pagePorts = requestedPagePorts ?? await pagePortsFor(tool ? '' : sourcePath ?? pagePath, port, version)
 // A product overview opens with one hero (record 0094): its logo, its title and one sentence.
 const heroBrand = overview && port ? branding(port, pagePath) : undefined
 const workspaceInternals = product === 'workspace' && pagePath.startsWith('workspace/internals/')
@@ -192,8 +196,7 @@ const surfaces = port ? await getDocumentationSurfaces(port, version) : []
 const selectedDocumentation = surfaces.length ? currentDocumentation(surfaces, currentPath) : undefined
 const selectedSection = selectedDocumentation?.section
 // A tmux page's sidebar links tmux releases; the build slug names a docs build.
-const sidebarNavigation = navigation ?? selectedSection?.items ?? await getSidebar(port, contextVersion, product,
-  /^meta(?:\/|$)/.test(pagePath) ? 'meta' : 'tmux')
+const sidebarNavigation = navigation ?? selectedSection?.items ?? await getSidebar(port, contextVersion, product, rootSection(pagePath))
 const libraryReference = port && API_MODELS[port] && (selectedSection?.id === 'reference' || /^api(?:\/|$)/.test(pagePath))
 const referenceInventory = libraryReference ? product ? productReferenceTree(API_MODELS[port!], product, version) : referenceTree(port!) : undefined
 const apiNavigation = requestedApiNavigation ?? (referenceInventory ? {
@@ -233,10 +236,10 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
   markdownIndex={markdownIndex}
   markdown={markdown}
   flush={Boolean(apiNavigation)}
-  repository={product && port ? API_MODELS[port]?.sources?.find((source) => source.product === product)?.repo : undefined}
+  repository={tool?.repo ?? (product && port ? API_MODELS[port]?.sources?.find((source) => source.product === product)?.repo : undefined)}
 >
   {hasContext && <div slot="header-navigation" class="site-header-language">
-    <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port} reserveLabelWidth />
+    <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port && !tool} tool={tool} reserveLabelWidth />
   </div>}
   {port && statusProduct && <ProductNotice slot="status" port={port} product={statusProduct} />}
   {hasContext && <DocumentationContext slot="context" port={port} version={contextVersion}
@@ -319,6 +322,12 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
             {Astro.slots.has('hero-lead') && <Fragment slot="tagline"><slot name="hero-lead" /></Fragment>}
             <slot name="hero-credit" />
           </DocumentationHero>
+        ) : overview && tool ? (
+          <div class="not-prose mb-8">
+            <DocumentationHero name={title} tagline={subtitle} logo={withRoot(tool.artwork)}>
+              <PortLinks project={tool} class="mt-3" />
+            </DocumentationHero>
+          </div>
         ) : <h1 id={PAGE_TITLE_ID} class="wrap-anywhere">{symbolTitle
           ? <code class="not-prose symbol-title"><SymbolName name={title} /></code>
           : title}{subtitle && <span class="page-subtitle">{' '}{subtitle}</span>}</h1>}

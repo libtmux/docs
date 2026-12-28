@@ -16,7 +16,7 @@ const previewCleanup = readFileSync(new URL('../../.github/workflows/pr-preview-
 const publicationAudit = readFileSync(new URL('../../scripts/test-all.sh', import.meta.url), 'utf8')
 const publishRoot = readFileSync(new URL('../../scripts/publish-root.sh', import.meta.url), 'utf8')
 const publishTree = readFileSync(new URL('../../scripts/publish-tree.sh', import.meta.url), 'utf8')
-const sourceGuidePorts = ['ruby', 'lua', 'powershell', 'julia', 'elixir', 'ocaml', 'haskell', 'perl', 'lisp', 'erlang', 'raku']
+const sourceGuidePorts = ['ruby', 'lua', 'powershell', 'julia', 'elixir', 'ocaml', 'haskell', 'perl', 'lisp', 'erlang', 'raku', 'php']
 
 function sourceCheckoutContract(workflow: string): void {
   for (const port of sourceGuidePorts) {

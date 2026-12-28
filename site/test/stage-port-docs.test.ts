@@ -19,6 +19,7 @@ import haskellGuides from '../src/data/port-guides/haskell.json'
 import clojureGuides from '../src/data/port-guides/clojure.json'
 import lispGuides from '../src/data/port-guides/lisp.json'
 import lispModel from '../src/data/api/lisp.json'
+import phpGuides from '../src/data/port-guides/php.json'
 import luaGuides from '../src/data/port-guides/lua.json'
 
 afterEach(() => vi.unstubAllEnvs())
@@ -374,6 +375,7 @@ describe('staged port guide links', () => {
     else if (port === 'lean') expect(cards.slice(0, 2).map((card: { label: string }) => card.label))
       .toEqual(['Install with Lake and run the examples', 'Handle zero, one and many matches'])
     else if (port === 'raku') expect(cards.map((card: { label: string }) => card.label)).toEqual(['Getting started'])
+    else if (port === 'php') expect(cards.map((card: { label: string }) => card.label)).toEqual(['Getting started', 'Select a pane from a snapshot'])
     else if (port !== 'ocaml') expect(cards[1].label).toBe('Attaching to tmux')
     if (port === 'perl') {
       const example = files.get('perl/examples/orchestration/index.md')!
@@ -433,12 +435,23 @@ describe('staged port guide links', () => {
       '[policy](https://libtmux.org/en/meta/ai-policy/)\n\n'
         + '[support](https://libtmux.org/en/tmux/guides/tmux-support/#versions)\n\n'
         + '[manual](https://libtmux.org/en/tmux/3.7c/manual/)\n\n'
+        + '[pinned tmux](https://libtmux.org/en/mise-tmux/versions/)\n\n'
         + '<p align="center"><a href="https://libtmux.org/en/erlang/latest/guides/">Guides</a> <a href="https://example.com/en/meta/">other</a></p>\n',
       'README.md', 'guides/overview', {}, 'libtmux/libtmux-erlang', 'rev')
     expect(result).toContain('(/meta/ai-policy/)')
     expect(result).toContain('(/tmux/guides/tmux-support/#versions)')
     expect(result).toContain('(/tmux/3.7c/manual/)')
+    expect(result).toContain('(/mise-tmux/versions/)')
     expect(result).toContain('<a href="https://libtmux.org/erlang/guides/">Guides</a> <a href="https://example.com/en/meta/">other</a>')
+  })
+
+  it('resolves a relative link in raw HTML as it resolves one in Markdown', () => {
+    const result = rewriteLinks(
+      '<p align="center">\n  <a href="LICENSE">MIT</a> <a href="docs/query.md#filters">query</a> <a href="#install">install</a>\n</p>\n',
+      'README.md', 'guides/getting-started', { 'docs/query.md': ['guides/query'] }, 'libtmux/libtmux-php', 'rev')
+    expect(result).toContain('<a href="https://github.com/libtmux/libtmux-php/blob/rev/LICENSE">MIT</a>')
+    expect(result).toContain('<a href="../query/#filters">query</a>')
+    expect(result).toContain('<a href="#install">install</a>')
   })
 
   it('preserves foreign, source, image and example URLs when correcting the old C# documentation slug', () => {
@@ -667,6 +680,19 @@ describe('staged port guide links', () => {
     expect(overview).toContain('Drive tmux from Erlang.')
     expect(overview).toMatch(/<img src="\/badges\/[0-9a-f]{12}\.svg" alt="libtmux\.org">/)
     expect(overview).not.toContain('img.shields.io')
+  })
+
+  it('extracts the PHP title, which is centered on its own', () => {
+    expect(phpGuides.guides.find((guide) => guide.path === 'README.md')!.content).toContain('<h1 align="center">')
+    const pages = [...stagedPortGuides('php', phpGuides).values()]
+    expect(pages.length).toBeGreaterThan(0)
+    expect(pages.filter((page) => page.includes('<h1'))).toEqual([])
+  })
+
+  it('links the PHP guides to the reference instead of the package’s API file', () => {
+    const pages = [...stagedPortGuides('php', phpGuides).values()].join('\n')
+    expect(pages).toContain('../../reference/libtmux-server-createprivate/')
+    expect(pages).not.toContain('docs/api.md')
   })
 
   it('stages canonical routes with aliases and reader domain metadata', () => {

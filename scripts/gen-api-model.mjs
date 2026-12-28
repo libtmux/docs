@@ -18,6 +18,7 @@ import { extractDoxygen } from '../packages/api-model/src/languages/doxygen.ts'
 import { extractLua } from '../packages/api-model/src/languages/lua.ts'
 import { extractPerlArtifact } from '../packages/api-model/src/languages/perl.ts'
 import { extractRakuArtifact } from '../packages/api-model/src/languages/raku.ts'
+import { extractPhp } from '../packages/api-model/src/languages/php.ts'
 import { extractRuby } from '../packages/api-model/src/languages/ruby.ts'
 import { extractPowerShell } from '../packages/api-model/src/languages/powershell.ts'
 import { extractJulia } from '../packages/api-model/src/languages/julia.ts'
@@ -290,6 +291,10 @@ const PORTS = {
   raku: {
     checkout: '~/work/libtmux/libtmux-raku-docs-site', root: '.', nativeArtifact: 'docs/_build/api.json',
     repo: 'libtmux/libtmux-raku', options: {},
+  },
+  php: {
+    checkout: '~/work/libtmux/libtmux-php', root: '.', nativeArtifact: 'build/site/api.json',
+    repo: 'libtmux/libtmux-php', options: {},
   },
   ruby: {
     checkout: '~/work/libtmux/libtmux-ruby-docs',
@@ -767,7 +772,7 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       process.exit(1)
     }
     const artifact = JSON.parse(readFileSync(artifactPath, 'utf8'))
-    const nativeExtractors = { lean: extractLeanArtifact, raku: extractRakuArtifact, perl: extractPerlArtifact, ruby: extractRuby, powershell: extractPowerShell, julia: extractJulia, elixir: extractElixir, ocaml: extractOcamlArtifact, haskell: extractHaskellArtifact, clojure: extractClojure, lisp: extractCommonLisp, erlang: extractErlang }
+    const nativeExtractors = { php: extractPhp, lean: extractLeanArtifact, raku: extractRakuArtifact, perl: extractPerlArtifact, ruby: extractRuby, powershell: extractPowerShell, julia: extractJulia, elixir: extractElixir, ocaml: extractOcamlArtifact, haskell: extractHaskellArtifact, clojure: extractClojure, lisp: extractCommonLisp, erlang: extractErlang }
     if (port === 'lua') {
       const status = git(checkout, 'status', '--porcelain', '--untracked-files=normal')
       if (status === undefined) throw new Error(`gen-api-model: cannot inspect the Lua checkout at ${checkout}`)
@@ -819,6 +824,22 @@ for (const [port, cfg] of Object.entries(PORTS)) {
       if (createHash('sha256').update(exporterBytes).digest('hex') !== producer.sha256) {
         throw new Error('gen-api-model: raku native artifact uses different exporter bytes')
       }
+    }
+    if (port === 'php') {
+      const committed = (path) => {
+        try {
+          return createHash('sha256').update(execFileSync('git', ['-C', checkout, 'show', `${head}:${path}`], { maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'pipe'] })).digest('hex')
+        } catch {
+          return undefined
+        }
+      }
+      for (const { path, sha256 } of [model.nativeProvenance.exporter, ...model.nativeProvenance.files]) {
+        if (committed(path) !== sha256) throw new Error(`gen-api-model: php native artifact read ${path} with bytes the selected revision does not have`)
+      }
+      const sources = git(checkout, 'ls-tree', '-r', '--name-only', head, '--', 'src')?.split('\n').filter((path) => path.endsWith('.php')) ?? []
+      const read = new Set(model.nativeProvenance.files.map(({ path }) => path))
+      const missing = sources.filter((path) => !read.has(path))
+      if (!sources.length || missing.length) throw new Error(`gen-api-model: php native artifact did not read ${missing.join(', ') || 'any library source'}`)
     }
     if (port === 'haskell') {
       const verify = (bytes, input) => {

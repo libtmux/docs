@@ -46,6 +46,7 @@ export interface PackageRegistry {
   icon: 'pypi' | 'npm' | 'crates' | 'go' | 'maven' | 'nuget' | 'swift' | 'rubygems' | 'luarocks' | 'powershell' | 'hex'
     | 'cpan'
     | 'raku-land'
+    | 'packagist'
 }
 
 export type PortPackageId = 'core' | 'async' | DocProduct
@@ -387,6 +388,9 @@ export interface Port {
    * "unknown package", which is the error that corrected this line.
    */
   installNote?: string
+
+  /** What the library asks of tmux beyond its oldest release, on its tmux capabilities page. */
+  tmuxNote?: string
 }
 
 /** Each port's settings, from its repository's docs/libtmux-docs.toml. scripts/port-docs.mjs writes the module. */
@@ -449,7 +453,8 @@ export interface ProjectLinks {
   name: string
   /** Source repository, `owner/name`. */
   repo: string
-  homepage: string
+  /** A website of its own, when it has one beside its repository and its pages here. */
+  homepage?: string
 }
 
 export interface DestinationRequest {

@@ -83,6 +83,7 @@ export const DEFAULT_PRIMARY_MODULES: Record<string, string | readonly string[]>
   perl: 'LibTmux',
   lisp: 'libtmux',
   raku: 'LibTmux',
+  php: 'LibTmux',
 }
 
 export const DEFAULT_TEMPLATES: UrlTemplate[] = [

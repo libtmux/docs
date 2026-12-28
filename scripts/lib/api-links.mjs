@@ -102,6 +102,7 @@ export function languageOfUrl(url) {
     'perldoc.perl.org': 'perl', 'metacpan.org': 'perl',
     'www.lispworks.com': 'lisp', 'asdf.common-lisp.dev': 'lisp',
     'docs.raku.org': 'raku',
+    'www.php.net': 'php',
     'lean-lang.org': 'lean',
     'modelcontextprotocol.io': 'any',
   }
@@ -120,6 +121,7 @@ export const PORT_LANGUAGES = {
   cxx: ['cpp'], swift: ['swift'], julia: ['julia'], lua: ['lua'], elixir: ['elixir', 'erlang'], ruby: ['ruby'], ocaml: ['ocaml'],
   haskell: ['haskell'], erlang: ['erlang'], lisp: ['lisp'],
   raku: ['raku'],
+  php: ['php'],
   lean: ['lean'],
 }
 

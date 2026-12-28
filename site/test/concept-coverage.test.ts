@@ -29,7 +29,7 @@ function coverage(concept: string) {
 describe('the ports that have a page for an operation', () => {
   it('lists every port for a server snapshot except those with no whole-server snapshot', () => {
     const { pages, reasons } = coverage('snapshot')
-    expect(pages.toSorted()).toEqual(['clojure', 'csharp', 'cxx', 'elixir', 'erlang', 'fsharp', 'go', 'java', 'julia', 'kotlin', 'lean', 'lisp', 'lua', 'ocaml', 'perl', 'powershell', 'raku', 'rs', 'ruby', 'scala', 'swift', 'ts'])
+    expect(pages.toSorted()).toEqual(['clojure', 'csharp', 'cxx', 'elixir', 'erlang', 'fsharp', 'go', 'java', 'julia', 'kotlin', 'lean', 'lisp', 'lua', 'ocaml', 'perl', 'php', 'powershell', 'raku', 'rs', 'ruby', 'scala', 'swift', 'ts'])
     // Haskell exposes scalar modules; Python has no whole-server snapshot.
     expect(reasons.toSorted()).toEqual(['haskell', 'py'])
     expect(CONCEPTS.snapshot!.absent!.py).toMatch(/^no equivalent on `Server`/)
@@ -226,7 +226,7 @@ describe('the ports that have a page for an operation', () => {
 
   it('links local selection, filtering and cardinality operations in the port switcher', () => {
     const filterCoverage = coverage('filter-selection')
-    expect(filterCoverage.pages).toHaveLength(23)
+    expect(filterCoverage.pages).toHaveLength(24)
     expect(filterCoverage.reasons).toEqual(['java'])
 
     for (const slug of ['tmux-selection-filter', 'tmux-selection-matching']) {
@@ -243,9 +243,9 @@ describe('the ports that have a page for an operation', () => {
     }
 
     const oneLinks = pagePortLinks({ pagePath: 'reference/tmux-selection-one', portSlug: 'lean', version: 'latest', docs: [] })
-    expect(oneLinks.filter((entry) => entry.links.length)).toHaveLength(21)
+    expect(oneLinks.filter((entry) => entry.links.length)).toHaveLength(22)
 
     const atMostOneLinks = pagePortLinks({ pagePath: 'reference/tmux-selection-one-question', portSlug: 'lean', version: 'latest', docs: [] })
-    expect(atMostOneLinks.filter((entry) => entry.links.length)).toHaveLength(17)
+    expect(atMostOneLinks.filter((entry) => entry.links.length)).toHaveLength(18)
   })
 })

@@ -34,6 +34,10 @@ try {
       await page.evaluate(() => document.fonts.ready)
       const result = await page.evaluate(() => ({
         pageOverflow: document.documentElement.scrollWidth - innerWidth,
+        // From a tablet up, the name of a row and the name of a tmux format, option or command stay on one line.
+        broken: innerWidth < 768 ? [] : [...document.querySelectorAll('.prose td:first-child code, .prose td .tmux-mention code')]
+          .filter((name) => /^\w+(\(\))?$/.test(name.textContent) && name.getClientRects().length > 1)
+          .map((name) => name.textContent),
         tables: [...document.querySelectorAll('table')].map((table) => {
           const head = [...(table.tHead?.rows[0]?.cells ?? [])]
           const body = [...(table.tBodies[0]?.rows[0]?.cells ?? [])]
@@ -47,6 +51,7 @@ try {
         }),
       }))
       assert(result.pageOverflow <= 1, `${path} at ${width}px: page overflows by ${result.pageOverflow}px`)
+      assert.deepEqual(result.broken, [], `${path} at ${width}px: names broken across lines in a table`)
       for (const table of result.tables) {
         assert(table.columns.every((offset) => offset <= 1),
           `${path} at ${width}px: header/body columns differ by ${table.columns.join(', ')}px`)

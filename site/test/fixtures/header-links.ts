@@ -35,6 +35,16 @@ export const LINKS: Record<string, ExpectedLinks> = {
       ['package', 'LibTmux', 'Raku distribution · Raku Land', 'https://raku.land/zef:libtmux/LibTmux', ['LibTmux']],
     ],
   },
+  php: {
+    actions: [['source', 'GitHub', 'GitHub: libtmux/libtmux-php/src', 'https://github.com/libtmux/libtmux-php/tree/master/src'],
+      ['package', 'Packagist', 'Packagist: libtmux/libtmux-php package', 'https://packagist.org/packages/libtmux/libtmux-php']],
+    indexed: true,
+    rows: [
+      ['source', 'libtmux/libtmux-php', 'Composer package · src', 'https://github.com/libtmux/libtmux-php/tree/master/src', ['libtmux/libtmux-php']],
+      ['source', 'libtmux-php', 'libtmux/libtmux-php', 'https://github.com/libtmux/libtmux-php', ['repository']],
+      ['package', 'libtmux/libtmux-php', 'Composer package · Packagist', 'https://packagist.org/packages/libtmux/libtmux-php', ['libtmux/libtmux-php']],
+    ],
+  },
   ocaml: {
     actions: [['source', 'GitHub', 'GitHub: libtmux/libtmux-ocaml/lib', 'https://github.com/libtmux/libtmux-ocaml/tree/master/lib']],
     indexed: true,

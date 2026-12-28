@@ -15,6 +15,7 @@ import {
   DESCRIPTION_BUDGET, PYTHON_DESCRIPTION, SITE_NAME, TITLE_BUDGET,
 } from '../src/lib/branding.ts'
 import { DOC_PRODUCTS, PORT_BY_SLUG, PORTS, pageBrand } from '../src/lib/ports.ts'
+import { TOOLS, toolOf } from '../src/lib/tools.ts'
 
 export { DESCRIPTION_BUDGET, SITE_NAME, TITLE_BUDGET }
 
@@ -145,6 +146,7 @@ export function locate(url) {
   let version
   let rest = segments
   if (first === 'tmux') kind = 'tmux'
+  else if (toolOf(first ?? '')) kind = 'tool'
   else if (PORT_BY_SLUG[first]) {
     kind = 'port'
     port = first
@@ -155,6 +157,7 @@ export function locate(url) {
   const pagePath = rest.join('/')
   let brand
   if (kind === 'tmux') brand = 'tmux'
+  else if (kind === 'tool') brand = `tools/${first}`
   else {
     const { language, variant } = pageBrand(port, pagePath)
     brand = `${language}/${variant}`
@@ -179,7 +182,7 @@ export function sectionOf({ kind, product, pagePath, segments }) {
   return `site/${segments[0] ?? 'home'}`
 }
 
-/** The brand directory an asset URL belongs to: `typescript/mcp`, `tmux`, or null for anything else. */
+/** The brand directory an asset URL belongs to: `typescript/mcp`, `tmux`, `tools/mise-tmux`, or null for anything else. */
 export function brandOfAsset(href) {
   const path = (() => {
     try { return new URL(href, 'https://libtmux.org').pathname } catch { return href }
@@ -222,8 +225,8 @@ const SLUG = /^[a-z0-9]+(?:[-_][a-z0-9]+)*$/
 export function slugTitle(title) {
   const parts = title.split(' | ').map((part) => part.trim())
   const brandless = parts.filter((part) => part !== SITE_NAME && part !== 'libtmux' && !PORTS.some((port) => port.projectName === part))
-  // `tmux` is the overview page's own name, not a slug standing in for one.
-  return brandless.length === 1 && brandless[0] !== 'tmux' && SLUG.test(brandless[0]) && /[a-z]/.test(brandless[0])
+  // `tmux` and each tool's name are their overview's own name, not a slug standing in for one.
+  return brandless.length === 1 && !['tmux', ...TOOLS.map(({ name }) => name)].includes(brandless[0]) && SLUG.test(brandless[0]) && /[a-z]/.test(brandless[0])
 }
 
 const GENERIC_DESCRIPTION = [
@@ -241,6 +244,7 @@ const canonicalForm = (url) => {
 /** The words a title must carry for the page's place in the site. */
 function contextWords(where) {
   if (where.kind === 'tmux') return ['tmux']
+  if (where.kind === 'tool') return [toolOf(where.pagePath).name]
   if (where.kind !== 'port') return []
   const port = PORT_BY_SLUG[where.port]
   const brandPort = PORTS.find((candidate) => candidate.logoLanguage === where.brand.split('/')[0]) ?? port
@@ -332,7 +336,7 @@ export function pageFindings(page, context = {}) {
     }
     if (!head.icons.some((icon) => icon.rel.split(' ').includes('icon'))) out.push(finding('icon-missing', ''))
     // The tmux section has one SVG mark and no manifest; its icon set is reported, not demanded.
-    if (!head.manifest && where.kind !== 'tmux') out.push(finding('manifest-missing', ''))
+    if (!head.manifest && where.kind !== 'tmux' && where.kind !== 'tool') out.push(finding('manifest-missing', ''))
     if (!head.sitemap) out.push(finding('sitemap-link-missing', ''))
   }
 

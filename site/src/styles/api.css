@@ -1075,7 +1075,6 @@ html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):no
     overflow-y: auto;
     border-left: 1px solid var(--color-edge);
     padding-left: 0.75rem;
-    scrollbar-width: thin;
   }
 }
 .api-page-contents h2 {
@@ -1428,7 +1427,7 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
  * The section bar is one row at every width (record 0007). The wrapper (`api-section-bar`) keeps the bar's rule, spacing
  * and sticky position, so the arrow buttons sit on the rule; the links are the `nav`, a row that scrolls inside itself.
  * `section-bar.ts` shows the arrows and sets `data-overflow`, `data-start` and `data-end`, which fade the edge that has
- * more links behind it. The row is one line before the script runs. Without scripts it scrolls, with a thin scrollbar.
+ * more links behind it. The row is one line before the script runs. Without scripts it scrolls, with the site's scrollbar.
  */
 .api-section-bar {
   position: static;
@@ -1459,10 +1458,9 @@ html[data-api-sections-measured] .api-section-bar {
   gap: 0 1.5rem;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scrollbar-width: none;
 }
-@media (scripting: none) {
-  .api-section-links { scrollbar-width: thin; scrollbar-color: var(--color-muted) transparent; }
+@media (scripting: enabled) {
+  .api-section-links { scrollbar-width: none; }
 }
 @media (max-width: 35rem), (max-height: 30rem) {
   .api-section-links { gap: 0 1rem; }
@@ -1888,8 +1886,6 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
   border-radius: var(--api-member-radius);
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-muted) transparent;
 }
 .api-member-budget:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
 /* A link in the budgeted list's last rows would have its ring cut by the scrolling box. */

@@ -1406,6 +1406,56 @@
       "heading": "Version history"
     },
     {
+      "label": "PHP exceptions",
+      "url": "https://www.php.net/manual/en/class.exception.php",
+      "heading": "Exception"
+    },
+    {
+      "label": "PHP enumerations",
+      "url": "https://www.php.net/manual/en/language.enumerations.php",
+      "heading": "Enumerations"
+    },
+    {
+      "label": "PHP abstract classes",
+      "url": "https://www.php.net/manual/en/language.oop5.abstract.php",
+      "heading": "PHP: Class Abstraction - Manual"
+    },
+    {
+      "label": "PHP classes",
+      "url": "https://www.php.net/manual/en/language.oop5.basic.php",
+      "heading": "PHP: The Basics - Manual"
+    },
+    {
+      "label": "PHP class constants",
+      "url": "https://www.php.net/manual/en/language.oop5.constants.php",
+      "heading": "PHP: Class Constants - Manual"
+    },
+    {
+      "label": "PHP inheritance",
+      "url": "https://www.php.net/manual/en/language.oop5.inheritance.php",
+      "heading": "PHP: Object Inheritance - Manual"
+    },
+    {
+      "label": "PHP interfaces",
+      "url": "https://www.php.net/manual/en/language.oop5.interfaces.php",
+      "heading": "PHP: Object Interfaces - Manual"
+    },
+    {
+      "label": "PHP properties",
+      "url": "https://www.php.net/manual/en/language.oop5.properties.php",
+      "heading": "PHP: Properties - Manual"
+    },
+    {
+      "label": "PHP readonly properties",
+      "url": "https://www.php.net/manual/en/language.oop5.properties.php#language.oop5.properties.readonly-properties",
+      "heading": "Readonly properties"
+    },
+    {
+      "label": "PHP static methods",
+      "url": "https://www.php.net/manual/en/language.oop5.static.php",
+      "heading": "PHP: Static Keyword - Manual"
+    },
+    {
       "label": "TypeScript classes",
       "url": "https://www.typescriptlang.org/docs/handbook/2/classes.html",
       "heading": "Classes"

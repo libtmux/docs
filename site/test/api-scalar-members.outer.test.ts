@@ -161,8 +161,9 @@ async function measure(css: string, html: string[], screens: Screen[]): Promise<
               const natural = rect(typeCell).width
               if (kept === null) typeCell.removeAttribute('style'); else typeCell.setAttribute('style', kept)
               const style = getComputedStyle(card)
-              const inner = card.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
-              const fits = rect(nameCell!).width + parseFloat(style.columnGap) + natural <= inner + 0.5
+              // Exact, not `clientWidth`, which rounds: a type a quarter of a pixel too wide wraps. A layout unit is 1/64px.
+              const inner = rect(card).width - [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth].reduce((sum, side) => sum + parseFloat(side), 0)
+              const fits = rect(nameCell!).width + parseFloat(style.columnGap) + natural <= inner + 0.05
               const problems = []
               if (fits !== sameLine) problems.push(fits ? 'the type fits beside the name and sits under it' : 'the type does not fit beside the name and squeezes in beside it')
               if (rect(descriptionCell!).top < Math.max(rect(nameCell!).bottom, rect(typeCell).bottom) - 1) problems.push('the description is not below')

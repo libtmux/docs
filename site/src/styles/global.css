@@ -20,6 +20,8 @@
 @import "./aside.css";
 /* Forced colours and print, after the files whose rules they override. */
 @import "./a11y-print.css";
+/* Unlayered, because Expressive Code's reset is. */
+@import "./scrollbars.css";
 @plugin "@tailwindcss/typography";
 @plugin "@libtmux/theme";
 
@@ -92,7 +94,10 @@
   --topnav-height: 3rem;
   --topnav-z-index: 40;
   --topnav-border-opacity: 0.1;
+}
 
+/* Static, so each is declared even when no utility uses it: the other style sheets read these names. */
+@theme static {
   /*
    * gp-sphinx's surfaces, as Tailwind utilities.
    *
@@ -123,14 +128,6 @@
 @layer base {
   /* Short and long pages keep the same width with classic scrollbars. */
   html { scrollbar-gutter: stable; }
-
-  /* In dark, native scrollbars take the tokens: Firefox draws a white one on an inner scroller (the sidebar, the API tree, the
-     home program, the search facets, a section bar) otherwise. The property is inherited, so the root reaches them all. Dark is the
-     resolved data-theme-mode or, before the theme script runs, the system preference, as in tokens.css. */
-  html[data-theme-mode='dark'] { scrollbar-color: var(--control-border) transparent; }
-  @media (prefers-color-scheme: dark) {
-    html:not([data-theme-mode]):not([data-theme='light']) { scrollbar-color: var(--control-border) transparent; }
-  }
 
   /* Every focusable control shows the one ring. A control's own rule, which is unlayered, still wins where a clipped
      container needs the ring inside its edge. */
@@ -495,14 +492,7 @@ html[data-theme-mode="dark"] {
   }
 }
 
-/*
- * The room a vertical scrollbar takes at the end of a box that scrolls its code: a classic bar takes 15px to 17px, and an
- * overlay bar takes none. A box states it as --code-scrollbar, and the frame's copy button stands that far in from its usual
- * place, so it never covers the bar (record 0023) and is where it stays from the first paint. The box reserves the bar's lane
- * with `scrollbar-gutter: stable`, so the room is the same whether or not the code overflows.
- */
 :root {
-  --scrollbar-room: 1rem;
   /* The height of a code frame's title bar, and of the strip that stands in for one on touch (ec-code-frame.mjs). */
   --code-bar: 2.125rem;
 }
@@ -530,8 +520,7 @@ html[data-theme-mode="dark"] {
 /*
  * A block highlighted by `highlightInline` outside the widgets, which carry
  * their own copy of this. Shiki writes each token's light and dark colours as
- * custom properties, and this reads the one in use; the scrollbar is the thin
- * thin one the widgets use, in the hairline colour.
+ * custom properties, and this reads the one in use.
  */
 .lm-highlighted span {
   color: var(--shiki-light);
@@ -540,12 +529,6 @@ html[data-theme-mode="dark"] {
 html[data-theme-mode="dark"] .lm-highlighted span {
   color: var(--shiki-dark);
 }
-
-pre.lm-highlighted {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-edge) transparent;
-}
-
 
 /* Emerald Theme */
 html[data-theme="emerald"] {
@@ -962,6 +945,14 @@ html[data-theme="purple"][data-theme-mode="dark"] {
   .prose :where(td) {
     min-width: 6rem;
     overflow-wrap: anywhere;
+  }
+
+  /* A row's own name and a tmux name stay whole. On a phone they would push the other columns out of view. */
+  @media (min-width: 48rem) {
+    .prose td:first-child code,
+    .prose td .tmux-mention code {
+      overflow-wrap: break-word;
+    }
   }
 
   .prose :where(td code, th code) {

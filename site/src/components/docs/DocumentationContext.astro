@@ -5,6 +5,7 @@ import { getDocumentationSurfaces } from '../../lib/documentation-navigation'
 import { tmuxReferenceVersionUrl } from '../../lib/tmux-reference'
 import { TMUX_VERSIONS, tmuxManual, tmuxManualVersionUrl } from '../../lib/tmux-manual-data'
 import { catalogKindForSegment, tmuxCatalogVersionUrl } from '../../lib/tmux-catalog'
+import { toolOf } from '../../lib/tools'
 
 interface Props {
   port?: string
@@ -14,11 +15,12 @@ interface Props {
   tableOfContents?: boolean
 }
 const { port, version, sourcePath, reference = false, tableOfContents = false } = Astro.props
-const surfaces = await getDocumentationSurfaces(port, version)
+const tool = port ? undefined : toolOf(sourcePath)
+const surfaces = await getDocumentationSurfaces(port, version, tool)
 const command = sourcePath.match(/^tmux\/[^/]+\/manual\/(.+?)\/?$/)?.[1]
 const sourceReference = sourcePath.match(/^tmux\/([^/]+)\/reference(?:\/(.*?))?\/?$/)
 const catalog = sourcePath.match(/^tmux\/[^/]+\/catalog(?:\/([^/]+)(?:\/([^/]+))?)?\/?$/)
-const tmuxVersions = !port ? TMUX_VERSIONS.map((entry) => ({
+const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   label: entry === 'latest' ? `Latest (${tmuxManual(entry).version})` : entry,
   href: catalog ? tmuxCatalogVersionUrl(entry, catalogKindForSegment(catalog[1]), catalog[2])
     : sourceReference ? tmuxReferenceVersionUrl(entry, sourceReference[1], sourceReference[2]) : tmuxManualVersionUrl(entry, command),

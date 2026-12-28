@@ -25,9 +25,24 @@ const elixirDocs = (page: string) => `https://elixir.hexdocs.pm/${page}`
 const erlangReference = (page: string) => `https://github.com/erlang/otp/blob/OTP-29.1.2/system/doc/reference_manual/${page}.md`
 const swiftBook = (page: string) => `https://docs.swift.org/latest/documentation/the-swift-programming-language/${page}/`
 const rakuDocs = (page: string) => `https://docs.raku.org/${page}`
+const phpManual = (page: string) => `https://www.php.net/manual/en/${page}.php`
 const clhs = (page: string) => `https://www.lispworks.com/documentation/HyperSpec/Body/${page}.htm`
 
 export const NATIVE_API_GLOSSARIES: Record<string, Record<string, Definition>> = {
+  php: {
+    class: term('A PHP class: a type that declares properties, constants and methods.', 'PHP classes', phpManual('language.oop5.basic'), 'A model class such as Pane holds values a snapshot captured. PaneTarget names a live pane and sends it commands.'),
+    interface: term('A PHP interface: the methods a class must provide to implement it.', 'PHP interfaces', phpManual('language.oop5.interfaces'), 'Pass any object that implements the interface where a parameter names it.'),
+    enum: term('A PHP enumeration: a type whose values are a fixed set of named cases.', 'PHP enumerations', phpManual('language.enumerations'), 'Compare cases with ===. A match expression can cover each one.'),
+    exception: term('A PHP exception class that callers catch by type.', 'PHP exceptions', phpManual('class.exception'), 'libtmux exceptions are in the LibTmux\\Exception namespace. A failed command says whether tmux had started to run it.'),
+    method: term('A function declared in a class and called on an object with -> or on the class with ::.', 'PHP classes', phpManual('language.oop5.basic'), 'A static method belongs to the class, so Server::createPrivate() needs no object.'),
+    property: term('A named value an object holds, read with ->.', 'PHP properties', phpManual('language.oop5.properties'), 'A readonly property is assigned once, when the object is created. Reading it sends no tmux command.'),
+    constant: term('A value fixed in a class or an enumeration case, read with ::.', 'PHP class constants', phpManual('language.oop5.constants'), 'Enumeration cases are listed under their enumeration.'),
+    static: term('A method called on the class with ::, without an object.', 'PHP static methods', phpManual('language.oop5.static'), 'Server::createPrivate() and Deadline::afterSeconds() create objects this way.'),
+    abstract: term('A class that cannot be created directly, or a method that a subclass must define.', 'PHP abstract classes', phpManual('language.oop5.abstract'), 'Observation is the abstract parent of Session, Window, Pane, WindowLink and Client.'),
+    readonly: term('A property assigned once, or a class whose properties all are.', 'PHP readonly properties', `${phpManual('language.oop5.properties')}#language.oop5.properties.readonly-properties`, 'Read a new snapshot for current values. Assigning to a readonly property throws an Error.'),
+    inherited: term('A member that a class takes from its parent class.', 'PHP inheritance', phpManual('language.oop5.inheritance'), 'The page names the class that declares it.'),
+    package: term('The Composer package that provides this API.', 'Composer packages', 'https://getcomposer.org/doc/01-basic-usage.md', 'composer require adds libtmux/libtmux-php, and its autoloader loads the LibTmux namespace.'),
+  },
   raku: {
     module: term('A Raku compilation unit that declares packages and exports declarations with is export.', 'Raku modules', rakuDocs('language/modules'), 'The module badge names a namespace. LibTmux re-exports the public declarations of its modules, so use LibTmux gives programs the common names. A distribution and a module are different identities.'),
     class: term('A Raku class: a package that creates objects with its own attributes and methods.', 'Raku type system', rakuDocs('language/typesystem'), 'A captured model class reads local state. A reference class such as PaneRef names a tmux object and sends commands on request.'),

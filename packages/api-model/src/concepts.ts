@@ -1,5 +1,6 @@
 import type { ApiSymbol } from './model.ts'
 import { registerLeanConcepts } from './languages/lean-concepts.ts'
+import { registerPhpConcepts } from './languages/php-concepts.ts'
 
 /** Source-verified relationships across ports; similar spelling does not prove matching behavior. */
 export interface Concept {
@@ -4541,6 +4542,7 @@ for (const [id, reason] of Object.entries({
 })) (CONCEPTS[id]!.absent ??= {}).raku = reason
 
 registerLeanConcepts(CONCEPTS)
+registerPhpConcepts(CONCEPTS)
 
 for (const concept of Object.values(CONCEPTS)) {
   concept.absent ??= {}

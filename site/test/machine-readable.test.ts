@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { PORTS } from '../src/lib/ports'
 import { TMUX_REPOSITORY } from '../src/lib/tmux-manual-data'
+import { TOOLS, toolOf } from '../src/lib/tools'
 import { BUCKET_ROOT, ASSEMBLY_ROOT, PREVIEW_PREFIX, REPO_ROOT, SITE_BUILT } from './site-root'
 
 /**
@@ -43,13 +44,15 @@ const value = (tag: string, name: string) => {
   return match ? (match[1] ?? match[2] ?? match[3]) : undefined
 }
 
-/** Directory links must belong to the page's library, not just a known repository. */
+/** Directory and tool links must belong to the page's own project, not just a known repository. */
 function githubSourceMatches(href: string | undefined, page: string): boolean {
   if (!href) return false
   const path = page.replace(/^pr-[1-9][0-9]*\//, '')
   if (/^tmux\/[^/]+\/manual\//.test(path)) {
     return href === `https://github.com/${TMUX_REPOSITORY}/`
   }
+  const tool = toolOf(path)
+  if (tool) return href === `https://github.com/${tool.repo}/`
   const port = PORTS.find((entry) => entry.slug === path.split('/')[0])
   if (port?.source) {
     const tree = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/tree\/([^/?#]+)\/(.+?)\/?$/.exec(href)
@@ -82,6 +85,13 @@ describe('GitHub footer targets', () => {
     expect(githubSourceMatches('https://github.com/libtmux/libtmux-java/', 'java/index.html')).toBe(true)
     expect(githubSourceMatches('https://github.com/tmux-python/libtmux-mcp/', 'py/mcp/index.html')).toBe(true)
     expect(githubSourceMatches('https://github.com/libtmux/docs/', 'index.html')).toBe(true)
+  })
+
+  it.each(TOOLS.map(({ slug, repo }) => [slug, repo]))('requires the %s pages to link to %s', (slug, repo) => {
+    for (const page of [`${slug}/index.html`, `pr-50/${slug}/versions/index.html`]) {
+      expect(githubSourceMatches(`https://github.com/${repo}/`, page)).toBe(true)
+      expect(githubSourceMatches('https://github.com/libtmux/docs/', page)).toBe(false)
+    }
   })
 
   it.each([

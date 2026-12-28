@@ -358,6 +358,18 @@ export async function apiSignatureLayouts(symbol: ApiSymbol, language?: string):
     return new Map(await Promise.all(symbol.signatures.map(async (signature) =>
       [signature, await haskellSignatureLayout(symbol, signature)] as const)))
   }
+  if (language === 'php') {
+    return new Map(await Promise.all(symbol.signatures.map(async (signature) => {
+      const raw = signature.raw!
+      const syntax: CodeSyntax[] = [...signature.nativeSyntax ?? []]
+      for (const word of raw.matchAll(/(?<![$\w])(?:public|protected|private|static|function|final|readonly|abstract|class|enum|interface|case|implements|extends|const|new|trait|null|false|true)\b/g)) {
+        const start = word.index!
+        if (!syntax.some((span) => span.start === start)) syntax.push({ start, end: start + word[0].length, kind: 'keyword' })
+      }
+      return [signature, { text: raw, limit: CODE_COLUMNS.api, failures: await codeWidthFailures(raw, 'api'),
+        syntax: syntax.sort((left, right) => left.start - right.start) }] as const
+    })))
+  }
   if (language === 'perl' && symbol.signatures.length) {
     return new Map(await Promise.all(symbol.signatures.map(async (signature) => {
       if (!signature.raw) throw new Error(`Missing native Perl declaration: ${symbol.id}`)

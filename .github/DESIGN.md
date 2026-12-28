@@ -46,3 +46,27 @@ Source.
 | Styles | `.api-corner`, `.api-rail` and `.api-tab-more` in [`api.css`](../site/src/styles/api.css) |
 | Sizes | `--tab-height`, `--tab-air`, `--tab-gap` and `--tab-gap-touch` in `tokens.css` |
 | Checks | `check-dev.mjs --folder-tab` ([CONTRIBUTING.md](CONTRIBUTING.md)) and `badge-tab.outer.test.ts` |
+
+## Scrollbars
+
+Every scrollbar is slim and takes the theme's colours (record 0109): the page,
+the sidebar, the API tree, code, tables and panes.
+
+- **Look.** The bar takes 8px and its thumb 4px, with no arrows and no track.
+  The thumb has the outline colour of a control, and under the pointer the
+  port's link colour, in light and in dark.
+- **One stylesheet.** No component styles its own bar. One that shows its
+  hidden content another way, such as the badge tab's `+N`, may hide it with
+  `scrollbar-width: none`. Any other value brings back Chrome's wide bar with
+  arrows, because Chrome then ignores the site's bar.
+- **Code.** The copy button stands beside the bar, never over it. A box that
+  scrolls its code sets `--code-scrollbar` to `--scrollbar-room`.
+- **Firefox and touch screens** draw their own thin bar in the same colour. On
+  a touch screen it lies over the page and takes no room. **Forced colours**
+  keep the system's bar.
+
+| Part | Where |
+| ---- | ----- |
+| Styles and sizes | [`scrollbars.css`](../site/src/styles/scrollbars.css) |
+| Drawn slider of the workspace tabs | `.ws-layout__thumb` in [`workspace-picker.css`](../site/src/styles/workspace-picker.css) |
+| Checks | `scrollbars.outer.test.ts` and `design-tokens.test.ts` |

@@ -57,6 +57,13 @@ library tile, labelled as libtmux for Raku rather than as the Raku language
 logo. Digests and the shared-root manifest overrides are recorded in
 [`raku/source.json`](../site/public/brand/raku/source.json).
 
+PHP uses the library set from assets revision
+`6a3dae171442d315a303fb4d194c5c7c02b98cc9`, with Linguist's `#4F5D95` primary.
+The port publishes no workspace or MCP product, so only the library set is
+included. The port switcher shows the library tile, labelled as libtmux for
+PHP, and not the PHP language logo. Digests are recorded in
+[`php/source.json`](../site/public/brand/php/source.json).
+
 - [GitHub Linguist colors](https://github.com/github-linguist/linguist/blob/538da05f034fa5c83bd81df128d144e208898da3/lib/linguist/languages.yml)
 - The original libtmux and tmuxp geometry was supplied by the project owner.
 - The MCP overlay uses the symbol, without the wordmark, from the

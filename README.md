@@ -9,7 +9,7 @@
 
 Documentation for the libtmux libraries in Python, Ruby, Lua, PowerShell,
 Julia, Erlang, Elixir, Haskell, Common Lisp, TypeScript, Rust, Go, Java, C#,
-C++, Swift, OCaml, Perl, and Raku, with JVM and .NET companion libraries for
+C++, Swift, OCaml, Perl, PHP, and Raku, with JVM and .NET companion libraries for
 Kotlin, Scala, Clojure, and F#. [libtmux.org](https://libtmux.org) provides
 installation instructions, task guides, examples, and API references with
 links between corresponding APIs in different languages.

@@ -191,6 +191,12 @@ describe('release channels', () => {
     expect(channels[0]!.target).toBe('Terminal')
   })
 
+  it('names a final release as the default only when the registry has one', () => {
+    const notes = (release: string | null) => channelForms(port('php'), { ...entry('prerelease', { version: '0.1.0-beta.1', tag: 'v0.1.0-beta.1' }), release }).map((channel) => channel.note)
+    expect(notes('0.0.9')).toEqual(['Pins this pre-release by version; release builds are the default.', 'Installs the source this command names; the registry release is the default.'])
+    expect(notes(null)).toEqual(['Pins this pre-release by version; there is no final release yet.', 'Installs the source this command names.'])
+  })
+
   it('names where a source install goes, and offers nothing it cannot fill', () => {
     expect(channelForms(port('cxx'), entry('unpublished', { tag: 'v0.1.0' })).find((channel) => channel.id === 'git')!.target).toBe('CMakeLists.txt')
     expect(channelForms(port('py'), entry('unpublished'))).toEqual([])

@@ -1731,13 +1731,15 @@ export class SymbolIndex {
       : this.lang === 'elixir' ? String.raw`\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?|[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*[!?]?`
       : this.lang === 'clojure' ? String.raw`::?[^\s,()[\]{}"';]+|[A-Za-z_][A-Za-z0-9_./?!*+<>=:$%&-]*`
       : this.lang === 'powershell' ? String.raw`(?:[A-Za-z_][A-Za-z0-9_.]*\\)?[A-Za-z_][A-Za-z0-9_.-]*`
+      // `DispatchState::Replied` is one name; `Pane::class` is a type and a keyword.
+      : this.lang === 'php' ? String.raw`\d[\d_]*|[A-Za-z_]\w*(?:\\[A-Za-z_]\w*)*(?:::(?!class\b)[A-Za-z_]\w*)?`
       : this.lang === 'ts' ? String.raw`[A-Za-z_$][A-Za-z0-9_$.]*`
       : this.lang === 'rs' ? String.raw`(?:r#)?[A-Za-z_][A-Za-z0-9_.]*(?:::(?:r#)?[A-Za-z_][A-Za-z0-9_.]*)*`
       : String.raw`[A-Za-z_][A-Za-z0-9_.]*(?:::[A-Za-z_][A-Za-z0-9_.]*)*`
     // C++ prefixes, escaped quotes, raw delimiters and suffixes belong to the
     // literal token. Its contents cannot introduce an attribute or type link.
     const cppLiteral = String.raw`(?:(?:u8|u|U|L)?R"(?<delimiter>[^ ()\\\t\v\f\r\n]{0,16})\([\s\S]*?\)\k<delimiter>"|(?:u8|u|U|L)?(?:"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'))(?:[A-Za-z_]\w*)?`
-    const initial = this.lang === 'ts' ? 'A-Za-z_$' : this.lang === 'elixir' ? 'A-Za-z_0-9' : this.lang === 'clojure' ? 'A-Za-z_:' : 'A-Za-z_'
+    const initial = this.lang === 'ts' ? 'A-Za-z_$' : this.lang === 'elixir' || this.lang === 'php' ? 'A-Za-z_0-9' : this.lang === 'clojure' ? 'A-Za-z_:' : 'A-Za-z_'
     const pattern = String.raw`(?<ident>\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|${identifier})|(?<other>[^${initial}"'/]+|["'/${this.lang === 'clojure' ? ':' : ''}])`
     // F# type variables start with an apostrophe but do not close like strings.
     const re = new RegExp(this.lang === 'cxx'
@@ -1942,6 +1944,11 @@ export class SymbolIndex {
       // A path from a module reaches a type's member only through the type: `crate::since` is a module the model
       // does not hold, not the `since` method of whichever type has one.
       if ((crateRelative || fromCrate) && link?.symbol && this.isUnnamedMember(link.symbol, path)) link = undefined
+      if (!link && this.lang === 'php' && path.includes('::')) {
+        const [type, member] = path.split('::') as [string, string]
+        const symbol = this.byDeclared.get(`${this.resolveSymbol(type, 'class', context)?.symbol?.id}::${member}`)
+        if (symbol) link = { href: this.hrefFor(symbol), external: false, symbol }
+      }
       if (!link && this.lang === 'ocaml') {
         const href = builtinHref('ocaml', path)
         if (href) link = { href, external: true }

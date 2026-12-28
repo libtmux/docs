@@ -113,7 +113,7 @@ jobs:
             exit 1
           fi
           case "$PORT_IN" in
-            py|ruby|lua|powershell|julia|erlang|elixir|haskell|lean|lisp|ts|rs|go|java|clojure|kotlin|scala|csharp|fsharp|cxx|swift|ocaml|perl|raku) ;;
+            py|ruby|lua|powershell|julia|erlang|elixir|haskell|lean|lisp|ts|rs|go|java|clojure|kotlin|scala|csharp|fsharp|cxx|swift|ocaml|perl|raku|php) ;;
             *) echo "::error::unknown port '$PORT_IN'" >&2; exit 1 ;;
           esac
           case "$KIND_IN:$VERSION_IN" in

@@ -21,6 +21,8 @@
  */
 
 const dotnet = (page: string) => `https://learn.microsoft.com/dotnet/api/${page}`
+const phpType = (page: string) => `https://www.php.net/manual/en/language.types.${page}.php`
+const phpClass = (name: string) => [name, `https://www.php.net/manual/en/class.${name.toLowerCase()}.php`]
 const rust = (page: string) => `https://doc.rust-lang.org/std/${page}`
 const go = (page: string) => `https://pkg.go.dev/${page}`
 // The manual's Verso.Genre.Manual.doc index assigns the same anchor to
@@ -180,6 +182,25 @@ const ELIXIR_BUILTIN_TYPES = [
 ]
 
 export const BUILTINS: Record<string, Record<string, string>> = {
+  php: {
+    string: phpType('string'),
+    int: phpType('integer'),
+    array: phpType('array'),
+    callable: phpType('callable'),
+    bool: phpType('boolean'),
+    void: phpType('void'),
+    float: phpType('float'),
+    object: phpType('object'),
+    iterable: phpType('iterable'),
+    null: phpType('null'),
+    mixed: phpType('mixed'),
+    self: phpType('relative-class-types'),
+    static: phpType('relative-class-types'),
+    ...Object.fromEntries([
+      'BackedEnum', 'Closure', 'Countable', 'InvalidArgumentException', 'IteratorAggregate', 'LengthException', 'LogicException', 'RuntimeException',
+      'Stringable', 'Throwable', 'Traversable', 'UnexpectedValueException', 'UnitEnum',
+    ].map(phpClass)),
+  },
   erlang: {
     'erl_error:format_exception/3': 'https://www.erlang.org/doc/apps/stdlib/erl_error.html#format_exception/3',
   },

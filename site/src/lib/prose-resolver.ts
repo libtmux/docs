@@ -26,7 +26,7 @@ const PATHS = Object.fromEntries(
     return [slug, file]
   }))
 const TREES = Object.fromEntries(Object.entries(PATHS).map(([port, data]) => [port, new Set(data.paths)]))
-const FILE_RE = /^(?:cabal\.project|[\w./@-]+\.(py|ts|tsx|js|rs|go|java|cs|csproj|fsproj|cpp|hpp|h|swift|jl|ex|exs|rb|rbs|lua|kt|scala|fsi|hs|cabal|lean|ps1|psm1|psd1|ml|mli|opam|lisp|asd|clj|erl|hrl|pl|pm|pod|raku|rakumod|md|toml|json|ya?ml|sh))$/
+const FILE_RE = /^(?:cabal\.project|[\w./@-]+\.(py|ts|tsx|js|rs|go|java|cs|csproj|fsproj|cpp|hpp|h|swift|jl|ex|exs|rb|rbs|lua|kt|scala|fsi|hs|cabal|lean|ps1|psm1|psd1|ml|mli|opam|lisp|asd|clj|erl|hrl|pl|pm|pod|raku|rakumod|php|md|toml|json|ya?ml|sh))$/
 
 type ProseDecision = MentionDecision & { file?: boolean }
 
