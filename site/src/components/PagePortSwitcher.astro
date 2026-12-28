@@ -107,7 +107,7 @@ const details = entries.some((entry) => {
       <h3 class="doc-picker-title">Tools</h3>
       <div class="doc-picker-options">
         {TOOLS.map((entry) => <a class="doc-picker-option" href={withRoot(`/${entry.slug}/`)} data-picker-option
-          data-match={`${entry.name} ${entry.keywords}`} aria-current={entry.slug === tool?.slug ? 'location' : undefined}>
+          data-match={`${entry.name} tools ${entry.keywords}`} aria-current={entry.slug === tool?.slug ? 'location' : undefined}>
           <img class="port-artwork" src={withRoot(entry.artwork)} width="26" height="26" alt="" /><span>{entry.name}</span>
           {entry.slug === tool?.slug && <span class="doc-picker-check" aria-hidden="true">✓</span>}
         </a>)}

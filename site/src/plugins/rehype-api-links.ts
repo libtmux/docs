@@ -7,7 +7,7 @@ import { portTree, PORT_TREE, PORT_BY_SLUG } from '../lib/ports'
 import { API_MODELS, pageSlug } from '../lib/api-models'
 import { mentionBadge, plainMention, TMUX_KIND_TITLES, type First, type MentionBadge } from '../lib/mention-badge'
 import { mentionBadgeHast } from '../lib/mention-badge-hast'
-import { docsPath, isTmuxProse } from '../lib/docs-paths'
+import { docsPath, isTmuxOrToolProse } from '../lib/docs-paths'
 import { MCP_REFERENCE, mcpObjects } from '../lib/mcp-catalog'
 import { mergeMentions, tmuxEntityAt, tmuxMentions, type Mention } from '../lib/tmux-links'
 import { isLibraryPage, workspaceNames } from '../lib/workspace-links'
@@ -262,7 +262,7 @@ export function rehypeApiLinks() {
     const route = frontmatter?.route ?? (id !== undefined ? docsPath({ id, data: { ...frontmatter, port: buildPort } }) : undefined)
     // Native tmux prose and wrapper references own their names; a library's
     // similarly named symbol is not evidence for a link from those pages.
-    const nativeTmux = isTmuxProse({ id: id ?? '', data: { ...frontmatter, port: ownPort } }, buildPort)
+    const nativeTmux = isTmuxOrToolProse({ id: id ?? '', data: { ...frontmatter, port: ownPort } }, buildPort)
     // `symbols: false` is for generated text whose names are arguments, not library symbols.
     const resolveMentions = !nativeTmux && frontmatter?.symbols !== false && (!buildPort || PORT_BY_SLUG[buildPort]?.referenceKind !== 'guide')
     begin()

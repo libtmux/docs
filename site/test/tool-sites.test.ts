@@ -15,8 +15,9 @@ import { pagePortLinks } from '../src/lib/page-port-links'
 import { PORTS } from '../src/lib/ports'
 import { getSidebar, pageBreadcrumbs, withSidebarBreadcrumbs, type SidebarItem } from '../src/lib/sidebar'
 import { TOOLS, toolOf } from '../src/lib/tools'
+import { GET as manifest } from '../src/pages/docs.json'
 
-vi.mock('astro:content', () => ({ getCollection: vi.fn(async () => []) }))
+vi.mock('astro:content', () => ({ getCollection: vi.fn(async () => []), render: vi.fn(async () => ({ headings: [] })) }))
 
 const CONTENT = new URL('../src/content/docs/', import.meta.url)
 const publicFile = (path: string) => fileURLToPath(new URL(`../public${path}`, import.meta.url))
@@ -133,8 +134,9 @@ describe.each(TOOLS)('the $name site', (tool) => {
     expect((await render('/tmux/')).querySelector('[data-version-picker]'), 'tmux keeps its versions').not.toBeNull()
   })
 
-  it('names itself in breadcrumbs, tab titles and the llms index', async () => {
+  it('names itself in breadcrumbs, tab titles, the llms index and docs.json', async () => {
     const sidebar = await getSidebar(undefined, 'latest', undefined, tool.slug)
+    const { pages: listed } = await (await manifest({ site: new URL('https://libtmux.org') } as Parameters<typeof manifest>[0])).json() as { pages: { url: string; section: string }[] }
     for (const entry of pagesOf(tool.slug)) {
       const { title, shortTitle, description } = entry.data
       const crumbs = withSidebarBreadcrumbs(await pageBreadcrumbs(title, entry.id, 'latest'), sidebar, `/${entry.id}/`)
@@ -144,6 +146,7 @@ describe.each(TOOLS)('the $name site', (tool) => {
         .toBe(entry.id === tool.slug ? `${tool.name} | libtmux.org` : `${shortTitle ?? title} | ${tool.name} | libtmux.org`)
       expect(description!.length, `${entry.id} description`).toBeLessThanOrEqual(160)
       expect(llmsPage(entry, 'https://libtmux.org', '/').section).toBe(tool.name)
+      expect(listed.find(({ url }) => url === `https://libtmux.org/${entry.id}/`)?.section, `${entry.id} in docs.json`).toBe(tool.name)
     }
   })
 
@@ -211,11 +214,12 @@ describe('an overview page', () => {
     expect(await notice('tmux'), 'tmux has releases of its own').toBeUndefined()
   })
 
-  it.each(TOOLS)('opens $name with its icon, its sentence and its repository', async (tool) => {
+  it.each(TOOLS)('opens $name with its icon, its sentence, its repository and its own sidebar', async (tool) => {
     const layout = await loadAstroTemplate('layouts/DocsLayout.astro', {
       real: ['components/DocumentationHero.astro', 'components/PortLinks.astro', 'components/PagePortSwitcher.astro'],
       stubs: { 'layouts/BaseLayout.astro': '---\nconst { repository } = Astro.props\n---\n<div data-repository={repository}><slot name="header-navigation" /><slot name="context" /><slot /></div>',
-        'components/docs/DocumentationContext.astro': '<div data-context />' },
+        'components/docs/DocumentationContext.astro': '<div data-context />',
+        'components/docs/Sidebar.astro': '---\nconst { navigation } = Astro.props\n---\n<nav data-sidebar={JSON.stringify(navigation)} />' },
     })
     const { title, subtitle } = pagesOf(tool.slug).find(({ id }) => id === tool.slug)!.data
     const win = new Window()
@@ -229,6 +233,10 @@ describe('an overview page', () => {
     expect([...hero.querySelectorAll('.port-links a')].map((link) => link.getAttribute('href'))).toEqual([`https://github.com/${tool.repo}`])
     expect(win.document.querySelector('[data-repository]')?.getAttribute('data-repository')).toBe(tool.repo)
     expect(win.document.querySelector('[data-page-port-switcher] [aria-current]')?.getAttribute('href')).toBe(`/${tool.slug}/`)
+    // No port has a copy of a tool's page, so each row opens its port's home. None says "No matching page".
+    expect(win.document.querySelector('[data-page-port-switcher] a[data-port="go"]')?.getAttribute('href')).toBe('/go/')
+    expect(win.document.querySelector('.doc-picker-option--unmatched')).toBeNull()
     expect(win.document.querySelector('[data-context]')).not.toBeNull()
+    expect(hrefs(JSON.parse(win.document.querySelector('[data-sidebar]')!.getAttribute('data-sidebar')!)).sort()).toEqual(pagesOf(tool.slug).map(({ id }) => `/${id}/`).sort())
   })
 })

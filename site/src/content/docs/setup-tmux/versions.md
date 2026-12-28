@@ -13,8 +13,8 @@ tableOfContents: true
 | `version` | What it installs | `mode` |
 | --- | --- | --- |
 | `latest`, or no version | The newest stable release, never `preview` | `prebuilt` or `source` |
-| `3.6a`, `3.6b`, `3.7a`, `3.7b`, `3.7c`, `3.8` | A binary from [tmux/tmux-builds](https://github.com/tmux/tmux-builds) | `prebuilt` |
-| Newer than `3.8`, such as `3.8a` | A binary from tmux/tmux-builds, or a build of the release's source until a prebuilt binary exists | `prebuilt` or `source` |
+| `3.6a`, `3.6b`, `3.7a`, `3.7b`, `3.7c`, `3.8`, `3.8a` | A binary from [tmux/tmux-builds](https://github.com/tmux/tmux-builds) | `prebuilt` |
+| Newer than `3.8a` | A binary from tmux/tmux-builds, or a build of the release's source until a prebuilt binary exists | `prebuilt` or `source` |
 | `preview` | The rolling build of upstream `master` | `prebuilt` |
 | `3.0a`, `3.1c`, `3.2a`, `3.3`, `3.3a`, `3.4`, `3.5`, `3.5a`, `3.6`, `3.7` | A build of the release's source | `source` |
 | `rev:<sha>`, `tag:<tag>`, `branch:<name>`, `ref:<ref>` or a full commit id | A build of that commit | `source` |

@@ -4,12 +4,14 @@ import { pathToFileURL } from 'node:url'
 import { experimental_AstroContainer } from 'astro/container'
 import { pagePortLinks, type PagePortLink } from '../src/lib/page-port-links'
 import { API_MODELS } from '../src/lib/api-models'
+import { TOPICS } from '../src/lib/prompts'
 import { PORTS, productAvailable, portTree } from '../src/lib/ports'
 import { PORT_FAMILIES } from '../src/lib/port-families'
 import ts from 'typescript'
 import { Window, type HTMLAnchorElement, type HTMLElement } from 'happy-dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { initDocumentationNavigation } from '../src/components/docs/documentation-navigation'
+import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 
 let win: Window
 beforeEach(() => {
@@ -207,16 +209,8 @@ it('keeps matching native glossary fragments and drops absent terms during keybo
   }
 })
 
-it.each([
-  // Both tools have tmux in their names, and tmux is still the one that is called tmux.
-  ['tmux', ['/mise-tmux/', '/setup-tmux/', '/tmux/'], '/tmux/'],
-  ['mise-tmux', ['/mise-tmux/'], '/mise-tmux/'],
-  ['mise', ['/mise-tmux/'], '/mise-tmux/'],
-  ['setup-tmux', ['/setup-tmux/'], '/setup-tmux/'],
-  ['github action', ['/setup-tmux/'], '/setup-tmux/'],
-  ['rs', ['/powershell/', '/rs/'], '/rs/'],
-])('lists what matches "%s", and Enter opens the entry of that name', async (query, listed, opened) => {
-  await renderPicker(pagePortLinks({ pagePath: '', version: 'latest', docs: [] }), '')
+/** Type a query with the site's own script: what the picker lists, and what Enter opens. */
+function search(query: string) {
   initDocumentationNavigation()
   const picker = win.document.querySelector('details')!
   picker.open = true
@@ -225,11 +219,37 @@ it.each([
   input.value = query
   input.dispatchEvent(new win.Event('input'))
   const options = Array.from(win.document.querySelectorAll<HTMLAnchorElement>('a[data-picker-option]'))
-  expect(options.filter((option) => !option.hidden).map((option) => option.getAttribute('href')).sort()).toEqual(listed)
+  const listed = options.filter((option) => !option.hidden).map((option) => option.getAttribute('href'))
   const clicked: (string | null)[] = []
   for (const option of options) option.addEventListener('click', (event) => { event.preventDefault(); clicked.push(option.getAttribute('href')) })
   input.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-  expect(clicked).toEqual([opened])
+  return { listed, clicked }
+}
+
+it.each([
+  // Both tools have tmux in their names, and tmux is still the one that is called tmux.
+  ['tmux', ['/mise-tmux/', '/setup-tmux/', '/tmux/'], '/tmux/'],
+  ['tm', ['/mise-tmux/', '/setup-tmux/', '/tmux/'], '/tmux/'],
+  ['tools', ['/mise-tmux/', '/setup-tmux/'], '/mise-tmux/'],
+  ['mise-tmux', ['/mise-tmux/'], '/mise-tmux/'],
+  ['mise', ['/mise-tmux/'], '/mise-tmux/'],
+  ['setup-tmux', ['/setup-tmux/'], '/setup-tmux/'],
+  ['github action', ['/setup-tmux/'], '/setup-tmux/'],
+  ['rs', ['/powershell/', '/rs/'], '/rs/'],
+])('lists what matches "%s", and Enter opens the entry of that name', async (query, listed, opened) => {
+  await renderPicker(pagePortLinks({ pagePath: '', version: 'latest', docs: [] }), '')
+  const result = search(query)
+  expect(result.listed.sort()).toEqual(listed)
+  expect(result.clicked).toEqual([opened])
+})
+
+// Each task's sentence is searched too, and "tmux server." ends one.
+it('opens the first task that has the word, whatever punctuation follows it', async () => {
+  win.document.body.innerHTML = await renderAstroTemplate(await loadAstroTemplate('components/widgets/TaskPicker.astro'), { props: { defaultTopic: TOPICS[1]!.id } })
+  win.document.querySelector('[data-task-enhanced]')!.removeAttribute('hidden')
+  const { listed, clicked } = search('server')
+  expect(listed.length).toBeGreaterThan(1)
+  expect(clicked).toEqual(['?prompt=setup'])
 })
 
 it('renders section fallbacks as truthful overview exits without repeated destination titles', async () => {

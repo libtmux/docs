@@ -10,6 +10,7 @@ tableOfContents: false
 
 Options go in the `[tools.tmux]` table of `mise.toml`, beside `version`, as in
 [Change how a release is built](/mise-tmux/versions/#change-how-a-release-is-built).
+They need the [`[plugins]` entry](/mise-tmux/#pin-a-tmux-release) in the file.
 An option with the default `[]` takes a list of strings.
 
 | Option | Default | Effect |
@@ -24,9 +25,9 @@ An option with the default `[]` takes a list of strings.
 | `bundle_libevent` | `false` | Builds from source with a static libevent 2.1.12. This is automatic when the system has no libevent 2 or newer. |
 | `skip_smoke_test` | `false` | Skips starting an isolated tmux server after `tmux -V`. |
 
-Relative paths in `patches` and `source` start at the directory of
-`mise.toml`. To install from a subdirectory, begin the path with
-`{{ config_root }}/`. Neither option takes a URL.
+A relative path in `patches` or `source` starts at the directory where you run
+mise. To start at the directory of `mise.toml`, write
+`{{ config_root }}/patches/fix.patch`. Neither option takes a URL.
 
 ## Options that do not combine
 
