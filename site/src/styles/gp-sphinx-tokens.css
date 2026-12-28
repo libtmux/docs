@@ -22,21 +22,33 @@
  */
 
 :root {
-  --color-api-background-hover: #efeff4;
-  --color-background-border: #eeebee;
-  --color-background-secondary: #f8f9fb;
-  --color-foreground-muted: #6b6f76;
-  --color-link: #2757dd;
-  --color-highlight-on-target: #ffc;
-  --color-inline-code-background: #f8f9fb;
+  --color-api-background-hover: #e8e5dd;
+  --color-background-border: rgba(22, 26, 32, 0.095);
+  --color-background-secondary: #f1efe9;
+  --color-foreground-muted: #556072;
+  --color-link: #1f538c;
+  --color-highlight-on-target: #fef3c7;
+  --color-inline-code-background: #f4f2ec;
 }
 
 [data-theme-mode='dark'] {
-  --color-api-background-hover: #1e2124;
-  --color-background-border: #303335;
-  --color-background-secondary: #1a1c1e;
-  --color-foreground-muted: #81868d;
-  --color-link: #5ca5ff;
-  --color-highlight-on-target: #330;
-  --color-inline-code-background: #1a1c1e;
+  --color-api-background-hover: #202a3b;
+  --color-background-border: rgba(255, 255, 255, 0.09);
+  --color-background-secondary: #0f141d;
+  --color-foreground-muted: #93a1b7;
+  --color-link: #93c5fd;
+  --color-highlight-on-target: rgba(245, 158, 11, 0.22);
+  --color-inline-code-background: #05080c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-mode]):not([data-theme='light']):not([data-color-scheme='light']) {
+    --color-api-background-hover: #202a3b;
+    --color-background-border: rgba(255, 255, 255, 0.09);
+    --color-background-secondary: #0f141d;
+    --color-foreground-muted: #93a1b7;
+    --color-link: #93c5fd;
+    --color-highlight-on-target: rgba(245, 158, 11, 0.22);
+    --color-inline-code-background: #05080c;
+  }
 }

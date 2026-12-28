@@ -16,18 +16,68 @@
  */
 
 :root {
-  /* An outline that identifies a control: inputs, pickers, segmented filters, copy buttons. 3.3:1 on the page ground. */
-  --control-border: #7f8d9b;
-  --scrim: rgba(15, 20, 25, 0.5);
-  --diff-bg: #fdf3d8;
+  /* An outline that identifies a control: inputs, pickers, segmented filters, copy buttons. */
+  --control-border: rgba(22, 26, 32, 0.18);
+  --scrim: rgba(16, 20, 28, 0.38);
+  --diff-bg: #fef3c7;
   /* A cross-link inside a player keeps its text colour; its dotted underline is the text at partial strength, in either scheme. */
   --player-link-underline: color-mix(in srgb, currentColor 45%, transparent);
   /* The one accent of the three players (record 0050): the port's solid brand colour in light, the link colour in dark, where no solid keeps 3:1 on the surface. */
   --player-accent: var(--brand-solid, var(--color-link));
+  --tmux-green: #22c55e;
+  --ease-ui: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* The mark's primary pane is the port's brand colour and its base is the same in every port. The upper and lower panes are per-port art in libtmux/assets, with no source here. */
   --logo-primary: var(--brand-color);
   --logo-base: #231f20;
+
+  /* 4-step tonal elevation and brand soft tokens */
+  --surface-canvas: #faf9f6;
+  --surface-subtle: #f1efe9;
+  --surface-elevated: #ffffff;
+  --surface-hover: #e8e5dd;
+  --surface-inset: #f4f2ec;
+  --header-glass: rgba(250, 249, 246, 0.90);
+  --surface-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --text-secondary: #434c59;
+  --text-inverse: #ffffff;
+  --border-subtle: rgba(22, 26, 32, 0.095);
+  --border-strong: rgba(22, 26, 32, 0.18);
+  --brand-soft: color-mix(in srgb, var(--brand-solid, var(--color-link)) 10%, transparent);
+  --brand-border: color-mix(in srgb, var(--brand-solid, var(--color-link)) 34%, transparent);
+
+  /* Shadows */
+  --shadow-base: #0f131a;
+  --shadow-sm: 0 1px 2px rgba(15, 19, 26, 0.06);
+  --shadow-md: 0 10px 28px rgba(15, 19, 26, 0.10), 0 0 0 1px rgba(15, 19, 26, 0.06);
+  --shadow-lg: 0 24px 60px rgba(15, 19, 26, 0.18), 0 0 0 1px rgba(15, 19, 26, 0.08);
+  --shadow-card: var(--shadow-sm);
+  --shadow-elevated: var(--shadow-md);
+
+  /* Status and requirement tokens */
+  --st-ok-bg: #dcfce7;
+  --st-ok-fg: #166534;
+  --st-ok-bd: #86efac;
+  --st-info-bg: #dbeafe;
+  --st-info-fg: #1e40af;
+  --st-info-bd: #93c5fd;
+  --st-warn-bg: #fef3c7;
+  --st-warn-fg: #92400e;
+  --st-warn-bd: #fcd34d;
+  --st-danger-bg: #ffe4e6;
+  --st-danger-fg: #9f1239;
+  --st-danger-bd: #fda4af;
+  --req-bg: #181c22;
+  --req-fg: #ffffff;
+  --req-bd: #181c22;
+
+  /* Obsidian terminal chrome (consistent dark contrast in both themes) */
+  --term-bg: #11161f;
+  --term-pane: #171e2a;
+  --term-status: #1f2837;
+  --term-border: rgba(255, 255, 255, 0.14);
+  --term-text: #e5ebf3;
+  --term-muted: #8d9bb0;
 
   /* Asides keep their hue for border and icon; titles read in the ink. */
   --aside-note: oklch(0.65 0.15 250);
@@ -46,157 +96,217 @@
   --capability-refused: var(--aside-danger-ink);
 
   /* Outline modifier badges. */
-  --mod-async-fg: #7c3aed;
-  --mod-async-border: #a78bfa;
+  --mod-async-fg: #5b21b6;
+  --mod-async-border: #c4b5fd;
   --mod-abstract-fg: #4338ca;
-  --mod-abstract-border: #818cf8;
-  --mod-classmethod-fg: #b45309;
-  --mod-classmethod-border: #f59e0b;
-  --mod-final-fg: #047857;
-  --mod-final-border: #34d399;
-  --mod-default-fg: #4b5563;
-  --mod-default-border: #9ca3af;
+  --mod-abstract-border: #a5b4fc;
+  --mod-classmethod-fg: #92400e;
+  --mod-classmethod-border: #fcd34d;
+  --mod-final-fg: #166534;
+  --mod-final-border: #86efac;
+  --mod-default-fg: #434c59;
+  --mod-default-border: rgba(22, 26, 32, 0.22);
 
-  /* Code: Shiki GitHub light and dark through Expressive Code, JSON and YAML keys, tmux usage blocks. */
-  --syntax-bg: #ffffff;
-  --syntax-fg: #24292e;
-  --syntax-keyword: #bf3441;
-  --syntax-string: #032f62;
-  --syntax-comment: #616972;
-  --syntax-function: #6f42c1;
-  --syntax-constant: #005cc5;
-  --syntax-variable: #ae4b07;
-  --json-key: #963b63;
-  --json-string: #755400;
-  --json-number: #6840a0;
-  --yaml-key: #1e7734;
+  /* Code: syntax tokens matched to prototype palette. */
+  --syntax-bg: #f4f2ec;
+  --syntax-fg: #161a20;
+  --syntax-keyword: #b91c1c;
+  --syntax-string: #0369a1;
+  --syntax-comment: #556072;
+  --syntax-function: #6d28d9;
+  --syntax-constant: #1d4ed8;
+  --syntax-variable: #b45309;
+  --json-key: #1d4ed8;
+  --json-string: #0369a1;
+  --json-number: #b45309;
+  --yaml-key: #15803d;
   --tmux-usage-tmux: #6d28d9;
-  --tmux-usage-command: #16713a;
-  --tmux-usage-flag: #7e22ce;
-  --tmux-usage-param: #8a5400;
-  --tmux-usage-bracket: #586579;
+  --tmux-usage-command: #15803d;
+  --tmux-usage-flag: #5b21b6;
+  --tmux-usage-param: #92400e;
+  --tmux-usage-bracket: #556072;
 
   /* The current row of every navigation list: its text is --theme-primary on this tint, semibold, with no start-edge bar. */
   --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 90%);
 
   /* How much of the text colour the signature header's ground takes over the page ground (record 0080). Dark takes less, so the approved --color-api-name red reaches 4.5:1 on it. */
-  --signature-ground-share: 6%;
+  --signature-ground-share: 4%;
 
-  /* Tonal elevation, border hierarchy, and subtle shadows for cards, pickers, and buttons. */
-  --surface-elevated: var(--color-background-primary);
-  --surface-inset: var(--color-background-secondary);
-  --surface-sheen: inset 0 1px 0 color-mix(in srgb, var(--color-background-primary) 75%, transparent);
-  --border-subtle: color-mix(in srgb, var(--color-background-border) 72%, transparent);
-  --border-strong: var(--control-border);
-  --shadow-base: #000;
   --brand-action-hover-mix: #000;
   --brand-action-hover-share: 14%;
-  --shadow-card: 0 1px 2px color-mix(in srgb, var(--text-color) 6%, transparent);
-  --shadow-elevated: 0 10px 28px color-mix(in srgb, var(--text-color) 12%, transparent), 0 1px 2px color-mix(in srgb, var(--text-color) 8%, transparent);
   --duo-hinge-gap: 32px;
   --ui-control-h: 2.25rem;
   --ui-control-sm-h: 1.875rem;
   --ui-nav-rail-w: 3rem;
   /* Select caret matches --color-muted; CSS vars cannot interpolate inside data URIs, and forced-colors restores native appearance: auto. */
-  --select-caret-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%2353606d' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --select-caret-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23556072' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 html[data-theme-mode="dark"] {
-  --control-border: #718294;
+  --control-border: rgba(255, 255, 255, 0.16);
   --player-accent: var(--color-link);
-  --scrim: rgba(0, 0, 0, 0.6);
-  --diff-bg: #3a2c0c;
+  --scrim: rgba(2, 4, 8, 0.72);
+  --diff-bg: rgba(245, 158, 11, 0.18);
+  --surface-canvas: #080b10;
+  --surface-subtle: #0f141d;
+  --surface-elevated: #171f2c;
+  --surface-hover: #202a3b;
+  --surface-inset: #05080c;
+  --header-glass: rgba(8, 11, 16, 0.88);
+  --surface-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --text-secondary: #b4bfd0;
+  --text-inverse: #080b10;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --brand-soft: color-mix(in srgb, var(--brand-color, var(--color-link)) 15%, transparent);
+  --brand-border: color-mix(in srgb, var(--brand-color, var(--color-link)) 40%, transparent);
+  --shadow-base: #000;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-lg: 0 28px 68px rgba(0, 0, 0, 0.66), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-card: var(--shadow-sm);
+  --shadow-elevated: var(--shadow-md);
+  --st-ok-bg: rgba(34, 197, 94, 0.14);
+  --st-ok-fg: #86efac;
+  --st-ok-bd: rgba(34, 197, 94, 0.34);
+  --st-info-bg: rgba(59, 130, 246, 0.14);
+  --st-info-fg: #93c5fd;
+  --st-info-bd: rgba(59, 130, 246, 0.34);
+  --st-warn-bg: rgba(245, 158, 11, 0.14);
+  --st-warn-fg: #fcd34d;
+  --st-warn-bd: rgba(245, 158, 11, 0.34);
+  --st-danger-bg: rgba(244, 63, 94, 0.14);
+  --st-danger-fg: #fda4af;
+  --st-danger-bd: rgba(244, 63, 94, 0.34);
+  --req-bg: rgba(255, 255, 255, 0.08);
+  --req-fg: #eef2f7;
+  --req-bd: rgba(255, 255, 255, 0.22);
+  --term-bg: #05070b;
+  --term-pane: #0b1018;
+  --term-status: #131b26;
+  --term-border: rgba(255, 255, 255, 0.12);
+  --term-text: #dce3ee;
+  --term-muted: #768499;
   --aside-note-ink: oklch(0.82 0.09 250);
   --aside-tip-ink: oklch(0.84 0.11 125);
   --aside-caution-ink: oklch(0.85 0.12 85);
   --aside-danger-ink: oklch(0.82 0.1 15);
   --mod-async-fg: #c4b5fd;
-  --mod-async-border: #7c3aed;
+  --mod-async-border: rgba(167, 139, 250, 0.40);
   --mod-abstract-fg: #a5b4fc;
-  --mod-abstract-border: #4338ca;
+  --mod-abstract-border: rgba(129, 140, 248, 0.40);
   --mod-classmethod-fg: #fcd34d;
-  --mod-classmethod-border: #d97706;
-  --mod-final-fg: #6ee7b7;
-  --mod-final-border: #059669;
-  --mod-default-fg: #cbd5e1;
-  --mod-default-border: #64748b;
-  --syntax-bg: #24292e;
-  --syntax-fg: #e1e4e8;
-  --syntax-keyword: #f97583;
-  --syntax-string: #9ecbff;
-  --syntax-comment: #99a0a6;
-  --syntax-function: #b392f0;
-  --syntax-constant: #79b8ff;
-  --syntax-variable: #ffab70;
-  --json-key: #f0a0c0;
-  --json-string: #e6c86e;
-  --json-number: #c3a6f4;
-  --yaml-key: #85e89d;
-  --tmux-usage-tmux: #cb84e0;
-  --tmux-usage-command: #98c379;
-  --tmux-usage-flag: #56b6c2;
-  --tmux-usage-param: #e5c07b;
-  --tmux-usage-bracket: #ccced4;
+  --mod-classmethod-border: rgba(251, 191, 36, 0.40);
+  --mod-final-fg: #86efac;
+  --mod-final-border: rgba(74, 222, 128, 0.38);
+  --mod-default-fg: #b4bfd0;
+  --mod-default-border: rgba(255, 255, 255, 0.22);
+  --syntax-bg: #05080c;
+  --syntax-fg: #eef2f7;
+  --syntax-keyword: #ff7b72;
+  --syntax-string: #a5d6ff;
+  --syntax-comment: #8290a6;
+  --syntax-function: #d2a8ff;
+  --syntax-constant: #79c0ff;
+  --syntax-variable: #f2cc60;
+  --json-key: #79c0ff;
+  --json-string: #a5d6ff;
+  --json-number: #f2cc60;
+  --yaml-key: #7ee787;
+  --tmux-usage-tmux: #d2a8ff;
+  --tmux-usage-command: #7ee787;
+  --tmux-usage-flag: #67e8f9;
+  --tmux-usage-param: #f2cc60;
+  --tmux-usage-bracket: #b4bfd0;
   --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 85%);
   --signature-ground-share: 3%;
-  --surface-elevated: color-mix(in srgb, var(--color-background-secondary) 70%, var(--color-background-primary));
-  --surface-inset: color-mix(in srgb, var(--color-background-primary) 82%, var(--shadow-base));
-  --surface-sheen: inset 0 1px 0 color-mix(in srgb, var(--text-color) 6%, transparent);
-  --border-subtle: color-mix(in srgb, var(--color-background-border) 78%, transparent);
-  --shadow-card: 0 1px 2px color-mix(in srgb, var(--shadow-base) 35%, transparent);
-  --shadow-elevated: 0 14px 36px color-mix(in srgb, var(--shadow-base) 50%, transparent), 0 0 0 1px color-mix(in srgb, var(--text-color) 8%, transparent);
   --brand-action-hover-mix: #fff;
   --brand-action-hover-share: 8%;
-  --select-caret-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23b7c1cd' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --select-caret-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%2393a1b7' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme-mode]):not([data-theme="light"]) {
-    --control-border: #718294;
-    --scrim: rgba(0, 0, 0, 0.6);
-    --diff-bg: #3a2c0c;
+    --control-border: rgba(255, 255, 255, 0.16);
+    --player-accent: var(--color-link);
+    --scrim: rgba(2, 4, 8, 0.72);
+    --diff-bg: rgba(245, 158, 11, 0.18);
+    --surface-canvas: #080b10;
+    --surface-subtle: #0f141d;
+    --surface-elevated: #171f2c;
+    --surface-hover: #202a3b;
+    --surface-inset: #05080c;
+    --header-glass: rgba(8, 11, 16, 0.88);
+    --surface-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    --text-secondary: #b4bfd0;
+    --text-inverse: #080b10;
+    --border-subtle: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --brand-soft: color-mix(in srgb, var(--brand-color, var(--color-link)) 15%, transparent);
+    --brand-border: color-mix(in srgb, var(--brand-color, var(--color-link)) 40%, transparent);
+    --shadow-base: #000;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --shadow-lg: 0 28px 68px rgba(0, 0, 0, 0.66), 0 0 0 1px rgba(255, 255, 255, 0.09);
+    --shadow-card: var(--shadow-sm);
+    --shadow-elevated: var(--shadow-md);
+    --st-ok-bg: rgba(34, 197, 94, 0.14);
+    --st-ok-fg: #86efac;
+    --st-ok-bd: rgba(34, 197, 94, 0.34);
+    --st-info-bg: rgba(59, 130, 246, 0.14);
+    --st-info-fg: #93c5fd;
+    --st-info-bd: rgba(59, 130, 246, 0.34);
+    --st-warn-bg: rgba(245, 158, 11, 0.14);
+    --st-warn-fg: #fcd34d;
+    --st-warn-bd: rgba(245, 158, 11, 0.34);
+    --st-danger-bg: rgba(244, 63, 94, 0.14);
+    --st-danger-fg: #fda4af;
+    --st-danger-bd: rgba(244, 63, 94, 0.34);
+    --req-bg: rgba(255, 255, 255, 0.08);
+    --req-fg: #eef2f7;
+    --req-bd: rgba(255, 255, 255, 0.22);
+    --term-bg: #05070b;
+    --term-pane: #0b1018;
+    --term-status: #131b26;
+    --term-border: rgba(255, 255, 255, 0.12);
+    --term-text: #dce3ee;
+    --term-muted: #768499;
     --aside-note-ink: oklch(0.82 0.09 250);
     --aside-tip-ink: oklch(0.84 0.11 125);
     --aside-caution-ink: oklch(0.85 0.12 85);
     --aside-danger-ink: oklch(0.82 0.1 15);
     --mod-async-fg: #c4b5fd;
-    --mod-async-border: #7c3aed;
+    --mod-async-border: rgba(167, 139, 250, 0.40);
     --mod-abstract-fg: #a5b4fc;
-    --mod-abstract-border: #4338ca;
+    --mod-abstract-border: rgba(129, 140, 248, 0.40);
     --mod-classmethod-fg: #fcd34d;
-    --mod-classmethod-border: #d97706;
-    --mod-final-fg: #6ee7b7;
-    --mod-final-border: #059669;
-    --mod-default-fg: #cbd5e1;
-    --mod-default-border: #64748b;
-    --syntax-bg: #24292e;
-    --syntax-fg: #e1e4e8;
-    --syntax-keyword: #f97583;
-    --syntax-string: #9ecbff;
-    --syntax-comment: #99a0a6;
-    --syntax-function: #b392f0;
-    --syntax-constant: #79b8ff;
-    --syntax-variable: #ffab70;
-    --json-key: #f0a0c0;
-    --json-string: #e6c86e;
-    --json-number: #c3a6f4;
-    --yaml-key: #85e89d;
-    --tmux-usage-tmux: #cb84e0;
-    --tmux-usage-command: #98c379;
-    --tmux-usage-flag: #56b6c2;
-    --tmux-usage-param: #e5c07b;
-    --tmux-usage-bracket: #ccced4;
+    --mod-classmethod-border: rgba(251, 191, 36, 0.40);
+    --mod-final-fg: #86efac;
+    --mod-final-border: rgba(74, 222, 128, 0.38);
+    --mod-default-fg: #b4bfd0;
+    --mod-default-border: rgba(255, 255, 255, 0.22);
+    --syntax-bg: #05080c;
+    --syntax-fg: #eef2f7;
+    --syntax-keyword: #ff7b72;
+    --syntax-string: #a5d6ff;
+    --syntax-comment: #8290a6;
+    --syntax-function: #d2a8ff;
+    --syntax-constant: #79c0ff;
+    --syntax-variable: #f2cc60;
+    --json-key: #79c0ff;
+    --json-string: #a5d6ff;
+    --json-number: #f2cc60;
+    --yaml-key: #7ee787;
+    --tmux-usage-tmux: #d2a8ff;
+    --tmux-usage-command: #7ee787;
+    --tmux-usage-flag: #67e8f9;
+    --tmux-usage-param: #f2cc60;
+    --tmux-usage-bracket: #b4bfd0;
     --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 85%);
     --signature-ground-share: 3%;
-    --surface-elevated: color-mix(in srgb, var(--color-background-secondary) 70%, var(--color-background-primary));
-    --surface-inset: color-mix(in srgb, var(--color-background-primary) 82%, var(--shadow-base));
-    --surface-sheen: inset 0 1px 0 color-mix(in srgb, var(--text-color) 6%, transparent);
-    --border-subtle: color-mix(in srgb, var(--color-background-border) 78%, transparent);
-    --shadow-card: 0 1px 2px color-mix(in srgb, var(--shadow-base) 35%, transparent);
-    --shadow-elevated: 0 14px 36px color-mix(in srgb, var(--shadow-base) 50%, transparent), 0 0 0 1px color-mix(in srgb, var(--text-color) 8%, transparent);
     --brand-action-hover-mix: #fff;
     --brand-action-hover-share: 8%;
-    --select-caret-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%23b7c1cd' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --select-caret-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none' stroke='%2393a1b7' stroke-width='1.8'%3E%3Cpath d='m4 6 4 4 4-4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
 
@@ -227,15 +337,20 @@ html[data-theme-mode="dark"] {
   --tab-gap-touch: calc(var(--touch-target) + 1px);
 
   --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
 
   /* Columns and reading measures. */
-  --context-height: 3rem;
+  --topnav-height: 52px;
+  --context-height: 0px;
   --sidebar-width: 16rem;
   --core-card-min: 16rem;
   --example-picker-width: 18rem;
   --port-links-min: 12rem;
-  --outline-width: 14rem;
-  --content-max: 100rem;
+  --outline-width: 13.5rem;
+  --content-max: 92.5rem;
   --pane-width: 34rem;
   --measure-prose: 72ch;
   /* Product homes lose column width when the navigation opens. */

@@ -11,72 +11,73 @@
  * firmer in light, softer in dark.
  */
 :root {
-  --mark-border-alpha: 30%;
+  --mark-border-alpha: 65%;
 
-  --mark-types-bg: #bfdbfe; --mark-types-fg: #1e3a8a; --mark-types-hue: #3b82f6; --mark-types-solid: #2563eb;
-  --mark-traits-bg: #ede9fe; --mark-traits-fg: #6d28d9; --mark-traits-hue: #8b5cf6; --mark-traits-solid: #7c3aed;
-  --mark-callables-bg: #fde68a; --mark-callables-fg: #78350f; --mark-callables-hue: #f59e0b; --mark-callables-solid: #d97706;
+  --mark-types-bg: #dbeafe; --mark-types-fg: #1e40af; --mark-types-hue: #3b82f6; --mark-types-solid: #2563eb;
+  --mark-traits-bg: #ede9fe; --mark-traits-fg: #5b21b6; --mark-traits-hue: #8b5cf6; --mark-traits-solid: #7c3aed;
+  --mark-callables-bg: #fef3c7; --mark-callables-fg: #92400e; --mark-callables-hue: #f59e0b; --mark-callables-solid: #d97706;
   --mark-members-bg: #dcfce7; --mark-members-fg: #166534; --mark-members-hue: #22c55e; --mark-members-solid: #16a34a;
-  --mark-meta-bg: #ffe4e6; --mark-meta-fg: #be123c; --mark-meta-hue: #f43f5e; --mark-meta-solid: #e11d48;
-  --mark-tools-bg: #a5f3fc; --mark-tools-fg: #164e63; --mark-tools-hue: #06b6d4; --mark-tools-solid: #0891b2;
+  --mark-meta-bg: #ffe4e6; --mark-meta-fg: #9f1239; --mark-meta-hue: #f43f5e; --mark-meta-solid: #e11d48;
+  --mark-tools-bg: #cffafe; --mark-tools-fg: #155e75; --mark-tools-hue: #06b6d4; --mark-tools-solid: #0891b2;
 
   /* Ink for a name in running prose: the family's colour as text on the page, 4.5:1 or better. */
   --mark-types-ink: #1d4ed8; --mark-traits-ink: #6d28d9; --mark-callables-ink: #92400e;
-  --mark-members-ink: #047857; --mark-meta-ink: #be123c; --mark-tools-ink: #0e7490;
+  --mark-members-ink: #15803d; --mark-meta-ink: #9f1239; --mark-tools-ink: #0e7490;
 
   /* Signature and prose accents that are not badges keep their own inks. */
-  --api-ink-param: #475569;
-  --api-ink-keyword: #be123c;
-  --api-ink-name: #1a56db;
+  --api-ink-param: #334155;
+  --api-ink-keyword: #b91c1c;
+  --api-ink-name: #1d4ed8;
   --api-ink-type: #4338ca;
   /* An attribute is the members family's ink; a string is the colour the site's code blocks give one. */
-  --api-ink-attribute: #047857;
-  --api-ink-string: #755400;
-  --api-ink-danger-border: #f43f5e;
+  --api-ink-attribute: #15803d;
+  --api-ink-string: #0369a1;
+  --api-ink-danger-border: #fda4af;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-color-scheme='light']) {
-    --mark-border-alpha: 18%;
+  :root:not([data-color-scheme='light']):not([data-theme-mode='light']) {
+    --mark-border-alpha: 42%;
 
-    --mark-types-bg: #1e40af; --mark-types-fg: #dbeafe;
-    --mark-traits-bg: #4c1d95; --mark-traits-fg: #c4b5fd;
-    --mark-callables-bg: #78350f; --mark-callables-fg: #fde68a;
-    --mark-members-bg: #14532d; --mark-members-fg: #bbf7d0;
-    --mark-meta-bg: #881337; --mark-meta-fg: #fda4af;
-    --mark-tools-bg: #155e75; --mark-tools-fg: #cffafe;
+    --mark-types-bg: rgba(59, 130, 246, 0.18); --mark-types-fg: #93c5fd; --mark-types-hue: #60a5fa;
+    --mark-traits-bg: rgba(139, 92, 246, 0.18); --mark-traits-fg: #c4b5fd; --mark-traits-hue: #a78bfa;
+    --mark-callables-bg: rgba(245, 158, 11, 0.18); --mark-callables-fg: #fcd34d; --mark-callables-hue: #fbbf24;
+    --mark-members-bg: rgba(34, 197, 94, 0.16); --mark-members-fg: #86efac; --mark-members-hue: #4ade80;
+    --mark-meta-bg: rgba(244, 63, 94, 0.18); --mark-meta-fg: #fda4af; --mark-meta-hue: #fb7185;
+    --mark-tools-bg: rgba(6, 182, 212, 0.18); --mark-tools-fg: #67e8f9; --mark-tools-hue: #22d3ee;
     --mark-types-ink: #93c5fd; --mark-traits-ink: #c4b5fd; --mark-callables-ink: #fcd34d;
-    --mark-members-ink: #6ee7b7; --mark-meta-ink: #fda4af; --mark-tools-ink: #67e8f9;
+    --mark-members-ink: #86efac; --mark-meta-ink: #fda4af; --mark-tools-ink: #67e8f9;
 
-    --api-ink-param: #cbd5e1;
-    --api-ink-keyword: #fda4af;
-    --api-ink-name: #93c5fd;
-    --api-ink-type: #a5b4fc;
-    --api-ink-attribute: #6ee7b7;
-    --api-ink-string: #e6c86e;
-    --api-ink-danger-border: #fb7185;
+    --api-ink-param: #c9d1d9;
+    --api-ink-keyword: #ff7b72;
+    --api-ink-name: #79c0ff;
+    --api-ink-type: #d2a8ff;
+    --api-ink-attribute: #7ee787;
+    --api-ink-string: #a5d6ff;
+    --api-ink-danger-border: rgba(251, 113, 133, 0.42);
   }
 }
 
-[data-color-scheme='dark'] {
-  --mark-border-alpha: 18%;
+[data-color-scheme='dark'],
+[data-theme-mode='dark'] {
+  --mark-border-alpha: 42%;
 
-  --mark-types-bg: #1e40af; --mark-types-fg: #dbeafe;
-  --mark-traits-bg: #4c1d95; --mark-traits-fg: #c4b5fd;
-  --mark-callables-bg: #78350f; --mark-callables-fg: #fde68a;
-  --mark-members-bg: #14532d; --mark-members-fg: #bbf7d0;
-  --mark-meta-bg: #881337; --mark-meta-fg: #fda4af;
-  --mark-tools-bg: #155e75; --mark-tools-fg: #cffafe;
+  --mark-types-bg: rgba(59, 130, 246, 0.18); --mark-types-fg: #93c5fd; --mark-types-hue: #60a5fa;
+  --mark-traits-bg: rgba(139, 92, 246, 0.18); --mark-traits-fg: #c4b5fd; --mark-traits-hue: #a78bfa;
+  --mark-callables-bg: rgba(245, 158, 11, 0.18); --mark-callables-fg: #fcd34d; --mark-callables-hue: #fbbf24;
+  --mark-members-bg: rgba(34, 197, 94, 0.16); --mark-members-fg: #86efac; --mark-members-hue: #4ade80;
+  --mark-meta-bg: rgba(244, 63, 94, 0.18); --mark-meta-fg: #fda4af; --mark-meta-hue: #fb7185;
+  --mark-tools-bg: rgba(6, 182, 212, 0.18); --mark-tools-fg: #67e8f9; --mark-tools-hue: #22d3ee;
   --mark-types-ink: #93c5fd; --mark-traits-ink: #c4b5fd; --mark-callables-ink: #fcd34d;
-  --mark-members-ink: #6ee7b7; --mark-meta-ink: #fda4af; --mark-tools-ink: #67e8f9;
+  --mark-members-ink: #86efac; --mark-meta-ink: #fda4af; --mark-tools-ink: #67e8f9;
 
-  --api-ink-param: #cbd5e1;
-  --api-ink-keyword: #fda4af;
-  --api-ink-name: #93c5fd;
-  --api-ink-type: #a5b4fc;
-  --api-ink-attribute: #6ee7b7;
-  --api-ink-string: #e6c86e;
-  --api-ink-danger-border: #fb7185;
+  --api-ink-param: #c9d1d9;
+  --api-ink-keyword: #ff7b72;
+  --api-ink-name: #79c0ff;
+  --api-ink-type: #d2a8ff;
+  --api-ink-attribute: #7ee787;
+  --api-ink-string: #a5d6ff;
+  --api-ink-danger-border: rgba(251, 113, 133, 0.42);
 }
 
 /*
