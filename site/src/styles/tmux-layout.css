@@ -32,23 +32,23 @@
 }
 
 .gp-tmux-layout .pane {
-  fill: var(--color-background-secondary);
+  fill: var(--term-pane);
 }
 
 /* One stroke for the window border and each pane divider. */
 .gp-tmux-layout .window {
   fill: none;
-  stroke: var(--gp-tmux-layout-edge);
+  stroke: var(--term-border);
   stroke-width: 1;
 }
 
 .gp-tmux-layout .divider {
-  stroke: var(--gp-tmux-layout-edge);
+  stroke: var(--term-border);
   stroke-width: 1;
 }
 
 .gp-tmux-layout text {
-  fill: var(--text-color);
+  fill: var(--term-text);
   font-family: var(--font-ibm-plex-mono, ui-monospace, 'SFMono-Regular', Menlo, monospace);
   font-size: var(--gp-tmux-layout-font);
   /* Even monospace advance, as in the site's code blocks. */

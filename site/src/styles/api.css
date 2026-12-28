@@ -16,10 +16,10 @@
  */
 
 :root {
-  --api-surface: color-mix(in oklab, currentColor, transparent 96%);
-  --api-border: color-mix(in oklab, currentColor, transparent 88%);
-  --api-muted: color-mix(in oklab, currentColor, transparent 35%);
-  --api-member-radius: 0.45rem;
+  --api-surface: var(--surface-elevated);
+  --api-border: var(--border-subtle);
+  --api-muted: var(--color-foreground-muted);
+  --api-member-radius: var(--radius-md, 10px);
 }
 
 /* Match the shell before theme initialization and without JavaScript. */
@@ -71,14 +71,21 @@ dt.gp-sphinx-api-header { position: relative; }
 dt.gp-sphinx-api-header > .section-anchor-alias { inset-block-start: 0; inset-inline-start: 0; }
 /* `.py` keeps this above the vendored rule that clears a member's header, and a target keeps the surface: arriving draws no box (record 0049). */
 dl.py.gp-sphinx-api-container > dt.gp-sphinx-api-header {
-  background: color-mix(in srgb, var(--background-color), var(--text-color) var(--signature-ground-share, 6%));
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+dl.gp-sphinx-api-container {
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
+  border-radius: var(--radius-md, 10px);
+  box-shadow: var(--shadow-sm), var(--surface-sheen);
 }
 /* The header's ground fills the card's top corners, so it takes the curve inside the card's border. */
-dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:first-child { border-start-start-radius: calc(0.5rem - 1px); border-start-end-radius: calc(0.5rem - 1px); }
+dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:first-child { border-start-start-radius: calc(var(--radius-md, 10px) - 1px); border-start-end-radius: calc(var(--radius-md, 10px) - 1px); }
 /* An entry without a body needs only the card's outer border. */
 dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
   border-bottom-width: 0;
-  border-radius: calc(0.5rem - 1px);
+  border-radius: calc(var(--radius-md, 10px) - 1px);
 }
 .api-signature-name-link { color: inherit; text-decoration: none; }
 .api-signature-name-link:hover { text-decoration: underline; }
@@ -162,8 +169,10 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
   max-width: none;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--color-edge);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--api-member-radius);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -172,11 +181,12 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header:only-child {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.35rem 0.75rem;
   align-items: baseline;
-  padding: 0.9rem 1rem;
-  border-bottom: 1px solid var(--color-background-border, #e2e8f0);
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background 100ms;
 }
 .api-member-list li:last-child { border-bottom: 0; }
-.api-member-list li:hover { background: var(--color-surface); }
+.api-member-list li:hover { background: var(--surface-hover); }
 .api-scalar-members { width: 100%; margin-block: 0.75rem; border-collapse: collapse; }
 .api-scalar-members :is(th, td) {
   padding: 0.65rem 0.75rem;
