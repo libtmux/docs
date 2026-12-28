@@ -16,8 +16,8 @@
  */
 
 :root {
-  /* An outline that identifies a control: inputs, pickers, segmented filters, copy buttons. */
-  --control-border: rgba(22, 26, 32, 0.18);
+  /* An outline that identifies a control: inputs, pickers, segmented filters, copy buttons. Clears 3.0:1 on both page and panel across all 25 palettes. */
+  --control-border: #707a8a;
   --scrim: rgba(16, 20, 28, 0.38);
   --diff-bg: #fef3c7;
   /* A cross-link inside a player keeps its text colour; its dotted underline is the text at partial strength, in either scheme. */
@@ -111,11 +111,11 @@
   --syntax-bg: #f4f2ec;
   --syntax-fg: #161a20;
   --syntax-keyword: #b91c1c;
-  --syntax-string: #0369a1;
+  --syntax-string: #025b8c;
   --syntax-comment: #556072;
   --syntax-function: #6d28d9;
   --syntax-constant: #1d4ed8;
-  --syntax-variable: #b45309;
+  --syntax-variable: #8f3f06;
   --json-key: #1d4ed8;
   --json-string: #0369a1;
   --json-number: #b45309;
@@ -130,7 +130,7 @@
   --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 90%);
 
   /* How much of the text colour the signature header's ground takes over the page ground (record 0080). Dark takes less, so the approved --color-api-name red reaches 4.5:1 on it. */
-  --signature-ground-share: 4%;
+  --signature-ground-share: 6%;
 
   --brand-action-hover-mix: #000;
   --brand-action-hover-share: 14%;
@@ -143,7 +143,7 @@
 }
 
 html[data-theme-mode="dark"] {
-  --control-border: rgba(255, 255, 255, 0.16);
+  --control-border: #758498;
   --player-accent: var(--color-link);
   --scrim: rgba(2, 4, 8, 0.72);
   --diff-bg: rgba(245, 158, 11, 0.18);
@@ -227,7 +227,7 @@ html[data-theme-mode="dark"] {
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme-mode]):not([data-theme="light"]) {
-    --control-border: rgba(255, 255, 255, 0.16);
+    --control-border: #758498;
     --player-accent: var(--color-link);
     --scrim: rgba(2, 4, 8, 0.72);
     --diff-bg: rgba(245, 158, 11, 0.18);

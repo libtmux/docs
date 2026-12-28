@@ -166,7 +166,7 @@
   --text-color-inverted: #ffffff;
 
   /* Shell prompt */
-  --lm-shell-prompt: #6d28d9;
+  --lm-shell-prompt: #7e22ce;
 
   /* TopNav variables (light mode frosted glass) */
   --topnav-background: var(--header-glass, rgba(250, 249, 246, 0.90));
@@ -1280,7 +1280,7 @@ body[data-documentation-layout='reference'] {
   align-items: center;
   gap: 1px;
   margin: 0;
-  border: 1px solid var(--border-subtle, var(--control-border));
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm, 6px);
   background: var(--surface-subtle);
   padding: 2px;
@@ -1336,7 +1336,7 @@ html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='dark'] {
   background: var(--surface-elevated);
   border-color: var(--border-strong);
   box-shadow: var(--shadow-sm);
-  color: var(--text-color);
+  color: var(--topnav-text-color);
   font-weight: 600;
 }
 
@@ -1367,7 +1367,7 @@ html[data-color-scheme='light'] .scheme-switch__option[data-scheme='dark'] {
   outline-offset: 2px;
 }
 
-.scheme-cycle { display: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm, 6px); color: var(--text-secondary); background: var(--surface-subtle); cursor: pointer; }
+.scheme-cycle { display: none; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); color: var(--text-secondary); background: var(--surface-subtle); cursor: pointer; }
 .scheme-cycle [data-scheme-cycle-icon] { display: flex; }
 .scheme-cycle:hover { background: var(--color-surface-hover); }
 .scheme-cycle:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
@@ -1448,7 +1448,7 @@ main[tabindex='-1']:focus {
   max-width: var(--content-max, 92.5rem);
   min-height: var(--topnav-height, 52px);
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
@@ -1583,7 +1583,7 @@ main[tabindex='-1']:focus {
   align-items: center;
   gap: 5px;
   flex: 0 0 auto;
-  margin-inline-start: 0;
+  margin-inline-start: auto;
 }
 
 .site-header__always {
@@ -1994,7 +1994,7 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   letter-spacing: 0;
   white-space: nowrap;
 }
-@media (min-width: 64rem) {
+@media (min-width: 80rem) {
   .site-header__search-hint { display: inline-flex; }
 }
 /* A host's name is longer than the word it replaces, so on desktop (>=1180px) labels show inline. */

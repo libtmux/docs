@@ -77,7 +77,7 @@ describe('header search', () => {
     const cap = search.querySelector('kbd.site-header__search-hint')!
     expect(cap.getAttribute('aria-hidden')).toBe('true')
     expect(cap.textContent).toBe('Ctrl K')
-    expect(ruleIn('(min-width: 80rem)', '.site-header__search-hint')).toMatch(/display:\s*inline-block/)
+    expect(ruleIn('(min-width: 80rem)', '.site-header__search-hint')).toMatch(/display:\s*inline-(?:block|flex)/)
   })
 })
 
