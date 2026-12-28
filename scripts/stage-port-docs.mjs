@@ -27,6 +27,8 @@ const integrated = process.argv.includes('--integrated')
 const cached = process.argv.includes('--cached')
 const wrappersOnly = process.argv.includes('--wrappers')
 const refreshCache = process.argv.includes('--refresh-cache')
+// With --cached: a checkout whose own files stand in for the published guides of LIBTMUX_DOCS_PORT.
+const working = process.argv.includes('--working') ? resolve(process.argv[process.argv.indexOf('--working') + 1]) : undefined
 const cacheRoot = join(root, 'site/src/data/port-guides')
 
 /** Source-path lookup used for staging and source-relative link rewriting. */
@@ -529,6 +531,18 @@ export function artifactFromRevision(port, checkout, revision, { allowMissing = 
   }
 }
 
+/** The published guides, with the checkout's own files in their place, so an edit shows before the port publishes it. */
+function workingGuides(port, checkout, artifact) {
+  const published = new Map(artifact.guides.map(({ path, content }) => [path, content]))
+  const readSource = (path) => readFileSync(join(checkout, path), 'utf8')
+  const guides = Object.keys(ROUTES[port.slug]).flatMap((path) => {
+    if (!existsSync(join(checkout, path))) return published.has(path) ? [{ path, content: published.get(path) }] : []
+    const content = readSource(path)
+    return [{ path, content: port.slug === 'julia' ? expandDocumenter(content, path, readSource) : content }]
+  })
+  return { ...artifact, guides }
+}
+
 function luaCheckoutGuides(port, checkout, artifact) {
   const { revision } = artifact.source
   const pinned = artifactFromRevision(port, checkout, revision, { allowMissing: true })
@@ -597,7 +611,8 @@ export function run() {
       throw new Error(`${port.slug}: expected source ${expected}, artifact records ${artifact.source?.revision}`)
     }
     const stagingArtifact = port.slug === 'lua' && !cached && !integrated && !fromSource && existsSync(join(checkout, '.git'))
-      ? luaCheckoutGuides(port, checkout, artifact) : artifact
+      ? luaCheckoutGuides(port, checkout, artifact)
+      : cached && working && port.slug === process.env.LIBTMUX_DOCS_PORT ? workingGuides(port, working, artifact) : artifact
     if (!check && (refreshCache || selectedSource)) {
       mkdirSync(cacheRoot, { recursive: true })
       const content = `${JSON.stringify(stagingArtifact, null, 2)}\n`

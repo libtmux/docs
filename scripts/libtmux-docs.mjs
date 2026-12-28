@@ -6,9 +6,10 @@
  *
  * or, with a clone of this repository, `node ../docs/scripts/libtmux-docs.mjs dev`.
  *
- * Run in the port's checkout. Pages, data and overrides come from its docs folder, and a change to any of them shows in
- * the browser. The API reference and everything else a build makes from the port's source come from what the port last
- * published, so this needs none of the port's own toolchain. PORT is needed only where docs/libtmux-docs.toml describes
+ * Run in the port's checkout. Pages, data and overrides come from its docs folder, its README and other guides from
+ * where the port keeps them, and a change to any of them shows in the browser. The API reference and everything else a
+ * build makes from the port's source come from what the port last published, so this needs none of the port's own
+ * toolchain. PORT is needed only where docs/libtmux-docs.toml describes
  * several. --offline uses the published data an earlier run kept.
  */
 import { spawn, spawnSync } from 'node:child_process'
@@ -68,7 +69,8 @@ const site = process.env.LIBTMUX_DOCS_SITE || 'https://libtmux.org'
 const bundles = join(cache, 'published', new URL(site).host)
 const env = { ...process.env, LIBTMUX_DOCS_SITE: site, LIBTMUX_DOCS_PORT: port, LIBTMUX_DOCS_ROOT: '/', LIBTMUX_DOCS_BASE: `/${port}/`,
   LIBTMUX_DOCS_VERSION: 'latest', LIBTMUX_DOCS_VERSION_KIND: 'trunk', ASTRO_TELEMETRY_DISABLED: '1' }
-const node = (script, ...args) => { if (spawnSync(process.execPath, [join(root, 'scripts', script), ...args], { env, stdio: ['ignore', 'ignore', 'inherit'] }).status !== 0) fail(`${script} failed`) }
+const succeeds = (script, ...args) => spawnSync(process.execPath, [join(root, 'scripts', script), ...args], { env, stdio: ['ignore', 'ignore', 'inherit'] }).status === 0
+const node = (script, ...args) => { if (!succeeds(script, ...args)) fail(`${script} failed`) }
 
 if (!rest.includes('--offline')) {
   mkdirSync(cache, { recursive: true })
@@ -83,7 +85,10 @@ const { absent } = layOut()
 if (absent.length) console.log(`libtmux-docs: without ${absent.join(', ')}, whose published data this version cannot read`)
 rmSync(join(root, 'site/src/content/docs/_staged'), { recursive: true, force: true })
 const derive = () => { node('gen-example-sources.mjs'); node('gen-workspace-entities.mjs'); node('gen-mentions.mjs') }
-node('stage-port-docs.mjs', '--cached')
+const checkout = dirname(docs)
+const { SOURCE_GUIDE_PORTS, sourceGuidesFor } = await import(join(root, 'site/src/lib/port-documentation.ts'))
+const guides = new Set(SOURCE_GUIDE_PORTS.includes(port) ? sourceGuidesFor(port).map(({ sourcePath }) => join(checkout, sourcePath)) : [])
+node('stage-port-docs.mjs', '--cached', '--working', checkout)
 derive()
 
 // Without --ignore-lock, Astro allows one server for each copy of the site, and hides it when an AI agent starts it.
@@ -91,9 +96,20 @@ console.log(`libtmux-docs: starting ${port} from ${docs}`)
 const server = spawn(process.execPath, [join(root, 'site/node_modules/astro/bin/astro.mjs'), 'dev', '--ignore-lock', '--port', option('--listen', '4321')],
   { cwd: join(root, 'site'), env, stdio: 'inherit' })
 let waiting
-const watcher = watch(docs, { recursive: true }, () => {
+let guideChanged = false
+const changed = (directory) => (_event, name) => {
+  const guide = guides.has(join(directory, name ?? ''))
+  if (directory !== docs && !guide) return
+  guideChanged ||= guide
   clearTimeout(waiting)
-  waiting = setTimeout(() => { try { layOut() } catch (error) { console.error(`libtmux-docs: ${error.message}`) } }, 50)
-})
+  waiting = setTimeout(() => {
+    try { layOut() } catch (error) { console.error(`libtmux-docs: ${error.message}`) }
+    if (guideChanged) succeeds('stage-port-docs.mjs', '--cached', '--port', port, '--working', checkout)
+    guideChanged = false
+  }, 50)
+}
+// An editor may put a new file in the old one's place, so watch the folder a guide is in, not the guide.
+const elsewhere = new Set([...guides].filter((guide) => !guide.startsWith(docs + sep) && existsSync(dirname(guide))).map((guide) => dirname(guide)))
+const watchers = [watch(docs, { recursive: true }, changed(docs)), ...[...elsewhere].map((directory) => watch(directory, changed(directory)))]
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.kill(signal))
-server.on('exit', (code) => { watcher.close(); process.exit(code ?? 0) })
+server.on('exit', (code) => { for (const watcher of watchers) watcher.close(); process.exit(code ?? 0) })

@@ -100,6 +100,24 @@ it('leaves the preview mount to Markdown while selecting the parent API version'
   })
 })
 
+it("takes the port's own guides from its checkout while the site runs beside it", () => {
+  fixture('lua', ({ directory, checkout, write, artifact }) => {
+    // The published guides know nothing of one that is new, and the checkout may lack one that is published.
+    const published = JSON.parse(artifact('lua', cachedRevision, 'cached'))
+    published.guides = published.guides.filter((guide: { path: string }) => guide.path !== 'docs/query.md')
+    write(join(directory, 'site/src/data/port-guides/lua.json'), JSON.stringify(published))
+    write(join(checkout, 'docs/runtime.md'), '# Runtime\n\nEdited here.\n')
+    write(join(checkout, 'docs/query.md'), '# Queries\n\nNew here.\n')
+    const run = invokeGenerator(directory, { ...process.env, LIBTMUX_DOCS_PORT: 'lua' }, ['--cached', '--working', checkout])
+    expect(run.status, run.stderr).toBe(0)
+    const staged = (page: string) => readFileSync(join(directory, 'site/src/content/docs/_staged', page, 'index.md'), 'utf8')
+    expect(staged('lua/guides/runtime')).toContain('Edited here.')
+    expect(staged(`lua/${stagedRoutesFor('lua')['docs/query.md']!.route}`)).toContain('New here.')
+    expect(staged('lua/guides/overview')).toContain('cached-lua')
+    expect(staged('ocaml/guides/getting-started')).toContain('cached-ocaml')
+  })
+})
+
 it('marks native Lua guides whose bytes come from the checkout', () => {
   fixture('lua', ({ directory, checkout, write, artifact }) => {
     // Use this repository's existing object database without creating a commit.

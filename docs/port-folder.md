@@ -35,9 +35,10 @@ $ npx github:libtmux/docs dev kotlin
 From a clone of this repository, `node ../docs/scripts/libtmux-docs.mjs dev`
 does the same with that clone's code.
 
-Pages, data, settings and overrides come from the folder, and an edit shows in
-the browser. The API reference, and everything about the other ports, comes from
-what each port last published. `--offline` uses the copy an earlier run kept.
+Pages, data, settings and overrides come from the folder. The README and any
+other guide the port keeps elsewhere come from the checkout too. An edit to any
+of them shows in the browser. The API reference, and everything about the other
+ports, comes from what each port last published. `--offline` uses the copy an earlier run kept.
 One copy of this repository serves one port at a time.
 
 This is also how to read a pull request's pages: check it out, then run the
