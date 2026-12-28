@@ -120,7 +120,7 @@ function prepare(port: string, source: { directory: string; sha: string }, comma
   const result = spawnSync('bash', [join(root, 'scripts/docs-action.sh'), 'prepare'], {
     encoding: 'utf8', timeout: 20_000, env: {
       PATH: process.env.PATH, HOME: directory, RUNNER_TEMP: directory, OUT: join(directory, 'out'), PORT: port, PREFIX: port, SOURCE: source.directory,
-      SOURCE_SHA: source.sha, DOCS_SHA: COMMIT, SITE: 'https://libtmux.org', VERSION: 'latest', KIND: 'trunk', PREPARE: commands, ...env,
+      SOURCE_SHA: source.sha, DOCS_SHA: COMMIT, SITE: 'https://libtmux.org', DOCS_VERSION: 'latest', DOCS_KIND: 'trunk', PREPARE: commands, ...env,
     },
   })
   const read = () => JSON.parse(readFileSync(join(directory, 'build-inputs.json'), 'utf8'))
@@ -231,6 +231,13 @@ describe('docs action: the steps', () => {
     for (const run of runs) expect(run).not.toContain('${{')
   })
 
+  it('hands a port\'s build tools no variable they would take for a setting of theirs', () => {
+    // MSBuild reads every variable as a property, so VERSION would become the version of the package it builds.
+    const names = [...action.matchAll(/^ {8}([A-Z_]+):/gm)].map((match) => match[1])
+    expect(names).toContain('DOCS_VERSION')
+    for (const name of ['VERSION', 'CONFIGURATION', 'PLATFORM', 'TARGET', 'KIND']) expect(names).not.toContain(name)
+  })
+
   it('signs in to AWS only to publish, and only once the built tree has been checked', () => {
     const at = (text: string) => steps.findIndex((step) => step.includes(text))
     expect(at('docs-action.sh" lay')).toBeGreaterThan(at('docs-action.mjs" plan'))
@@ -263,7 +270,7 @@ describe('docs action: checking the built tree', { timeout: 30_000 }, () => {
     try {
       return await new Promise<{ status: number | null, output: string }>((done) => {
         const child = spawn('bash', [join(root, 'scripts/docs-action.sh'), 'check'], { env: {
-          PATH: `${dirname(process.execPath)}:${process.env.PATH}`, RUNNER_TEMP: directory, OUT: out, PORT: port, PREFIX: `pr-${port}-12`, VERSION: 'pr-12', TREE: join(out, `pr-${port}-12`),
+          PATH: `${dirname(process.execPath)}:${process.env.PATH}`, RUNNER_TEMP: directory, OUT: out, PORT: port, PREFIX: `pr-${port}-12`, TREE: join(out, `pr-${port}-12`),
           SITE: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
         } })
         let output = ''

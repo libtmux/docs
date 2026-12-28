@@ -66,7 +66,7 @@ async function main([command, tree]) {
     process.stdout.write(companions(env.PORT, env.SOURCE).map((line) => `${line.join(' ')}\n`).join(''))
   } else if (command === 'verify') {
     const { verifyBuild } = await import('./publication-provenance.mjs')
-    verifyBuild(tree, { port: env.PORT, version: env.VERSION, prefix: env.PREFIX, repository: registry()[env.PORT],
+    verifyBuild(tree, { port: env.PORT, version: env.DOCS_VERSION, prefix: env.PREFIX, repository: registry()[env.PORT],
       sourceSha: env.SOURCE_SHA, publisherRepository: DOCS, publisherSha: env.DOCS_SHA })
   } else fail(`unknown command: ${command}`)
 }

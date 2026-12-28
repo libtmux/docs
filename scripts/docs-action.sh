@@ -14,7 +14,7 @@ scripts=$(cd "$(dirname "$0")" && pwd)
 # What the builder and its generators read. Each port's checkout is named to them by its own variable.
 settings() {
   export "LIBTMUX_DOCS_CHECKOUT_${PORT^^}=$SOURCE" LIBTMUX_DOCS_PORT="$PORT" LIBTMUX_DOCS_SITE="$SITE" \
-    LIBTMUX_DOCS_VERSION="$VERSION" LIBTMUX_DOCS_VERSION_KIND="$KIND" LIBTMUX_DOCS_OUT_DIR="$OUT" \
+    LIBTMUX_DOCS_VERSION="$DOCS_VERSION" LIBTMUX_DOCS_VERSION_KIND="$DOCS_KIND" LIBTMUX_DOCS_OUT_DIR="$OUT" \
     LIBTMUX_DOCS_SOURCE_REF="$SOURCE_SHA" LIBTMUX_DOCS_SOURCE_SHA="$SOURCE_SHA" LIBTMUX_DOCS_ACTION_SHA="$DOCS_SHA"
   local variable repository sha
   companions=$(node "$scripts/docs-action.mjs" companions)
@@ -56,7 +56,7 @@ build() {
   export LIBTMUX_DOCS_INPUT_SNAPSHOT="$RUNNER_TEMP/build-inputs.json"
 
   # The tree this one replaces: a page it has and this one lacks becomes a redirect. A preview replaces nothing.
-  if [[ "$KIND" != pr ]]; then
+  if [[ "$DOCS_KIND" != pr ]]; then
     local previous="$RUNNER_TEMP/previous-provenance.json" status
     status=$(curl -sS --retry 3 --max-time 60 -o "$previous" -w '%{http_code}' "$SITE/$PREFIX/build-provenance.json")
     case "$status" in

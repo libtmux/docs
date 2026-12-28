@@ -137,8 +137,8 @@ runs:
         SOURCE: ${{ steps.plan.outputs.source }}
         SOURCE_SHA: ${{ steps.plan.outputs.source-sha }}
         DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
-        VERSION: ${{ steps.plan.outputs.version }}
-        KIND: ${{ steps.plan.outputs.kind }}
+        DOCS_VERSION: ${{ steps.plan.outputs.version }}
+        DOCS_KIND: ${{ steps.plan.outputs.kind }}
         SITE: ${{ inputs.site }}
         OUT: ${{ runner.temp }}/libtmux-docs
         PREPARE: ${{ inputs.prepare }}
@@ -154,8 +154,8 @@ runs:
         SOURCE: ${{ steps.plan.outputs.source }}
         SOURCE_SHA: ${{ steps.plan.outputs.source-sha }}
         DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
-        VERSION: ${{ steps.plan.outputs.version }}
-        KIND: ${{ steps.plan.outputs.kind }}
+        DOCS_VERSION: ${{ steps.plan.outputs.version }}
+        DOCS_KIND: ${{ steps.plan.outputs.kind }}
         PUBLISH: ${{ steps.plan.outputs.publish }}
         SITE: ${{ inputs.site }}
         GITHUB_TOKEN: ${{ inputs.github-token }}
