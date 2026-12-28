@@ -94,7 +94,7 @@
   ],
   "port": "php",
   "repo": "libtmux/libtmux-php",
-  "revision": "41184c3a4f27985acb2efbb53093815a15a0b73b",
+  "revision": "2d64e7e5c25ea07fad13bc14c2079da698936527",
   "schemaVersion": 1,
   "symbols": {
     "LibTmux\\Exception\\ProgramStartFailed::recover": [
@@ -160,7 +160,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
+          "src/Server.php:221",
           "src/TargetsPanes.php:33",
           "src/PaneTarget.php:63"
         ],
@@ -173,7 +173,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
+          "src/Server.php:221",
           "src/TargetsPanes.php:33",
           "src/PaneTarget.php:105"
         ],
@@ -195,7 +195,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
+          "src/Server.php:221",
           "src/TargetsPanes.php:33",
           "src/PaneTarget.php:86"
         ],
@@ -218,7 +218,7 @@
         "command": "display-message",
         "evidence": [
           "src/Transport/Endpoint.php:121",
-          "src/Server.php:256",
+          "src/Server.php:258",
           "src/TargetsPanes.php:32",
           "src/PaneTarget.php:128"
         ],
@@ -230,8 +230,8 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
-          "src/Server.php:278",
+          "src/Server.php:221",
+          "src/Server.php:280",
           "src/TargetsPanes.php:32",
           "src/PaneTarget.php:128"
         ],
@@ -271,7 +271,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
+          "src/Server.php:221",
           "src/TargetsPanes.php:33",
           "src/PaneTarget.php:158"
         ],
@@ -316,7 +316,7 @@
         "command": "display-message",
         "evidence": [
           "src/Transport/Endpoint.php:121",
-          "src/Server.php:256",
+          "src/Server.php:258",
           "src/ReadsSnapshots.php:53",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
@@ -379,8 +379,8 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
-          "src/Server.php:278",
+          "src/Server.php:221",
+          "src/Server.php:280",
           "src/ReadsSnapshots.php:53",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
@@ -396,8 +396,8 @@
         "command": "display-message",
         "evidence": [
           "src/Transport/Endpoint.php:121",
-          "src/Server.php:256",
-          "src/Server.php:310",
+          "src/Server.php:258",
+          "src/Server.php:312",
           "src/PerformsActions.php:114"
         ],
         "incidental": true,
@@ -417,9 +417,9 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
-          "src/Server.php:278",
-          "src/Server.php:310",
+          "src/Server.php:221",
+          "src/Server.php:280",
+          "src/Server.php:312",
           "src/PerformsActions.php:114"
         ],
         "incidental": true,
@@ -440,7 +440,7 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
+          "src/Server.php:221",
           "src/PerformsActions.php:85"
         ],
         "incidental": true,
@@ -453,7 +453,7 @@
         "command": "display-message",
         "evidence": [
           "src/Transport/Endpoint.php:121",
-          "src/Server.php:256",
+          "src/Server.php:258",
           "src/PerformsActions.php:56"
         ],
         "incidental": true,
@@ -471,8 +471,8 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
-          "src/Server.php:278",
+          "src/Server.php:221",
+          "src/Server.php:280",
           "src/PerformsActions.php:56"
         ],
         "incidental": true,
@@ -485,7 +485,7 @@
         "command": "display-message",
         "evidence": [
           "src/Transport/Endpoint.php:121",
-          "src/Server.php:256",
+          "src/Server.php:258",
           "src/ReadsSnapshots.php:53"
         ],
         "incidental": true,
@@ -532,8 +532,8 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
-          "src/Server.php:278",
+          "src/Server.php:221",
+          "src/Server.php:280",
           "src/ReadsSnapshots.php:53"
         ],
         "incidental": true,
@@ -585,8 +585,8 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:219",
-          "src/Server.php:278",
+          "src/Server.php:221",
+          "src/Server.php:280",
           "src/RunsPrograms.php:41"
         ],
         "incidental": true,
@@ -630,8 +630,8 @@
         "command": "display-message",
         "evidence": [
           "src/Transport/Endpoint.php:121",
-          "src/Server.php:256",
-          "src/Server.php:299",
+          "src/Server.php:258",
+          "src/Server.php:301",
           "src/PerformsActions.php:203"
         ],
         "incidental": true,
