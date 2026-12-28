@@ -275,6 +275,17 @@ export function lay({ root = ROOT, own, docs, bundles, dev = false }) {
   return { present: [...held.keys()], absent }
 }
 
+/** Made from the laid files by gen-mentions.mjs and gen-workspace-entities.mjs. */
+const INDEXES = ['site/src/data/mentions.json', 'site/src/data/workspace-entities.json']
+
+/** Every file of the ports' documentation that is in the tree now. */
+export function laidFiles(root = ROOT) {
+  const pages = dirname(PAGES('-'))
+  return [RECORDS, ...files(join(root, pages)).map((name) => `${pages}/${name}`),
+    ...new Set([...Object.keys(registry(root)).flatMap((slug) => Object.keys(portFiles(slug))), ...Object.keys(TABLES), ...INDEXES])]
+    .filter((path) => existsSync(join(root, path)))
+}
+
 /** Everything a laid tree holds about one port. */
 export function collect(slug, root = ROOT) {
   const held = { files: {}, shares: {} }

@@ -7,7 +7,8 @@ name: test
 
 on:
   push:
-    branches: [main]
+    # docs-action is the trial of ports that publish their own documentation. Remove it here when that merges.
+    branches: [main, docs-action]
   pull_request:
   merge_group:
 
@@ -92,6 +93,8 @@ jobs:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
           require-lockfile: true
+      - name: Lay out the port documentation the tests read
+        run: node scripts/test-data.mjs
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: ${{ matrix.sdk }}
@@ -140,6 +143,8 @@ jobs:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
           require-lockfile: true
+      - name: Lay out the port documentation the tests read
+        run: node scripts/test-data.mjs
       - name: Read Playwright version
         id: playwright-version
         run: echo "version=$(node -p "require('./site/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -180,6 +185,8 @@ jobs:
           cache: true
           save-cache: ${{ github.ref == 'refs/heads/main' }}
           require-lockfile: true
+      - name: Lay out the port documentation the tests read
+        run: node scripts/test-data.mjs
 
       - name: Install audit tools
         run: |

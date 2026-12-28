@@ -41,6 +41,9 @@ step() { printf '\n\033[1m== %s\033[0m\n' "$1"; }
 if [[ "$output_only" == true ]]; then note_skip 'source checks and build (explicit --output-only)'; fi
 
 if [[ "$output_only" == false ]]; then
+step "the ports' documentation"
+node scripts/test-data.mjs
+
 step 'cached inventories'
 # The inventories are committed, so this only reports their absence — but a
 # build without them silently produces fewer links rather than failing, which
