@@ -422,6 +422,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       const follow = () => {
         track.style.transform = `translateY(${-pre.scrollTop}px)`
         pre.toggleAttribute('data-earlier-lines', pre.scrollTop > 0)
+        pre.toggleAttribute('data-later-lines', pre.scrollHeight - pre.scrollTop - pre.clientHeight > 1)
         scrolled(pre)
         // The code's own scrollbar is not code, so the rail stops above it.
         rail.style.bottom = `${pre.offsetHeight - pre.clientHeight}px`

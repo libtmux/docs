@@ -59,6 +59,7 @@ async function expandMore(nav: HTMLElement, item: HTMLElement) {
     collapseLi.tabIndex = -1
     collapseLi.dataset.moreCollapse = lazyKey
     collapseLi.setAttribute('aria-level', String(level))
+    collapseLi.setAttribute('aria-label', lazyKey.includes(':bucket:') ? 'Show fewer entries' : 'Show fewer members')
     const row = document.createElement('div')
     row.className = 'api-nav__row'
     row.style.setProperty('--level', String(level))
@@ -76,6 +77,9 @@ async function expandMore(nav: HTMLElement, item: HTMLElement) {
     const first = revealed[0]
     const target = first ? (first.matches(ITEM) ? first : first.querySelector<HTMLElement>(ITEM)) : collapseLi
     focusRow(tree, target)
+  } catch {
+    const status = nav.querySelector<HTMLElement>('[data-api-search-status]')
+    if (status) status.textContent = 'Could not load the remaining members. Try again.'
   } finally {
     item.removeAttribute('aria-busy')
   }
@@ -934,6 +938,10 @@ function initTree(nav: HTMLElement, tree: HTMLElement, signal: AbortSignal) {
           if (isBranch(item) && isOpen(item)) void toggle(nav, item, false)
           else focusRow(tree, item.parentElement?.closest<HTMLElement>(ITEM))
           break
+        case ' ':
+          if (item.dataset.moreCollapse) { collapseMore(nav, item); break }
+          if (item.dataset.lazy?.startsWith('more:')) { void expandMore(nav, item); break }
+          return
         case 'Enter': {
           // A leaf is a link, and Enter on a link already follows it.
           if (item.matches('a')) return

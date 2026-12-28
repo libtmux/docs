@@ -302,7 +302,7 @@ const typeChips = kind ? catalogTypeCounts(tmuxCatalogEntries(version, kind)) : 
   .catalog-filter__chips { display: flex; flex-wrap: wrap; gap: .25rem; }
   .catalog-filter__chips button { min-height: 1.75rem; padding: 0 .625rem; border: 1px solid var(--control-border, var(--color-background-border)); border-radius: 9999px; background: transparent; color: var(--text-color); font: inherit; font-size: .8125rem; cursor: pointer; }
   .catalog-filter__chips button span { color: var(--color-muted); }
-  .catalog-filter__chips button[aria-pressed='true'] { background: color-mix(in oklab, var(--theme-primary) 10%, transparent); color: var(--theme-primary); font-weight: 600; }
+  .catalog-filter__chips button[aria-pressed='true'] { background: var(--selection-bg); border-color: var(--control-border-hover, var(--border-strong)); color: var(--text-color); font-weight: 600; }
   .catalog-filter__chips button[aria-pressed='true'] span { color: inherit; }
   @media (pointer: coarse) {
     .catalog-filter__field input { min-height: var(--touch-target); }

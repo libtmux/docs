@@ -1540,7 +1540,7 @@ html[data-api-sections-measured] .api-section-bar {
 .api-section-bar[data-start] { padding-inline-start: 0; }
 .api-section-bar[data-end] { padding-inline-end: 0; }
 .api-section-bar[data-overflow] > .api-section-links {
-  --api-section-fade: 2.5rem;
+  --api-section-fade: 3rem;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--api-section-fade), #000 calc(100% - var(--api-section-fade)), transparent);
   mask-image: linear-gradient(to right, transparent, #000 var(--api-section-fade), #000 calc(100% - var(--api-section-fade)), transparent);
 }

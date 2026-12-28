@@ -298,6 +298,8 @@ const activePortRules = items
     .lm-agent-prompt--full .lm-agent-prompt__controls { gap: 0.5rem; padding-inline: 0.6rem; }
     .lm-agent-prompt--full .lm-agent-prompt__lang,
     .lm-agent-prompt--full .lm-agent-prompt__task { flex: 1 1 100%; }
+    .lm-agent-prompt--full .lm-agent-prompt__control { flex: 1; min-width: 0; }
+    .lm-agent-prompt--full .lm-agent-prompt__select { width: 100%; min-width: 0; }
     .lm-agent-prompt--full .lm-agent-prompt__lang-picker { flex: 1; width: auto; }
     .lm-agent-prompt--full .lm-agent-prompt__lang-static { flex: 1; width: auto; }
     .lm-agent-prompt--full .lm-agent-prompt__summary { display: none; }
@@ -309,6 +311,11 @@ const activePortRules = items
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+  }
+
+  .lm-agent-prompt .lm-reroll {
+    box-shadow: none;
+    border-radius: var(--radius-md, 0.375rem);
   }
 
   .lm-agent-prompt__label {

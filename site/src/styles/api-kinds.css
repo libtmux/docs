@@ -118,6 +118,6 @@
 .api-badge[data-link-preview] .api-leg__wl {
   text-decoration-line: underline;
   text-decoration-style: dotted;
-  text-decoration-color: currentColor;
+  text-decoration-color: color-mix(in srgb, currentColor 65%, transparent);
   text-underline-offset: .2em;
 }

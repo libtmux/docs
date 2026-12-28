@@ -134,6 +134,25 @@ html[data-theme-mode='dark'] .home-example-player {
   &[data-earlier-lines] { box-shadow: var(--core-scroll-shadow); }
 }
 
+/* Soft bottom scroll fade cue on both code and step-bead rail so truncated lines and hollow beads dissolve instead of shearing against the toolbar border. */
+.home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code .frame:has(> pre[data-later-lines]) {
+  position: relative;
+}
+.home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code .frame:has(> pre[data-later-lines])::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 2.25rem;
+  background: linear-gradient(to bottom, transparent, var(--ec-codeBg, var(--surface-inset)));
+  pointer-events: none;
+  z-index: 2;
+}
+.expressive-code .core-hang:has(+ pre[data-later-lines]) {
+  -webkit-mask-image: linear-gradient(to bottom, var(--text-color) calc(100% - 2.25rem), transparent 100%);
+  mask-image: linear-gradient(to bottom, var(--text-color) calc(100% - 2.25rem), transparent 100%);
+}
+
 /* The card does not clip, so the code rounds its own start corners (the end corner too where the code stands alone above the tmux). */
 .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code :is(.frame, pre) {
   border-start-start-radius: var(--core-code-radius);
@@ -145,7 +164,7 @@ html[data-theme-mode='dark'] .home-example-player {
   .home-example-stage {
     grid-template-columns: minmax(0, 1.32fr) minmax(17.5rem, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    height: clamp(21rem, calc(100dvh - 24rem), 31rem);
+    height: clamp(20.5rem, calc(100dvh - 26rem), 29.5rem);
   }
 
   .home-example-stage > .home-example-code,
