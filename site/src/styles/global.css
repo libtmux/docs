@@ -1473,10 +1473,6 @@ main[tabindex='-1']:focus {
 .site-header__mark:hover {
   background: var(--surface-hover);
 }
-.site-header__logo {
-  display: block;
-  flex: 0 0 auto;
-}
 
 .site-header__ctx {
   display: flex;
@@ -2026,7 +2022,7 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   border-radius: var(--radius-md, 0.375rem);
   line-height: 1;
   text-decoration: none;
-  box-shadow: var(--shadow-card), var(--surface-sheen);
+  box-shadow: var(--shadow-sm);
   transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
 }
 .brand-action {

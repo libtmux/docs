@@ -235,13 +235,9 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       scrolled(pre)
     }
 
-    const revealRest = (call: Placed, step: number, instant: boolean) => {
-      if (step <= 1) {
-        const pre = codeLines(viewName())[0]?.closest('pre')
-        if (pre) { scripted = 0; pre.scrollTo({ top: 0, behavior: 'auto' }) }
-        return
-      }
-      reveal(call, instant)
+    const revealRest = (_call: Placed, _step: number, _instant: boolean) => {
+      const pre = codeLines(viewName())[0]?.closest('pre')
+      if (pre) { scripted = 0; pre.scrollTo({ top: 0, behavior: 'auto' }) }
     }
 
     // Full screen takes the frame that holds the program, the tmux and the controls, not the choices above it or the setup below.

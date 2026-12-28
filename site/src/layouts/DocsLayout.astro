@@ -240,7 +240,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
 >
   {hasContext && <div slot="header-navigation" class="site-header-language">
     <span class="site-header__sep" aria-hidden="true">/</span>
-    <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port && !tool} tool={tool} reserveLabelWidth />
+    <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port && !tool} tool={tool} />
     <span class="site-header__sep site-header__sep--ctx" aria-hidden="true">/</span>
     <div class="site-header-context-inline">
       <DocumentationContext port={port} version={contextVersion}

@@ -517,7 +517,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
 >
   {model && <div slot="header-navigation" class="site-header-language">
     <span class="site-header__sep" aria-hidden="true">/</span>
-    <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port} reserveLabelWidth />
+    <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port} />
     <span class="site-header__sep site-header__sep--ctx" aria-hidden="true">/</span>
     <div class="site-header-context-inline">
       <DocumentationContext port={port} version={version}

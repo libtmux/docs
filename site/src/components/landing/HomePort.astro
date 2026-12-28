@@ -73,7 +73,10 @@ const lacking = (['mcp', 'workspace'] as const)
         </div>
         <div class="home-qinstall__cmd">
           <code><span class="home-qinstall__prompt" aria-hidden="true">$ </span>{rawInstall}</code>
-          <button type="button" class="home-qinstall__copy" data-qinstall-copy={rawInstall}>Copy</button>
+          <button type="button" class="home-qinstall__copy" data-qinstall-copy={rawInstall}>
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" /><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" /></svg>
+            <span>Copy</span>
+          </button>
         </div>
         <div class="home-qinstall__foot">
           {registry ? <a href={registry.url} rel="noopener">{registry.name}</a> : <span>{port.packageName}</span>}
@@ -116,10 +119,11 @@ const lacking = (['mcp', 'workspace'] as const)
         const text = copy.dataset.qinstallCopy ?? ''
         try {
           await navigator.clipboard.writeText(text)
-          const prev = copy.textContent
-          copy.textContent = 'Copied'
+          const labelEl = copy.querySelector('span')
+          const prev = labelEl ? labelEl.textContent : copy.textContent
+          if (labelEl) labelEl.textContent = 'Copied'; else copy.textContent = 'Copied'
           copy.dataset.copied = ''
-          setTimeout(() => { copy.textContent = prev; delete copy.dataset.copied }, 1400)
+          setTimeout(() => { if (labelEl) labelEl.textContent = prev; else copy.textContent = prev; delete copy.dataset.copied }, 1400)
         } catch {
           copy.textContent = 'Copy failed'
         }
@@ -138,12 +142,12 @@ const lacking = (['mcp', 'workspace'] as const)
     gap: 1rem 1.75rem;
     align-items: start;
   }
-  @media (min-width: 60rem) {
+  @media (min-width: 54rem) {
     .home-hero-grid {
       grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
     }
     .home-qinstall {
-      margin-top: -4.25rem;
+      margin-top: 0;
     }
   }
   .home-hero-left { display: grid; gap: 0.75rem; min-width: 0; }
@@ -189,10 +193,10 @@ const lacking = (['mcp', 'workspace'] as const)
 
   /* Right-column Quick Install Card matching prototype */
   .home-qinstall {
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md, 10px);
     background: var(--surface-elevated);
-    box-shadow: var(--shadow-sm), var(--surface-sheen);
+    box-shadow: var(--shadow-sm);
     overflow: hidden;
   }
   .home-qinstall__head {
@@ -234,17 +238,26 @@ const lacking = (['mcp', 'workspace'] as const)
   .home-qinstall__prompt { color: var(--lm-shell-prompt); font-weight: 700; user-select: none; }
   .home-qinstall__copy {
     flex: 0 0 auto;
-    height: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 28px;
     padding: 0 0.65rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-xs, 4px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm, 6px);
     background: var(--surface-elevated);
-    color: var(--text-color);
+    color: var(--text-secondary);
     font-size: 0.75rem;
     font-weight: 500;
+    line-height: 1;
     cursor: pointer;
+    transition: background 120ms, border-color 120ms, color 120ms;
   }
-  .home-qinstall__copy:hover { background: var(--surface-hover); }
+  .home-qinstall__copy:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-hover);
+    color: var(--text-color);
+  }
   .home-qinstall__copy[data-copied] { border-color: var(--st-ok-bd); background: var(--st-ok-bg); color: var(--st-ok-fg); }
   .home-qinstall__foot {
     display: flex;

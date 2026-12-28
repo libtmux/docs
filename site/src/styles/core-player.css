@@ -30,15 +30,19 @@
   --core-hit-start: calc(var(--gutter-w) / 2 - min(var(--core-hit) / 2, var(--code-hang-room, 1rem)));
   /* A code block's copy button: its offset from the top of the block plus its 2rem square. */
   --core-copy-reach: 2.5rem;
-  /* The edge above code that has scrolled. Black in both themes: a light shadow glows on the dark one. */
-  --core-scroll-shade: rgb(0 0 0 / 0.5);
+  /* The edge above code that has scrolled: subtle in light mode, deeper in dark mode. */
+  --core-scroll-shade: rgba(15, 19, 26, 0.10);
   --core-scroll-shadow: inset 0 var(--space-2) var(--space-2) calc(-1 * var(--space-2)) var(--core-scroll-shade);
-  border: var(--mcp-edge) solid var(--border-strong, var(--color-edge));
+  border: var(--mcp-edge) solid var(--border-subtle, var(--color-edge));
   border-radius: var(--radius-md, 10px);
   background: var(--surface-elevated, var(--color-surface));
-  box-shadow: var(--shadow-md, none), var(--surface-sheen);
+  box-shadow: var(--shadow-sm);
   /* The controls tooltip escapes vertically while code/stage corners round themselves. */
   overflow: visible;
+}
+
+html[data-theme-mode='dark'] .home-example-player {
+  --core-scroll-shade: rgba(0, 0, 0, 0.35);
 }
 
 .home-example-player:has([data-hang-n='2']) { --hang-n: 2; }
@@ -100,6 +104,7 @@
 /* The program is sized to its column less the frame's standard 0.75rem a side, from 13px (record 0032) to 14px. Step markers hang outside the code, never in this padding (record 0058). */
 .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code {
   --ec-codePadInl: 0.75rem;
+  --ec-codeBg: var(--surface-inset);
   --ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 1.5rem) / (var(--home-code-columns) * 0.625)), 0.875rem);
   position: relative;
 }
@@ -136,9 +141,9 @@
 }
 
 /* Named, because the code column is a container of its own (the font size follows its width) and must not answer for the player. */
-@container core-player (min-width: 44rem) {
+@container core-player (min-width: 40rem) {
   .home-example-stage {
-    grid-template-columns: minmax(0, 1fr) 21rem;
+    grid-template-columns: minmax(0, 1.35fr) minmax(15.5rem, 0.95fr);
     grid-template-rows: minmax(0, 1fr);
     height: clamp(22rem, calc(100dvh - 21rem), 34rem);
   }
@@ -202,7 +207,7 @@ html[data-js] .home-example-player {
   }
 }
 
-@container core-player (width < 44rem) {
+@container core-player (width < 40rem) {
   .home-example-player > .home-example-stage {
     grid-row: 1 / span 4;
     grid-template-rows: subgrid;
