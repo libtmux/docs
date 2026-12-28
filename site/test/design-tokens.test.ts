@@ -91,7 +91,7 @@ const THEMED: Record<string, [string, string]> = {
   'tmux-usage-flag': ['#5b21b6', '#67e8f9'],
   'tmux-usage-param': ['#92400e', '#f2cc60'],
   'tmux-usage-bracket': ['#556072', '#b4bfd0'],
-  'current-row-bg': ['color-mix(in oklab, var(--theme-primary), transparent 90%)', 'color-mix(in oklab, var(--theme-primary), transparent 85%)'],
+  'current-row-bg': ['color-mix(in srgb, var(--text-color) 7%, transparent)', 'color-mix(in srgb, var(--text-color) 10%, transparent)'],
 }
 const HUES: Record<string, string> = {
   'aside-note': 'oklch(0.65 0.15 250)',
@@ -411,9 +411,9 @@ describe('control outlines', () => {
 /** One current-row rule for the API tree, the docs and MCP protocol sidebars and the catalog tree. */
 describe('the current row', () => {
   const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
-  const RULE = /background:\s*var\(--current-row-bg\);\s*color:\s*var\(--theme-primary\);\s*font-weight:\s*600;/
+  const RULE = /background:\s*var\(--current-row-bg\);\s*color:\s*var\(--text-color\);\s*font-weight:\s*600;/
 
-  it('tints the tree row, its closed bucket and the leaf in --theme-primary at weight 600', () => {
+  it('tints the tree row, its closed bucket and the leaf in --text-color at weight 600', () => {
     const tree = source('styles/api-tree.css')
     const start = tree.indexOf(".api-nav__leaf[aria-current='page'],\n.api-nav__row:has(> [aria-current='page']),")
     expect(start).toBeGreaterThan(-1)
@@ -422,9 +422,9 @@ describe('the current row', () => {
   })
 
   it('gives the docs sidebar, which the MCP protocol pages use, and the page outline the same rule', () => {
-    expect(source('components/TableOfContents/TableOfContentsList.astro')).toMatch(/a\[aria-current='true'\] \{\s*color: var\(--theme-primary\);\s*background: var\(--current-row-bg\);\s*font-weight: 600;/)
-    expect(source('components/docs/SidebarLink.astro')).toMatch(/\.sidebar-link\.active \{\s*color: var\(--theme-primary\);\s*background: var\(--current-row-bg\);\s*font-weight: 600;/)
-    expect(source('components/docs/SidebarSection.astro')).toMatch(/> summary \{\s*background: var\(--current-row-bg\);\s*color: var\(--theme-primary\);\s*font-weight: 600;/)
+    expect(source('components/TableOfContents/TableOfContentsList.astro')).toMatch(/a\[aria-current='true'\] \{\s*color: var\(--text-color\);\s*background: var\(--current-row-bg\);\s*font-weight: 600;/)
+    expect(source('components/docs/SidebarLink.astro')).toMatch(/\.sidebar-link\.active \{\s*color: var\(--text-color\);\s*background: var\(--current-row-bg\);\s*font-weight: 600;/)
+    expect(source('components/docs/SidebarSection.astro')).toMatch(/> summary \{\s*background: var\(--current-row-bg\);\s*color: var\(--text-color\);\s*font-weight: 600;/)
   })
 
   it('draws no accent bar at the start edge of the MCP install prerequisite block', () => {
@@ -454,7 +454,7 @@ describe('the start edge of a row', () => {
   it('draws no bar on an entry of the contents of an API page, a glossary or the tmux catalog; the current one is tinted', () => {
     const entry = declarations(api, ':is(.api-page-contents, .api-glossary-contents) a')
     expect(entry).not.toMatch(BAR)
-    expect(declarations(api, ':is(.api-page-contents, .api-glossary-contents) a[aria-current="location"]')).toMatch(/background:\s*var\(--current-row-bg\);[^}]*color:\s*var\(--color-link\);[^}]*font-weight:\s*600;/)
+    expect(declarations(api, ':is(.api-page-contents, .api-glossary-contents) a[aria-current="location"]')).toMatch(/background:\s*var\(--current-row-bg\);[^}]*color:\s*var\(--text-color\);[^}]*font-weight:\s*600;/)
   })
 
   it('marks a tree row or a member link lit by its twin with a tint, not a bar', () => {

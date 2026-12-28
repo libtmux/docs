@@ -226,14 +226,14 @@ html:not([data-js]) .mcp-replay__more {
 
 .mcp-replay__more-btn--primary {
   border-color: transparent;
-  background: var(--brand-solid);
-  color: var(--brand-on-solid);
+  background: var(--text-color);
+  color: var(--background-color);
 }
 
 .mcp-replay__more-btn--primary:hover {
   border-color: transparent;
-  background: color-mix(in srgb, var(--brand-solid), var(--brand-action-hover-mix, #000) var(--brand-action-hover-share, 12%));
-  color: var(--brand-on-solid);
+  background: color-mix(in srgb, var(--text-color) 86%, var(--background-color));
+  color: var(--background-color);
 }
 
 .mcp-replay__more-btn svg {
@@ -999,8 +999,8 @@ html:not([data-js]) .mcp-replay__controls {
   padding-inline: 0.85rem;
   border: 0;
   border-radius: var(--radius-sm, 6px);
-  background: var(--brand-solid);
-  color: var(--brand-on-solid);
+  background: var(--text-color);
+  color: var(--background-color);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1;
@@ -1008,8 +1008,8 @@ html:not([data-js]) .mcp-replay__controls {
 
 .mcp-replay__button--play:hover,
 .expressive-code .mcp-replay__button--play:hover {
-  background: color-mix(in srgb, var(--brand-solid), var(--brand-action-hover-mix, #000) var(--brand-action-hover-share, 12%));
-  color: var(--brand-on-solid);
+  background: color-mix(in srgb, var(--text-color) 86%, var(--background-color));
+  color: var(--background-color);
 }
 
 .mcp-replay__play-sizer,

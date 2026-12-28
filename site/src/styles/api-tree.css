@@ -52,7 +52,7 @@ html[data-theme-mode='dark'] .api-nav { --api-nav-guide: color-mix(in srgb, var(
 .api-nav__layouts { border-top: 1px solid var(--color-edge); margin-top: 0.25rem; padding-top: 0.25rem; }
 .api-nav__choice { display: grid; place-items: center; width: 1.1rem; height: 1.1rem; }
 .api-nav__choice::before { content: ''; width: 0.65rem; height: 0.65rem; border: 1px solid currentColor; border-radius: 50%; }
-.api-nav__layouts [aria-checked='true'] { color: var(--color-link); }
+.api-nav__layouts [aria-checked='true'] { color: var(--text-color); }
 .api-nav__layouts [aria-checked='true'] .api-nav__choice::before { background: currentColor; box-shadow: inset 0 0 0 2px var(--background-color); }
 .api-nav__actions a { margin: 0; padding: 0.5rem 0.6rem; color: var(--color-link); }
 /* The sidebar menu sits beside the search field, so it stays reachable while the type picker row is hidden. */
@@ -67,7 +67,7 @@ html[data-theme-mode='dark'] .api-nav { --api-nav-guide: color-mix(in srgb, var(
 .api-nav__tools label { display: flex; align-items: center; gap: 0.5rem; min-height: var(--api-nav-control-size); padding: 0.4rem 0.6rem; border-radius: 0.2rem; color: var(--color-muted); font-size: 0.8125rem; white-space: nowrap; cursor: pointer; }
 .api-nav__tools label:hover { color: var(--text-color); background: var(--color-surface-hover); }
 /* The label row is the touch target; the box keeps its own size under a coarse pointer. */
-.api-nav__tools input { flex: none; width: 0.9375rem; height: 0.9375rem; min-width: 0; min-height: 0; margin: 0; accent-color: var(--theme-primary); }
+.api-nav__tools input { flex: none; width: 0.9375rem; height: 0.9375rem; min-width: 0; min-height: 0; margin: 0; accent-color: var(--text-color); }
 /* Beside the search field the menu opens higher up the column, so it may use more of a short screen. */
 .api-nav__search-menu .api-nav__actions { max-height: min(28rem, calc(100dvh - 7rem)); }
 html:not([data-api-show-filters]) .api-nav__filters { display: none; }
@@ -424,7 +424,7 @@ html[data-api-nav] .api-nav__item[aria-expanded='false'] > [role='group']:not([d
 
 /*
  * The page's row, in the one current-row rule every navigation list shares:
- * `--theme-primary` text, semibold, over `--current-row-bg`.
+ * `--text-color` text, semibold, over neutral `--current-row-bg`.
  *
  * Only a top-level bucket takes the rule for a row inside it, and only while
  * it is closed over the page, as NavCategoryItem marks a collapsed category
@@ -435,7 +435,7 @@ html[data-api-nav] .api-nav__item[aria-expanded='false'] > [role='group']:not([d
 .api-nav__row:has(> [aria-current='page']),
 .api-nav__tree > .api-nav__item[aria-expanded='false']:has([aria-current='page']) > .api-nav__row {
   background: var(--current-row-bg);
-  color: var(--theme-primary);
+  color: var(--text-color);
   font-weight: 600;
 }
 

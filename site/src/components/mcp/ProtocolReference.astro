@@ -319,7 +319,7 @@ const wrapsBadge = wrapped ? mentionBadge(nativeKind(wrapped, port), wrapped.com
   @media (pointer: coarse) { .mcp-tier-filter__option span { min-height: var(--touch-target); } }
   .mcp-tier-filter__option small { color: var(--color-muted); font-size: 0.75rem; }
   .mcp-tier-filter__option:hover span { background: var(--color-surface-hover); }
-  .mcp-tier-filter__option:has(:checked) span { border-color: var(--theme-primary); background: color-mix(in srgb, var(--theme-primary) 10%, transparent); color: var(--theme-primary); font-weight: 600; }
+  .mcp-tier-filter__option:has(:checked) span { border-color: var(--border-strong); background: var(--selection-bg); color: var(--text-color); font-weight: 600; }
   .mcp-tier-filter__option:has(:checked) small { color: inherit; }
   .mcp-tier-filter__option:has(:focus-visible) span { outline: 2px solid var(--focus-ring-color, currentColor); outline-offset: 2px; }
   /* A group's count is the whole group's until a tier is chosen, then that tier's. */

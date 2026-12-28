@@ -126,8 +126,9 @@
   --tmux-usage-param: #92400e;
   --tmux-usage-bracket: #556072;
 
-  /* The current row of every navigation list: its text is --theme-primary on this tint, semibold, with no start-edge bar. */
-  --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 90%);
+  /* The current row of every navigation list: neutral base ink on a subtle neutral tint, semibold, with no start-edge bar. */
+  --current-row-bg: color-mix(in srgb, var(--text-color) 7%, transparent);
+  --selection-bg: color-mix(in srgb, var(--text-color) 7%, transparent);
 
   /* How much of the text colour the signature header's ground takes over the page ground (record 0080). Dark takes less, so the approved --color-api-name red reaches 4.5:1 on it. */
   --signature-ground-share: 6%;
@@ -218,7 +219,8 @@ html[data-theme-mode="dark"] {
   --tmux-usage-flag: #67e8f9;
   --tmux-usage-param: #f2cc60;
   --tmux-usage-bracket: #b4bfd0;
-  --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 85%);
+  --current-row-bg: color-mix(in srgb, var(--text-color) 10%, transparent);
+  --selection-bg: color-mix(in srgb, var(--text-color) 10%, transparent);
   --signature-ground-share: 3%;
   --brand-action-hover-mix: #fff;
   --brand-action-hover-share: 8%;
@@ -302,7 +304,8 @@ html[data-theme-mode="dark"] {
     --tmux-usage-flag: #67e8f9;
     --tmux-usage-param: #f2cc60;
     --tmux-usage-bracket: #b4bfd0;
-    --current-row-bg: color-mix(in oklab, var(--theme-primary), transparent 85%);
+    --current-row-bg: color-mix(in srgb, var(--text-color) 10%, transparent);
+    --selection-bg: color-mix(in srgb, var(--text-color) 10%, transparent);
     --signature-ground-share: 3%;
     --brand-action-hover-mix: #fff;
     --brand-action-hover-share: 8%;

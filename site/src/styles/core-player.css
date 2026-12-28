@@ -148,10 +148,6 @@ html[data-theme-mode='dark'] .home-example-player {
     height: clamp(19.5rem, calc(100dvh - 28.5rem), 29rem);
   }
 
-  .core-showcase:has(.core-showcase__picker) .home-example-stage {
-    height: clamp(19.5rem, calc(100dvh - 30.75rem), 29rem);
-  }
-
   .home-example-stage > .home-example-code,
   .home-example-stage > .home-example-code > .home-example-view,
   .home-example-stage > .home-example-code > .home-example-view .expressive-code,

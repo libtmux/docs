@@ -25,9 +25,9 @@
 /* A hovered row is darker than the panel, so a muted line mixes toward the text colour there to stay at 4.5:1 (`design-tokens.test.ts` measures it). */
 .doc-picker-option[href]:hover small { color: color-mix(in srgb, var(--color-muted) 60%, var(--text-color)); }
 .doc-picker-option > svg { color: var(--color-muted); }
-.doc-picker-option[aria-current] { background: color-mix(in srgb, var(--color-link) 12%, var(--background-color)); color: var(--color-link); font-weight: 500; }
+.doc-picker-option[aria-current] { background: var(--selection-bg); color: var(--text-color); font-weight: 600; }
 .doc-picker-option[aria-current] > svg { color: inherit; }
-.doc-picker-check { margin-left: auto; color: var(--color-link); }
+.doc-picker-check { margin-left: auto; color: var(--text-secondary); }
 .doc-picker-option[href]:hover, .doc-picker summary:hover { background: var(--color-surface-hover); }
 .doc-picker-option[aria-disabled] { color: var(--color-muted); }
 .doc-picker-option--unmatched { position: relative; padding-right: 2rem; color: var(--color-muted); }
