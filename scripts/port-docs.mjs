@@ -181,6 +181,9 @@ export function readFolder(slug, docs, owners) {
   return held
 }
 
+/** Whether this version of the renderer reads the format a bundle is in. */
+export const readable = (bytes) => JSON.parse(gunzipSync(bytes)).schema === SCHEMA
+
 /** What a port published, or undefined when it has published nothing this renderer can read. */
 export function readBundle(slug, directory, owners) {
   const file = join(directory, slug, BUNDLE)

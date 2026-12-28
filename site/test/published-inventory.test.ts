@@ -132,7 +132,7 @@ describe('composing the full inventory from what each tree published', () => {
 // Each case starts a server and a Node process of its own, which takes seconds on a busy machine.
 describe('downloading what each tree published', { timeout: 30_000 }, () => {
   /** A site that answers with `files`, or with `status` for everything. */
-  async function fetchFrom(files: Record<string, string>, { args = [] as string[], status = 0 } = {}) {
+  async function fetchFrom(files: Record<string, string | Buffer>, { args = [] as string[], status = 0 } = {}) {
     const asked: string[] = []
     const server = createServer((request, response) => {
       asked.push(request.url!)
@@ -140,14 +140,14 @@ describe('downloading what each tree published', { timeout: 30_000 }, () => {
       response.writeHead(status || (body === undefined ? 404 : 200)).end(body)
     })
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
-    const out = temporary()
+    const out = temporary(), site = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
     try {
       const { stdout } = await promisify(execFile)(process.execPath, [join(root, 'scripts/fetch-published.mjs'), out, ...args],
-        { env: { ...process.env, LIBTMUX_DOCS_SITE: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, LIBTMUX_DOCS_RETRY_MS: '1' } })
+        { env: { ...process.env, LIBTMUX_DOCS_SITE: site, LIBTMUX_DOCS_TRIAL_SITE: `${site}/trial`, LIBTMUX_DOCS_RETRY_MS: '1' } })
       return { out, asked, stdout }
     } finally { server.close() }
   }
-  const record = (contents: Record<string, string>) => JSON.stringify({ files: Object.entries(contents).map(([path, body]) => ({ path, sha256: sha256(body) })) })
+  const record = (contents: Record<string, string | Buffer>) => JSON.stringify({ files: Object.entries(contents).map(([path, body]) => ({ path, sha256: sha256(body) })) })
   const go = record({ 'index.html': '', 'docs.json': '{"pages":[]}' }), tmux = record({ 'targets.json': '{}' })
   const files = { '/go/build-provenance.json': go, '/go/docs.json': '{"pages":[]}', '/tmux/latest/build-provenance.json': tmux, '/tmux/latest/targets.json': '{}' }
 
@@ -166,6 +166,29 @@ describe('downloading what each tree published', { timeout: 30_000 }, () => {
     const { asked } = await fetchFrom(files, { args: ['--records'] })
     expect(asked).toHaveLength(PORTS.length + TMUX.length)
     expect(asked.every((path) => path.endsWith('/build-provenance.json'))).toBe(true)
+  })
+
+  describe('while some ports still publish their data in the format before this one', () => {
+    const data = (schema: number, port = 'go') => gzipSync(JSON.stringify({ schema, port }))
+    const old = data(1), present = data(2)
+    const site = { ...files, '/go/port-data.json.gz': old, '/go/build-provenance.json': record({ 'port-data.json.gz': old }) }
+
+    it.each([['the shared pages', []], ['one port', ['--data']]])('reads such a port from the trial site, for %s', async (_, args) => {
+      const { out } = await fetchFrom({ ...site, '/trial/go/port-data.json.gz': present, '/trial/rs/port-data.json.gz': data(2, 'rs') }, { args })
+      expect(readFileSync(join(out, 'go/port-data.json.gz'))).toEqual(present)
+      // A port that has not published at all has no pages to link to.
+      expect(existsSync(join(out, 'rs'))).toBe(false)
+    })
+
+    it('asks the trial site for nothing once a port has moved', async () => {
+      const { out, asked } = await fetchFrom({ ...files, '/go/port-data.json.gz': present }, { args: ['--data'] })
+      expect(readFileSync(join(out, 'go/port-data.json.gz'))).toEqual(present)
+      expect(asked.filter((path) => path.startsWith('/trial/'))).toEqual([])
+    })
+
+    it.each([['has none', {}], ['has the same', { '/trial/go/port-data.json.gz': old }]])('stops when the trial site %s, instead of leaving the port out', async (_, trial) => {
+      await expect(fetchFrom({ ...site, ...trial }, { args: ['--data'] })).rejects.toThrow('go/port-data.json.gz')
+    })
   })
 
   it.each([403, 500])('stops on HTTP %i, which is not an absent tree', async (status) => {
