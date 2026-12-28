@@ -3,6 +3,7 @@
 #
 #   lay         put the port's docs folder, and what the other ports published, where the site reads them
 #   prepare     record the inputs and run the port's own export
+#   releases    ask the port's package registry what the pages should name
 #   build       build the port's tree from its checkout
 #   check       follow the tree's links
 #   pages       run the checks this repository keeps for one port's pages
@@ -52,6 +53,24 @@ prepare() {
   [[ -z "$PREPARE" ]] || (cd "$SOURCE" && LIBTMUX_DOCS=$(dirname "$scripts") bash -euo pipefail -c "$PREPARE")
 }
 
+# Install commands name the port's newest release, which its package registry knows. A build that is not published must
+# not depend on another service, so it keeps the releases the port last published. A port that has published nothing has
+# none to keep. Prints the file to build with, if there is a new one.
+releases() {
+  local held=false
+  node -e 'process.exit(require(process.argv[1]).ports[process.argv[2]] ? 0 : 1)' \
+    "$scripts/../site/src/data/registry.json" "$PORT" 2> /dev/null && held=true
+  [[ "$PUBLISH" == true || "$held" == false ]] || return 0
+  if bash "$scripts/resolve-registry.sh" "$RUNNER_TEMP/published.json" "$RUNNER_TEMP/registry.json" --port "$PORT" >&2; then
+    echo "$RUNNER_TEMP/registry.json"
+  elif [[ "$held" == true ]]; then
+    echo "::warning::Could not read $PORT's package registry; its pages name the releases it last published" >&2
+  else
+    echo "::error::could not read $PORT's package registry, and it has published no pages that name a release" >&2
+    return 1
+  fi
+}
+
 build() {
   settings
   export LIBTMUX_DOCS_INPUT_SNAPSHOT="$RUNNER_TEMP/build-inputs.json"
@@ -67,15 +86,9 @@ build() {
     esac
   fi
 
-  # Install commands name the port's newest release, which its package registry knows. A build that is not published
-  # must not depend on another service, so it keeps the releases this revision holds.
-  if [[ "$PUBLISH" == true ]]; then
-    if bash "$scripts/resolve-registry.sh" "$RUNNER_TEMP/published.json" "$RUNNER_TEMP/registry.json" --port "$PORT"; then
-      export LIBTMUX_DOCS_REGISTRY="$RUNNER_TEMP/registry.json"
-    else
-      echo "::warning::Could not read $PORT's package registry; its pages name the releases this revision of libtmux/docs holds"
-    fi
-  fi
+  local registry
+  registry=$(releases)
+  [[ -z "$registry" ]] || export LIBTMUX_DOCS_REGISTRY="$registry"
 
   # Python's reference is rendered by Sphinx from its own checkout; every other port's comes from its API model.
   local references=(--skip-refs)
@@ -152,7 +165,7 @@ preview() {
 }
 
 case "${1:-}" in
-  lay | prepare | build | check | pages | publish | cloudflare | preview) "$1" ;;
+  lay | prepare | releases | build | check | pages | publish | cloudflare | preview) "$1" ;;
   fetch) fetch "${@:2}" ;;
-  *) echo 'usage: docs-action.sh lay|prepare|build|check|pages|publish|cloudflare|preview' >&2; exit 2 ;;
+  *) echo 'usage: docs-action.sh lay|prepare|releases|build|check|pages|publish|cloudflare|preview' >&2; exit 2 ;;
 esac

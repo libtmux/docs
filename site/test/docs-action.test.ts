@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -284,6 +284,41 @@ describe('docs action: the checks kept here for one port\'s pages', { timeout: 6
     const { status, output } = pages('go')
     expect(status, output).toBe(0)
     expect(output).toBe('')
+  })
+})
+
+describe('docs action: the releases a build names', { timeout: 30_000 }, () => {
+  /** A copy of the script beside what the ports last published, with a package registry that answers or does not. */
+  function releases(port: string, publish: boolean, answers = true) {
+    const copy = temporary()
+    mkdirSync(join(copy, 'scripts'))
+    mkdirSync(join(copy, 'site/src/data'), { recursive: true })
+    cpSync(join(root, 'scripts/docs-action.sh'), join(copy, 'scripts/docs-action.sh'))
+    writeFileSync(join(copy, 'scripts/resolve-registry.sh'), answers ? 'echo "asked for $4"\n' : 'exit 1\n')
+    writeFileSync(join(copy, 'site/src/data/registry.json'), JSON.stringify({ schema: 2, ports: { go: {} } }))
+    const result = spawnSync('bash', [join(copy, 'scripts/docs-action.sh'), 'releases'], {
+      encoding: 'utf8', env: { PATH: process.env.PATH, PORT: port, PUBLISH: String(publish), RUNNER_TEMP: copy },
+    })
+    return { ...result, registry: join(copy, 'registry.json') }
+  }
+
+  it('asks the package registry before it publishes, and otherwise keeps what the port last published', () => {
+    const published = releases('go', true)
+    expect(published.stdout).toBe(`${published.registry}\n`)
+    expect(published.stderr).toContain('asked for go')
+    expect(releases('go', false)).toMatchObject({ status: 0, stdout: '', stderr: '' })
+  })
+
+  it('asks for a port that has published nothing, whatever the build is for', () => {
+    const first = releases('php', false)
+    expect(first.stdout).toBe(`${first.registry}\n`)
+  })
+
+  it('goes on without an answer only where an earlier publication says what to name', () => {
+    expect(releases('go', true, false)).toMatchObject({ status: 0, stdout: '' })
+    const first = releases('php', false, false)
+    expect(first.status).not.toBe(0)
+    expect(first.stderr).toContain('::error::could not read php\'s package registry')
   })
 })
 
