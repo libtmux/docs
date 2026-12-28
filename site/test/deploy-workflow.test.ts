@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { afterEach, describe, expect, it } from 'vitest'
-import lean from '../src/data/api/lean.json'
 import { reviewedCompilers } from '../../packages/api-model/src/languages/lean'
 import { LEAN_EXPORTER, LEAN_REVISION } from '../src/lib/lean-revisions'
 import { API_MODEL_PORTS, PORTS } from '../src/lib/ports'
@@ -200,7 +199,8 @@ describe('port publisher contract', () => {
     expect(testWorkflow).not.toMatch(/LIBTMUX_DOCS_SKIP_NATIVE_MODEL_PORTS:.*\blean\b/)
   })
 
-  const reviewedLean = `leanprover/lean4:v${lean.nativeProvenance.exporter.compiler}`
+  // The compiler LEAN_EXPORTER is built with. The port's own may be newer, and its published reference names that one.
+  const reviewedLean = 'leanprover/lean4:v4.37.0'
   const leanPortStep = ['port-docs.yml', 'Check the selected Lean toolchain and exporter', 'port', 'docs-generator'] as const
   const leanIntegratedStep = ['test.yml', 'Check Lean inputs before installing the toolchain', '.port-sources/lean', '.port-sources/lean-exporter'] as const
 
@@ -223,7 +223,7 @@ describe('port publisher contract', () => {
     } finally { rmSync(directory, { recursive: true, force: true }) }
   }
 
-  it.each([['port build', leanPortStep], ['integrated build', leanIntegratedStep]])('starts the Lean %s only on the compiler that made the committed reference', (_name, step) => {
+  it.each([['port build', leanPortStep], ['integrated build', leanIntegratedStep]])('starts the Lean %s only on the exporter\'s compiler', (_name, step) => {
     expect(acceptsLean(step, reviewedLean, reviewedLean)).toBe(true)
     // The compiler of the previous pin, a candidate of the reviewed one and a nightly are all unreviewed.
     for (const other of ['leanprover/lean4:v4.36.0', `${reviewedLean}-rc1`, 'leanprover/lean4:nightly-2026-12-20']) {
