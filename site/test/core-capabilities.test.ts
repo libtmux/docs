@@ -909,6 +909,17 @@ describe('the showcase component', () => {
     expect(doc.querySelector('[data-capability-option]')!.getAttribute('href')).toBe('?capability=typed-graph')
     expect(doc.querySelector('input, label, [data-capability-search]'), 'no search box for a list this short').toBeNull()
     expect(doc.querySelectorAll('[data-capability-option]').length).toBeLessThanOrEqual(8)
+    // The list is the site's shared picker: a closed dropdown that names the current example, with a count and one check.
+    const menu = doc.querySelector('details.doc-picker[data-doc-picker]')!
+    expect(menu.querySelector('summary')!.textContent!.replace(/\s+/g, ' ').trim()).toBe(`Example: Navigate a session 1 of ${options.length}`)
+    expect(menu.querySelector('.doc-picker-count')!.textContent).toBe(String(options.length))
+    const names = [...(await render('ocaml')).querySelectorAll('[data-capability-name]')].map((name) => name.textContent!)
+    expect(names.some((name) => / tmux \d/.test(name)), 'a name and its tmux version are read as two words').toBe(true)
+    expect(names.filter((name) => /\Stmux \d/.test(name))).toEqual([])
+    expect(menu.querySelectorAll('[data-picker-panel] nav[aria-label="Examples"] [data-picker-option]')).toHaveLength(options.length)
+    const next = menu.nextElementSibling!
+    expect(next.matches('button[data-capability-next]') && next.getAttribute('aria-label')).toBe('Next example')
+    expect([...menu.querySelectorAll('.doc-picker-check:not([hidden])')].map((check) => check.closest('a')!.getAttribute('data-capability-option'))).toEqual(['typed-graph'])
     // One APIs-used list per capability, each linking the reference and capped with a "+N more" link.
     const lists = [...doc.querySelectorAll('[data-apis-for]')]
     expect(lists.map((list) => list.getAttribute('data-apis-for'))).toEqual(options)
@@ -928,6 +939,7 @@ describe('the showcase component', () => {
     expect([...ts.querySelectorAll('[data-capability-panel]')].map((panel) => panel.getAttribute('data-capability-panel'))).toEqual(['typed-graph'])
     expect(ts.querySelector('[data-capability-panel="typed-graph"][data-default] [data-core-player]')).not.toBeNull()
     expect(ts.querySelector('.core-showcase__picker, [data-capability-option]'), 'no list of one').toBeNull()
+    expect(ts.querySelector('.core-showcase__head'), 'no empty line above a demo without a heading or a list').toBeNull()
     expect(ts.querySelector('[data-apis-for="typed-graph"]'), 'no empty API list when use detection is not qualified').toBeNull()
   })
 

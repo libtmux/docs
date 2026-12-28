@@ -52,39 +52,24 @@ it('keeps the result type and Dismiss beside their text while Plex loads', () =>
 
 describe('the capability list at a phone width', () => {
   /** True when the server draws the list open, which a phone's script then closes and the page below moves up. */
-  const drawsOpen = (html: string) => /<details\b[^>]*\bcore-showcase__picker[^>]*\sopen(=|\s|>)/.test(html)
+  const drawsOpen = (html: string) => /<details\b[^>]*\bcore-showcase__menu[^>]*\sopen(=|\s|>)/.test(html)
 
   it('is drawn closed, so the script has nothing to close after the first paint', async () => {
     const doc = await renderShowcase('rs')
-    const picker = doc.querySelector('details.core-showcase__picker')!
+    const picker = doc.querySelector('details.core-showcase__menu')!
     expect(picker, 'rs offers three programs, so it has a list').not.toBeNull()
-    expect(picker.hasAttribute('open'), 'an open list is height a phone loses when the script closes it').toBe(false)
+    expect(picker.hasAttribute('open'), 'an open list is height the page loses when the script closes it').toBe(false)
   })
 
-  it('still lists the capabilities beside the program from 56rem, open or not', () => {
-    const wide = showcase.slice(showcase.lastIndexOf('@media (min-width: 56rem)'))
-    expect(rules(wide, '.core-showcase__picker::details-content')).toMatch(/content-visibility: visible/)
+  it('is one dropdown at every width, so no example is left alone on a second row', () => {
+    expect(showcase).not.toContain('::details-content')
+    expect(showcase).not.toMatch(/matchMedia/)
+    expect(rules(showcase, '.core-showcase__menu'), 'the width does not follow the chosen name').toMatch(/flex: 0 1 var\(--example-picker-width\)/)
   })
 
   it('has a negative case: markup drawn open is what the check refuses', () => {
-    expect(drawsOpen('<details class="core-showcase__picker" open><summary>x</summary></details>')).toBe(true)
-    expect(drawsOpen('<details class="core-showcase__picker"><summary>x</summary></details>')).toBe(false)
-  })
-})
-
-describe('the capability tabs', () => {
-  it('reserve the semibold width, so moving the current tab changes no tab\'s width', async () => {
-    const doc = await renderShowcase('rs')
-    for (const label of doc.querySelectorAll('[data-capability-option] [data-text]')) {
-      expect(label.getAttribute('data-text'), 'the ghost repeats the label').toBe(label.textContent)
-    }
-    expect(doc.querySelectorAll('[data-capability-option]').length).toBeGreaterThan(1)
-    expect(doc.querySelectorAll('[data-capability-option] [data-text]'), 'every tab reserves').toHaveLength(doc.querySelectorAll('[data-capability-option]').length)
-    const ghost = rules(showcase, '.core-showcase__label::after')
-    expect(ghost).toMatch(/content: attr\(data-text\)/)
-    expect(ghost).toMatch(/font-weight: 600/)
-    expect(ghost).toMatch(/visibility: hidden/)
-    expect(ghost).toMatch(/height: 0/)
+    expect(drawsOpen('<details class="core-showcase__menu" open><summary>x</summary></details>')).toBe(true)
+    expect(drawsOpen('<details class="core-showcase__menu"><summary>x</summary></details>')).toBe(false)
   })
 })
 

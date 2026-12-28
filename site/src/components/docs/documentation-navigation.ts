@@ -55,17 +55,18 @@ function placePanel(owner: HTMLDetailsElement, trigger: HTMLElement, panel: HTML
     return
   }
   const mode = panelMode()
+  const viewportWidth = document.documentElement.clientWidth
+  const end = rect.left + rect.width / 2 > viewportWidth / 2
   owner.dataset.panelMode = mode
   syncSheetLock()
   if (mode !== 'popover') {
-    owner.dataset.panelSide = rect.left + rect.width / 2 > document.documentElement.clientWidth / 2 ? 'end' : 'start'
+    owner.dataset.panelSide = end ? 'end' : 'start'
     for (const property of ['left', 'top', 'bottom', 'maxHeight', 'maxWidth'] as const) panel.style[property] = ''
     return
   }
-  const viewportWidth = document.documentElement.clientWidth
   panel.style.maxWidth = `${Math.max(0, viewportWidth - 16)}px`
   const width = panel.getBoundingClientRect().width
-  panel.style.left = `${Math.max(8, Math.min(rect.left, viewportWidth - width - 8))}px`
+  panel.style.left = `${Math.max(8, Math.min(end ? rect.right - width : rect.left, viewportWidth - width - 8))}px`
   const below = window.innerHeight - rect.bottom - 14
   const above = rect.top - 14
   const upward = below < 220 && above > below
@@ -179,7 +180,11 @@ export function initDocumentationNavigation() {
       fitQualifiedNames(panel)
       // A reopened menu must not leave its focused search above the viewport.
       panel.scrollTop = 0
-      if (picker.open) (search ?? panel.querySelector<HTMLElement>('a[aria-current]') ?? visibleLinks()[0])?.focus({ preventScroll: true })
+      if (!picker.open) return
+      const start = search ?? panel.querySelector<HTMLElement>('a[aria-current]') ?? visibleLinks()[0]
+      start?.focus({ preventScroll: true })
+      // Without a search the focus is on the current entry, which a short panel would otherwise open below its edge.
+      if (start && start !== search) panel.scrollTop = start.offsetTop - (panel.clientHeight - start.offsetHeight) / 2
     }, { signal })
     search?.addEventListener('input', filter, { signal })
     picker.addEventListener('keydown', (event) => {
