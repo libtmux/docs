@@ -37,7 +37,7 @@ const REAL = [
 ]
 const stubs = {
   'components/HomeExample.astro': '---\nconst { port, language } = Astro.props\n---\n<div data-home-example={port} data-language={language} />',
-  'components/CoreShowcase.astro': '---\nconst { port, links = [] } = Astro.props\n---\n<div data-core-showcase={port} data-links={links.length} data-link-targets={JSON.stringify(links)} />',
+  'components/CoreShowcase.astro': '---\nconst { port, links = [] } = Astro.props\n---\n<div data-core-heading><slot name="heading" /></div><div data-core-showcase={port} data-links={links.length} data-link-targets={JSON.stringify(links)} />',
   'components/widgets/PackageInstall.astro': '---\nconst { ports, packageId = "core" } = Astro.props\n---\n<div data-package-install={ports.join()} data-package-id={packageId} />',
   'components/widgets/McpInstall.astro': '---\nconst { port } = Astro.props\n---\n<div data-mcp-install={port} />',
 }
@@ -113,11 +113,18 @@ describe('the task line of each panel', () => {
       expect([...line.querySelectorAll('code, pre, kbd')].filter((element) => !element.closest('.status-toggletip__card')), `${product}: no command`).toEqual([])
       expect(line.textContent, `${product}: no command`).not.toMatch(/go get|go install|npm |pip |cargo /)
       for (const later of panel.querySelectorAll('[data-core-showcase], [data-landing-example], [data-package-install], [data-mcp-install]')) {
-        expect(line.compareDocumentPosition(later) & 4, `${product}: the line leads`).toBeTruthy()
+        // The workspace demo draws the line in its own head, beside its picker.
+        if (!later.contains(line)) expect(line.compareDocumentPosition(later) & 4, `${product}: the line leads`).toBeTruthy()
       }
     }
     // The installer says how to install; the picker's load step is the one place a workspace file is loaded.
     expect(panels[2]!.querySelector('.landing-install')!.textContent).not.toMatch(/load/i)
+  })
+
+  it('hands the Core and Workspace line to the demo, which draws its picker beside it', async () => {
+    const document = await render('go')
+    expect(document.querySelector('.ws-picker__toolbar > [data-landing-task="workspace"] + .ws-picker__bar')).not.toBeNull()
+    expect(document.querySelector('[data-core-heading] > [data-landing-task="core"]')).not.toBeNull()
   })
 
   it('names the MCP and Workspace maturity once, in the task line, and Core\'s nowhere in its panel line', async () => {

@@ -16,8 +16,8 @@
  *
  * On a port's landing page (`landing`) nothing follows the picker, so each
  * preset carries its own summary, load command and evidence, the preset the
- * page opens on leads the menu, and the page's own heading stands in for the
- * section's. Without script the opening preset shows alone, complete. The
+ * page opens on leads the menu, and the page's own heading (the `heading` slot)
+ * stands in for the section's. Without script the opening preset shows alone, complete. The
  * product's installer (the `install` slot) is drawn once, between the preset's
  * drawing and its load step (record 0059): with script the panels take no box
  * of their own, so the stage's rows are the drawings, the installer and the
@@ -52,7 +52,7 @@ const example = (id: string) => showcase.examples.find((item) => item.topic === 
     <libtmux-workspace-picker data-port={showcase.port}>
       <script is:inline set:html={paintScript(showcase.port, ids)}></script>
       <div class="ws-picker__toolbar">
-        {!landing && <>
+        {landing ? <slot name="heading" /> : <>
           {/* The heading was "Explore tmux layout / workspace possibilities"; links to that anchor still land here. */}
           <span id="explore-tmux-layout-workspace-possibilities"></span>
           <h2 id="try-a-preset">Try a preset</h2>

@@ -83,13 +83,13 @@ export async function measureShift(browser, base, url, { width, colorScheme, dis
   }
 }
 
-/** A new line in either introduction or the example choices moves the whole player. */
+/** A new line in either introduction or the example picker moves the whole player. */
 async function checkFontSwap(page) {
   for (const width of [320, 411, 540, 800, 1024, 1114]) {
     await page.setViewportSize({ width, height: 777 })
     const [plex, fallback] = await page.locator('main').evaluate(async (main) => {
       await document.fonts.ready
-      const parts = main.querySelectorAll('.port-hero h1, .port-hero--product .port-hero__tagline, [data-port-definition], .port-hero__links, .core-showcase__panel-list nav')
+      const parts = main.querySelectorAll('.port-hero h1, .port-hero--product .port-hero__tagline, [data-port-definition], .port-hero__links, .core-showcase__picker')
       const heights = () => [...parts].map((part) => part.offsetHeight)
       const before = heights()
       main.style.fontFamily = getComputedStyle(main).fontFamily.split(',').slice(1).join(',')
@@ -98,23 +98,38 @@ async function checkFontSwap(page) {
       return [before, after]
     })
     assert(plex.length > 0, `${page.url()}: the page has a heading to check`)
-    assert.deepEqual(plex, fallback, `${page.url()} at ${width}px: the heading, introduction, links and example tabs keep their height when the font loads`)
+    assert.deepEqual(plex, fallback, `${page.url()} at ${width}px: the heading, introduction, links and example picker keep their height when the font loads`)
   }
 }
 
-/** A link can paint before the rest of the response brings its tmux version. */
-async function checkOptionWidths(page) {
-  await page.setViewportSize({ width: 1024, height: 768 })
-  const resized = await page.locator('.core-showcase__option .core-showcase__tmux').evaluateAll((badges) => badges.flatMap((badge) => {
-    const link = badge.closest('[data-capability-option]')
-    const parent = badge.parentElement
-    const width = link.offsetWidth
-    badge.remove()
-    const pending = link.offsetWidth
-    parent.append(badge)
-    return pending === width ? [] : [{ option: link.dataset.capabilityOption, pending, width }]
-  }))
-  assert.deepEqual(resized, [], `${page.url()}: Core example links keep their width as version badges arrive`)
+/** Every example is one choice away in the dropdown, whose own size does not follow the name it shows. */
+async function checkPicker(page) {
+  const menu = page.locator('.core-showcase__menu:visible')
+  for (const width of [390, 1024]) {
+    await page.setViewportSize({ width, height: 768 })
+    const summary = menu.locator('summary')
+    const size = () => page.locator('.core-showcase__picker:visible').evaluate((bar) => [bar, bar.querySelector('summary')].map((part) => [part.offsetWidth, part.offsetHeight]))
+    const before = await size()
+    const options = menu.locator('[data-capability-option]')
+    // Last to first, so the page ends on the example it opened with.
+    for (let index = await options.count() - 1; index >= 0; index--) {
+      await summary.click()
+      const id = await options.nth(index).getAttribute('data-capability-option')
+      await options.nth(index).click()
+      const where = `${page.url()} at ${width}px`
+      assert.deepEqual(await size(), before, `${where}: the dropdown keeps its size when it shows ${id}`)
+      assert(await page.locator(`[data-capability-panel="${id}"]`).isVisible(), `${where}: choosing ${id} shows its program`)
+      assert.equal(await page.locator('[data-capability-panel]:visible').count(), 1, `${where}: one program shows at a time`)
+      assert(await summary.evaluate((node) => node === document.activeElement && !node.parentElement.open), `${where}: choosing ${id} closes the menu and returns focus to it`)
+    }
+    // The button beside it goes through the same list in order, and past the last example to the first.
+    const ids = await options.evaluateAll((links) => links.map((link) => link.dataset.capabilityOption))
+    for (const id of [...ids.slice(1), ids[0]]) {
+      await page.locator('[data-capability-next]:visible').click()
+      assert(await page.locator(`[data-capability-panel="${id}"]`).isVisible(), `${page.url()} at ${width}px: the next example is ${id}`)
+      assert.deepEqual(await size(), before, `${page.url()} at ${width}px: the dropdown keeps its size when it shows ${id}`)
+    }
+  }
 }
 
 /** Check the initial Core panel and return its capability ids in tab order. */
@@ -129,7 +144,7 @@ async function checkCorePanel(browser, base, url, homes) {
         - widget.getBoundingClientRect().bottom - parseFloat(getComputedStyle(widget).marginBlockEnd))
       assert(slack < 1, `${url}: another product leaves ${slack}px below the Core installer`)
     }
-    const capabilities = await page.locator('nav[aria-label="Capabilities"] [data-capability-option]').evaluateAll((links) => links.map((link) => link.dataset.capabilityOption))
+    const capabilities = await page.locator('nav[aria-label="Examples"] [data-capability-option]').evaluateAll((links) => links.map((link) => link.dataset.capabilityOption))
     await checkFontSwap(page)
     const workspace = page.locator('[data-landing-product][value="workspace"]')
     if (await workspace.count()) {
@@ -140,7 +155,7 @@ async function checkCorePanel(browser, base, url, homes) {
     if (homes.includes('core/')) {
       await page.goto(`${url}core/`, { waitUntil: 'load' })
       await checkFontSwap(page)
-      await checkOptionWidths(page)
+      if (capabilities.length > 1) await checkPicker(page)
     }
     return capabilities
   } finally {
