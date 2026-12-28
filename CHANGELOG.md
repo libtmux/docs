@@ -8,9 +8,8 @@
 - Choose a Core example from one dropdown, on the front page and in the
   Go, OCaml, Ruby and Rust docs. It shows your place in the list, and
   the button beside it opens the next example. (#581)
-- Go's docs can show all three of their Core examples again, and Lua's
-  all five. Most were hidden as soon as either project had a newer
-  commit. (#583)
+- Core examples in Go and Lua stay on the page when their project gets a
+  new commit. Two of Go's and four of Lua's had disappeared. (#583)
 - Run four Lean programs in a new Lake project. The install guide and
   API source links use the same Git revision, including recovery when a
   moved window link leaves its old slot vacant. Search for `Connection`
