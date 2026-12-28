@@ -11,6 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const plugin = join(root, 'site/src/plugins/remark-port-code.mjs')
 const { LANG_TO_PORT, checkoutFor, parseMeta } = await import(`file://${plugin}`)
 const { exampleSourceKey } = await import(`file://${join(root, 'site/src/lib/example-source.ts')}`)
+const { PORT_BY_SLUG } = await import(`file://${join(root, 'site/src/lib/ports.ts')}`)
 const { landingCacheKey } = await import(`file://${join(root, 'site/src/lib/port-landing.ts')}`)
 const { capabilityApplies, capabilityFiles, planStep } = await import(`file://${join(root, 'site/src/lib/core-capabilities.ts')}`)
 
@@ -121,7 +122,7 @@ function holdsRevision(checkout, revision) {
  * runs here, in the checkout and with none of this build's variables. Rows already held for the revision are `current`.
  * Undefined when there are none and no checkout of the revision, without edits, to plan them in.
  */
-function plannedRows({ checkout, revision, ci, current }) {
+function plannedRows({ repository, branch, checkout, revision, ci, current }) {
   if (current?.revision === revision && current.workflow === ci.workflow && current.events.push) return current.events.push
   if (!holdsRevision(checkout, revision)) return undefined
   const git = (...args) => execFileSync('git', ['-C', checkout, ...args], { encoding: 'utf8', maxBuffer: 1 << 24, stdio: ['ignore', 'pipe', 'pipe'] })
@@ -134,7 +135,9 @@ function plannedRows({ checkout, revision, ci, current }) {
     execFileSync('bash', ['-e', '-c', run], {
       cwd: checkout, stdio: ['ignore', 'ignore', 'inherit'], timeout: 60_000,
       env: {
-        PATH: process.env.PATH, HOME: process.env.HOME, ...env, GITHUB_EVENT_NAME: 'push', GITHUB_WORKSPACE: checkout,
+        PATH: process.env.PATH, HOME: process.env.HOME, CI: 'true', ...env, GITHUB_ACTIONS: 'true', GITHUB_EVENT_NAME: 'push',
+        GITHUB_REPOSITORY: repository, GITHUB_SHA: revision, GITHUB_REF: `refs/heads/${branch}`, GITHUB_REF_TYPE: 'branch',
+        GITHUB_REF_NAME: branch, GITHUB_WORKSPACE: checkout,
         GITHUB_OUTPUT: written, GITHUB_STEP_SUMMARY: join(directory, 'summary'),
       },
     })
@@ -162,10 +165,10 @@ export function plannedMatrices(claims, held, at) {
     if (own.some((claim) => claim.ci.workflow !== ci.workflow || claim.ci.job !== ci.job || claim.ci.matrix.output !== ci.matrix.output)) {
       throw new Error(`${owner}: its examples run in the matrices of two plans, and one is kept`)
     }
-    const { revision, checkout } = at(owner)
-    const rows = plannedRows({ checkout, revision, ci, current: held[owner] })
+    const source = at(owner)
+    const rows = plannedRows({ ...source, ci, current: held[owner] })
     // Ports pinned to the docs action's first commits read every port's plan and list its `inputs`, so it is there, empty.
-    if (rows) matrices[owner] = { revision, workflow: ci.workflow, inputs: {}, events: { push: rows } }
+    if (rows) matrices[owner] = { revision: source.revision, workflow: ci.workflow, inputs: {}, events: { push: rows } }
   }
   return matrices
 }
@@ -249,7 +252,8 @@ export function run() {
     const resolved = cachedAlternative({ repository, revision: at, files, checkout, current })
     found[exampleSourceKey(owner, resolved.file)] = resolved.cached
   }
-  const proofs = plannedMatrices(planned.filter(({ owner }) => present(owner)), JSON.parse(readFileSync(MATRICES, 'utf8')), locate)
+  const proofs = plannedMatrices(planned.filter(({ owner }) => present(owner)), JSON.parse(readFileSync(MATRICES, 'utf8')),
+    (owner) => ({ ...locate(owner), branch: PORT_BY_SLUG[owner]?.defaultBranch ?? 'master' }))
   const plans = `${JSON.stringify(proofs, null, 2)}\n`
   if (check && plans !== readFileSync(MATRICES, 'utf8')) throw new Error(`${MATRICES}: stale CI plans; run node scripts/gen-example-sources.mjs`)
   if (!check) writeFileSync(MATRICES, plans)

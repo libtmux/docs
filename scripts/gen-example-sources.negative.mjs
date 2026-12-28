@@ -120,18 +120,22 @@ try {
   }
   /** The proofs a build at `revision` ends with when it starts with `held`. */
   const proofs = (revision, { held = {}, claims = [ci], checkout = scratch } = {}) =>
-    generator.plannedMatrices(claims.map((claim) => ({ owner: 'go', ci: claim })), held, () => ({ revision, checkout }))
+    generator.plannedMatrices(claims.map((claim) => ({ owner: 'go', ci: claim })), held, () => ({ repository: 'libtmux/libtmux-go', branch: 'main', revision, checkout }))
   const proof = (revision, rows) => ({ revision, workflow, inputs: {}, events: { push: rows } })
   const other = { lua: { revision: 'other' } }
 
   const first = planner(`echo 'cells={"include":[]}' >> "$GITHUB_OUTPUT"
 [ "$PWD" = "$GITHUB_WORKSPACE" ] && echo "plan" >> "$GITHUB_STEP_SUMMARY"
 names=$(env | cut -d= -f1 | grep -v -x -e PWD -e OLDPWD -e SHLVL -e _ | sort | paste -sd,)
-echo "cells={\\"include\\":[{\\"on\\":\\"$EVENT\\",\\"scope\\":\\"$SCOPE\\",\\"event\\":\\"$GITHUB_EVENT_NAME\\",\\"names\\":\\"$names\\"}]}" >> "$GITHUB_OUTPUT"
+github="$CI $GITHUB_ACTIONS $GITHUB_EVENT_NAME $GITHUB_REPOSITORY $GITHUB_REF $GITHUB_REF_TYPE $GITHUB_REF_NAME $GITHUB_SHA"
+echo "cells={\\"include\\":[{\\"on\\":\\"$EVENT\\",\\"scope\\":\\"$SCOPE\\",\\"github\\":\\"$github\\",\\"names\\":\\"$names\\"}]}" >> "$GITHUB_OUTPUT"
 echo "log=1" >> "$GITHUB_OUTPUT"
 `)
   process.env.GITHUB_TOKEN = process.env.AWS_SECRET_ACCESS_KEY = 'secret'
-  const rows = [{ on: 'push', scope: '', event: 'push', names: 'EVENT,GITHUB_EVENT_NAME,GITHUB_OUTPUT,GITHUB_STEP_SUMMARY,GITHUB_WORKSPACE,HOME,PATH,SCOPE' }]
+  const rows = [{
+    on: 'push', scope: '', github: `true true push libtmux/libtmux-go refs/heads/main branch main ${first}`,
+    names: 'CI,EVENT,GITHUB_ACTIONS,GITHUB_EVENT_NAME,GITHUB_OUTPUT,GITHUB_REF,GITHUB_REF_NAME,GITHUB_REF_TYPE,GITHUB_REPOSITORY,GITHUB_SHA,GITHUB_STEP_SUMMARY,GITHUB_WORKSPACE,HOME,PATH,SCOPE',
+  }]
   try {
     assert.deepEqual(proofs(first, { held: other, claims: [ci, { ...ci, command: 'other' }] }), { ...other, go: proof(first, rows) })
   } finally {

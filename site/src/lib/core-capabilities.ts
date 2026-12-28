@@ -338,7 +338,7 @@ function matrixProblems(owner: string, entry: CapabilityEntry, source: CachedSou
   }
   const workflow = cache[capabilityCacheKey(owner, proof.workflow)]
   if (!workflow || workflow.revision !== source.revision || workflow.repository !== source.repository) return [`has no ${proof.workflow} at ${source.revision}`]
-  if (!workflowStep(workflow.content, entry.ci, proof.events)) return ['its example step is not run by the matrix its CI plans']
+  if (!workflowStep(workflow.content, entry.ci, proof.events)) return ['has no step that is sure to run it in a job its CI plans']
   return entry.checkedBy.flatMap((item) => evidenceProblems(owner, item, cache))
 }
 
@@ -433,7 +433,9 @@ function jobLines(lines: string[], name: string): string[] | undefined {
 function jobSteps(job: string[]): { indent: string, steps: string[][] } | undefined {
   const first = job.findIndex((line) => /^\s*steps:\s*$/.test(line))
   if (first < 0) return undefined
-  const body = job.slice(first + 1)
+  const rest = job.slice(first + 1)
+  const end = rest.findIndex((line) => /^ {0,4}[^\s#-]/.test(line))
+  const body = rest.slice(0, end < 0 ? undefined : end)
   const indent = /^(\s*)-\s/.exec(body.find((line) => /^\s*-\s/.test(line)) ?? '')?.[1]
   if (indent === undefined) return undefined
   const steps: string[][] = []
@@ -454,10 +456,10 @@ function keyAt(lines: string[], column: number, name: string): { text: string, n
   return { text: key.exec(lines[start]!)![1]?.trim() ?? '', nested: rest.slice(0, end < 0 ? undefined : end) }
 }
 
-/** A key of the step itself, not one nested under `with:` or `env:`. YAML folds the lines a value continues on. */
+/** A key of the step itself, not one nested under `with:` or `env:`, with the lines its value continues on as one. */
 function stepKey(indent: string, step: string[], name: string): string | undefined {
   const found = keyAt(step, indent.length + 2, name)
-  return found && [found.text, ...found.nested.filter(isContent)].map((line) => line.trim()).filter(Boolean).join(' ')
+  return found && [found.text.replace(/^[|>][+-]?$/, ''), ...found.nested.filter(isContent)].map((line) => line.trim()).filter(Boolean).join(' ')
 }
 
 const isContent = (line: string) => /\S/.test(line) && !/^\s*#/.test(line)
@@ -553,9 +555,16 @@ function planOutputStep(lines: string[], job: string[], name: string, plan: stri
   return step && { planned, indent: parsed!.indent, step }
 }
 
+/** Stops at a key, at a column of its lines, that is not one of these: it can change what runs, or how. */
+function followOnly(lines: string[], column: number, names: readonly string[]): void {
+  const keys = lines.filter((line, index) => isContent(line) && (index === 0 || /^ */.exec(line)![0].length === column))
+  const other = keys.map((line) => line.slice(column)).filter((key) => !/^(?:- |---$)/.test(key)).map((key) => key.split(':')[0]!).find((name) => !names.includes(name))
+  if (other !== undefined) throw new Error(`uses \`${other}\`, which this does not follow`)
+}
+
 /** A one-line YAML text whose value is as it is written; undefined for any other form. */
 function scalar(text: string): string | undefined {
-  const quoted = /^(?:'((?:[^']|'')*)'|"([^"\\]*)")\s*(?:\s#.*)?$/.exec(text)
+  const quoted = /^\s*(?:'((?:[^']|'')*)'|"([^"\\]*)")\s*(?:\s#.*)?$/.exec(text)
   if (quoted) return quoted[1]?.replaceAll("''", "'") ?? quoted[2]!
   const plain = stripComment(text).trim()
   // YAML reads 3.10 as the number 3.1.
@@ -573,7 +582,7 @@ function variables(lines: string[], column: number): Record<string, string> {
     throw new Error('writes `env` in a form this does not read')
   }
   return Object.fromEntries(written.map((line) => {
-    const [, name, text] = /^\s*(\w+):\s*(.*)$/.exec(line)!
+    const [, name, text] = /^\s*(\w+):(.*)$/.exec(line)!
     const value = scalar(text!)
     if (value === undefined) throw new Error(`writes ${name} in a form this does not read`)
     return [name!, value]
@@ -600,16 +609,16 @@ export function planStep(workflow: string, ci: CapabilityEntry['ci']): { run: st
   if (!found) throw new Error(`no step that always runs plans the matrix of ${ci.job}`)
   try {
     const column = found.indent.length + 2
-    const keys = found.step.filter((line, index) => isContent(line) && (index === 0 || /^ */.exec(line)![0].length <= column))
-    for (const line of keys) {
-      const name = line.slice(column).split(':')[0]!
-      if (!['name', 'id', 'if', 'continue-on-error', 'env', 'run'].includes(name)) throw new Error(`sets \`${name}\`, which this does not follow`)
-    }
-    if (keyAt(lines, 0, 'defaults') || keyAt(found.planned, 4, 'defaults')) throw new Error('runs under `defaults`, which this does not follow')
+    followOnly(lines, 0, ['name', 'run-name', 'on', 'permissions', 'env', 'concurrency', 'jobs'])
+    followOnly(found.planned, 4, ['name', 'runs-on', 'permissions', 'timeout-minutes', 'concurrency', 'continue-on-error', 'outputs', 'env', 'steps'])
+    followOnly(found.step, column, ['name', 'id', 'if', 'continue-on-error', 'timeout-minutes', 'env', 'run'])
+    if (found.planned.some((line) => isContent(line) && line.includes('GITHUB_ENV'))) throw new Error('is in a job that writes to GITHUB_ENV, which this does not follow')
     const command = keyAt(found.step, column, 'run')
     const block = command && /^\|[+-]?$/.test(stripComment(command.text))
-    const depth = Math.min(...(command?.nested ?? []).filter((line) => /\S/.test(line)).map((line) => /^ */.exec(line)![0].length))
-    const run = block ? command.nested.map((line) => line.slice(depth).trimEnd()).join('\n').trimEnd()
+    const depth = /^ */.exec(command?.nested.find((line) => /\S/.test(line)) ?? '')![0].length
+    // A line further left than the block's first is outside it, and so a comment.
+    const end = command?.nested.findIndex((line) => /\S/.test(line) && !line.startsWith(' '.repeat(depth))) ?? -1
+    const run = block ? command.nested.slice(0, end < 0 ? undefined : end).map((line) => line.slice(depth).trimEnd()).join('\n').trimEnd()
       : command && !command.nested.some(isContent) ? scalar(command.text) : undefined
     if (!run) throw new Error('has no command that this reads')
     const env = { ...variables(lines, 0), ...variables(found.planned, 4), ...variables(found.step, column) }
