@@ -1930,14 +1930,13 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
  * One border: the box draws it, and the group bars and rows inside draw only their dividers.
  */
 .api-member-budget {
-  max-block-size: var(--list-budget, 28rem);
+  max-block-size: none;
   margin-top: 0.75rem;
   border: 1px solid var(--border-subtle);
   border-radius: var(--api-member-radius);
   background: var(--surface-elevated);
   box-shadow: var(--shadow-sm);
-  overflow: auto;
-  overscroll-behavior: contain;
+  overflow: visible;
 }
 .api-member-budget:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
 /* A link in the budgeted list's last rows would have its ring cut by the scrolling box. */
@@ -2095,22 +2094,116 @@ html[data-js] .api-member-group[data-collapsed] > h3 { border-bottom-color: tran
   .api-member-budget[data-density='compact'] .api-member-list > li:not([hidden]) ~ li:not([hidden]) { border-top: 0; }
   .api-member-budget[data-density='compact'] :is(.api-member-summary, .api-member-type, .api-member-badges) { display: none; }
 }
+/* Categorized 3-column hairline Notes Ledger matching prototype (no alert-banner fatigue). */
+.api-notes-ledger {
+  margin-block: 1.25rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.api-notes-ledger__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+}
+.api-notes-ledger__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+.api-notes-ledger__sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.78125rem;
+  color: var(--color-foreground-muted);
+}
+.api-notes-ledger__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-inset);
+}
+.api-notes-ledger__filters button {
+  height: 1.625rem;
+  padding: 0 0.6rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill, 999px);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+.api-notes-ledger__filters button:hover { background: var(--surface-hover); color: var(--text-color); }
+.api-notes-ledger__filters button[aria-pressed='true'] {
+  border-color: var(--brand-border);
+  background: var(--surface-elevated);
+  color: var(--text-color);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.api-notes-ledger__rows { list-style: none; margin: 0; padding: 0; max-width: none; }
+.api-notes-ledger__row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.35rem 1rem;
+  padding: 0.7rem 1rem;
+  border-top: 1px solid var(--border-subtle);
+}
+.api-notes-ledger__row:first-child { border-top: 0; }
+.api-notes-ledger__row[hidden] { display: none; }
+.api-notes-ledger__cat {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-foreground-muted);
+}
+.api-notes-ledger__row[data-note-tone='caution'] .api-notes-ledger__cat { color: var(--st-warn-fg); }
+.api-notes-ledger__row[data-note-tone='danger'] .api-notes-ledger__cat { color: var(--st-danger-fg); }
+.api-notes-ledger__body { min-width: 0; font-size: 0.875rem; line-height: 1.5; }
+.api-notes-ledger__body > :first-child { margin-top: 0; }
+.api-notes-ledger__body > :last-child { margin-bottom: 0; }
+.api-notes-ledger__lead { font-weight: 600; color: var(--text-color); }
+.api-notes-ledger__kind {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-foreground-muted);
+  white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .api-notes-ledger__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+}
 /* Progressive disclosure for entries with more than 3 trailing routine notes. */
 .api-notes-more {
-  margin-block: 0.75rem 1rem;
-  border: 1px solid var(--border-subtle, var(--color-edge));
-  border-radius: var(--radius-md, 0.375rem);
-  background: var(--surface-inset, var(--color-surface));
+  margin: 0;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface-inset);
 }
 .api-notes-more > summary {
-  padding: 0.6rem 0.9rem;
+  padding: 0.6rem 1rem;
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--color-link);
   cursor: pointer;
 }
-.api-notes-more > summary:hover { background: var(--color-surface-hover); }
-.api-notes-more__body { padding: 0.25rem 0.9rem 0.75rem; border-top: 1px solid var(--border-subtle, var(--color-edge)); }
+.api-notes-more > summary:hover { background: var(--surface-hover); }
+.api-notes-more__body { border-top: 1px solid var(--border-subtle); }
 @media (pointer: coarse) {
   .api-member-expand-all { min-height: var(--touch-target); padding-inline: 0.75rem; }
   .api-group-toggle { min-height: var(--touch-target); }

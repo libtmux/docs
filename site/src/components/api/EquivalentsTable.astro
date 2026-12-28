@@ -173,20 +173,22 @@ const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'p
   }
   /* A table wider than its column scrolls inside its own bordered box. */
   .api-eq-wrap {
-    overflow-x: auto; border: 1px solid var(--color-background-border); border-radius: var(--radius-md, 6px);
-    /* A fade at a clipped edge says there is more to scroll to; it follows the scroll position. */
+    overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md, 10px);
+    box-shadow: var(--shadow-sm);
     background:
-      linear-gradient(to right, var(--background-color) 30%, transparent) left / 2rem 100% no-repeat local,
-      linear-gradient(to left, var(--background-color) 30%, transparent) right / 2rem 100% no-repeat local,
+      linear-gradient(to right, var(--surface-elevated) 30%, transparent) left / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--surface-elevated) 30%, transparent) right / 2rem 100% no-repeat local,
       linear-gradient(to right, color-mix(in srgb, var(--text-color) 14%, transparent), transparent) left / .75rem 100% no-repeat scroll,
-      linear-gradient(to left, color-mix(in srgb, var(--text-color) 14%, transparent), transparent) right / .75rem 100% no-repeat scroll;
+      linear-gradient(to left, color-mix(in srgb, var(--text-color) 14%, transparent), transparent) right / .75rem 100% no-repeat scroll,
+      var(--surface-elevated);
   }
   .api-eq-table { display: table; inline-size: 100%; min-inline-size: 44rem; border-collapse: collapse; font-size: 0.875rem; margin: 0; }
-  .api-eq-table :is(th, td) { padding: 8px 10px; border: 0; border-block-start: 1px solid var(--color-background-border); text-align: start; vertical-align: top; }
-  .api-eq-table thead th { border-block-start: 0; font: 600 0.75rem/1rem var(--font-sans, sans-serif); color: var(--color-foreground-muted); }
+  .api-eq-table :is(th, td) { padding: 9px 12px; border: 0; border-block-start: 1px solid var(--border-subtle); text-align: start; vertical-align: top; }
+  .api-eq-table thead th { border-block-start: 0; background: var(--surface-subtle); font: 600 0.75rem/1rem var(--font-sans, sans-serif); color: var(--color-foreground-muted); }
   .api-eq-table tbody th { font-weight: 600; white-space: nowrap; }
-  .api-eq-table :is(th:first-child, td:first-child) { position: sticky; inset-inline-start: 0; background: var(--background-color); }
-  .api-eq-table tr[aria-current] :is(th, td) { background: var(--color-background-secondary); }
+  .api-eq-table :is(th:first-child, td:first-child) { position: sticky; inset-inline-start: 0; background: var(--surface-elevated); }
+  .api-eq-table thead th:first-child { background: var(--surface-subtle); }
+  .api-eq-table tr[aria-current] :is(th, td) { background: var(--brand-soft); }
   .api-eq-table td code { font-size: 0.8125rem; overflow-wrap: anywhere; }
   .api-eq-name { display: inline-flex; align-items: baseline; gap: .3rem; }
   /* Kind marks are neutral ink inside a table: the chip keeps its shape, and the hue stays out of a grid of rows. */
@@ -203,7 +205,7 @@ const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'p
   .api-eq-note { margin-block-start: 4px; }
   .api-eq-muted { color: var(--color-foreground-muted); }
   .api-eq-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-  .api-eq-diff { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: var(--radius-xs, 4px); background: var(--eq-diff-bg); color: var(--eq-diff-ink); font-size: 0.75rem; font-weight: 600; }
+  .api-eq-diff { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border: 1px solid var(--st-warn-bd); border-radius: var(--radius-xs, 4px); background: var(--st-warn-bg); color: var(--st-warn-fg); font-size: 0.72rem; font-weight: 600; }
   .api-eq-absent { display: grid; gap: 8px; margin-block-start: 12px; }
   .api-eq-state { display: grid; gap: 6px; justify-items: start; padding: 16px; border: 1px dashed var(--eq-control-border); border-radius: var(--radius-md, 6px); font-size: 0.875rem; }
   .api-eq-state strong { font-size: 0.9375rem; font-weight: 600; }
