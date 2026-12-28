@@ -86,12 +86,13 @@ build() {
 
 check() {
   # Sphinx writes Python's reference from its own templates, so a broken link there is reported but is not the port's.
-  node "$scripts/check-links.mjs" "$OUT" --all --within "$PREFIX" --vendored "$PREFIX/api"
+  local sphinx=()
+  [[ "$PORT" != py ]] || sphinx=(--vendored "$PREFIX/api")
+  node "$scripts/check-links.mjs" "$OUT" --all --within "$PREFIX" "${sphinx[@]}"
   # The rest of the site is what it last published. A link there can break without this port changing.
   local records="$RUNNER_TEMP/records"
-  if LIBTMUX_DOCS_SITE="$SITE" node "$scripts/fetch-published.mjs" "$records" --records; then
-    node "$scripts/check-published-links.mjs" --site "$TREE" --trees "$records" --port "$PORT"
-  else echo "::warning::Could not read what $SITE has published, so links from $PORT to the rest of it are unchecked"; fi
+  LIBTMUX_DOCS_SITE="$SITE" LIBTMUX_DOCS_ACTION_SHA="$DOCS_SHA" node "$scripts/fetch-published.mjs" "$records" --records
+  node "$scripts/check-published-links.mjs" --site "$TREE" --trees "$records" --port "$PORT"
 }
 
 publish() {

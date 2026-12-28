@@ -86,7 +86,8 @@ async function main([out, flag]) {
     for (const [name, bytes] of files) writeFileSync(join(out, tree, name), bytes)
   }))
   mkdirSync(out, { recursive: true })
-  const docs = execFileSync('git', ['-C', import.meta.dirname, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  // An action is downloaded without its history, so it says which commit it is.
+  const docs = process.env.LIBTMUX_DOCS_ACTION_SHA || execFileSync('git', ['-C', import.meta.dirname, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
   writeFileSync(join(out, 'trees.json'), `${JSON.stringify({ docs, trees: Object.fromEntries(Object.entries(trees).sort()) }, null, 2)}\n`)
   console.log(`${Object.keys(trees).length} published trees${absent.length ? `; not published: ${absent.sort().join(', ')}` : ''}`)
 }

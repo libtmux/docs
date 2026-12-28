@@ -271,7 +271,9 @@ describe('docs action: checking the built tree', { timeout: 30_000 }, () => {
       return await new Promise<{ status: number | null, output: string }>((done) => {
         const child = spawn('bash', [join(root, 'scripts/docs-action.sh'), 'check'], { env: {
           PATH: `${dirname(process.execPath)}:${process.env.PATH}`, RUNNER_TEMP: directory, OUT: out, PORT: port, PREFIX: `pr-${port}-12`, TREE: join(out, `pr-${port}-12`),
-          SITE: `http://127.0.0.1:${(server.address() as { port: number }).port}`,
+          SITE: `http://127.0.0.1:${(server.address() as { port: number }).port}`, DOCS_SHA: COMMIT,
+          // A runner unpacks an action without its history, so nothing here may ask git which commit this is.
+          GIT_DIR: join(directory, 'no-repository'),
         } })
         let output = ''
         for (const stream of [child.stdout, child.stderr]) stream.on('data', (data) => { output += data })

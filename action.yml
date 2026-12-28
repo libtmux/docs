@@ -172,6 +172,7 @@ runs:
         PREFIX: ${{ steps.plan.outputs.prefix }}
         TREE: ${{ steps.build.outputs.tree }}
         OUT: ${{ runner.temp }}/libtmux-docs
+        DOCS_SHA: ${{ steps.plan.outputs.docs-sha }}
         SITE: ${{ inputs.site }}
       run: bash "$ACTION_PATH/scripts/docs-action.sh" check
 

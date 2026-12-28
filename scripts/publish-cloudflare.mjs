@@ -64,7 +64,7 @@ async function call(method, path, token, body) {
       wait = 1000 * (Number(response.headers.get('retry-after')) || 0)
       answer = await response.json()
       if (response.ok && answer.success) return answer.result
-    } catch (error) { status ??= error.name }
+    } catch (error) { status ??= error.cause?.code ?? error.name }
     const passing = typeof status === 'string' || status === 429 || status >= 500
     if (!passing || attempt === 7) fail(`Cloudflare refused ${path.split('/').at(-1)}: ${status} ${JSON.stringify(answer.errors ?? [])}`)
     await sleep(wait || (status === 429 ? 5000 * attempt : 500 * 2 ** attempt))
