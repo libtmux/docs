@@ -5,8 +5,7 @@ name: test
 
 on:
   push:
-    # docs-action is the trial of ports that publish their own documentation. Remove it here when that merges.
-    branches: [main, docs-action]
+    branches: [main]
   pull_request:
   merge_group:
 
