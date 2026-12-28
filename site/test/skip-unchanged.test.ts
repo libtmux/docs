@@ -1,8 +1,8 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { collectPrefixQueries, remoteObjects, unchanged } from '../../scripts/skip-unchanged.mjs'
+import { collectPrefixQueries, mark, remoteObjects, unchanged } from '../../scripts/skip-unchanged.mjs'
 
 const md5 = 'd41d8cd98f00b204e9800998ecf8427e'
 const file = { path: 'rs/index.html', size: 10, md5 }
@@ -29,6 +29,44 @@ describe('skip-unchanged', () => {
   })
 
   // Each query is a process, and a tree has a folder per page: listing them one by one took most of an hour.
+  it('dates a changed file now, so sync sends it even when a later build published in between', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'libtmux-skip-unchanged-'))
+    try {
+      for (const name of ['same.html', 'changed.html']) {
+        writeFileSync(join(dir, name), 'x')
+        utimesSync(join(dir, name), 1000, 1000)
+      }
+      const before = Date.now() - 1000
+      mark(dir, [{ path: 'same.html' }, { path: 'changed.html' }], ['same.html'])
+      expect(statSync(join(dir, 'same.html')).mtimeMs).toBe(0)
+      expect(statSync(join(dir, 'changed.html')).mtimeMs).toBeGreaterThan(before)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('gives every upload the same transfer settings', () => {
+    const root = new URL('../..', import.meta.url).pathname
+    const files = ['.github/workflows/deploy-shell.yml', '.github/workflows/preview.yml', '.github/workflows/reusable-deploy.yml']
+    const uploads = files.flatMap((name) => {
+      const workflow = readFileSync(join(root, name), 'utf8')
+      expect(workflow).not.toContain('aws configure set')
+      return workflow.split(/\n(?= {2}[a-z][a-z-]*:\n)/).filter((job) => job.includes('AWS_CONFIG_FILE=')).map((job) => ({ workflow, job }))
+    })
+    expect(uploads).toHaveLength(4)
+    // The AWS client says nothing about a settings file that is not there, and opens ten connections.
+    for (const { workflow, job } of uploads) {
+      const path = /AWS_CONFIG_FILE=\$PWD\/([^"]+)/.exec(job)![1]!
+      const fromCheckout = job.includes('uses: actions/checkout') && /(?:^|\/)scripts\/aws-config$/.test(path)
+      const fromArtifact = [...job.matchAll(/name: ([a-z-]+)\n/g)].some(([, artifact]) =>
+        new RegExp(`upload-artifact@[^\\n]+\\n +with:\\n +name: ${artifact}\\n +path: \\|\\n(?: {12}.*\\n)* {12}${path}\\n`).test(workflow))
+      expect(fromCheckout || fromArtifact, `${/ {2}([a-z-]+):/.exec(job)![1]} has no ${path}`).toBe(true)
+    }
+    // AWS's newer client ignores a queue size, and opens ten connections unless it is given a bandwidth to reach.
+    const settings = readFileSync(join(root, 'scripts/aws-config'), 'utf8')
+    for (const setting of ['preferred_transfer_client = crt', 'target_bandwidth = 30Gb/s', 'max_concurrent_requests = 64', 'multipart_threshold = 64MB']) expect(settings).toContain(`\n  ${setting}\n`)
+  })
+
   it('lists each top folder once, and only the ones this build holds', () => {
     const dir = mkdtempSync(join(tmpdir(), 'libtmux-skip-unchanged-'))
     try {
@@ -46,6 +84,11 @@ describe('skip-unchanged', () => {
         { prefix: 'go/_astro/', delimiter: null },
         { prefix: 'go/py/', delimiter: null },
       ])
+      // One listing reads a thousand files a second or more, and each process takes about a second to start.
+      expect(collectPrefixQueries(dir, 'go/', 14_000)).toEqual([{ prefix: 'go/', delimiter: null }])
+      expect(collectPrefixQueries(dir, 'pr-12/', 280_000)).toHaveLength(3)
+      // The site's root holds the ports' folders too, so it is never listed whole.
+      expect(collectPrefixQueries(dir, '', 14_000)).toHaveLength(3)
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
@@ -58,7 +101,7 @@ describe('skip-unchanged', () => {
       writeFileSync(join(dir, '_astro/app.js'), '')
       const total = 200_000
       const largeChunk = Array.from({ length: total }, (_, index) => ({ Key: `en/_astro/${index}.js` }))
-      const collected = await remoteObjects('example-bucket', 'go/', dir, async () => largeChunk)
+      const collected = await remoteObjects('example-bucket', 'go/', dir, undefined, async () => largeChunk)
       expect(collected).toHaveLength(total)
     } finally {
       rmSync(dir, { recursive: true, force: true })

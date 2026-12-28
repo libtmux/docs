@@ -122,9 +122,7 @@ jobs:
           aws-client-timeout-ms: 30000
           action-timeout-s: 300
       - name: Configure S3 transfer concurrency
-        run: |
-          aws configure set default.s3.max_concurrent_requests 64
-          aws configure set default.s3.max_queue_size 10000
+        run: echo "AWS_CONFIG_FILE=$PWD/scripts/aws-config" >> "$GITHUB_ENV"
 
       - name: Upload the preview
         env:
