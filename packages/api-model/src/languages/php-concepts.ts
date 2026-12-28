@@ -62,6 +62,8 @@ const gaps: Record<string, string> = {
   'freeze-workspace': 'A `Snapshot` is for reading. It cannot be turned back into a session.',
   'pane-session': 'A pane has no single session. Filter `Snapshot::paneRows()` on the pane, and read each link’s session.',
   'pane-session-id': 'A pane has no single session. Filter `Snapshot::paneRows()` on the pane, and read each link’s `sessionId`.',
+  'attached-sessions': 'Read `session()` on each client in `Snapshot::clients()`.',
+  'session-attached': 'Look for the session among the `session()` values of `Snapshot::clients()`.',
   'linked-sessions': 'Filter `Snapshot::windowLinks()` on the window ID, and call `session()` on each link.',
   'get-pane': 'Filter `Snapshot::panes()` on the ID, and call `one()`.',
   'active-window': 'Filter `Session::windowLinks()` on `active`, and call `one()`.',

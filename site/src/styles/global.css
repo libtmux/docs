@@ -945,9 +945,12 @@ html[data-theme="purple"][data-theme-mode="dark"] {
     overflow-wrap: anywhere;
   }
 
-  /* The first cell names its row, so the name in it stays whole. */
-  .prose td:first-child code {
-    overflow-wrap: break-word;
+  /* A row's own name and a tmux name stay whole. On a phone they would push the other columns out of view. */
+  @media (min-width: 48rem) {
+    .prose td:first-child code,
+    .prose td .tmux-mention code {
+      overflow-wrap: break-word;
+    }
   }
 
   .prose :where(td code, th code) {

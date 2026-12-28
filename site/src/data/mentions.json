@@ -22059,6 +22059,13 @@
   },
   {
    "port": "php",
+   "symbol": "LibTmux\\Server::raw",
+   "page": "/php/core/",
+   "title": "tmux client library for PHP",
+   "section": "core"
+  },
+  {
+   "port": "php",
    "symbol": "LibTmux\\Server::snapshot",
    "page": "/php/core/",
    "title": "tmux client library for PHP",
@@ -30513,6 +30520,13 @@
    "text": "Since",
    "page": "/lua/topics/format-token-fields/",
    "line": 33,
+   "why": "not defined in the stated port"
+  },
+  {
+   "port": "php",
+   "text": "quickstart.php",
+   "page": "/php/guides/getting-started/",
+   "line": 29,
    "why": "not defined in the stated port"
   },
   {

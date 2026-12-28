@@ -94,15 +94,65 @@
   ],
   "port": "php",
   "repo": "libtmux/libtmux-php",
-  "revision": "2aadf07e713f0e5153b27f976d8834dc185bec43",
+  "revision": "41184c3a4f27985acb2efbb53093815a15a0b73b",
   "schemaVersion": 1,
   "symbols": {
+    "LibTmux\\Exception\\ProgramStartFailed::recover": [
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:282",
+          "src/Transport/ProgramExecution.php:252",
+          "src/Transport/ProgramExecution.php:188",
+          "src/Exception/ProgramStartFailed.php:44"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the program may have started"
+      },
+      {
+        "command": "kill-session",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:527",
+          "src/Transport/ProgramExecution.php:252",
+          "src/Transport/ProgramExecution.php:188",
+          "src/Exception/ProgramStartFailed.php:44"
+        ],
+        "reviewed": true,
+        "scope": null,
+        "when": "the session exists and the program never started"
+      },
+      {
+        "command": "list-panes",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:279",
+          "src/Transport/ProgramExecution.php:252",
+          "src/Transport/ProgramExecution.php:188",
+          "src/Exception/ProgramStartFailed.php:44"
+        ],
+        "reviewed": true,
+        "scope": "session",
+        "when": "the session of the program exists"
+      },
+      {
+        "command": "list-sessions",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:271",
+          "src/Transport/ProgramExecution.php:252",
+          "src/Transport/ProgramExecution.php:188",
+          "src/Exception/ProgramStartFailed.php:44"
+        ],
+        "reviewed": true,
+        "scope": null
+      }
+    ],
     "LibTmux\\PaneTarget::capture": [
       {
         "command": "capture-pane",
         "evidence": [
-          "src/PaneTarget.php:61",
-          "src/TargetsPanes.php:36"
+          "src/PaneTarget.php:63",
+          "src/TargetsPanes.php:37"
         ],
         "reviewed": true,
         "scope": null
@@ -110,9 +160,9 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/TargetsPanes.php:32",
-          "src/PaneTarget.php:61"
+          "src/Server.php:219",
+          "src/TargetsPanes.php:33",
+          "src/PaneTarget.php:63"
         ],
         "incidental": true,
         "reviewed": true,
@@ -123,9 +173,9 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/TargetsPanes.php:32",
-          "src/PaneTarget.php:100"
+          "src/Server.php:219",
+          "src/TargetsPanes.php:33",
+          "src/PaneTarget.php:105"
         ],
         "incidental": true,
         "reviewed": true,
@@ -134,8 +184,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "src/PaneTarget.php:100",
-          "src/TargetsPanes.php:36"
+          "src/PaneTarget.php:105",
+          "src/TargetsPanes.php:37"
         ],
         "reviewed": true,
         "scope": null
@@ -145,9 +195,9 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/TargetsPanes.php:32",
-          "src/PaneTarget.php:82"
+          "src/Server.php:219",
+          "src/TargetsPanes.php:33",
+          "src/PaneTarget.php:86"
         ],
         "incidental": true,
         "reviewed": true,
@@ -156,8 +206,8 @@
       {
         "command": "send-keys",
         "evidence": [
-          "src/PaneTarget.php:82",
-          "src/TargetsPanes.php:36"
+          "src/PaneTarget.php:86",
+          "src/TargetsPanes.php:37"
         ],
         "reviewed": true,
         "scope": null
@@ -165,12 +215,25 @@
     ],
     "LibTmux\\PaneTarget::splitHorizontal": [
       {
+        "command": "display-message",
+        "evidence": [
+          "src/Transport/Endpoint.php:121",
+          "src/Server.php:256",
+          "src/TargetsPanes.php:32",
+          "src/PaneTarget.php:128"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the server has no explicit socket path"
+      },
+      {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/Server.php:255",
-          "src/TargetsPanes.php:31",
-          "src/PaneTarget.php:120"
+          "src/Server.php:219",
+          "src/Server.php:278",
+          "src/TargetsPanes.php:32",
+          "src/PaneTarget.php:128"
         ],
         "incidental": true,
         "reviewed": true,
@@ -179,8 +242,8 @@
       {
         "command": "split-window",
         "evidence": [
-          "src/PaneTarget.php:119",
-          "src/TargetsPanes.php:36"
+          "src/PaneTarget.php:127",
+          "src/TargetsPanes.php:37"
         ],
         "reviewed": true,
         "scope": null
@@ -190,8 +253,8 @@
       {
         "command": "capture-pane",
         "evidence": [
-          "src/PaneTarget.php:144",
-          "src/TargetsPanes.php:36"
+          "src/PaneTarget.php:154",
+          "src/TargetsPanes.php:37"
         ],
         "reviewed": true,
         "scope": null
@@ -199,8 +262,8 @@
       {
         "command": "display-message",
         "evidence": [
-          "src/PaneTarget.php:148",
-          "src/TargetsPanes.php:36"
+          "src/PaneTarget.php:158",
+          "src/TargetsPanes.php:37"
         ],
         "reviewed": true,
         "scope": null
@@ -208,9 +271,9 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/TargetsPanes.php:32",
-          "src/PaneTarget.php:148"
+          "src/Server.php:219",
+          "src/TargetsPanes.php:33",
+          "src/PaneTarget.php:158"
         ],
         "incidental": true,
         "reviewed": true,
@@ -222,7 +285,7 @@
         "command": "kill-session",
         "evidence": [
           "src/Transport/ProgramExecution.php:527",
-          "src/ProgramJob.php:46"
+          "src/ProgramJob.php:47"
         ],
         "reviewed": true,
         "scope": null
@@ -233,7 +296,7 @@
         "command": "capture-pane",
         "evidence": [
           "src/Transport/ProgramExecution.php:466",
-          "src/ProgramJob.php:35"
+          "src/ProgramJob.php:36"
         ],
         "reviewed": true,
         "scope": null
@@ -242,7 +305,7 @@
         "command": "display-message",
         "evidence": [
           "src/Transport/ProgramExecution.php:404",
-          "src/ProgramJob.php:35"
+          "src/ProgramJob.php:36"
         ],
         "reviewed": true,
         "scope": null
@@ -250,12 +313,27 @@
     ],
     "LibTmux\\Query\\PaneQuery::fetch": [
       {
-        "command": "list-clients",
+        "command": "display-message",
         "evidence": [
-          "src/ReadsSnapshots.php:54",
+          "src/Transport/Endpoint.php:121",
+          "src/Server.php:256",
+          "src/ReadsSnapshots.php:53",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:70"
+          "src/Query/PaneQuery.php:73"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the server has no explicit socket path"
+      },
+      {
+        "command": "list-clients",
+        "evidence": [
+          "src/ReadsSnapshots.php:58",
+          "src/PlansQueries.php:37",
+          "src/PlansQueries.php:27",
+          "src/Query/PaneQuery.php:73"
         ],
         "incidental": true,
         "reviewed": true,
@@ -268,7 +346,7 @@
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:46",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:70"
+          "src/Query/PaneQuery.php:73"
         ],
         "reviewed": true,
         "scope": "server"
@@ -276,10 +354,10 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/ReadsSnapshots.php:51",
+          "src/ReadsSnapshots.php:55",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:70"
+          "src/Query/PaneQuery.php:73"
         ],
         "incidental": true,
         "reviewed": true,
@@ -288,10 +366,10 @@
       {
         "command": "list-windows",
         "evidence": [
-          "src/ReadsSnapshots.php:52",
+          "src/ReadsSnapshots.php:56",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:70"
+          "src/Query/PaneQuery.php:73"
         ],
         "incidental": true,
         "reviewed": true,
@@ -301,12 +379,12 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/Server.php:255",
-          "src/ReadsSnapshots.php:49",
+          "src/Server.php:219",
+          "src/Server.php:278",
+          "src/ReadsSnapshots.php:53",
           "src/PlansQueries.php:37",
           "src/PlansQueries.php:27",
-          "src/Query/PaneQuery.php:70"
+          "src/Query/PaneQuery.php:73"
         ],
         "incidental": true,
         "reviewed": true,
@@ -315,21 +393,34 @@
     ],
     "LibTmux\\Server::linkObservedWindow": [
       {
+        "command": "display-message",
+        "evidence": [
+          "src/Transport/Endpoint.php:121",
+          "src/Server.php:256",
+          "src/Server.php:310",
+          "src/PerformsActions.php:114"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the server has no explicit socket path"
+      },
+      {
         "command": "link-window",
         "evidence": [
-          "src/PerformsActions.php:104",
-          "src/PerformsActions.php:101",
-          "src/PerformsActions.php:114"
+          "src/PerformsActions.php:115",
+          "src/PerformsActions.php:112",
+          "src/PerformsActions.php:125"
         ],
         "scope": null
       },
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/Server.php:255",
-          "src/Server.php:287",
-          "src/PerformsActions.php:103"
+          "src/Server.php:219",
+          "src/Server.php:278",
+          "src/Server.php:310",
+          "src/PerformsActions.php:114"
         ],
         "incidental": true,
         "reviewed": true,
@@ -340,17 +431,17 @@
       {
         "command": "link-window",
         "evidence": [
-          "src/PerformsActions.php:79",
-          "src/PerformsActions.php:76",
-          "src/PerformsActions.php:114"
+          "src/PerformsActions.php:86",
+          "src/PerformsActions.php:83",
+          "src/PerformsActions.php:125"
         ],
         "scope": null
       },
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/PerformsActions.php:78"
+          "src/Server.php:219",
+          "src/PerformsActions.php:85"
         ],
         "incidental": true,
         "reviewed": true,
@@ -359,18 +450,30 @@
     ],
     "LibTmux\\Server::newSession": [
       {
+        "command": "display-message",
+        "evidence": [
+          "src/Transport/Endpoint.php:121",
+          "src/Server.php:256",
+          "src/PerformsActions.php:56"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the server has no explicit socket path"
+      },
+      {
         "command": "new-session",
         "evidence": [
-          "src/PerformsActions.php:56"
+          "src/PerformsActions.php:59"
         ],
         "scope": null
       },
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/Server.php:255",
-          "src/PerformsActions.php:53"
+          "src/Server.php:219",
+          "src/Server.php:278",
+          "src/PerformsActions.php:56"
         ],
         "incidental": true,
         "reviewed": true,
@@ -379,9 +482,21 @@
     ],
     "LibTmux\\Server::snapshot": [
       {
+        "command": "display-message",
+        "evidence": [
+          "src/Transport/Endpoint.php:121",
+          "src/Server.php:256",
+          "src/ReadsSnapshots.php:53"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the server has no explicit socket path"
+      },
+      {
         "command": "list-clients",
         "evidence": [
-          "src/ReadsSnapshots.php:54"
+          "src/ReadsSnapshots.php:58"
         ],
         "reviewed": true,
         "scope": null,
@@ -390,8 +505,8 @@
       {
         "command": "list-panes",
         "evidence": [
-          "src/ReadsSnapshots.php:53",
-          "src/ReadsSnapshots.php:64"
+          "src/ReadsSnapshots.php:57",
+          "src/ReadsSnapshots.php:68"
         ],
         "reviewed": true,
         "scope": "server",
@@ -400,15 +515,15 @@
       {
         "command": "list-sessions",
         "evidence": [
-          "src/ReadsSnapshots.php:68"
+          "src/ReadsSnapshots.php:72"
         ],
         "scope": null
       },
       {
         "command": "list-windows",
         "evidence": [
-          "src/ReadsSnapshots.php:52",
-          "src/ReadsSnapshots.php:64"
+          "src/ReadsSnapshots.php:56",
+          "src/ReadsSnapshots.php:68"
         ],
         "reviewed": true,
         "scope": "server",
@@ -417,9 +532,9 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/Server.php:255",
-          "src/ReadsSnapshots.php:49"
+          "src/Server.php:219",
+          "src/Server.php:278",
+          "src/ReadsSnapshots.php:53"
         ],
         "incidental": true,
         "reviewed": true,
@@ -428,10 +543,22 @@
     ],
     "LibTmux\\Server::startProgram": [
       {
+        "command": "capture-pane",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:169",
+          "src/Transport/ProgramExecution.php:110",
+          "src/RunsPrograms.php:58"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the new pane is empty"
+      },
+      {
         "command": "display-message",
         "evidence": [
           "src/Transport/ProgramExecution.php:111",
-          "src/RunsPrograms.php:56"
+          "src/RunsPrograms.php:58"
         ],
         "incidental": true,
         "reviewed": true,
@@ -441,7 +568,7 @@
         "command": "new-session",
         "evidence": [
           "src/Transport/ProgramExecution.php:94",
-          "src/RunsPrograms.php:56"
+          "src/RunsPrograms.php:58"
         ],
         "reviewed": true,
         "scope": null
@@ -450,7 +577,7 @@
         "command": "respawn-pane",
         "evidence": [
           "src/Transport/ProgramExecution.php:106",
-          "src/RunsPrograms.php:56"
+          "src/RunsPrograms.php:58"
         ],
         "reviewed": true,
         "scope": null
@@ -458,9 +585,9 @@
       {
         "command": "run-shell",
         "evidence": [
-          "src/Server.php:196",
-          "src/Server.php:255",
-          "src/RunsPrograms.php:39"
+          "src/Server.php:219",
+          "src/Server.php:278",
+          "src/RunsPrograms.php:41"
         ],
         "incidental": true,
         "reviewed": true,
@@ -470,11 +597,23 @@
         "command": "set-option",
         "evidence": [
           "src/Transport/ProgramExecution.php:104",
-          "src/RunsPrograms.php:56"
+          "src/RunsPrograms.php:58"
         ],
         "incidental": true,
         "reviewed": true,
         "scope": null
+      },
+      {
+        "command": "show-hooks",
+        "evidence": [
+          "src/Transport/ProgramExecution.php:163",
+          "src/Transport/ProgramExecution.php:110",
+          "src/RunsPrograms.php:58"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the new pane is empty"
       }
     ],
     "LibTmux\\Server::watchOutput": [
@@ -482,17 +621,30 @@
         "command": "attach-session",
         "evidence": [
           "src/Transport/ControlConnection.php:104",
-          "src/PerformsActions.php:207"
+          "src/PerformsActions.php:221"
         ],
         "reviewed": true,
         "scope": null
+      },
+      {
+        "command": "display-message",
+        "evidence": [
+          "src/Transport/Endpoint.php:121",
+          "src/Server.php:256",
+          "src/Server.php:299",
+          "src/PerformsActions.php:203"
+        ],
+        "incidental": true,
+        "reviewed": true,
+        "scope": null,
+        "when": "the server has no explicit socket path"
       },
       {
         "command": "list-clients",
         "evidence": [
           "src/Transport/ControlConnection.php:122",
           "src/Transport/ControlConnection.php:72",
-          "src/PerformsActions.php:207"
+          "src/PerformsActions.php:221"
         ],
         "incidental": true,
         "reviewed": true,
@@ -504,7 +656,7 @@
           "src/Transport/ControlConnection.php:161",
           "src/Transport/ControlConnection.php:100",
           "src/Transport/ControlConnection.php:72",
-          "src/PerformsActions.php:207"
+          "src/PerformsActions.php:221"
         ],
         "incidental": true,
         "reviewed": true,

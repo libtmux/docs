@@ -9,6 +9,7 @@
 import {
   capabilityState,
   compareTmuxVersions,
+  exactReleases,
   workaroundState,
   type CapabilityEntry,
   type CellState,
@@ -161,7 +162,7 @@ export function portRows(port: string): { capabilities: PortRow[]; workarounds: 
   const errors = Map.groupBy(refusals, (gate) => gate.error)
   const defaultError = [...errors].find(([, gates]) => gates.length > 1 && gates.length > refusals.length / 2)?.[0]
   const row = (gate: Gate): PortRow => {
-    const common = isCapability(gate) && gate.handling === 'refuse' && defaultError && gate.error === defaultError && !gate.except?.length
+    const common = isCapability(gate) && gate.handling === 'refuse' && defaultError && gate.error === defaultError && !gate.except?.length && !exactReleases(gate)
     return {
       anchor: anchorOf(gate),
       label: labelOf(gate),
@@ -172,11 +173,12 @@ export function portRows(port: string): { capabilities: PortRow[]; workarounds: 
       error: common ? undefined : gate.error,
       commands: gate.commands,
       handling: common ? undefined : isCapability(gate) ? {
-        range: `Before tmux ${gate.since}${gate.except?.length ? ` and on ${gate.except.join(', ')}` : ''}`,
+        range: exactReleases(gate) ? 'On other tmux releases' : `Before tmux ${gate.since}${gate.except?.length ? ` and on ${gate.except.join(', ')}` : ''}`,
         action: onOlderRelease(port, gate),
       } : {
         range: `On tmux ${gate.releases.join(', ')}`,
-        action: WORKAROUND_WORDS[gate.handling],
+        // PHP changes the size before it sends the command. The other repairs correct the result.
+        action: gate.id === 'split-window-percent-size' && gate.handling === 'repair' ? 'The library sends the command in a form that works' : WORKAROUND_WORDS[gate.handling],
       },
     }
   }
@@ -216,10 +218,11 @@ function acrossRows(slots: Map<string, Map<string, Gate>>): MapRow[] {
           const releases = gate.releases.join(', ')
           return { state: STATE_OF[gate.handling], text: `On ${releases}`, detail: `${gate.handling === 'repair' ? 'Repaired' : 'Refused'} on tmux ${releases}` }
         }
-        const detail = gate.except?.length
+        const partial = Boolean(gate.except?.length || exactReleases(gate))
+        const detail = partial
           ? `tmux ${requirement(gate)}. ${HANDLING_WORDS[gate.handling]}.`
           : mapLabel(gate.handling, `tmux ${gate.since}`)
-        const text = gate.except?.length ? `Needs ${requirement(gate)}` : `Needs ${gate.since}+`
+        const text = partial ? `Needs ${requirement(gate)}` : `Needs ${gate.since}+`
         return { state: MAP_STATE[gate.handling], text, detail }
       }),
       ports: [...present.keys()],

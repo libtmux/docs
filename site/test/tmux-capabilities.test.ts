@@ -167,10 +167,36 @@ describe('capability pages', () => {
   })
 })
 
+describe('a feature that works on exact releases', () => {
+  it('is refused on every other release, on the port\'s page and on the map', async () => {
+    const document = await page('php')
+    const output = document.getElementById('pane-output')!.closest('section')!.textContent
+    expect(output).toContain('tmux 3.7, 3.7a, 3.8')
+    expect(output).not.toContain('and later')
+    expect(output).toContain('On other tmux releases')
+    const row = portRows('php').capabilities.find((entry) => entry.anchor === 'pane-output')!
+    const states = Object.fromEntries(releaseGroups('php').flatMap((column, i) =>
+      column.title.replace('tmux ', '').split(', ').map((release) => [release, row.cells[i].state])))
+    expect([states['3.6b'], states['3.7'], states['3.7a'], states['3.7c'], states['3.8'], states['3.8a']])
+      .toEqual(['refused', 'supported', 'supported', 'refused', 'supported', 'refused'])
+    const column = portColumns().findIndex((entry) => entry.key === 'php')
+    expect(mapRows().find((entry) => entry.anchor === 'pane-output')!.cells[column].text).toBe('Needs 3.7, 3.7a, 3.8')
+  })
+})
+
+describe('a workaround', () => {
+  it('says whether the library changes the command or corrects its result', () => {
+    const action = (port: string, anchor: string) => portRows(port).workarounds.find((row) => row.anchor === anchor)?.handling?.action
+    expect(action('php', 'workaround-split-window-percent-size')).toBe('The library sends the command in a form that works')
+    expect(action('swift', 'workaround-break-pane-misnames-windows')).toBe('The library corrects the result after the command runs')
+  })
+})
+
 describe('release phrases', () => {
   it('words a floor, an exception and a defective release', () => {
     expect(requirement({ since: '3.7' })).toBe('3.7 and later')
     expect(requirement({ since: '3.3a', except: ['3.4'] })).toBe('3.3a and later, not 3.4')
+    expect(requirement({ since: '3.7', clientDaemonPairs: [['3.7', '3.7'], ['3.8', '3.8']] })).toBe('3.7, 3.8')
     expect(requirement({ releases: ['3.3a', '3.4'] })).toBe('Workaround for 3.3a, 3.4')
   })
 

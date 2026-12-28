@@ -38,3 +38,8 @@ returns can [send keys](../reference/libtmux-panetarget-sendkeys/),
 the output of a session's panes. Install `revolt/event-loop` and connect with
 a [`RevoltRunner`](../reference/libtmux-transport-revoltrunner/). The tmux
 client and server must be the same release: 3.7, 3.7a or 3.8.
+
+The library covers part of tmux. It cannot create a window on its own, split a
+pane into rows, or rename, select, resize or close a session, window or pane.
+[`Server::raw()`](../reference/libtmux-server-raw/) runs a few more commands,
+such as `break-pane`, and its reference lists them all.

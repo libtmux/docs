@@ -31,6 +31,8 @@ describe('cell states', () => {
     expect(['3.6b', '3.7', '3.7a', '3.7b'].map((release) => capabilityState(refuse, release))).toEqual(['refused', 'supported', 'refused', 'supported'])
     expect(capabilityState(entry({ handling: 'fallback' }), '3.6')).toBe('fallback')
     expect(capabilityState(entry({ handling: 'repair' }), '3.6')).toBe('repaired')
+    const exact = entry({ clientDaemonPairs: [['3.7', '3.7'], ['3.8', '3.8']] })
+    expect(['3.6b', '3.7', '3.7c', '3.8', '3.8a'].map((release) => capabilityState(exact, release))).toEqual(['refused', 'supported', 'refused', 'supported', 'refused'])
     expect(workaroundState({ releases: ['3.4'], handling: 'repair' }, '3.4')).toBe('workaround')
     expect(workaroundState({ releases: ['3.4'], handling: 'refuse' }, '3.4')).toBe('refused')
     expect(workaroundState({ releases: ['3.4'], handling: 'refuse' }, '3.5')).toBe('supported')

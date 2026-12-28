@@ -4,7 +4,7 @@
  * A cell is a state and, where it helps, the release a port needs. Every state
  * has a word beside its mark, because colour alone does not carry it.
  */
-import type { CapabilityCommand, CellState, Handling } from '@libtmux/api-model/tmux-capabilities'
+import { exactReleases, type CapabilityCommand, type CapabilityEntry, type CellState, type Handling } from '@libtmux/api-model/tmux-capabilities'
 
 export interface Column {
   key: string
@@ -93,19 +93,22 @@ export const HANDLING_WORDS: Record<Handling, string> = {
 /** What the library does on a release a workaround names. */
 export const WORKAROUND_WORDS = {
   refuse: HANDLING_WORDS.refuse,
-  repair: 'The library works around the defect',
+  repair: HANDLING_WORDS.repair,
 } as const
 
 /** The releases an entry covers. */
 export interface Needs {
   since?: string
   except?: string[]
+  clientDaemonPairs?: CapabilityEntry['clientDaemonPairs']
   releases?: string[]
 }
 
-/** The releases in words: "3.7 and later", "3.3a and later, not 3.4", "Workaround for 3.7". */
+/** The releases in words: "3.7 and later", "3.3a and later, not 3.4", "3.7, 3.8" where it works on those alone, "Workaround for 3.7". */
 export function requirement(entry: Needs): string {
   if (entry.releases) return `Workaround for ${entry.releases.join(', ')}`
+  const exact = exactReleases(entry)
+  if (exact) return exact.join(', ')
   const except = entry.except?.length ? `, not ${entry.except.join(', ')}` : ''
   return `${entry.since} and later${except}`
 }

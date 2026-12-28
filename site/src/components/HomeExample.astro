@@ -64,7 +64,7 @@ const headingRow = heading || Astro.slots.has('hint')
   {run && <details class="home-example-run">
     <summary>Run this example</summary>
     <p>{example.prerequisites}</p>
-    <p>Save the program above as <code>{example.program}</code> in a new directory, along with the files below.</p>
+    <p>Save the program above as <code>{example.program}</code> in a new directory{example.files.length > 1 && ', along with the files below'}.</p>
     <p class="home-example-lifetime">
       {example.singleView ? example.singleView : <>
       <span data-without-cleanup>{example.automaticCleanup ?? 'Cleanup is omitted; the private tmux server and its temporary files may remain. Select Cleanup to remove them when the program finishes.'}</span>
