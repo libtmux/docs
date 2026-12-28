@@ -3128,7 +3128,7 @@
     },
     "csharp": {
       "repo": "libtmux/libtmux-dotnet",
-      "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+      "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
       "floor": {
         "minimum": "3.3a"
       },

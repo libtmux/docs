@@ -10667,6 +10667,127 @@
     },
     {
       "port": "csharp",
+      "name": "RunAsync",
+      "why": "Sends the tmux arguments it is given, or the list command it is named for, to the server.",
+      "evidence": [
+        {
+          "at": "src/LibTmux/Environment/TmuxEnvironmentOperations.cs",
+          "has": [
+            "RunAsync"
+          ],
+          "reaches": [
+            {
+              "at": "src/LibTmux/Environment/TmuxEnvironmentOperations.cs",
+              "has": [
+                "_dispatcher.ExecuteAsync(arguments, cancellationToken)"
+              ],
+              "calls": "ExecuteAsync",
+              "on": "TmuxCommandDispatcher"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxCommandDispatcher.cs",
+              "has": [
+                "ExecuteWithinAsync(arguments, _context?.CommandTimeout"
+              ],
+              "calls": "ExecuteWithinAsync"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxCommandDispatcher.cs",
+              "has": [
+                "_execute(copy, deadline.Token)"
+              ],
+              "leads": "ExecuteAsync",
+              "why": "a delegate: the dispatcher made over a process transport binds it to that transport's ExecuteAsync in its constructor (line 24)"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "ExecuteAsync(TmuxCommandRequest.Single(arguments)"
+              ],
+              "calls": "ExecuteAsync"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "_launcher.Start(startInfo)"
+              ],
+              "calls": "Start",
+              "on": "SystemProcessLauncher"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "process.Start()"
+              ]
+            }
+          ],
+          "within": "RunAsync"
+        },
+        {
+          "at": "src/LibTmux/Hooks/TmuxHooks.cs",
+          "has": [
+            "RunAsync"
+          ],
+          "reaches": [
+            {
+              "at": "src/LibTmux/Hooks/TmuxHooks.cs",
+              "has": [
+                "DispatchAsync(BuildRunArguments(request)"
+              ],
+              "calls": "DispatchAsync"
+            },
+            {
+              "at": "src/LibTmux/Hooks/TmuxHooks.cs",
+              "has": [
+                ".ExecuteAsync(arguments, cancellationToken)"
+              ],
+              "calls": "ExecuteAsync",
+              "on": "TmuxCommandDispatcher",
+              "within": "DispatchAsync"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxCommandDispatcher.cs",
+              "has": [
+                "ExecuteWithinAsync(arguments, _context?.CommandTimeout"
+              ],
+              "calls": "ExecuteWithinAsync"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxCommandDispatcher.cs",
+              "has": [
+                "_execute(copy, deadline.Token)"
+              ],
+              "leads": "ExecuteAsync",
+              "why": "a delegate: the dispatcher made over a process transport binds it to that transport's ExecuteAsync in its constructor (line 24)"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "ExecuteAsync(TmuxCommandRequest.Single(arguments)"
+              ],
+              "calls": "ExecuteAsync"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "_launcher.Start(startInfo)"
+              ],
+              "calls": "Start",
+              "on": "SystemProcessLauncher"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "process.Start()"
+              ]
+            }
+          ],
+          "within": "RunAsync"
+        }
+      ]
+    },
+    {
+      "port": "csharp",
       "name": "Dispatch",
       "why": "Sends the tmux arguments it is given, or the list command it is named for, to the server.",
       "evidence": [
@@ -11969,6 +12090,104 @@
     },
     {
       "port": "csharp",
+      "name": "ExecuteGuardedAsync",
+      "why": "Sends the tmux arguments it is given, or the list command it is named for, to the server.",
+      "evidence": [
+        {
+          "at": "src/LibTmux/Connection/PsmuxDialect.cs",
+          "has": [
+            "Task<TmuxCommandResult> ExecuteGuardedAsync("
+          ],
+          "reaches": [
+            {
+              "at": "src/LibTmux/Connection/PsmuxDialect.cs",
+              "has": [
+                "_router.ExecuteGuardedAsync("
+              ],
+              "calls": "ExecuteGuardedAsync",
+              "on": "PsmuxSessionRouter"
+            },
+            {
+              "at": "src/LibTmux/Internal/PsmuxSessionRouter.cs",
+              "has": [
+                "_executeRaw(routed, cancellationToken, command)"
+              ],
+              "leads": "ExecuteRawSingleAsync",
+              "why": "a delegate: PsmuxDialect makes the router with its ExecuteRawSingleAsync (PsmuxDialect.cs:25)"
+            },
+            {
+              "at": "src/LibTmux/Connection/PsmuxDialect.cs",
+              "has": [
+                "Execute(request, cancellationToken)"
+              ],
+              "leads": "ExecuteAsync",
+              "why": "Execute is the delegate the dialect was made with, which is the transport's ExecuteAsync (MultiplexerDialect.cs:22)"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "_launcher.Start(startInfo)"
+              ],
+              "calls": "Start",
+              "on": "SystemProcessLauncher"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "process.Start()"
+              ]
+            }
+          ]
+        },
+        {
+          "at": "src/LibTmux/Connection/TmuxDialect.cs",
+          "has": [
+            "ExecuteGuardedAsync"
+          ],
+          "reaches": [
+            {
+              "at": "src/LibTmux/Connection/TmuxDialect.cs",
+              "has": [
+                "_generationGuard.ExecuteAsync(expected, commands, fence, token)"
+              ],
+              "calls": "ExecuteAsync",
+              "on": "TmuxGenerationGuard"
+            },
+            {
+              "at": "src/LibTmux/Internal/TmuxGenerationGuard.cs",
+              "has": [
+                "ExecuteRequestAsync(request, logicalArguments, cancellationToken)"
+              ],
+              "calls": "ExecuteRequestAsync"
+            },
+            {
+              "at": "src/LibTmux/Internal/TmuxGenerationGuard.cs",
+              "has": [
+                "execute(request, cancellationToken)"
+              ],
+              "leads": "ExecuteAsync",
+              "why": "a delegate: the dialect passes the transport's ExecuteAsync to the guard it makes (TmuxDialect.cs:40)"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "_launcher.Start(startInfo)"
+              ],
+              "calls": "Start",
+              "on": "SystemProcessLauncher"
+            },
+            {
+              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
+              "has": [
+                "process.Start()"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "port": "csharp",
       "name": "RunPlacementAsync",
       "why": "Sends the tmux arguments it is given, or the list command it is named for, to the server.",
       "evidence": [
@@ -12388,6 +12607,34 @@
     },
     {
       "port": "csharp",
+      "name": "Create",
+      "kind": "builder",
+      "why": "Builds the argument list of a command from the command it is given.",
+      "evidence": [
+        {
+          "at": "src/LibTmux/Chaining/TmuxCommand.cs",
+          "has": [
+            "Create"
+          ],
+          "within": "Create"
+        },
+        {
+          "at": "src/LibTmux/Internal/TmuxDispatchLedger.cs",
+          "has": [
+            "Create"
+          ],
+          "within": "Create"
+        },
+        {
+          "at": "src/LibTmux/Materialization/FormatProjection.cs",
+          "has": [
+            "internal static FormatProjection Create(string listCommand, TmuxVersion tmuxVersion)"
+          ]
+        }
+      ]
+    },
+    {
+      "port": "csharp",
       "name": "BuildRehomeArguments",
       "kind": "builder",
       "why": "Builds the argument list of a command from the command it is given.",
@@ -12413,253 +12660,6 @@
             "BuildGuardedCommandLine"
           ],
           "within": "BuildGuardedCommandLine"
-        }
-      ]
-    },
-    {
-      "port": "csharp",
-      "name": "RunAsync",
-      "why": "Sends the tmux arguments it is given, or the list command it is named for, to the server.",
-      "evidence": [
-        {
-          "at": "src/LibTmux/Environment/TmuxEnvironmentOperations.cs",
-          "has": [
-            "RunAsync"
-          ],
-          "reaches": [
-            {
-              "at": "src/LibTmux/Environment/TmuxEnvironmentOperations.cs",
-              "has": [
-                "_dispatcher.ExecuteAsync(arguments, cancellationToken)"
-              ],
-              "calls": "ExecuteAsync",
-              "on": "TmuxCommandDispatcher"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxCommandDispatcher.cs",
-              "has": [
-                "ExecuteWithinAsync(arguments, _context?.CommandTimeout"
-              ],
-              "calls": "ExecuteWithinAsync"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxCommandDispatcher.cs",
-              "has": [
-                "_execute(copy, deadline.Token)"
-              ],
-              "leads": "ExecuteAsync",
-              "why": "a delegate: the dispatcher made over a process transport binds it to that transport's ExecuteAsync in its constructor (line 24)"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "ExecuteAsync(TmuxCommandRequest.Single(arguments)"
-              ],
-              "calls": "ExecuteAsync"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "_launcher.Start(startInfo)"
-              ],
-              "calls": "Start",
-              "on": "SystemProcessLauncher"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "process.Start()"
-              ]
-            }
-          ],
-          "within": "RunAsync"
-        },
-        {
-          "at": "src/LibTmux/Hooks/TmuxHooks.cs",
-          "has": [
-            "Task RunAsync(HookRequest request"
-          ],
-          "reaches": [
-            {
-              "at": "src/LibTmux/Hooks/TmuxHooks.cs",
-              "has": [
-                "DispatchAsync(BuildRunArguments(request)"
-              ],
-              "calls": "DispatchAsync"
-            },
-            {
-              "at": "src/LibTmux/Hooks/TmuxHooks.cs",
-              "has": [
-                ".ExecuteAsync(arguments, cancellationToken)"
-              ],
-              "calls": "ExecuteAsync",
-              "on": "TmuxCommandDispatcher",
-              "within": "DispatchAsync"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxCommandDispatcher.cs",
-              "has": [
-                "ExecuteWithinAsync(arguments, _context?.CommandTimeout"
-              ],
-              "calls": "ExecuteWithinAsync"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxCommandDispatcher.cs",
-              "has": [
-                "_execute(copy, deadline.Token)"
-              ],
-              "leads": "ExecuteAsync",
-              "why": "a delegate: the dispatcher made over a process transport binds it to that transport's ExecuteAsync in its constructor (line 24)"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "ExecuteAsync(TmuxCommandRequest.Single(arguments)"
-              ],
-              "calls": "ExecuteAsync"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "_launcher.Start(startInfo)"
-              ],
-              "calls": "Start",
-              "on": "SystemProcessLauncher"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "process.Start()"
-              ]
-            }
-          ],
-          "within": "RunAsync"
-        }
-      ]
-    },
-    {
-      "port": "csharp",
-      "name": "ExecuteGuardedAsync",
-      "why": "Sends the tmux arguments it is given, or the list command it is named for, to the server.",
-      "evidence": [
-        {
-          "at": "src/LibTmux.Psmux/Internal/PsmuxDialect.cs",
-          "has": [
-            "Task<TmuxCommandResult> ExecuteGuardedAsync("
-          ],
-          "reaches": [
-            {
-              "at": "src/LibTmux.Psmux/Internal/PsmuxDialect.cs",
-              "has": [
-                "_router.ExecuteGuardedAsync("
-              ],
-              "calls": "ExecuteGuardedAsync",
-              "on": "PsmuxSessionRouter"
-            },
-            {
-              "at": "src/LibTmux.Psmux/Internal/PsmuxSessionRouter.cs",
-              "has": [
-                "_executeRaw(routed, cancellationToken, command)"
-              ],
-              "leads": "ExecuteRawSingleAsync",
-              "why": "a delegate: PsmuxDialect makes the router with its ExecuteRawSingleAsync (PsmuxDialect.cs:27)"
-            },
-            {
-              "at": "src/LibTmux.Psmux/Internal/PsmuxDialect.cs",
-              "has": [
-                "Execute(request, cancellationToken)"
-              ],
-              "leads": "ExecuteAsync",
-              "why": "Execute is the delegate the dialect was made with, which is the transport's ExecuteAsync (MultiplexerDialect.cs:22)"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "_launcher.Start(startInfo)"
-              ],
-              "calls": "Start",
-              "on": "SystemProcessLauncher"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "process.Start()"
-              ]
-            }
-          ]
-        },
-        {
-          "at": "src/LibTmux/Connection/TmuxDialect.cs",
-          "has": [
-            "ExecuteGuardedAsync"
-          ],
-          "reaches": [
-            {
-              "at": "src/LibTmux/Connection/TmuxDialect.cs",
-              "has": [
-                "_generationGuard.ExecuteAsync(expected, commands, fence, token)"
-              ],
-              "calls": "ExecuteAsync",
-              "on": "TmuxGenerationGuard"
-            },
-            {
-              "at": "src/LibTmux/Internal/TmuxGenerationGuard.cs",
-              "has": [
-                "ExecuteRequestAsync(request, logicalArguments, cancellationToken)"
-              ],
-              "calls": "ExecuteRequestAsync"
-            },
-            {
-              "at": "src/LibTmux/Internal/TmuxGenerationGuard.cs",
-              "has": [
-                "execute(request, cancellationToken)"
-              ],
-              "leads": "ExecuteAsync",
-              "why": "a delegate: the dialect passes the transport's ExecuteAsync to the guard it makes (TmuxDialect.cs:40)"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "_launcher.Start(startInfo)"
-              ],
-              "calls": "Start",
-              "on": "SystemProcessLauncher"
-            },
-            {
-              "at": "src/LibTmux/Transport/TmuxProcessTransport.cs",
-              "has": [
-                "process.Start()"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "port": "csharp",
-      "name": "Create",
-      "kind": "builder",
-      "why": "Builds the argument list of a command from the command it is given.",
-      "evidence": [
-        {
-          "at": "src/LibTmux/Chaining/TmuxCommand.cs",
-          "has": [
-            "Create(string name, params ReadOnlySpan<string> arguments)"
-          ],
-          "within": "Create"
-        },
-        {
-          "at": "src/LibTmux/Internal/TmuxDispatchLedger.cs",
-          "has": [
-            "Create"
-          ],
-          "within": "Create"
-        },
-        {
-          "at": "src/LibTmux/Materialization/FormatProjection.cs",
-          "has": [
-            "internal static FormatProjection Create(string listCommand, TmuxVersion tmuxVersion)"
-          ]
         }
       ]
     },

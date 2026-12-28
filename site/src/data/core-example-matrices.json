@@ -2,15 +2,7 @@
   "go": {
     "revision": "3d8b11604468cec07c029775e6cdc8126161bd6d",
     "workflow": ".github/workflows/tests.yml",
-    "inputs": {
-      ".github/workflows/tests.yml": "650390a6e1076930afce36313c54dc7289622baebe1a3e25b4b0eb59eafa157c",
-      "scripts/ci-plan/ci_plan.py": "c5dad07834d61b5f4440ad877cef801f9f0fa9713a3aee4570bf80536cb93d5d",
-      "scripts/lib/bounded.py": "98038ab02aad3715adcdc57f4434e3aae2749938dc00762d4f5c0a50d24a8932",
-      "scripts/lib/releases.py": "712d7ac978f58efead4e6a8207530526a8b8c8929e636b3e72ed55de9e96f991",
-      ".github/ci-matrix.txt": "49a4ae65104ac94712c2aa6ccfa27397cce877c6713af1bac1597a9adb808cb6",
-      "examples/control-mode-subscribe/main.go": "a70361bbfadbb71abf3cc2f3ff5725f4fdf8d21eca387a43a4b0edb8cde10602",
-      "examples/run-to-completion/main.go": "a01551b54ed9c23c2c456a41b2135f3ffa536f96c84883d61a022ff8aa915512"
-    },
+    "inputs": {},
     "events": {
       "push": [
         {
@@ -38,49 +30,54 @@
     }
   },
   "lua": {
-    "revision": "d8266f22bb7ddace64b597fc35899ab72c71cf9f",
+    "revision": "998db0e90adb221c5d987a0b07d31255f2e48cee",
     "workflow": ".github/workflows/ci.yml",
-    "inputs": {
-      ".github/workflows/ci.yml": "737aba66233703f00bf9a6026f404d37d8332f3a93b0d8aaa3dcb638fbccd9bc",
-      "scripts/ci_plan/ci_plan.lua": "ad2da1b13ae5eb0cc30fc412296524c3bb6d7e10a2e8ab1300ad332624d96877",
-      "scripts/ci_plan/cli.lua": "ecaac1667b54491a14743465a4244b98faaf3f8bd402248b8d035df56e73ec78",
-      "scripts/ci_plan/planner.lua": "15b10828b623bb0fce6ec8b98daff3a3edc692c93730d4402b9feff5a471c3e4",
-      "data/ci-matrix.json": "2d9d685adaeda667e9c490c38042c060f225b6dde3ac55e48a3a197c42bd815d",
-      "data/tmux-options.json": "8cd54138959ef993684d3173d8e04c2c168a3bd8c6b8f7f1db51509a3ed30d7b",
-      "scripts/check/check.lua": "7e8783b97aa4fe3c4aa821ac9a9cfb7d252624881feba8ab8e273fac4490e388",
-      "scripts/check/gates.lua": "e03bfb5620232deb2607c06c1bbd6cd6ebf008feb4650ce823d67a1e5f14f974",
-      "scripts/package/main.lua": "3a123341da6e9ca69517587a7d498282770ae3f4fc4f6e72f066f3e9ed680125",
-      "scripts/package/package.lua": "576e47b9a9a4b0c50468110e01d9a2ca9643013074842db8c06e4373f3a95584",
-      "examples/api/manifest.json": "d9b509cfd097f7ba59fb34617ca7a46b4146d68f81cb9a2257728340b0de4403",
-      "examples/api/watch_pane.lua": "577d42c85d2e0062afad1e044d861addac8da79bdbdbfeedc32d07a90325b3b4",
-      "examples/api/send_keys.lua": "8226e47a7ae229aaddf15f8fb21371d50355364ac33054b62b07ce377bc7ed33",
-      "examples/api/refresh.lua": "7d5bc501b0b294f7a821db60cef28a701d88979807c92408e8ab1d7e03405556",
-      "examples/api/new_window.lua": "8a0548ce192625281c021b1828f23af504fa03626e15dad8fe4f844ea0e52853",
-      "examples/api/README.md": "ce99afb6ba1a928112456259eb2206ae2955d7bba8ac4e0a59517c6dedd99442"
-    },
+    "inputs": {},
     "events": {
-      "pull_request": [
-        {
-          "name": "Outer floor",
-          "gate": "outer",
-          "tmux": "3.3a"
-        },
-        {
-          "name": "Outer current",
-          "gate": "outer",
-          "tmux": "3.8"
-        }
-      ],
       "push": [
         {
+          "name": "Unit (all Lua)",
+          "gate": "unit-all",
+          "lua": "all",
+          "tmux": "",
+          "nvim": "",
+          "client": "",
+          "build": "",
+          "ref": "",
+          "tmate": "off"
+        },
+        {
           "name": "Outer floor",
           "gate": "outer",
-          "tmux": "3.3a"
+          "lua": "5.1.5",
+          "tmux": "3.3a",
+          "nvim": "0.10.0",
+          "client": "",
+          "build": "pinned",
+          "ref": "3.3a",
+          "tmate": "off"
         },
         {
           "name": "Outer current",
           "gate": "outer",
-          "tmux": "3.8"
+          "lua": "5.5.1",
+          "tmux": "3.8",
+          "nvim": "0.12.5",
+          "client": "",
+          "build": "pinned",
+          "ref": "3.8",
+          "tmate": "off"
+        },
+        {
+          "name": "tmux 3.3a",
+          "gate": "integration",
+          "lua": "5.5.1",
+          "tmux": "3.3a",
+          "nvim": "0.12.5",
+          "client": "",
+          "build": "pinned",
+          "ref": "3.3a",
+          "tmate": "off"
         }
       ]
     }

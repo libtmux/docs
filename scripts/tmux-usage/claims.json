@@ -20467,6 +20467,46 @@
     },
     {
       "port": "csharp",
+      "symbol": "LibTmux.Server.GetSessionAsync",
+      "command": "display-message",
+      "scope": null,
+      "evidence": [
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "\"display-message\""
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
+          "has": [
+            "return await ReadAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Materialization/RelationReader.cs",
+          "has": [
+            ".FetchOneAsync("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Server.Identity.cs",
+          "has": [
+            "RelationReader.FindAsync("
+          ],
+          "within": "FindSessionAsync"
+        },
+        {
+          "at": "src/LibTmux/Server.Identity.cs",
+          "has": [
+            "FindSessionAsync("
+          ],
+          "in": "LibTmux.Server.GetSessionAsync"
+        }
+      ]
+    },
+    {
+      "port": "csharp",
       "symbol": "LibTmux.Server.FindWindowAsync",
       "command": "display-message",
       "scope": null,
@@ -27475,46 +27515,6 @@
             "CreatePaneFromAsync(arguments, \"split-window\""
           ],
           "in": "LibTmux.Pane.SplitAsync"
-        }
-      ]
-    },
-    {
-      "port": "csharp",
-      "symbol": "LibTmux.Server.GetSessionAsync",
-      "command": "display-message",
-      "scope": null,
-      "evidence": [
-        {
-          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
-          "has": [
-            "\"display-message\""
-          ]
-        },
-        {
-          "at": "src/LibTmux/Materialization/TmuxMaterializationQuery.cs",
-          "has": [
-            "return await ReadAsync("
-          ]
-        },
-        {
-          "at": "src/LibTmux/Materialization/RelationReader.cs",
-          "has": [
-            ".FetchOneAsync("
-          ]
-        },
-        {
-          "at": "src/LibTmux/Server.Identity.cs",
-          "has": [
-            "RelationReader.FindAsync("
-          ],
-          "within": "FindSessionAsync"
-        },
-        {
-          "at": "src/LibTmux/Server.Identity.cs",
-          "has": [
-            "FindSessionAsync(id, cancellationToken)"
-          ],
-          "in": "LibTmux.Server.GetSessionAsync"
         }
       ]
     },

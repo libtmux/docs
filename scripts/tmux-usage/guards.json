@@ -220,6 +220,27 @@
     },
     {
       "port": "csharp",
+      "name": "Conditional",
+      "purpose": "refuses a command group when the tmux server generation is not the expected one",
+      "conditional": true,
+      "when": "the handle carries a server generation",
+      "evidence": [
+        {
+          "at": "src/LibTmux/Internal/TmuxGenerationGuard.cs",
+          "has": [
+            "internal static IReadOnlyList<string> Conditional("
+          ]
+        },
+        {
+          "at": "src/LibTmux/Internal/TmuxGenerationGuard.cs",
+          "has": [
+            "\"if-shell\", \"-F\""
+          ]
+        }
+      ]
+    },
+    {
+      "port": "csharp",
       "name": "CreateArguments",
       "owner": "TmuxWindowPlacementGuard",
       "purpose": "refuses a command when the window is no longer at the placement the handle was read at",
@@ -281,28 +302,6 @@
           "has": [
             "\"if-shell\", \"-F\""
           ]
-        }
-      ]
-    },
-    {
-      "port": "csharp",
-      "name": "Conditional",
-      "purpose": "refuses a command group when the tmux server generation is not the expected one",
-      "conditional": true,
-      "when": "the handle carries a server generation",
-      "evidence": [
-        {
-          "at": "src/LibTmux/Internal/TmuxGenerationGuard.cs",
-          "has": [
-            "internal static IReadOnlyList<string> Conditional("
-          ]
-        },
-        {
-          "at": "src/LibTmux/Internal/TmuxGenerationGuard.cs",
-          "has": [
-            "\"if-shell\", \"-F\""
-          ],
-          "within": "Conditional"
         }
       ]
     },

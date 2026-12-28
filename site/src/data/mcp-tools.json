@@ -49107,8 +49107,8 @@
           "wireName": "call_read_tools_batch",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 586
           },
@@ -49791,8 +49791,8 @@
           "wireName": "capture_pane",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 576
           },
@@ -49902,8 +49902,8 @@
           "wireName": "capture_since",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 577
           },
@@ -50023,8 +50023,8 @@
           "wireName": "clear_pane_scrollback",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 613
           },
@@ -50107,8 +50107,8 @@
           "wireName": "create_session",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 603
           },
@@ -50223,8 +50223,8 @@
           "wireName": "create_window",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 604
           },
@@ -50327,8 +50327,8 @@
           "wireName": "find_pane_by_position",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 580
           },
@@ -50478,8 +50478,8 @@
           "wireName": "get_pane_info",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 575
           },
@@ -50622,8 +50622,8 @@
           "wireName": "get_server_info",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 572
           },
@@ -50719,8 +50719,8 @@
           "wireName": "get_session_info",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 573
           },
@@ -50796,8 +50796,8 @@
           "wireName": "get_tmux_variables",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 582
           },
@@ -50867,8 +50867,8 @@
           "wireName": "get_window_info",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 574
           },
@@ -50967,8 +50967,8 @@
           "wireName": "kill_pane",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 614
           },
@@ -51051,8 +51051,8 @@
           "wireName": "kill_session",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 616
           },
@@ -51135,8 +51135,8 @@
           "wireName": "kill_window",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 615
           },
@@ -51219,8 +51219,8 @@
           "wireName": "list_panes",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 571
           },
@@ -51384,8 +51384,8 @@
           "wireName": "list_sessions",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 569
           },
@@ -51464,8 +51464,8 @@
           "wireName": "list_windows",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 570
           },
@@ -51577,8 +51577,8 @@
           "wireName": "move_window",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 595
           },
@@ -51679,8 +51679,8 @@
           "wireName": "paste_text",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 610
           },
@@ -51781,8 +51781,8 @@
           "wireName": "rename_session",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 588
           },
@@ -51875,8 +51875,8 @@
           "wireName": "rename_window",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 589
           },
@@ -51969,8 +51969,8 @@
           "wireName": "resize_pane",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 594
           },
@@ -52079,8 +52079,8 @@
           "wireName": "resize_window",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 593
           },
@@ -52184,8 +52184,8 @@
           "wireName": "respawn_pane",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 606
           },
@@ -52285,8 +52285,8 @@
           "wireName": "run_shell_command",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 607
           },
@@ -52442,8 +52442,8 @@
           "wireName": "search_panes",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 579
           },
@@ -52580,8 +52580,8 @@
           "wireName": "select_layout",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 592
           },
@@ -52673,8 +52673,8 @@
           "wireName": "select_pane",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 591
           },
@@ -52757,8 +52757,8 @@
           "wireName": "select_window",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 590
           },
@@ -52841,8 +52841,8 @@
           "wireName": "send_keys",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 608
           },
@@ -52938,8 +52938,8 @@
           "wireName": "send_keys_batch",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 609
           },
@@ -53107,8 +53107,8 @@
           "wireName": "set_history_limit",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 601
           },
@@ -53197,8 +53197,8 @@
           "wireName": "set_mouse_enabled",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 600
           },
@@ -53280,8 +53280,8 @@
           "wireName": "set_pane_title",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 597
           },
@@ -53374,8 +53374,8 @@
           "wireName": "set_synchronize_panes",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 611
           },
@@ -53465,8 +53465,8 @@
           "wireName": "show_environment",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 584
           },
@@ -53566,8 +53566,8 @@
           "wireName": "show_hooks",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 585
           },
@@ -53669,8 +53669,8 @@
           "wireName": "show_option",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 583
           },
@@ -53783,8 +53783,8 @@
           "wireName": "signal_channel",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 599
           },
@@ -53866,8 +53866,8 @@
           "wireName": "snapshot_pane",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 578
           },
@@ -54076,8 +54076,8 @@
           "wireName": "split_window",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 605
           },
@@ -54192,8 +54192,8 @@
           "wireName": "swap_pane",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 596
           },
@@ -54291,8 +54291,8 @@
           "wireName": "wait_for_channel",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 598
           },
@@ -54377,8 +54377,8 @@
           "wireName": "wait_for_text",
           "source": {
             "repo": "libtmux/libtmux-dotnet",
-            "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-            "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+            "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+            "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
             "file": "src/LibTmux.Mcp/Policy/CapabilityModel.cs",
             "line": 581
           },
@@ -54548,8 +54548,8 @@
       "selectable": true,
       "source": "src/LibTmux.Mcp/Policy",
       "repo": "libtmux/libtmux-dotnet",
-      "revision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
-      "extractedRevision": "b9930e1e282321a9f40f99985ac0f2bd6948035a",
+      "revision": "43a15f53c12fcde92760f196a5c3c96829a60954",
+      "extractedRevision": "872f001215c61998b31e806c0e11e7060b780c37",
       "selection": {
         "LIBTMUX_TOOLSETS": "inspect,manage,execute,teardown"
       },
