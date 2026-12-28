@@ -64,10 +64,10 @@ type MatrixCell = Readonly<Record<string, string>>
 type MatrixRow = Readonly<Record<string, string | readonly string[]>>
 type MatrixEvents = Readonly<Partial<Record<ClaimedEvent, readonly MatrixRow[]>>>
 
+/** The cells a port's CI planned at one revision, written by gen-example-sources.mjs, which runs the plan. */
 interface MatrixProof {
   revision: string
   workflow: string
-  inputs: Readonly<Record<string, string>>
   events: MatrixEvents
 }
 
@@ -77,7 +77,11 @@ export interface CapabilityEntry {
   /** Program paths, newest first; the selected source revision supplies one. */
   file: Alternatives
   lang: string
-  /** The source model revision this entry was verified at, when the release pin differs. */
+  /**
+   * The only revision the entry is shown at. A port that published before its
+   * plan ran with the build still names one; an entry without it is checked at
+   * whatever revision the docs are built from.
+   */
   revision?: string
   /** The program's setup instructions at the same revision. */
   setup?: string
@@ -133,12 +137,11 @@ export type CapabilityTable = Readonly<Record<string, Partial<Record<CapabilityI
 export { capabilityCacheKey }
 
 /** Every file an entry relies on, as the paths it may have: the example, then what checks it. */
-export function capabilityFiles(entry: CapabilityEntry, owner?: string): (readonly string[])[] {
-  const proof = owner && entry.ci.matrix ? matrixProofs[owner] : undefined
+export function capabilityFiles(entry: CapabilityEntry): (readonly string[])[] {
   return [
     alternatives(entry.file),
     ...(entry.setup ? [[entry.setup]] : []),
-    ...(proof ? Object.keys(proof.inputs).map((file) => [file]) : []),
+    ...(entry.ci.matrix ? [[entry.ci.workflow]] : []),
     ...entry.checkedBy.map((item) => alternatives(item.file)),
   ]
 }
@@ -155,9 +158,9 @@ export function validateCapability(entry: Partial<CapabilityEntry>): string[] {
   if (entry.setup !== undefined && !/^[\w.-]+(?:\/[\w.-]+)+\.md$/.test(entry.setup)) problems.push('names no setup guide')
   if (entry.ci?.matrix) {
     const { output, cell, axis } = entry.ci.matrix
-    if (!entry.revision || !/^[\w-]+$/.test(output) || (axis !== undefined && !/^[\w-]+$/.test(axis)) || !Object.keys(cell).length ||
+    if (!/^[\w-]+$/.test(output) || (axis !== undefined && !/^[\w-]+$/.test(axis)) || !Object.keys(cell).length ||
         Object.entries(cell).some(([key, value]) => !/^[\w-]+$/.test(key) || !value.trim())) {
-      problems.push('names no revision-bound matrix cell')
+      problems.push('names no matrix cell')
     }
   }
   if (entry.from !== undefined || entry.to !== undefined || entry.more !== undefined) problems.push('quotes an excerpt; a showcase entry is a whole program')
@@ -328,19 +331,12 @@ export function evidenceProblems(owner: string, item: ExitEvidence, cache: Cache
 
 function matrixProblems(owner: string, entry: CapabilityEntry, source: CachedSource, cache: Cache): string[] {
   const proof = matrixProofs[owner]
-  if (!proof || proof.revision !== source.revision || proof.workflow !== entry.ci.workflow) return ['has no matrix proof for its revision']
-  const displayed = entry.setup ? [...alternatives(entry.file), entry.setup] : alternatives(entry.file)
-  if ([proof.workflow, ...displayed].some((file) => !proof.inputs[file])) return ['has missing matrix proof input hashes']
-
-  const digest = (content: string) => createHash('sha256').update(content).digest('hex')
-  for (const [file, hash] of Object.entries(proof.inputs)) {
-    const input = cache[capabilityCacheKey(owner, file)]
-    if (!input || input.revision !== source.revision || input.repository !== source.repository || digest(input.content) !== hash) {
-      return [`matrix proof source differs for ${file}`]
-    }
+  if (!proof || proof.revision !== source.revision || proof.workflow !== entry.ci.workflow) {
+    return [`has no plan of its CI at ${source.revision}; run node scripts/gen-example-sources.mjs with a clean checkout of it`]
   }
   const workflow = cache[capabilityCacheKey(owner, proof.workflow)]
-  if (!workflow || !workflowStep(workflow.content, entry.ci, proof.events)) return ['its example step is not run by the recorded matrix']
+  if (!workflow || workflow.revision !== source.revision || workflow.repository !== source.repository) return [`has no ${proof.workflow} at ${source.revision}`]
+  if (!workflowStep(workflow.content, entry.ci, proof.events)) return ['its example step is not run by the matrix its CI plans']
   return entry.checkedBy.flatMap((item) => evidenceProblems(owner, item, cache))
 }
 
@@ -355,10 +351,11 @@ export function portCapabilities(owner: string, table: CapabilityTable, cache: C
     const file = files.find((candidate) => cache[capabilityCacheKey(owner, candidate)])
     if (file === undefined) throw new Error(`core-capabilities: none of ${files.join(', ')} is in the example cache; run node scripts/gen-example-sources.mjs`)
     const cached = cache[capabilityCacheKey(owner, file)]!
-    if (entry.revision && capabilityFiles(entry, owner).some((candidates) => {
+    const at = entry.revision ?? cached.revision
+    if ((entry.revision || entry.ci.matrix) && capabilityFiles(entry).some((candidates) => {
       const input = candidates.map((candidate) => cache[capabilityCacheKey(owner, candidate)]).find(Boolean)
-      return !input || input.repository !== cached.repository || input.revision !== revision
-    })) throw new Error(`core-capabilities: ${owner}/${id} is missing sources at ${revision}`)
+      return !input || input.repository !== cached.repository || input.revision !== at
+    })) throw new Error(`core-capabilities: ${owner}/${id} is missing sources at ${at}`)
     if (entry.ci.matrix) {
       const problems = matrixProblems(owner, entry, cached, cache)
       if (problems.length) throw new Error(`core-capabilities: ${owner}/${id} ${problems.join('; ')}`)
@@ -516,26 +513,61 @@ function plannedRun(lines: string[], job: string[], condition: string, ci: Capab
   return publishesPlanOutput(lines, job, ci.job, match[1]!, flag)
 }
 
-function publishesPlanOutput(lines: string[], job: string[], name: string, plan: string, flag: string): boolean {
+const publishesPlanOutput = (lines: string[], job: string[], name: string, plan: string, flag: string): boolean =>
+  planOutputStep(lines, job, name, plan, flag) !== undefined
+
+/** The unconditional step of the plan job that writes `flag`, which that job publishes and this one waits for. */
+function planOutputStep(lines: string[], job: string[], name: string, plan: string, flag: string): { indent: string, step: string[] } | undefined {
   const listed = neededJobs(job)
-  if (!listed.includes(plan) || plan === name) return false
-  if (!listed.filter((other) => other !== plan).every((other) => alwaysRuns(lines, other, new Set([name])))) return false
+  if (!listed.includes(plan) || plan === name) return undefined
+  if (!listed.filter((other) => other !== plan).every((other) => alwaysRuns(lines, other, new Set([name])))) return undefined
   const planned = jobLines(lines, plan)
-  if (!planned || planned.some((line) => /^ {4}needs:/.test(line) || mayNotRun(line))) return false
+  if (!planned || planned.some((line) => /^ {4}needs:/.test(line) || mayNotRun(line))) return undefined
   const outputs = planned.findIndex((line) => /^ {4}outputs:\s*$/.test(line))
-  if (outputs < 0) return false
+  if (outputs < 0) return undefined
   const block = planned.slice(outputs + 1)
   const blockEnd = block.findIndex((line) => !/^ {6}\S/.test(line))
   const published = block.slice(0, blockEnd < 0 ? undefined : blockEnd)
     .map((line) => new RegExp(`^ {6}${flag}:\\s*(.+)$`).exec(stripComment(line))?.[1])
     .find((value) => value !== undefined)
   const stepId = published === undefined ? undefined : new RegExp(`^\\$\\{\\{\\s*steps\\.([\\w-]+)\\.outputs\\.${flag}\\s*\\}\\}$`).exec(unquote(published))?.[1]
-  if (!stepId) return false
+  if (!stepId) return undefined
   const parsed = jobSteps(planned)
-  return parsed !== undefined && parsed.steps.some((step) => {
-    const id = stepKey(parsed.indent, step, 'id')
-    return id !== undefined && unquote(id) === stepId && !mayNotRunStep(parsed.indent, step)
+  const step = parsed?.steps.find((candidate) => {
+    const id = stepKey(parsed.indent, candidate, 'id')
+    return id !== undefined && unquote(id) === stepId && !mayNotRunStep(parsed.indent, candidate)
   })
+  return step && { indent: parsed!.indent, step }
+}
+
+/** The lines nested under a step's own key, without the indent they share. */
+function stepBlock(indent: string, step: string[], name: string): string[] {
+  const start = step.findIndex((line) => new RegExp(`^${indent}(?:- | {2})${name}:`).test(line))
+  if (start < 0) return []
+  const rest = step.slice(start + 1)
+  const end = rest.findIndex((line) => line.trim() !== '' && !line.startsWith(`${indent}   `))
+  const block = rest.slice(0, end < 0 ? undefined : end)
+  const shared = Math.min(...block.filter((line) => line.trim() !== '').map((line) => /^ */.exec(line)![0].length))
+  return block.map((line) => line.slice(shared).trimEnd())
+}
+
+/**
+ * The step that plans the matrix of the entry's job: its command, its environment as the workflow writes it, and the
+ * output the matrix reads. Undefined when the workflow does not take the matrix from a step that always runs.
+ */
+export function planStep(workflow: string, ci: CapabilityEntry['ci']): { run: string, env: Record<string, string>, output: string } | undefined {
+  const lines = workflow.replaceAll('\r', '').split('\n')
+  const job = jobLines(lines, ci.job)
+  const source = job && matrixSource(job, ci.matrix?.axis)
+  const found = source && planOutputStep(lines, job, ci.job, source.plan, source.output)
+  const written = found && stepKey(found.indent, found.step, 'run')
+  if (!written) return undefined
+  const block = /^\|[+-]?$/.test(written.trim())
+  const env = stepBlock(found.indent, found.step, 'env').flatMap((line) => {
+    const pair = /^([A-Za-z_]\w*):\s*(.*)$/.exec(line)
+    return pair ? [[pair[1]!, unquote(pair[2]!)]] : []
+  })
+  return { run: block ? stepBlock(found.indent, found.step, 'run').join('\n').trimEnd() : unquote(written), env: Object.fromEntries(env), output: source.output }
 }
 
 /**

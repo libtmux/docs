@@ -108,6 +108,43 @@ try {
   assert.throws(() => offlineMoved(newOnly, { 'run.sh': cachedOld }), /none of runner\/run\.py, run\.sh is cached/)
   console.log('ok   without a checkout, only an alternative cached for the revision is used')
 
+  // A port's CI writes its matrix with a script, so the proof that a job runs an example is what that script writes.
+  const plan = (body, env = '') => {
+    writeFileSync(join(scratch, 'plan.sh'), body)
+    mkdirSync(join(scratch, '.github/workflows'), { recursive: true })
+    writeFileSync(join(scratch, workflow), `on:\n  push:\n  pull_request:\njobs:\n  plan:\n    outputs:\n      cells: \${{ steps.plan.outputs.cells }}\n    steps:\n      - id: plan\n${env}        run: sh plan.sh\n  test:\n    needs: plan\n    strategy:\n      matrix: \${{ fromJSON(needs.plan.outputs.cells) }}\n    steps:\n      - run: check\n`)
+    return commit('Plan')
+  }
+  const workflow = '.github/workflows/ci.yml'
+  const ci = { workflow, job: 'test', command: 'check', matrix: { output: 'cells', cell: { on: 'push' } } }
+  const planned = (revision, claims = ci) => generator.plannedEvents({ checkout: scratch, revision, ci: claims, events: claims.events ?? ['push', 'pull_request'] })
+  const environment = `        env:\n          EVENT: \${{ github.event_name }}\n          SCOPE: \${{ inputs.scope }}\n`
+  const first = plan(`echo "log=1" >> "$GITHUB_OUTPUT"\necho "cells={\\"include\\":[{\\"on\\":\\"$EVENT\\",\\"scope\\":\\"$SCOPE\\",\\"token\\":\\"$GITHUB_TOKEN\\"}]}" >> "$GITHUB_OUTPUT"\n`, environment)
+  process.env.GITHUB_TOKEN = 'secret'
+  try {
+    assert.deepEqual(planned(first), Object.fromEntries(['push', 'pull_request'].map((on) => [on, [{ on, scope: '', token: '' }]])))
+    assert.deepEqual(Object.keys(planned(first, { ...ci, events: ['push'] })), ['push'])
+  } finally {
+    delete process.env.GITHUB_TOKEN
+  }
+  console.log('ok   the planning step runs for each claimed event, with none of the build\'s own variables')
+
+  writeFileSync(join(scratch, 'plan.sh'), 'exit 0\n')
+  assert.equal(planned(first), undefined, 'an edited checkout plans something else')
+  const silent = commit('A plan that writes nothing')
+  assert.equal(planned(first), undefined, 'a later commit plans something else')
+  assert.equal(generator.plannedEvents({ checkout: join(scratch, 'absent'), revision: first, ci, events: ['push'] }), undefined)
+  const kept = { revision: silent, workflow, events: { push: [{ on: 'push' }] } }
+  const again = (current, claims) => generator.plannedEvents({ checkout: scratch, revision: silent, ci, events: claims, current })
+  assert.deepEqual(again(kept, ['push']), kept.events, 'a plan held for the revision is not made again')
+  assert.throws(() => again(kept, ['push', 'pull_request']), /wrote no cells/)
+  assert.throws(() => again({ ...kept, revision: first }, ['push']), /wrote no cells/)
+  assert.throws(() => again({ ...kept, workflow: 'other.yml' }, ['push']), /wrote no cells/)
+  assert.throws(() => planned(silent), /wrote no cells for push/)
+  assert.throws(() => planned(plan('exit 3\n')), /plan/)
+  assert.throws(() => planned(plan('echo \'cells={"include":[],"exclude":[]}\' >> "$GITHUB_OUTPUT"\n')), /cells/)
+  console.log('ok   a plan is read only from a clean checkout of the revision, and one that fails or writes no cells stops the build')
+
   const rust = JSON.parse(readFileSync(new URL('../site/src/data/core-capabilities.json', import.meta.url), 'utf8')).rs
   const oldRust = 'crates/libtmux/examples'
   const nativeRust = 'crates/libtmux-tokio/examples'

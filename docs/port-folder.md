@@ -90,6 +90,20 @@ of each:
 shared page sees it. The path must match the version of this repository that the
 port's workflow is pinned to, so check overrides when moving the pin.
 
+## Core examples and the CI that runs them
+
+`docs/data/core-capabilities.json` lists the examples on the Core page. Each
+entry names the workflow step that runs the example and the lines that check
+its result. A build reads them all at the commit it documents, and stops when
+one is no longer there. A change to that workflow or its scripts can therefore
+need a change to the entry.
+
+Some workflows plan a job's matrix with a script. The build then runs the
+planning step in the checkout and looks for the row that `ci.matrix` names. The
+step gets the event name and its own `env`, but no token and no other value
+from GitHub. The tools it uses must be on the docs job's `PATH`, and the
+checkout must have no uncommitted changes.
+
 ## How a build puts the folder in place
 
 `scripts/port-docs.mjs lay` copies the folder to where the site reads it, beside

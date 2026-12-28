@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
-  alternatives, CAPABILITIES, capabilityApplies, capabilityCacheKey, capabilityFiles, evidenceProblems, fileProblems, hygieneProblems, MAX_PROGRAM_LINES, portCapabilities, programProblems, setupProblems, validateCapability, workflowStep,
+  alternatives, CAPABILITIES, capabilityApplies, capabilityCacheKey, capabilityFiles, evidenceProblems, fileProblems, hygieneProblems, MAX_PROGRAM_LINES, planStep, portCapabilities, programProblems, setupProblems, validateCapability, workflowStep,
   type CapabilityEntry, type CapabilityId, type CapabilityTable,
 } from '../src/lib/core-capabilities'
 import { LANG_TO_PORT, checkoutFor, parseMeta, readFence } from '../src/plugins/remark-port-code.mjs'
@@ -176,7 +176,7 @@ describe('the capability showcase data', () => {
 
   it.each(entries.map((item) => [`${item.owner}/${item.id}`, item] as const))('%s shows a whole program at the revision its API model records', (_name, { owner, id, entry }) => {
     const pinned = model(owner)
-    for (const files of capabilityFiles(entry, owner)) {
+    for (const files of capabilityFiles(entry)) {
       const cached = files.map((file) => cache[capabilityCacheKey(owner, file)]).find((found) => found !== undefined)
       expect(cached, `${files.join(' or ')} is in the example cache`).toBeDefined()
       expect(cached).toMatchObject({ repository: pinned.repo, revision: pinned.revision })
@@ -237,8 +237,25 @@ describe('the capability showcase data', () => {
     }
     // A port whose examples are library functions, not programs, offers none.
     expect(portCapabilities('ts', table, cache)).toEqual([])
-    const launcherRevision = '0395620d362ef75c74cd488f9577afda68922586'
-    expect(portCapabilities('lua', table, cache, launcherRevision)).toEqual([])
+  })
+
+  it.each(['go', 'lua'])('shows every %s example, whose jobs its CI plans at the revision being documented', (owner) => {
+    const revision = model(owner).revision
+    expect(portCapabilities(owner, table, cache, revision).map((item) => item.id)).toEqual(ids.filter((id) => table[owner]![id as CapabilityId]))
+    // A plan proves nothing about another commit, so sources that moved without it are refused rather than left out.
+    const moved = Object.fromEntries(Object.entries(cache).map(([key, source]) => [key, key.startsWith(`${owner}:`) ? { ...source, revision: 'f'.repeat(40) } : source]))
+    expect(() => portCapabilities(owner, table, moved, 'f'.repeat(40))).toThrow(/has no plan of its CI at f{40}/)
+    // One file read at another commit is refused too.
+    const [first] = Object.values(table[owner]!)
+    const key = capabilityCacheKey(owner, first!.ci.workflow)
+    expect(() => portCapabilities(owner, table, { ...cache, [key]: { ...cache[key]!, revision: 'f'.repeat(40) } }, revision)).toThrow(/is missing sources at/)
+  })
+
+  it('shows an entry that names a revision only there', () => {
+    const { revision } = model('go')
+    const bound = (at: string) => ({ go: { watch: { ...table.go!.watch!, revision: at } } })
+    expect(portCapabilities('go', bound(revision), cache, revision)).toHaveLength(1)
+    expect(portCapabilities('go', bound('f'.repeat(40)), cache, revision)).toEqual([])
   })
 
   it('shows a program without the comments its port\'s tooling reads, and keeps the file for the recording', () => {
@@ -385,22 +402,6 @@ describe('the capability showcase data', () => {
   }
 })
 
-describe('the offline Lua showcase cache', () => {
-  const revision = model('lua').revision
-  const files = ['new_window.lua', 'watch_pane.lua', 'send_keys.lua', 'refresh.lua', 'README.md']
-  it.runIf(revision === MATRICES.lua.revision).each(files)('rejects edited %s with a valid cache checksum', (name) => {
-    const file = `examples/api/${name}`
-    const key = capabilityCacheKey('lua', file)
-    const source = cache[key]!
-    const content = (name === 'README.md' ? '# Edited setup\n' : '-- Edited program\n') + source.content
-    const current = { ...source, content, sha256: createHash('sha256').update(content).digest('hex') }
-    const loaded = cachedExample({ repository: source.repository, revision, file, checkout: undefined, current })
-    expect(loaded).toEqual(current)
-    expect(() => portCapabilities('lua', table, { ...cache, [key]: loaded }, revision))
-      .toThrow(`matrix proof source differs for ${file}`)
-  })
-})
-
 describe('a step in a matrix produced by the CI plan', () => {
   const workflow = `name: CI
 on:
@@ -459,6 +460,54 @@ jobs:
     ['steps.plan.outputs.matrix', 'steps.plan.outputs.missing'],
   ])('refuses a workflow with %s changed', (before, after) => {
     expect(workflowStep(workflow.replace(before, after), ci, plan)).toBe(false)
+  })
+})
+
+describe('the step that plans a matrix', () => {
+  const workflow = (step: string) => `on:
+  push:
+jobs:
+  plan:
+    outputs:
+      cells: \${{ steps.plan.outputs.cells }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Plan
+${step}
+  test:
+    needs: plan
+    strategy:
+      matrix:
+        group: \${{ fromJSON(needs.plan.outputs.cells) }}
+    steps:
+      - run: check
+`
+  const ci = { workflow: '.github/workflows/ci.yml', job: 'test', command: 'check', matrix: { output: 'cells', axis: 'group', cell: { name: 'all' } } }
+
+  it('gives its command, its environment and the output the matrix reads', () => {
+    expect(planStep(workflow(`        id: plan
+        env:
+          # GitHub fills these in.
+          EVENT: \${{ github.event_name }}
+          SCOPE: 'edges'
+        run: python3 plan.py`), ci)).toEqual({ run: 'python3 plan.py', env: { EVENT: '${{ github.event_name }}', SCOPE: 'edges' }, output: 'cells' })
+  })
+
+  it('reads a command written over several lines, whatever follows it', () => {
+    expect(planStep(workflow(`        id: plan
+        run: |
+          plan --event push \\
+            --out "$GITHUB_OUTPUT"
+        env:
+          SCOPE: edges`), ci)).toEqual({ run: 'plan --event push \\\n  --out "$GITHUB_OUTPUT"', env: { SCOPE: 'edges' }, output: 'cells' })
+  })
+
+  it.each([
+    ['another step writes the output', '        id: other\n        run: python3 plan.py'],
+    ['the step may be skipped', '        id: plan\n        if: false\n        run: python3 plan.py'],
+    ['the step runs an action', '        id: plan\n        uses: ./plan'],
+  ])('gives nothing when %s', (_case, step) => {
+    expect(planStep(workflow(step), ci)).toBeUndefined()
   })
 })
 
@@ -580,7 +629,7 @@ jobs:
     const ok = table.lua!['watch']!
     expect(ok.ci.matrix).toBeDefined()
     expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group' } } })).toEqual([])
-    expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group.name' } } })).toEqual(['names no revision-bound matrix cell'])
+    expect(validateCapability({ ...ok, ci: { ...ok.ci, matrix: { ...ok.ci.matrix!, axis: 'group.name' } } })).toEqual(['names no matrix cell'])
   })
 })
 
