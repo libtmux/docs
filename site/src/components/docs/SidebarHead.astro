@@ -49,10 +49,13 @@ const { up, title, titleId } = Astro.props
   .sidebar-head__title { display: block; min-width: 0; color: var(--text-color); font: 600 .875rem/1.2 var(--font-sans); text-decoration: none; overflow-wrap: anywhere; text-box: trim-both cap alphabetic; }
   .sidebar-head__title:hover { color: var(--color-link); }
   .sidebar-head__title:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; border-radius: var(--radius-xs, .25rem); }
-  /* In the API column the head sits flush with the search row and the tree. */
+  /* In the API column align optically with the search row and tree labels. */
   :global(.api-nav) > .sidebar-head { margin: 0 0 .5rem; padding: .125rem .25rem .625rem; border-bottom: 1px solid var(--border-subtle); }
   /* Keep Core Library and API reference on one row while the web font loads. */
   :global(.api-nav) .sidebar-head__up { padding-inline-end: 0; }
   :global(.api-nav) .sidebar-head__title { font-size: .8125rem; font-weight: 600; }
   .sidebar-head__scope > :global(.status-badge) { flex: none; margin-left: auto; }
+  @media (pointer: coarse), (width < 30rem) {
+    .sidebar-head__up, .sidebar-head__scope { min-height: var(--touch-target); }
+  }
 </style>

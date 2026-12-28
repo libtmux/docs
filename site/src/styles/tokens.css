@@ -22,7 +22,7 @@
   --diff-bg: #fef3c7;
   /* A cross-link inside a player keeps its text colour; its dotted underline is the text at partial strength, in either scheme. */
   --player-link-underline: color-mix(in srgb, currentColor 45%, transparent);
-  /* All three players use neutral base ink so scrubber segments, step beads, and active chips stay high-contrast and free of port-hue accents in both schemes. */
+  /* Recorded players use neutral base ink so scrubber segments, step beads, and active chips stay high-contrast and free of port-hue accents in both schemes. */
   --player-accent: var(--text-color);
   --tmux-green: #22c55e;
   --ease-ui: cubic-bezier(0.2, 0.7, 0.2, 1);

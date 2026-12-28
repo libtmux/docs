@@ -1108,7 +1108,7 @@ html:not([data-js]) .mcp-replay__controls {
   min-width: 0;
   height: 4px;
   border-radius: 1px;
-  background: color-mix(in srgb, var(--color-muted) 40%, transparent);
+  background: color-mix(in srgb, var(--color-muted) 65%, transparent);
 }
 
 .mcp-replay__mark[hidden] {

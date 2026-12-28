@@ -325,7 +325,7 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .home-example-player.is-stepping .expressive-code .ec-line:not(.is-current):not(.is-hover):not(.is-line-hover) {
-  opacity: 0.68;
+  opacity: 0.85;
 }
 
 /*
@@ -616,16 +616,25 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 @container core-player (max-width: 22rem) {
-  .home-example-toolbar {
-    gap: 0 0.5rem;
-    padding: 0 0.375rem 0 0.5rem;
+  .home-example-player .home-example-toolbar {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 0.35rem 0.375rem;
   }
 
-  .home-example-toolbar .core-copy {
-    padding: 0 0.375rem;
+  .home-example-player .home-example-toolbar label {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.7rem;
   }
 
-  .home-example-toolbar .core-copy__label {
+  .home-example-player .home-example-toolbar .core-copy {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+  }
+
+  .home-example-player .home-example-toolbar .core-copy__label {
     display: none;
   }
 }
