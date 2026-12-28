@@ -161,7 +161,7 @@ describe('C# declarations', () => {
       ['name', `#${encodeURIComponent(parameterId(symbol, 'name'))}`], ['arguments', `#${encodeURIComponent(parameterId(symbol, 'arguments'))}`]])
     expect(spans.filter((span) => span.keyword).map((span) => span.text)).toEqual(['static', 'params'])
     // The nameless array entry is not a parameter of its own.
-    expect(apiEntryFields(symbol, 'csharp').params.map((param) => param.name)).toEqual(['name', 'arguments'])
+    expect(apiEntryFields({ ...symbol, signatures: [signature] }, 'csharp').params.map((param) => param.name)).toEqual(['name', 'arguments'])
   })
 
   it('formats the nullable components of a sealed record', async () => {
