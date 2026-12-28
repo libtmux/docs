@@ -59,9 +59,26 @@ const total = steps.length
 const frames = coreFrames(capability)
 // Where each call is in each view of the program: the views differ in the lines they add.
 const views = Object.fromEntries(shownViews.map((view) => [view, viewSteps(capability, homeProgram(example, view).replace(/\n$/, ''), port)]))
-// Open at rest on the first step so the program starts at the top and never opens scrolled mid-script.
-const opening = Math.min(1, views.concise!.length)
-const openings = Object.fromEntries(shownViews.map((view) => [view, Math.min(1, views[view]!.length)]))
+// Open on the richest populated tmux state (most panes before cleanup/kill) so readers immediately see real panes and output instead of "No tmux server is running yet."
+function pickOpeningStep(placedSteps: readonly { index: number }[]): number {
+  let best = Math.min(1, placedSteps.length)
+  let bestScore = -1
+  for (let i = 0; i < placedSteps.length; i++) {
+    const step = steps[placedSteps[i]!.index]
+    if (!step) continue
+    if (/kill|close|destroy|cleanup|remove/i.test(step.id + ' ' + step.label)) continue
+    const paneCount = step.tmux.panes.length
+    const hasOutput = (step.commands ?? []).some((c) => c.tmux.includes('capture-pane') && c.stdout.trim().length > 0)
+    const score = paneCount * 10 + step.tmux.windows.length * 3 + (hasOutput ? 5 : 0)
+    if (paneCount > 0 && score > bestScore) {
+      bestScore = score
+      best = i + 1
+    }
+  }
+  return best
+}
+const opening = pickOpeningStep(views.concise!)
+const openings = Object.fromEntries(shownViews.map((view) => [view, pickOpeningStep(views[view]!)]))
 const openingFrame = opening > 0 ? views.concise![opening - 1]!.index + 1 : 0
 // The most steps any one line holds in any view: the rail reserves that many markers' width from the first paint (record 0088).
 const hangN = hang ?? markersOnALine(capability, shownViews.map((view) => homeProgram(example, view)), port)

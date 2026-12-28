@@ -33,9 +33,10 @@
   /* The edge above code that has scrolled. Black in both themes: a light shadow glows on the dark one. */
   --core-scroll-shade: rgb(0 0 0 / 0.5);
   --core-scroll-shadow: inset 0 var(--space-2) var(--space-2) calc(-1 * var(--space-2)) var(--core-scroll-shade);
-  border: var(--mcp-edge) solid var(--color-edge);
-  border-radius: var(--card-radius, 0.5rem);
-  background: var(--color-surface);
+  border: var(--mcp-edge) solid var(--border-strong, var(--color-edge));
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-elevated, var(--color-surface));
+  box-shadow: var(--shadow-md, none), var(--surface-sheen);
   /* The controls tooltip escapes vertically while code/stage corners round themselves. */
   overflow: visible;
 }
@@ -137,9 +138,9 @@
 /* Named, because the code column is a container of its own (the font size follows its width) and must not answer for the player. */
 @container core-player (min-width: 44rem) {
   .home-example-stage {
-    grid-template-columns: minmax(0, 1fr) 19.5rem;
+    grid-template-columns: minmax(0, 1fr) 21rem;
     grid-template-rows: minmax(0, 1fr);
-    height: clamp(22rem, calc(100dvh - 28.5rem), 35rem);
+    height: clamp(22rem, calc(100dvh - 21rem), 34rem);
   }
 
   .home-example-stage > .home-example-code,

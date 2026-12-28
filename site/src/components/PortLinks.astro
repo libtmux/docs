@@ -67,26 +67,25 @@ const tags = port && !product ? releaseTagsUrl(port, registryFor(port)) : undefi
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.3rem 0.65rem;
-    border: 1px solid var(--color-background-border);
-    border-radius: 999px;
-    color: var(--color-foreground-muted);
-    font-size: 0.8125rem;
-    line-height: 1.2;
+    height: 30px;
+    padding: 0 0.7rem;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm, 6px);
+    background: var(--surface-elevated);
+    box-shadow: var(--shadow-sm), var(--surface-sheen);
+    color: var(--text-secondary);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    line-height: 1;
     text-decoration: none;
+    transition: background 120ms, border-color 120ms, color 120ms;
   }
 
-  /*
-   * The brand colour, on the whole chip rather than on the mark alone.
-   *
-   * `--icon-brand` is declared on the icon by RegistryIcon, and the icon is a
-   * child of this link, so the value cannot be read from here — a custom
-   * property inherits down, not up. `:has()` moves the rule to the child
-   * instead, which is also what lets one selector serve seven marks.
-   */
   .port-link:hover,
   .port-link:focus-visible {
-    border-color: currentColor;
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+    color: var(--text-color);
   }
 
   .port-link:hover :global(.registry-icon),

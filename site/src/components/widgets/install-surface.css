@@ -9,41 +9,42 @@
  * preflight rule for it has nothing to outrank.
  */
 .lm-install {
-  --lm-install-code-bg: #f1f5f9; /* slate-100 */
-  --lm-install-edge: #dfe5ec;
-  --lm-install-strip-bg: #e9eef4;
-  --lm-install-raised: #ffffff;
-  --lm-install-add-bg: rgb(5 150 105 / 10%);
-  --lm-install-add-edge: #047857; /* emerald-700 */
+  --lm-install-code-bg: var(--surface-inset, #f4f2ec);
+  --lm-install-edge: var(--border-subtle, rgba(22, 26, 32, 0.095));
+  --lm-install-strip-bg: var(--surface-subtle, #f1efe9);
+  --lm-install-raised: var(--surface-elevated, #ffffff);
+  --lm-install-add-bg: var(--st-ok-bg, rgb(5 150 105 / 10%));
+  --lm-install-add-edge: var(--st-ok-fg, #166534);
   --lm-install-muted: var(--color-foreground-muted);
-  --lm-install-lift: 0 1px 2px rgb(0 0 0 / 8%);
+  --lm-install-lift: var(--shadow-sm, 0 1px 2px rgba(15, 19, 26, 0.06));
   container: lm-install / inline-size;
   overflow: hidden;
-  border: 1px solid var(--lm-install-edge);
-  border-radius: 0.5rem;
+  border: 1px solid var(--border-strong, var(--lm-install-edge));
+  border-radius: var(--radius-md, 10px);
   background: var(--lm-install-code-bg);
   color: var(--text-color);
+  box-shadow: var(--shadow-sm), var(--surface-sheen);
   font-family: var(--font-sans);
   font-size: 0.8125rem;
 }
 
 html[data-theme-mode='dark'] .lm-install {
-  --lm-install-code-bg: #1e293b; /* slate-800 */
-  --lm-install-edge: #2c3a4e;
-  --lm-install-strip-bg: #18222f;
-  --lm-install-raised: #2c3a4e;
-  --lm-install-add-bg: rgb(52 211 153 / 13%);
-  --lm-install-add-edge: #34d399; /* emerald-400 */
+  --lm-install-code-bg: var(--surface-inset, #05080c);
+  --lm-install-edge: var(--border-subtle, rgba(255, 255, 255, 0.09));
+  --lm-install-strip-bg: var(--surface-subtle, #0f141d);
+  --lm-install-raised: var(--surface-elevated, #171f2c);
+  --lm-install-add-bg: var(--st-ok-bg, rgba(34, 197, 94, 0.14));
+  --lm-install-add-edge: var(--st-ok-fg, #86efac);
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme-mode]):not([data-theme='light']) .lm-install {
-    --lm-install-code-bg: #1e293b;
-    --lm-install-edge: #2c3a4e;
-    --lm-install-strip-bg: #18222f;
-    --lm-install-raised: #2c3a4e;
-    --lm-install-add-bg: rgb(52 211 153 / 13%);
-    --lm-install-add-edge: #34d399;
+    --lm-install-code-bg: var(--surface-inset, #05080c);
+    --lm-install-edge: var(--border-subtle, rgba(255, 255, 255, 0.09));
+    --lm-install-strip-bg: var(--surface-subtle, #0f141d);
+    --lm-install-raised: var(--surface-elevated, #171f2c);
+    --lm-install-add-bg: var(--st-ok-bg, rgba(34, 197, 94, 0.14));
+    --lm-install-add-edge: var(--st-ok-fg, #86efac);
   }
 }
 

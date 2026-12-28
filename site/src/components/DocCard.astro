@@ -48,22 +48,25 @@ const { label, body, href, external = false, inSidebar = false } = Astro.props a
   .doc-card {
     position: relative;
     display: block;
-    padding: var(--gutter);
+    padding: 1rem 1.125rem;
     --gutter: 1rem;
-    border: 1px solid color-mix(in srgb, var(--control-border) 55%, var(--color-background-border));
-    border-radius: var(--card-radius, 0.5rem);
-    background: var(--color-background-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md, 10px);
+    background: var(--surface-elevated);
+    box-shadow: var(--shadow-sm), var(--surface-sheen);
+    text-decoration: none;
+    transition: background 120ms, border-color 120ms, box-shadow 120ms;
   }
 
   a.doc-card:hover {
-    background: var(--color-api-background-hover);
-    border-color: var(--color-link);
+    background: var(--surface-hover);
+    border-color: var(--brand-border, var(--border-strong));
+    box-shadow: var(--shadow-md);
   }
 
-  /* A port with nothing published still occupies its grid slot, so the
-     four-card layout does not reflow; it just reads as inactive. */
   .doc-card--unlinked {
     background: transparent;
+    box-shadow: none;
   }
 
   /* Placed inside an article, `.prose h3` would size and space the title as

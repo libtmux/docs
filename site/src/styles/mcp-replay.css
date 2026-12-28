@@ -22,9 +22,10 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto 1fr auto;
   margin: 0 0 var(--mcp-gap);
-  border: 1px solid var(--color-edge);
-  border-radius: var(--card-radius, 0.5rem);
-  background: var(--color-surface);
+  border: 1px solid var(--border-strong, var(--color-edge));
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-elevated, var(--color-surface));
+  box-shadow: var(--shadow-md, none), var(--surface-sheen);
   overflow: hidden;
 }
 
