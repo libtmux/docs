@@ -291,7 +291,7 @@ describe('redesign UI invariants', () => {
     expect(treeTs).toContain('Could not load the remaining members. Try again.')
     expect(treeTs).toMatch(/case ' ':[\s\S]*?expandMore\(nav, item\)/)
     expect(treeTs).toMatch(/if \(item\.dataset\.lazy\?\.startsWith\('more:'\)\) continue/)
-    expect(treeCss).toMatch(/\[data-lazy\^='more:'\], \[data-more-collapse\]\) > \.api-nav__row > \.api-nav__chevron\s*\{\s*display:\s*none;\s*\}/)
+    expect(treeCss).toMatch(/\[data-lazy\^='more:'\], \[data-more-collapse\]\) > \.api-nav__row \{[^}]*cursor:\s*pointer;/)
   })
 
   it('expands CorePlayer code height when stacked preview is hidden and collapses inactive showcase panels', () => {

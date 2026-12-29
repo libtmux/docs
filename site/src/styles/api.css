@@ -552,7 +552,8 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
 
 @media (prefers-reduced-motion: reduce) {
   .api-type-link,
-  .api-source-anchor {
+  .api-source-anchor,
+  .api-group-chev {
     transition: none;
   }
 }
@@ -995,7 +996,7 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
 .api-leg--action {
   --mk-bg: var(--background-color);
   --mk-fg: var(--text-color);
-  --mk-hue: var(--border-strong);
+  --mk-hue: var(--control-border);
   cursor: pointer;
 }
 .api-leg--action:hover { --mk-bg: var(--color-surface-hover); }
@@ -1470,7 +1471,7 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
  * more links behind it. The row is one line before the script runs. Without scripts it scrolls, with the site's scrollbar.
  */
 .api-section-bar {
-  position: static;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -1481,7 +1482,6 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   font-size: 0.8125rem;
-  position: relative;
 }
 html[data-api-sections-measured] .api-section-bar {
   position: sticky;

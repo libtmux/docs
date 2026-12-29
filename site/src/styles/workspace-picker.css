@@ -147,7 +147,7 @@ html[data-js] .ws-picker__bar {
 
 .ws-picker__option:is(:hover, :focus-visible) .ws-picker__icon,
 .ws-picker__option[aria-current] .ws-picker__icon {
-  color: var(--color-link);
+  color: var(--text-color);
 }
 
 .ws-picker__text {

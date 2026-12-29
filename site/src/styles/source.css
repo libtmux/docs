@@ -13,14 +13,14 @@
   --lm-src-muted: var(--syntax-comment, #556072);
   --lm-pane-width: var(--pane-width, 34rem);
   --lm-z-pane: var(--z-pane, 55);
-  --lm-control-border: var(--border-strong);
+  --lm-control-border: var(--control-border);
   --lm-row: var(--row-compact, 1.75rem);
 }
 html[data-theme-mode='dark'] {
   --lm-src-bg: var(--syntax-bg, #05080c);
   --lm-src-fg: var(--syntax-fg, #eef2f7);
   --lm-src-muted: var(--syntax-comment, #8290a6);
-  --lm-control-border: var(--border-strong);
+  --lm-control-border: var(--control-border);
 }
 
 /* ---- Numbered lines, shared by the page and the pane ---- */

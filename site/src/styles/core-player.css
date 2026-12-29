@@ -708,7 +708,7 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .home-example-toolbar .core-copy[data-copied] {
-  color: var(--color-link);
+  color: var(--text-color);
 }
 
 /* High enough that the icon clears the second line's text: a step's call mostly comes to rest there (record 0100). */
@@ -740,7 +740,7 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .expressive-code .core-copy[data-copied] {
-  color: var(--color-link);
+  color: var(--ec-codeFg, var(--text-color));
 }
 
 .expressive-code .core-copy:focus-visible {

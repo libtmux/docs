@@ -50,7 +50,8 @@
 .miller__count { flex: none; color: var(--color-foreground-muted); font: 400 0.75rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .miller__group { padding: 0.625rem 0.5rem 0.125rem; color: var(--color-foreground-muted); font: 600 0.75rem/1rem var(--font-sans); }
 .miller__grip { position: absolute; z-index: 1; inset-block: 0; inset-inline-end: -3px; width: 6px; cursor: col-resize; touch-action: none; }
-.miller__grip:hover, .miller__grip:focus-visible { outline: none; background: color-mix(in srgb, var(--text-color) 28%, transparent); }
+.miller__grip:hover { outline: none; background: color-mix(in srgb, var(--text-color) 28%, transparent); }
+.miller__grip:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
 .miller__pane > .miller__grip { inset-inline: -3px auto; }
 
 /* Spine tabs: a folded ancestor column, labelled with what is selected there. */
