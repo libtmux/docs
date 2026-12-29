@@ -405,11 +405,24 @@ describe('redesign UI invariants', () => {
     const corePlayerCss = read('src/styles/core-player.css')
     const corePlayer = read('src/components/core/CorePlayer.astro')
     const footer = read('src/components/SiteFooter.astro')
-    expect(corePlayerCss).toContain('.home-example-stage > .core-player__side[data-side-more]')
-    expect(corePlayerCss).toMatch(/@media \(forced-colors: active\)[\s\S]*?\.home-example-stage > \.core-player__side\[data-side-more\][\s\S]*?mask-image:\s*none;/)
+    expect(corePlayerCss).toContain('.home-example-stage > .core-player__side[data-side-more] > .core-player__results')
+    expect(corePlayerCss).toMatch(/@media \(forced-colors: active\)[\s\S]*?\.home-example-stage > \.core-player__side\[data-side-more\] > \.core-player__results[\s\S]*?mask-image:\s*none;/)
+    expect(corePlayerCss).not.toMatch(/\.home-example-stage > \.core-player__side\[data-side-more\]\s*\{[^}]*mask-image/)
     expect(corePlayer).toContain("side.toggleAttribute('data-side-more'")
+    expect(corePlayer).toContain("side.querySelectorAll('.core-player__tmux, .core-player__results')")
     expect(footer).not.toContain("'opacity-80'")
     expect(footer).toContain('text-[var(--color-foreground-muted)]')
+  })
+
+  it('links replay tooltip with aria-describedby, keeps it hoverable, and dismisses on Escape', () => {
+    const replay = read('src/lib/replay-player.ts')
+    const replayCss = read('src/styles/mcp-replay.css')
+    const corePlayerCss = read('src/styles/core-player.css')
+    expect(replay).toContain("track.setAttribute('aria-describedby', tip.id)")
+    expect(replay).toContain("track?.removeAttribute('aria-describedby')")
+    expect(replay).toContain("event.key === 'Escape' && tip && !tip.hidden")
+    expect(replayCss).not.toMatch(/\.mcp-replay__tip\s*\{[^}]*pointer-events:\s*none/)
+    expect(corePlayerCss).toMatch(/@container core-player \(width < 48rem\)[\s\S]*?\.mcp-replay__tip\s*\{[^}]*top:\s*calc\(100% \+ 0\.25rem\)/)
   })
 
   it('unifies AgentPrompt sibling control surfaces, MCP tier border/link styles, PageEnd disclosure chevron, and SearchPanel touch targets', () => {

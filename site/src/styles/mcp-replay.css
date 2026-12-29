@@ -923,7 +923,6 @@ html[data-theme-mode="dark"] .mcp-replay {
   line-height: 1.4;
   white-space: nowrap;
   text-overflow: ellipsis;
-  pointer-events: none;
 }
 
 .mcp-replay__tip[hidden] {

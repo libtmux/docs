@@ -94,6 +94,8 @@ export interface ReplayPlayer {
   autoplaying: () => boolean
 }
 
+let tipSeq = 0
+
 /**
  * Bind the controls inside `root`. Nothing is bound, and nothing returned, when
  * the page has no controls (a replay of requests only).
@@ -232,10 +234,24 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
   root.querySelector('[data-action="back"]')!.addEventListener('click', () => go(step - 1))
   root.querySelector('[data-action="forward"]')!.addEventListener('click', stepForward)
   // A tip above the rail names a step: "n · call what it did", one line, clamped to the rail's width and cut with an ellipsis.
+  if (tip && !tip.id) tip.id = `mcp-replay-tip-${++tipSeq}`
   let tipTimer: ReturnType<typeof setTimeout> | undefined
-  const hideTip = () => { clearTimeout(tipTimer); if (tip) tip.hidden = true }
+  let tipHideTimer: ReturnType<typeof setTimeout> | undefined
+  const hideTip = () => {
+    clearTimeout(tipTimer)
+    clearTimeout(tipHideTimer)
+    if (tip) tip.hidden = true
+    track?.removeAttribute('aria-describedby')
+  }
+  const scheduleHideTip = () => {
+    clearTimeout(tipHideTimer)
+    tipHideTimer = setTimeout(() => {
+      if (doc.activeElement !== track) hideTip()
+    }, 120)
+  }
   const showTip = (at: number, delay = 0) => {
     clearTimeout(tipTimer)
+    clearTimeout(tipHideTimer)
     if (!tip || !track) return
     const draw = () => {
       const content = named(at)
@@ -247,6 +263,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
       text.textContent = content ? ` ${content.text}` : at === 0 ? 'Before the first step' : ''
       tip.replaceChildren(number, ...(content?.call ? [call] : []), text)
       tip.hidden = false
+      if (tip.id) track.setAttribute('aria-describedby', tip.id)
       const rail = tip.parentElement!.getBoundingClientRect()
       const segment = marks[at - 1]?.getBoundingClientRect()
       const half = tip.offsetWidth / 2
@@ -290,9 +307,12 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) track.addEventListener(type, release)
     track.addEventListener('pointerleave', () => {
       if (dragging) return
-      if (doc.activeElement !== track) hideTip()
+      if (doc.activeElement !== track) scheduleHideTip()
       if (hover !== null) { hover = null; render() }
     })
+    track.addEventListener('pointerenter', () => clearTimeout(tipHideTimer))
+    tip?.addEventListener('pointerenter', () => clearTimeout(tipHideTimer))
+    tip?.addEventListener('pointerleave', scheduleHideTip)
     // A click with no press before it (an assistive tool, a script) on a segment goes to that step.
     track.addEventListener('click', (event) => {
       const mark = (event.target as HTMLElement).closest<HTMLElement>('[data-mark]')
@@ -333,6 +353,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     else if (event.key === 'Home') go(0)
     else if (event.key === 'End') go(total())
     else if (event.key === ' ' && target === body) { if (playing) { stop(); render() } else start() }
+    else if (event.key === 'Escape' && tip && !tip.hidden) { hideTip() }
     else if (event.key === 'Escape' && pinned !== null) { pinned = null; hover = null; render() }
     else return
     if (target === track) showTip(step)

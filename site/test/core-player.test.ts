@@ -856,7 +856,8 @@ describe('the player component', () => {
     expect(css, 'a marker and a closed group have the same target, one line tall').toMatch(/\.core-step::after,\s*\.expressive-code \.core-step-group::after \{[^}]*inset-block: 0;\s*inset-inline-start: var\(--core-hit-start\);\s*width: var\(--core-hit\);/)
     expect(css, 'a tap anywhere in the closed group reaches a step').toMatch(/\.core-step-group > \.core-step \{[^}]*inset-inline-start: var\(--core-hit-start\);\s*width: var\(--core-hit\);/)
     expect(css, '24px on a fine pointer').toMatch(/--core-hit: 1\.5rem;\s*--core-chip: 1\.5rem;/)
-    expect(css, '44px on a coarse one').toMatch(/@media \(pointer: coarse\) \{\s*\.home-example-player \{\s*--core-hit: var\(--touch-target\);\s*--core-chip: var\(--touch-target\);/)
+    expect(css, '44px hit target on a coarse pointer with compact chip').toMatch(/@media \(pointer: coarse\) \{\s*\.home-example-player \{\s*--core-hit: var\(--touch-target\);/)
+    expect(css, 'compact chip uses a coarse-pointer ::after hit expander').toContain('inset: calc((var(--core-chip) - var(--touch-target)) / 2);')
     expect(css, 'the lines themselves never pad for the rail').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
   })
 

@@ -194,13 +194,13 @@ html[data-theme-mode='dark'] .home-example-player {
     border-inline-start: var(--mcp-edge) solid var(--color-edge);
   }
 
-  .home-example-stage > .core-player__side[data-side-more] {
+  .home-example-stage > .core-player__side[data-side-more] > .core-player__results {
     -webkit-mask-image: linear-gradient(to bottom, var(--text-color) 0, var(--text-color) calc(100% - 2.5rem), transparent 100%);
     mask-image: linear-gradient(to bottom, var(--text-color) 0, var(--text-color) calc(100% - 2.5rem), transparent 100%);
   }
 
   @media (forced-colors: active) {
-    .home-example-stage > .core-player__side[data-side-more] {
+    .home-example-stage > .core-player__side[data-side-more] > .core-player__results {
       -webkit-mask-image: none;
       mask-image: none;
     }
@@ -247,7 +247,20 @@ html[data-js] .home-example-player {
   }
 }
 
+@container core-player (min-width: 48rem) and (max-width: 68rem) {
+  .core-player__tmux .mcp-pane {
+    font-size: 0.65rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
 @container core-player (width < 48rem) {
+  .mcp-replay__tip {
+    bottom: auto;
+    top: calc(100% + 0.25rem);
+  }
+
   .home-example-player > .home-example-stage {
     grid-row: 1 / span 4;
     grid-template-rows: subgrid;
@@ -1050,7 +1063,12 @@ html[data-js] .core-player__results > .core-result[data-off] {
 @media (pointer: coarse) {
   .home-example-player {
     --core-hit: var(--touch-target);
-    --core-chip: var(--touch-target);
     --core-copy-reach: calc(0.5rem + var(--touch-target));
+  }
+
+  .expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) > .core-step::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--core-chip) - var(--touch-target)) / 2);
   }
 }
