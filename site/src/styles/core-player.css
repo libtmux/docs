@@ -247,14 +247,6 @@ html[data-js] .home-example-player {
   }
 }
 
-@container core-player (min-width: 48rem) and (max-width: 68rem) {
-  .core-player__tmux .mcp-pane {
-    font-size: 0.65rem;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-}
-
 @container core-player (width < 48rem) {
   .mcp-replay__tip {
     bottom: auto;
@@ -783,6 +775,18 @@ html[data-theme-mode="dark"] .home-example-view {
 
 .core-player__tmux .mcp-pane {
   font-size: 0.7rem;
+}
+
+@container core-player (min-width: 48rem) and (max-width: 78rem) {
+  .core-player__tmux .mcp-pane {
+    font-size: 0.65rem;
+  }
+
+  .core-player__tmux .mcp-pane__text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-x: visible;
+  }
 }
 
 /* The results are as tall as the tallest step's (the steps share one grid cell below), so no result scrolls (record 0099). */

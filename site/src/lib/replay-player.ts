@@ -119,6 +119,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
   const valueText = (at: number, last: number) => {
     const content = named(at)
     const label = content ? [content.call, content.text].filter(Boolean).join(': ') : at === 0 ? 'before the first step' : marks[at - 1]?.dataset.label
+    if (tip && !tip.hidden) return `Step ${at} of ${last}`
     return `Step ${at} of ${last}${label ? `: ${label}` : ''}`
   }
 
@@ -242,6 +243,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     clearTimeout(tipHideTimer)
     if (tip) tip.hidden = true
     track?.removeAttribute('aria-describedby')
+    track?.setAttribute('aria-valuetext', valueText(step, total()))
   }
   const scheduleHideTip = () => {
     clearTimeout(tipHideTimer)
@@ -264,6 +266,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
       tip.replaceChildren(number, ...(content?.call ? [call] : []), text)
       tip.hidden = false
       if (tip.id) track.setAttribute('aria-describedby', tip.id)
+      track.setAttribute('aria-valuetext', valueText(at, total()))
       const rail = tip.parentElement!.getBoundingClientRect()
       const segment = marks[at - 1]?.getBoundingClientRect()
       const half = tip.offsetWidth / 2
@@ -356,7 +359,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     else if (event.key === 'Escape' && tip && !tip.hidden) { hideTip() }
     else if (event.key === 'Escape' && pinned !== null) { pinned = null; hover = null; render() }
     else return
-    if (target === track) showTip(step)
+    if (target === track && event.key !== 'Escape') showTip(step)
     event.preventDefault()
   })
 

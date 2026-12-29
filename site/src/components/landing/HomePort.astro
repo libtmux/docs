@@ -56,7 +56,7 @@ const lacking = (['mcp', 'workspace'] as const)
           </button>
         ))}
         {moreCount > 0 && (
-          <button type="button" class="home-lang-pill home-lang-pill--more" data-quick-more aria-expanded="false" aria-haspopup="dialog">
+          <button type="button" class="home-lang-pill home-lang-pill--more" data-quick-more aria-expanded="false">
             <span>More ({moreCount})</span>
             <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
@@ -106,17 +106,22 @@ const lacking = (['mcp', 'workspace'] as const)
       if (more.dataset.bound) continue
       more.dataset.bound = 'yes'
       let openedFromMore = false
+      let closedByEscape = false
       const syncExpanded = () => {
         const picker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
         more.setAttribute('aria-expanded', String(Boolean(picker?.open)))
       }
       const picker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
       if (picker) {
+        picker.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') closedByEscape = true
+        })
         picker.addEventListener('toggle', () => {
           syncExpanded()
-          if (!picker.open && openedFromMore) {
+          if (!picker.open) {
+            if (openedFromMore && closedByEscape) more.focus()
             openedFromMore = false
-            more.focus()
+            closedByEscape = false
           }
         })
       }
@@ -124,10 +129,12 @@ const lacking = (['mcp', 'workspace'] as const)
         event.stopPropagation()
         const currentPicker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
         if (!currentPicker) return
-        openedFromMore = true
-        currentPicker.open = true
+        const nextOpen = !currentPicker.open
+        openedFromMore = nextOpen
+        closedByEscape = false
+        currentPicker.open = nextOpen
         syncExpanded()
-        currentPicker.querySelector<HTMLElement>('[data-picker-search]')?.focus()
+        if (nextOpen) currentPicker.querySelector<HTMLElement>('[data-picker-search]')?.focus()
       })
     }
     for (const copy of document.querySelectorAll<HTMLButtonElement>('[data-qinstall-copy]')) {
@@ -135,15 +142,24 @@ const lacking = (['mcp', 'workspace'] as const)
       copy.dataset.bound = 'yes'
       copy.addEventListener('click', async () => {
         const text = copy.dataset.qinstallCopy ?? ''
+        const labelEl = copy.querySelector('span')
+        const prev = labelEl ? labelEl.textContent : copy.textContent
         try {
           await navigator.clipboard.writeText(text)
-          const labelEl = copy.querySelector('span')
-          const prev = labelEl ? labelEl.textContent : copy.textContent
           if (labelEl) labelEl.textContent = 'Copied'; else copy.textContent = 'Copied'
           copy.dataset.copied = ''
           setTimeout(() => { if (labelEl) labelEl.textContent = prev; else copy.textContent = prev; delete copy.dataset.copied }, 1400)
         } catch {
-          copy.textContent = 'Copy failed'
+          if (labelEl) labelEl.textContent = 'Copy failed'; else copy.textContent = 'Copy failed'
+          const code = copy.closest('.home-qinstall__cmd')?.querySelector('code')
+          if (code && window.getSelection) {
+            const range = document.createRange()
+            range.selectNodeContents(code)
+            const sel = window.getSelection()
+            sel?.removeAllRanges()
+            sel?.addRange(range)
+          }
+          setTimeout(() => { if (labelEl) labelEl.textContent = prev; else copy.textContent = prev }, 2000)
         }
       })
     }
@@ -305,5 +321,9 @@ const lacking = (['mcp', 'workspace'] as const)
       position: absolute;
       inset: calc((100% - var(--touch-target)) / 2) 0;
     }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-lang-pill,
+    .home-qinstall__copy { transition: none; }
   }
 </style>

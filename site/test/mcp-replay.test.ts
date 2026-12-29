@@ -993,6 +993,20 @@ describe('the replay component', () => {
     expect(requests.document.querySelector('[tabindex]')).toBeNull()
   })
 
+  it('dismisses the track tooltip on Escape without re-showing it', async () => {
+    const { document } = await mount('ts', { run: true })
+    const view = document.defaultView!
+    const track = document.querySelector<HTMLElement>('[data-track]')!
+    const tip = document.querySelector<HTMLElement>('[data-tip]')!
+    track.focus()
+    track.dispatchEvent(new view.FocusEvent('focus'))
+    expect(tip.hidden).toBe(false)
+    expect(track.getAttribute('aria-describedby')).toBe(tip.id)
+    track.dispatchEvent(new view.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    expect(tip.hidden).toBe(true)
+    expect(track.hasAttribute('aria-describedby')).toBe(false)
+  })
+
   it('shows requests only, with no preview or control, for a port with no recording, and the script leaves it alone', async () => {
     const { document, root } = await mount('go', { run: true, recorded: false })
     expect(document.querySelector('[data-tmux]')).toBeNull()

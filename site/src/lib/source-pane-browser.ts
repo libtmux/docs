@@ -135,10 +135,12 @@ export function mountSourcePane(doc: Document = document): void {
     pane.style.height = `${Math.max(0, innerHeight - Math.max(header, layout.getBoundingClientRect().top))}px`
   }
   let fitting = 0
-  const refit = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fit) }
+  let lastOverlay: boolean | null = null
   const overlay = () => !(matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`).matches || matchMedia(PANE_DUO_SPLIT_MEDIA).matches)
   const applyMode = () => {
     const asDialog = paneOpen(state) && overlay()
+    const flippedToDialog = asDialog && lastOverlay !== true
+    lastOverlay = paneOpen(state) ? overlay() : null
     if (asDialog) {
       pane.setAttribute('role', 'dialog')
       pane.setAttribute('aria-modal', 'true')
@@ -148,6 +150,14 @@ export function mountSourcePane(doc: Document = document): void {
     }
     inertPage(asDialog)
     fit()
+    if (flippedToDialog && !pane.contains(doc.activeElement)) closeButton.focus({ preventScroll: true })
+  }
+  const refit = () => {
+    cancelAnimationFrame(fitting)
+    fitting = requestAnimationFrame(() => {
+      if (paneOpen(state) && overlay() !== lastOverlay) applyMode()
+      else fit()
+    })
   }
 
   function renderHead() {
@@ -239,6 +249,7 @@ export function mountSourcePane(doc: Document = document): void {
   function closeInterface() {
     if (!paneOpen(state)) return
     state = PANE_CLOSED
+    lastOverlay = null
     pane.hidden = true
     pane.removeAttribute('role')
     pane.removeAttribute('aria-modal')
