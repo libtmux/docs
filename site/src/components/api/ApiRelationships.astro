@@ -235,10 +235,10 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
   }
   .api-call-network__svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 0; }
   .api-call-network__svg :global(.api-call-network__edge) { fill: none; stroke: var(--border-strong); stroke-width: 1.5; transition: stroke 140ms ease, stroke-width 140ms ease, opacity 140ms ease; }
-  .api-call-network__svg :global(.api-call-network__edge.is-lit) { stroke: var(--brand-color, var(--color-link)); stroke-width: 2.2; }
+  .api-call-network__svg :global(.api-call-network__edge.is-lit) { stroke: var(--text-color); stroke-width: 2.2; }
   .api-call-network__svg :global(.api-call-network__edge.is-dim) { opacity: 0.22; }
   .api-call-network__svg :global(.api-call-network__marker) { fill: var(--border-strong); }
-  .api-call-network__svg :global(.api-call-network__marker.is-lit) { fill: var(--brand-color, var(--color-link)); }
+  .api-call-network__svg :global(.api-call-network__marker.is-lit) { fill: var(--text-color); }
   .api-call-network__side, .api-call-network__current { position: relative; z-index: 1; }
   .api-call-network__columns :is(.is-dim) > a { color: var(--color-foreground-muted); border-color: var(--border-subtle); }
   .api-call-network__columns[data-has-edges] .api-call-network__arrow { visibility: hidden; }
@@ -249,7 +249,7 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
   .api-call-network__side li a, .api-call-network__current a { display: block; padding: .55rem .75rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm, 6px); background: var(--surface-elevated); font-family: var(--font-mono); font-size: .8125rem; overflow-wrap: anywhere; text-decoration: none; box-shadow: var(--shadow-sm); transition: border-color 140ms ease, color 140ms ease, background 140ms ease; }
   .api-call-network__side li a:hover { border-color: var(--border-strong); background: var(--surface-hover); }
   .api-call-network__current { display: flex; align-items: center; justify-content: center; gap: .35rem; min-width: 0; }
-  .api-call-network__current a { border-color: var(--brand-border); background: var(--brand-soft); font-weight: 600; padding: .85rem 1rem; text-align: center; }
+  .api-call-network__current a { border-color: var(--border-strong); background: var(--surface-hover); color: var(--text-color); font-weight: 600; padding: .85rem 1rem; text-align: center; }
   .api-call-network__arrow { color: var(--color-muted); display: inline-flex; flex: none; }
   .api-call-network__more { font-size: .8125rem; margin-top: .35rem; }
   .api-call-network a:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }

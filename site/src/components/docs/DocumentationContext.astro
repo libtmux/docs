@@ -70,10 +70,12 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   @media (min-width: 64rem) { .documentation-context:not(.documentation-context--contents) .documentation-context-navigation { display: none; } }
   @media (min-width: 80rem) { .documentation-context--contents .documentation-context-navigation { display: none; } }
   @media (min-width: 56rem) { .documentation-context--reference .documentation-context-navigation { display: none; } }
-  .documentation-context :global(.doc-picker) { position: relative; }
+  .documentation-context :global(.doc-picker) { position: relative; min-width: 0; max-width: 100%; }
   .documentation-context :global(.doc-picker-panel) { left: 0; }
   .documentation-context :global(.doc-picker:not([data-enhanced]) > .doc-picker-panel) { width: min(var(--picker-width), calc(100vw - 1rem)); }
   .documentation-context :global(.surface-picker > summary) {
+    min-width: 0;
+    max-width: 100%;
     min-height: 2rem;
     height: 2rem;
     padding: 0 0.5rem;
@@ -93,10 +95,10 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   .documentation-context :global(.surface-picker > summary > .surface-artwork) { width: 1.125rem; height: 1.125rem; }
   .documentation-context :global(.surface-current) { display: inline-flex; flex: 1 1 auto; align-items: center; gap: 0.35rem; min-width: 0; overflow: hidden; line-height: 1; }
   .documentation-context :global(.doc-picker-caret) { flex: none; margin-inline-start: auto; }
-  .documentation-context :global(.surface-current small) { display: inline; font-size: 0.78rem; color: var(--color-muted); white-space: nowrap; }
+  .documentation-context :global(.surface-current small) { display: inline; flex: 0 999 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.78rem; color: var(--color-muted); white-space: nowrap; }
   .documentation-context :global(.surface-current small::before) { content: '· '; opacity: 0.7; }
   /* The name gives way before its badge: a long status such as "unreleased" stays readable beside a shortened name. */
-  .documentation-context :global(.surface-current strong) { display: flex; align-items: center; min-width: 0; white-space: nowrap; font-weight: 500; }
+  .documentation-context :global(.surface-current strong) { display: flex; flex: 0 1 auto; align-items: center; min-width: 0; white-space: nowrap; font-weight: 500; }
   .documentation-context :global(.surface-current .surface-label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-block: 1px; line-height: 1.25; }
   .documentation-context :global(.surface-current__badge) { flex: none; }
   /* From 64rem the sidebar head states a product home's maturity, so the strip says it once there (record 0095) without leaving an empty badge gap. */

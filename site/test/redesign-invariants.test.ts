@@ -540,4 +540,14 @@ describe('redesign UI invariants', () => {
     expect(globalCss).toContain('.scheme-switch__option:has(:focus-visible)')
     expect(globalCss).not.toContain('.scheme-switch__option:focus-within')
   })
+
+  it('centers icon-only header controls without asymmetric padding and removes brand hue from card and call-graph widgets', () => {
+    const globalCss = read('src/styles/global.css')
+    const homePage = read('src/pages/index.astro')
+    const apiRel = read('src/components/api/ApiRelationships.astro')
+    expect(globalCss).toMatch(/@media \(max-width: 69\.999rem\)\s*\{\s*\.site-header__search-label\s*\{\s*display:\s*none;\s*\}\s*\.site-header__search\s*\{\s*width:\s*2rem;\s*padding:\s*0;\s*gap:\s*0;\s*justify-content:\s*center;\s*\}/s)
+    expect(globalCss).toMatch(/@media \(max-width: 79\.999rem\)\s*\{\s*\.site-header__destinations\s*:is\([^)]*\)\s*\{\s*display:\s*none;\s*\}\s*\.site-header__destinations \.header-link\s*\{\s*width:\s*2rem;\s*min-width:\s*2rem;\s*padding:\s*0;\s*gap:\s*0;\s*justify-content:\s*center;\s*\}/s)
+    expect(homePage).not.toContain('--brand-border')
+    expect(apiRel).not.toMatch(/--brand-(?:border|soft|color)/)
+  })
 })
