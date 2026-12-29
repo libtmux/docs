@@ -449,4 +449,13 @@ describe('redesign UI invariants', () => {
     expect(apiRel).not.toMatch(/\.api-call-network__side li a:hover\s*\{[^}]*--brand-border/)
     expect(reroll).not.toMatch(/\.lm-reroll:hover\s*\{[^}]*--color-link/)
   })
+
+  it('keeps focus rings neutral and scopes the scheme switcher focus ring to :focus-visible', () => {
+    const globalCss = read('src/styles/global.css')
+    expect(globalCss).toContain('--focus-ring-color: var(--text-secondary);')
+    expect(globalCss).not.toContain('--focus-ring-color: var(--theme-primary);')
+    expect(globalCss).toContain('--input-focus-border: var(--text-secondary);')
+    expect(globalCss).toContain('.scheme-switch__option:has(:focus-visible)')
+    expect(globalCss).not.toContain('.scheme-switch__option:focus-within')
+  })
 })

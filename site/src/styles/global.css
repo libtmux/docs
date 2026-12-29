@@ -210,7 +210,7 @@
   --button-height: var(--button-height-md);
 
   /* Focus styling */
-  --focus-ring-color: var(--theme-primary);
+  --focus-ring-color: var(--text-secondary);
   --focus-ring-offset: 2px;
 
   /* Component-specific semantic tokens */
@@ -228,8 +228,8 @@
   --input-border: var(--control-border);
   --input-bg: white;
   --input-text: black;
-  --input-focus-ring: color-mix(in oklab, var(--theme-primary), transparent 70%);
-  --input-focus-border: var(--theme-primary);
+  --input-focus-ring: color-mix(in oklab, var(--text-secondary), transparent 70%);
+  --input-focus-border: var(--text-secondary);
 }
 
 /* Dark mode variables (applies to all themes) */
@@ -1364,7 +1364,7 @@ html[data-color-scheme='light'] .scheme-switch__option[data-scheme='dark'] {
   color: var(--color-muted);
 }
 
-.scheme-switch__option:focus-within {
+.scheme-switch__option:has(:focus-visible) {
   outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
 }
