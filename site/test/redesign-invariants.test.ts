@@ -551,6 +551,7 @@ describe('redesign UI invariants', () => {
     expect(globalCss).toMatch(/@media \(max-width: 79\.999rem\)\s*\{\s*\.site-header__menu-label\s*\{\s*display:\s*none;\s*\}\s*\.site-header__menu-button\s*\{\s*width:\s*2rem;\s*padding:\s*0;\s*gap:\s*0;\s*justify-content:\s*center;\s*\}/s)
     expect(globalCss).toMatch(/@media \(max-width: 79\.999rem\)\s*\{\s*\.site-header__destinations\s*:is\([^)]*\)\s*\{\s*display:\s*none;\s*\}\s*\.site-header__destinations \.header-link\s*\{\s*width:\s*2rem;\s*padding:\s*0;\s*gap:\s*0;\s*justify-content:\s*center;\s*\}/s)
     expect(globalCss).toMatch(/@media \(pointer: coarse\)\s*\{\s*\.site-header__destinations\s*\{\s*gap:\s*10px;\s*margin-right:\s*0;\s*\}\s*\.site-header__destinations \.header-link\s*\{\s*min-width:\s*2\.25rem;\s*\}/s)
+    expect(globalCss).toContain('.site-header :is(.site-header__search, .scheme-cycle, .site-header__menu-button, .header-link, .header-picker > summary)::before,')
     expect(globalCss).toContain('@media (max-width: 40rem), (pointer: coarse) {')
     expect(globalCss).toMatch(/@media \(width > 35rem\)\s*\{\s*\.site-header__bar:has\(\.site-header-context-inline\)\s*\{\s*flex-wrap:\s*nowrap;\s*\}/s)
     expect(globalCss).not.toMatch(/@media \(width > 35rem\)\s*\{\s*\.site-header__bar\s*\{\s*flex-wrap:\s*nowrap;\s*\}/s)
