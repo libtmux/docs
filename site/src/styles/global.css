@@ -1736,7 +1736,7 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   .site-header__ext-menu { display: block; }
 }
 
-.site-header__destinations .header-picker:not([data-enhanced]) > .doc-picker-panel {
+:is(.site-header__destinations, .site-header__ext-panel) .header-picker:not([data-enhanced]) > .doc-picker-panel {
   left: auto;
   right: 0;
 }
