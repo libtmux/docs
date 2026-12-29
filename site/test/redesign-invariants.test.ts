@@ -93,7 +93,7 @@ describe('redesign UI invariants', () => {
   it('keeps god-object groups accessible without JS, supports Compact density, and preserves Detailed print layout', () => {
     const memberList = read('src/components/api/ApiMemberList.astro')
     const apiCss = read('src/styles/api.css')
-    expect(memberList).toContain('aria-expanded="true"')
+    expect(memberList).toContain("aria-expanded={startCollapsed ? 'false' : 'true'}")
     expect(memberList).toContain('data-member-density')
     expect(memberList).toContain('data-groups-toggle-all')
     expect(memberList).toContain('title={m.name}')
@@ -436,6 +436,23 @@ describe('redesign UI invariants', () => {
     expect(sourceBrowser).toContain("announce('The source did not load.')")
     expect(sourceBrowser).toContain("body.removeAttribute('aria-busy')")
     expect(codeFrame).toContain('requestAnimationFrame(() => {')
+  })
+
+  it('keeps API hub counts aligned, collapsible ARIA truthful, PageEnd list roles and Show less, and Workspace format synced', () => {
+    const apiRef = read('src/components/api/ApiReference.astro')
+    const memberList = read('src/components/api/ApiMemberList.astro')
+    const pageEnd = read('src/components/docs/PageEnd.astro')
+    const proto = read('src/components/mcp/ProtocolReference.astro')
+    const wsPicker = read('src/lib/workspace-picker.ts')
+    expect(apiRef).toContain('const coreSymbolsOf = (m: ApiModel)')
+    expect(apiRef).toContain("core.filter((s) => s.doc?.summary).length")
+    expect(memberList).toContain("aria-expanded={startCollapsed ? 'false' : 'true'}")
+    expect(pageEnd).toContain('role="list"')
+    expect(pageEnd).toContain('role="listitem"')
+    expect(pageEnd).toContain('Show less')
+    expect(pageEnd).toContain('flex-direction: column-reverse')
+    expect(proto).toContain('compositeSummary')
+    expect(wsPicker).toContain('input.ws-config__radio')
   })
 
   it('unifies AgentPrompt sibling control surfaces, MCP tier border/link styles, PageEnd disclosure chevron, and SearchPanel touch targets', () => {

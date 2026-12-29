@@ -367,6 +367,16 @@ export function defineWorkspacePicker(): void {
         choose(rollPreset(ids, current))
       }, { signal })
 
+      // Keep YAML/JSON selection synchronized across all preset panels so rerolling preserves format.
+      this.addEventListener('change', (event) => {
+        const input = event.target
+        if (!(input instanceof HTMLInputElement) || !input.matches('input.ws-config__radio') || !input.checked) return
+        const format = input.id.endsWith('-json') ? 'json' : 'yaml'
+        for (const radio of this.querySelectorAll<HTMLInputElement>(`input.ws-config__radio[id$="-${format}"]`)) {
+          if (radio !== input && !radio.checked) radio.checked = true
+        }
+      }, { signal })
+
       // Window tabs: each panel picks its own window, and an arrow key moves between them.
       const syncs: (() => void)[] = []
       for (const panel of panels) {

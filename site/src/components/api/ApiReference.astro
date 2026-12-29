@@ -102,9 +102,13 @@ const label = source?.label ?? (port ? PORT_NAME[port] ?? port : '')
 const refBase = source?.referenceBase ?? (port && PORT_BY_SLUG[port]
   ? referenceUrl(PORT_BY_SLUG[port], version) : withRoot('/reference/'))
 
+/** Core library symbols only, excluding MCP and Workspace products. */
+const coreSymbolsOf = (m: ApiModel) => {
+  const excluded = new Set([...symbolsForProduct(m, 'mcp'), ...symbolsForProduct(m, 'workspace')].map((s) => s.id))
+  return m.symbols.filter((s) => !excluded.has(s.id))
+}
 /** What the hub counts per port: the core library, without its products. */
-const coreCount = (m: ApiModel) =>
-  m.symbols.length - new Set([...symbolsForProduct(m, 'mcp'), ...symbolsForProduct(m, 'workspace')].map((s) => s.id)).size
+const coreCount = (m: ApiModel) => coreSymbolsOf(m).length
 /*
  * The route param is the page's own path below `/reference/`, so composing
  * `pagePath` from it cannot disagree with the URL. Deriving it from `owner`
@@ -636,7 +640,9 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
               </span>
             </p>
             <div class="mt-6 grid gap-3 sm:grid-cols-2">
-              {Object.entries(API_MODELS).map(([port, m]) => (
+              {Object.entries(API_MODELS).map(([port, m]) => {
+                const core = coreSymbolsOf(m)
+                return (
                 <a
                   class="block rounded-[var(--radius-md,10px)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
                   href={PORT_BY_SLUG[port] ? referenceUrl(PORT_BY_SLUG[port], linkedVersionFor(port)) : withRoot('/reference/')}
@@ -644,11 +650,12 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
                   <span class="text-lg font-semibold">{PORT_NAME[port] ?? port}</span>
                   <span class="ml-2 text-sm text-muted">{coreCount(m)} symbols</span>
                   <p class="mt-1 text-sm opacity-75">
-                    {m.symbols.filter((s) => s.doc?.summary).length} documented,
+                    {core.filter((s) => s.doc?.summary).length} documented,
                     {' '}{topLevelTypesOf(m).length} types
                   </p>
                 </a>
-              ))}
+                )
+              })}
             </div>
           </>
         )
