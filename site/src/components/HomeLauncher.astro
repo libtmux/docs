@@ -63,7 +63,7 @@ const initial = entries[0].port
   .home-launcher :global(.page-port-icon > img),
   .home-launcher .home-launcher-solution :global(.surface-picker > summary > .surface-artwork) { width: var(--home-launcher-icon-size); height: var(--home-launcher-icon-size); }
   @media (max-width: 46rem) {
-    .home-launcher :global(.doc-picker:not([data-enhanced]) > .doc-picker-panel) { position: fixed; top: auto; left: .5rem; width: min(var(--picker-width), calc(100% - 1rem)); }
+    .home-launcher :global(.doc-picker:not([data-enhanced]) > .doc-picker-panel) { box-sizing: border-box; position: fixed; top: auto; left: .5rem; width: min(var(--picker-width), calc(100% - 1rem)); max-height: calc(100dvh - 7rem); overflow-y: auto; overscroll-behavior: contain; }
     .home-launcher :global(.page-port-name),
     .home-launcher :global(.page-port-sizer-default),
     .home-launcher :global(.home-solution-name-full) { display: none; }
