@@ -417,7 +417,17 @@ describe('the front page solution picker', () => {
     const document = await frontPage()
     const [first, ...products] = rowsOf(panelOf(document, port.slug))
     expect(text(first!.querySelector('.surface-group-name strong')), 'the first row is Home').toBe('Home')
-    expect(text(first!.querySelector('.surface-group-name small')), 'Home summarizes the language').toBe('Core, MCP and Workspace Manager')
+    const productNames = products.map((product) => {
+      const label = text(product.querySelector('.surface-label'))
+      return label === 'Core Library' ? 'Core' : label
+    })
+    const expectedHomeSummary = productNames.length <= 1
+      ? 'Core library overview'
+      : productNames.length === 2
+        ? `${productNames[0]} and ${productNames[1]}`
+        : `${productNames.slice(0, -1).join(', ')} and ${productNames.at(-1)}`
+    expect(text(first!.querySelector('.surface-group-name small')), 'Home summarizes the available products').toBe(expectedHomeSummary)
+    expect(first!.getAttribute('data-match')).not.toMatch(/\b(core|mcp|workspace)\b/i)
     expect(first!.getAttribute('href')).toBe(portHomeUrl(port, linkedVersionFor(port.slug)))
     // The language page that the language's block already offers is the page the row opens.
     const explore = (await fragmentOf(port)).querySelector('.brand-action')!
@@ -479,9 +489,17 @@ describe('the front page solution picker', () => {
     expect(home.querySelector('img[data-language-icon]')?.getAttribute('data-language-icon')).toBe(port!.slug)
     expect(reference.querySelector('img[data-language-icon]')?.getAttribute('data-language-icon')).toBe(port!.slug)
     expect(home.querySelector('.surface-group-name strong')?.textContent).toBe('Home')
-    expect(home.querySelector('.surface-group-name small')?.textContent).toBe('Core, MCP and Workspace Manager')
+    const expectedSummary = surfaces.filter((entry) => entry.id !== 'home').map((entry) =>
+      entry.id === 'core' ? 'Core' : entry.id === 'mcp' ? 'MCP' : entry.id === 'workspace' ? 'Workspace Manager' : entry.label,
+    )
+    const summaryText = expectedSummary.length <= 1
+      ? 'Core library overview'
+      : expectedSummary.length === 2
+        ? `${expectedSummary[0]} and ${expectedSummary[1]}`
+        : `${expectedSummary.slice(0, -1).join(', ')} and ${expectedSummary.at(-1)}`
+    expect(home.querySelector('.surface-group-name small')?.textContent).toBe(summaryText)
     // The port page keeps the current mark and no arrow.
-    expect(text(reference)).toBe('Home Core, MCP and Workspace Manager ✓')
+    expect(text(reference)).toBe(`Home ${summaryText} ✓`)
     expect(reference.classList.contains('surface-destination')).toBe(false)
     expect(reference.querySelector('.surface-destination-arrow')).toBeNull()
     // The launcher only offers a place to go: no current mark on any row.

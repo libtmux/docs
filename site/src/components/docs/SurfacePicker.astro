@@ -15,7 +15,15 @@ const { surface, section, alternative } = currentDocumentation(surfaces, current
 const currentLabel = alternative?.label ?? section.label
 // The sidebar head states a product home's maturity itself (record 0021). From 64rem the trigger omits its badge there, so a reader sees one (record 0095).
 const headStatesStatus = !solutionsOnly && port !== undefined && port in PORT_BY_SLUG && Boolean(sidebarHead(port, version, { surface, section }).title.status)
-const descriptions: Record<string, string> = { ...PICKER_GROUP_SUMMARY, tmux: 'Commands, configuration and terminal workflows', home: 'Core, MCP and Workspace Manager',
+const homeProducts = surfaces.filter((entry) => entry.id !== 'home').map((entry) =>
+  entry.id === 'core' ? 'Core' : entry.id === 'mcp' ? 'MCP' : entry.id === 'workspace' ? 'Workspace Manager' : entry.label,
+)
+const homeSummary = homeProducts.length <= 1
+  ? 'Core library overview'
+  : homeProducts.length === 2
+    ? `${homeProducts[0]} and ${homeProducts[1]}`
+    : `${homeProducts.slice(0, -1).join(', ')} and ${homeProducts.at(-1)}`
+const descriptions: Record<string, string> = { ...PICKER_GROUP_SUMMARY, tmux: 'Commands, configuration and terminal workflows', home: homeSummary,
   ...Object.fromEntries(TOOLS.map((entry) => [entry.slug, entry.summary])) }
 const tool = port ? undefined : toolOf(surface.id)
 // A badge sits beside its label without being inside the row's control, so CSS
@@ -46,7 +54,7 @@ const artwork = (id: string) => {
     <nav aria-label={solutionsOnly ? 'Documentation solutions' : 'Documentation apps and sections'}>
       {surfaces.map((entry) => <div class="surface-entry" data-surface-entry data-surface-home={entry.id === 'home' ? '' : undefined} style={`--surface-anchor: ${anchorName(entry.id)}`}>
       {entry.id === 'home' ? <a class={`${solutionsOnly ? 'surface-destination' : 'surface-option'} surface-home doc-picker-option`} href={entry.href}
-        data-surface-option={solutionsOnly ? undefined : ''} data-picker-option data-match={`Home ${entry.label} ${descriptions.home}`}
+        data-surface-option={solutionsOnly ? undefined : ''} data-picker-option data-match={`Home ${entry.label}`}
         aria-current={!solutionsOnly && !alternative && surface.id === 'home' ? 'location' : undefined}>
         {port ? <img class="surface-artwork" data-language-icon={port} src={withRoot(`/brand/languages/${port}/icon.svg`)} width="30" height="30" alt="" /> : <span class="surface-home-icon"><DocumentationIcon name="home" /></span>}
         <span class="surface-group-name"><strong>Home</strong>{' '}<small>{descriptions.home}</small></span>
@@ -121,6 +129,7 @@ const artwork = (id: string) => {
   .surface-group[open] > summary .surface-chevron { transform: rotate(90deg); }
   /* The badge is a sibling of the row's control, never inside it. It follows the label where CSS anchoring exists and sits at the row's end elsewhere. */
   .surface-entry { position: relative; }
+  .surface-entry[data-surface-home] { padding-bottom: .35rem; margin-bottom: .1rem; border-bottom: 1px solid var(--border-subtle); }
   .surface-entry:has(> :is(details, a)[hidden]) { display: none; }
   .surface-entry > :global(.surface-entry__badge) { position: absolute; top: 1.15rem; right: 2.1rem; z-index: 1; }
   @supports (anchor-name: --surface) {
@@ -141,5 +150,8 @@ const artwork = (id: string) => {
   .surface-alternatives { padding-top: .25rem; }
   .surface-alternatives > small { padding-inline: var(--picker-inset); }
   .surface-alternatives:not(:has(a:not([hidden]))) { display: none; }
-  .surface-picker-footer { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; padding: .5rem var(--picker-inset); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm, 6px); background: var(--surface-subtle); color: var(--color-muted); font-size: 0.75rem; }
+  .surface-picker-footer { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; padding: .5rem var(--picker-inset) 0; border-top: 1px solid var(--border-subtle); color: var(--color-muted); font-size: 0.75rem; }
+  @media (prefers-reduced-motion: reduce) {
+    .surface-group > summary, .surface-destination, .surface-home { transition: none; }
+  }
 </style>
