@@ -1110,7 +1110,7 @@ body[data-documentation-layout='reference'] {
   text-underline-offset: 0.15em;
 }
 
-/* Filled elements use a foreground paired with their own background. */
+/* Tinted warning pill pairs --st-warn-fg against --st-warn-bg with >= 4.5:1 contrast. */
 .prerelease-notice__badge {
   /* `inline-flex` with `line-height: 1`, not the inherited 1.4. A block-level
      strong inside the flex paragraph centred its *box* against the sentence
@@ -1373,6 +1373,8 @@ html[data-color-scheme='light'] .scheme-switch__option[data-scheme='dark'] {
 }
 
 .scheme-switch__option:has(:focus-visible) {
+  position: relative;
+  z-index: 1;
   outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
 }
@@ -1388,22 +1390,6 @@ html[data-color-scheme='light'] .scheme-switch__option[data-scheme='dark'] {
   html[data-js] .scheme-switch { display: none; }
   .scheme-cycle:not([hidden]) { display: inline-flex; }
   .scheme-switch:has(+ .scheme-cycle:not([hidden])) { display: none; }
-}
-
-/* The scheme labels share the chips' threshold, 80rem: the Menu button no longer takes the room beside them. */
-@media (max-width: 79.999rem) {
-  .scheme-switch__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .scheme-switch__option {
-    padding: 0.25rem 0.35rem;
-  }
 }
 
 /*

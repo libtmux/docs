@@ -313,7 +313,7 @@ export async function checkStatusBadgesFail(browser, base) {
   }
   const controls = [
     ['the pre-badge picker markup', picker, { script: originMainMarkup, arg: CONCEPT_DESCRIPTIONS.mcp }, /Core Library has exactly one status badge/],
-    ['the pre-badge solution menu markup', solutions, { script: originMainMarkup, arg: CONCEPT_DESCRIPTIONS.mcp }, /Core Library has exactly one status badge/],
+    ['the pre-badge solution menu markup', solutions, { script: originMainMarkup, arg: CONCEPT_DESCRIPTIONS.mcp }, /Core Library for tmux has exactly one status badge/],
     ['a second badge on a row', picker, {
       script: () => document.querySelectorAll('.surface-entry:not([data-surface-home])').forEach((entry) => entry.querySelector('.surface-label').after(Object.assign(document.createElement('span'), { className: 'status-badge', textContent: 'alpha' }))),
     }, /has exactly one status badge/],

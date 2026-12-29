@@ -38,10 +38,25 @@
   .pw__chip[aria-pressed="true"],
   .api-call-network__current a[aria-current='page'],
   .api-source-path a[aria-current='page'],
+  html[data-color-scheme='system'] .scheme-switch__option[data-scheme='system'],
+  html[data-color-scheme='light'] .scheme-switch__option[data-scheme='light'],
+  html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='dark'],
+  .scheme-switch__option:has(input:checked),
   [role='tab'][aria-selected='true'] {
     forced-color-adjust: none;
     background: Highlight !important;
     color: HighlightText !important;
+  }
+  html[data-color-scheme] .scheme-switch__option:not([data-scheme]),
+  html[data-color-scheme='light'] .scheme-switch__option[data-scheme='system'],
+  html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='system'],
+  html[data-color-scheme='system'] .scheme-switch__option[data-scheme='light'],
+  html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='light'],
+  html[data-color-scheme='system'] .scheme-switch__option[data-scheme='dark'],
+  html[data-color-scheme='light'] .scheme-switch__option[data-scheme='dark'] {
+    forced-color-adjust: auto;
+    background: none !important;
+    color: CanvasText !important;
   }
   .api-nav__leaf[aria-current='page'] *,
   .api-nav__row:has(> [aria-current='page']) *,
@@ -70,8 +85,21 @@
   .pw__cmd li[aria-selected="true"] *,
   .pw__chip[aria-selected="true"] *,
   .pw__chip[aria-pressed="true"] *,
+  html[data-color-scheme='system'] .scheme-switch__option[data-scheme='system'] *,
+  html[data-color-scheme='light'] .scheme-switch__option[data-scheme='light'] *,
+  html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='dark'] *,
+  .scheme-switch__option:has(input:checked) *,
   [role='tab'][aria-selected='true'] * {
     color: HighlightText !important;
+  }
+  html[data-color-scheme] .scheme-switch__option:not([data-scheme]) *,
+  html[data-color-scheme='light'] .scheme-switch__option[data-scheme='system'] *,
+  html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='system'] *,
+  html[data-color-scheme='system'] .scheme-switch__option[data-scheme='light'] *,
+  html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='light'] *,
+  html[data-color-scheme='system'] .scheme-switch__option[data-scheme='dark'] *,
+  html[data-color-scheme='light'] .scheme-switch__option[data-scheme='dark'] * {
+    color: CanvasText !important;
   }
   .api-nav__leaf[aria-current='page'] > .api-nav__kind,
   .api-nav__row:has(> [aria-current='page']) > .api-nav__kind,

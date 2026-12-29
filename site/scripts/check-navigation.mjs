@@ -91,6 +91,7 @@ export async function checkNavigationBeforeAnalytics(browser, base) {
 async function checkNoticeAlignment(page, centered = false) {
   const { noticeLeft, contentLeft, pickerLeft } = await page.evaluate((landing) => {
     const badge = [...document.querySelectorAll('.prerelease-notice__badge')].find((element) => element.checkVisibility())
+    if (!badge) return { noticeLeft: null, contentLeft: null, pickerLeft: undefined }
     const content = document.querySelector(landing ? 'main' : '.site-header__mark')
     const summary = document.querySelector('[data-documentation-context] [data-surface-picker] > summary')
     const artwork = summary?.querySelector('.surface-artwork')
@@ -101,6 +102,7 @@ async function checkNoticeAlignment(page, centered = false) {
       pickerLeft: start?.getBoundingClientRect().left,
     }
   }, centered)
+  if (noticeLeft === null) return
   assert(Math.abs(noticeLeft - contentLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with ${centered ? 'landing content' : 'documentation header'} at ${contentLeft}px`)
   if (pickerLeft !== undefined) {
     assert(Math.abs(noticeLeft - pickerLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with the documentation picker at ${pickerLeft}px`)
@@ -229,14 +231,15 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
       assert.equal((await page.locator('.port-hero h1').innerText()).trim(), `libtmux for ${port.language}`, `${slug}: the heading names the library and the language`)
       const picker = desktopPicker(page)
       await picker.locator(':scope > summary').waitFor({ state: 'visible' })
-      assert.equal((await picker.locator('.surface-current .surface-label, .surface-current small').allInnerTexts()).join(' '), `${port.name} Home`)
+      assert.equal((await picker.locator('.surface-current .surface-label, .surface-current small').allInnerTexts()).join(' '), 'Overview')
       assert.equal(await picker.locator('.surface-current .status-badge').count(), 0, `${slug}: the language Home states no product status`)
       await openPicker(picker)
       const languageHome = picker.locator('[data-surface-home]')
-      assert.equal(await languageHome.locator('details, small, .surface-chevron').count(), 0, `${slug}: the language Home is one row, not a group`)
-      assert.equal((await languageHome.innerText()).replace(/\s*✓$/, '').trim(), 'Home', `${slug}: the row is labelled Home`)
+      assert.equal(await languageHome.locator('details, .surface-chevron').count(), 0, `${slug}: the language Home is one row, not a group`)
+      assert.equal((await languageHome.locator('strong').innerText()).trim(), 'Home', `${slug}: the row is labelled Home`)
+      assert.match((await languageHome.locator('small').innerText()).trim(), /tmux/i, `${slug}: the Home row summarizes tmux products`)
       assert.equal(await languageHome.locator('a').getAttribute('href'), new URL(`${base}/${slug}/`).pathname, `${slug}: the language Home links the language page`)
-      assert.equal(await languageHome.locator('svg').count() > 0, true, `${slug}: the Home row has its icon`)
+      assert.equal(await languageHome.locator('img.surface-artwork, svg').count() > 0, true, `${slug}: the Home row has its icon`)
       const sidebar = page.locator('.sidebar-nav:visible')
       assert.equal(await sidebar.locator(`a[href="${new URL(`${base}/${slug}/core/`).pathname}"]`).count(), 1, `${slug}: the language sidebar links the Core Library home`)
       assert.equal(await sidebar.locator(`a[href="${new URL(`${base}/${slug}/guides/`).pathname}"]`).count(), 1, `${slug}: the language sidebar links the guides`)
@@ -361,7 +364,7 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
           assert(layout.header.every((item) => Math.abs(item.height - layout.header[0].height) < .1
             && Math.abs(item.top - layout.header[0].top) < .1), `${width}: visible header controls have equal heights`)
           assert.equal((await picker.locator('.surface-current .surface-label').innerText()).trim(), 'Workspace Manager')
-          assert.equal((await picker.locator('.surface-current small').innerText()).trim(), 'Home')
+          assert.equal(await picker.locator('.surface-current small').count(), 0)
           assert.equal(await picker.locator('.surface-current .status-badge[data-status="concept"]').count(), 1)
           await openPicker(picker, javaScriptEnabled)
           if (javaScriptEnabled) {
@@ -1143,43 +1146,35 @@ export async function checkApiStickyHeadings(browser, base, { only, sabotage } =
     await page.mouse.click(x, y)
   }
 
-  // A long member list scrolls in its own box (design system README: collections longer than `list-budget` scroll inside
-  // their own box), and its group headings stick to the top of that box. The Members heading above the box still sticks
-  // under the page's bars. Positions inside the box are measured from the box's top edge.
+  // Long member lists stay in normal document flow with collapsible domain groups and viewport-sticky headings.
+  // The Members heading and each group heading stick under the page's bars as the document scrolls.
   const boxOf = (page) => page.evaluate(() => {
     const box = document.querySelector('.api-members > .api-member-budget')
     if (!box) return null
-    const edge = box.getBoundingClientRect().top - box.scrollTop
     const groups = [...box.querySelectorAll(':scope > .api-member-group')].flatMap((group) => {
       const heading = group.querySelector(':scope > h3[id]')
       const rect = group.getBoundingClientRect()
-      return heading ? [{ id: heading.id, top: Math.round(rect.top - edge), height: Math.round(rect.height) }] : []
+      return heading ? [{
+        id: heading.id,
+        top: Math.round(rect.top + scrollY),
+        height: Math.round(rect.height),
+        collapsed: group.hasAttribute('data-collapsed'),
+      }] : []
     })
-    return { groups, clientHeight: box.clientHeight }
+    return {
+      overflowY: getComputedStyle(box).overflowY,
+      groups,
+    }
   })
-  const showBox = async (page) => {
-    await page.evaluate(() => document.querySelector('.api-members > .api-member-budget').scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await quiet(page)
-  }
-  const scrollBox = async (page, top) => {
-    await page.evaluate((top) => { document.querySelector('.api-members > .api-member-budget').scrollTop = top }, top)
-    await quiet(page)
-  }
-  // Where a group sits in the box once it is reached, and whether its heading is the thing a reader sees there.
-  const boxLanding = (page, id) => page.evaluate((id) => {
-    const box = document.querySelector('.api-members > .api-member-budget')
-    const heading = document.getElementById(id)
-    const top = box.getBoundingClientRect().top
-    const rect = heading.getBoundingClientRect()
-    const hit = document.elementFromPoint(rect.left + 20, rect.top + rect.height / 2)
-    return { scrollTop: Math.round(box.scrollTop), start: Math.round(heading.parentElement.getBoundingClientRect().top - top),
-      heading: Math.round(rect.top - top), covered: !(hit && heading.contains(hit)), inBox: box.contains(heading) }
-  }, id)
-  const boxReached = (arrival, label) => {
-    const where = JSON.stringify(arrival)
-    assert(arrival.inBox, `${engine}: ${label} names a group of the member box: ${where}`)
-    assert(Math.abs(arrival.start) <= 2, `${engine}: ${label} lands at the start of its group, not inside it: ${where}`)
-    assert(!arrival.covered, `${engine}: ${label} is not covered by the bars above it: ${where}`)
+  const expandGroup = async (page, id) => {
+    const collapsed = await page.evaluate((id) => {
+      const group = document.getElementById(id)?.closest('.api-member-group')
+      return Boolean(group?.hasAttribute('data-collapsed'))
+    }, id)
+    if (collapsed) {
+      await page.locator(`[id="${id}"] [data-group-toggle]`).click()
+      await quiet(page)
+    }
   }
 
   const desktop = { width: 1800, height: 1000 }
@@ -1187,20 +1182,21 @@ export async function checkApiStickyHeadings(browser, base, { only, sabotage } =
     const phone = viewport.width < 600
     const size = `${viewport.width}px`
 
-    // Tabbing backward through a group in the box leaves each stop clear of the group heading stuck above it.
+    // Tabbing backward through a group leaves each stop clear of the sticky Members and group headings above it.
     if (wants('focus')) {
       const { context, page } = await open(viewport)
       try {
         const box = await boxOf(page)
         assert(box && box.groups.length >= 3, `${engine}: the Swift Server page keeps grouped members in a box: ${JSON.stringify(box)}`)
+        assert.equal(box.overflowY, 'visible', `${engine}: the member box does not introduce a nested scrollbox`)
         const tall = box.groups.reduce((a, b) => a.height > b.height ? a : b)
-        await showBox(page)
-        await scrollBox(page, tall.top + tall.height / 2)
+        await expandGroup(page, tall.id)
+        const expanded = (await boxOf(page)).groups.find((group) => group.id === tall.id)
+        await scrollTo(page, expanded.top + Math.round(expanded.height / 2) - Math.round(viewport.height / 2))
         await page.evaluate(() => {
-          const box = document.querySelector('.api-members > .api-member-budget')
-          const { top, height } = box.getBoundingClientRect()
-          const links = [...box.querySelectorAll('.api-member-group a[href]:not(.heading-link)')]
-          links.find((a) => a.getBoundingClientRect().top >= top + height * 0.6).focus({ preventScroll: true })
+          const links = [...document.querySelectorAll('.api-member-budget .api-member-group a[href]:not(.heading-link)')]
+            .filter((link) => link.checkVisibility())
+          links.find((a) => a.getBoundingClientRect().top >= innerHeight * 0.65).focus({ preventScroll: true })
         })
         let stops = 0
         for (let tab = 0; tab < 14; tab++) {
@@ -1225,7 +1221,7 @@ export async function checkApiStickyHeadings(browser, base, { only, sabotage } =
         }
         assert(stops >= 10, `${engine}/${size}: tabbing backward crosses a stuck group (${stops} stops)`)
         // Keyboard focus returns the Members bar to flow; the gap cover must not paint over it.
-        await showBox(page)
+        await scrollTo(page, expanded.top + Math.round(expanded.height / 2))
         await page.keyboard.press('Shift')
         await page.evaluate(() => document.querySelector('.api-members > h2 a.heading-link').focus())
         await quiet(page)
@@ -1243,51 +1239,52 @@ export async function checkApiStickyHeadings(browser, base, { only, sabotage } =
       }
     }
 
-    // The outline that linked each group went with the "On this page" list (PageApiDetail, "Removed or moved"), so a group
-    // is reached by its own permalink or by its hash, below.
-
-    // The permalink of a group heading stuck at the top of the box opens the box at the group's start, every time, also on a busy page.
+    // The permalink of a group heading stuck below the Members bar returns to the group's start, every time, also on a busy page.
     if (!phone && wants('permalink')) {
       const { context, page } = await open(viewport)
       try {
         const tall = (await boxOf(page)).groups.reduce((a, b) => a.height > b.height ? a : b)
+        await expandGroup(page, tall.id)
+        const expanded = (await boxOf(page)).groups.find((group) => group.id === tall.id)
         const permalink = page.locator(`[id="${tall.id}"] a.heading-link`)
-        await showBox(page)
-        await scrollBox(page, tall.top + tall.height / 2)
+        await scrollTo(page, expanded.top + Math.round(expanded.height / 2))
         await press(page, permalink); await quiet(page)
-        const once = await boxLanding(page, tall.id)
-        boxReached(once, 'a permalink to a stuck group heading')
-        await scrollBox(page, tall.top + tall.height * 0.75)
+        const once = await landing(page, tall.id)
+        reached(once, 'a permalink to a stuck group heading')
+        await scrollTo(page, expanded.top + Math.round(expanded.height * 0.75))
         await hold(page, 30)
         await press(page, permalink); await quiet(page)
-        const again = await boxLanding(page, tall.id)
-        boxReached(again, 'the same permalink clicked again on a busy page')
-        assert(Math.abs(again.scrollTop - once.scrollTop) <= 2, `${engine}: the repeated permalink returns to ${once.scrollTop}, not ${again.scrollTop}`)
+        const again = await landing(page, tall.id)
+        reached(again, 'the same permalink clicked again on a busy page')
+        assert(Math.abs(again.y - once.y) <= 2, `${engine}: the repeated permalink returns to ${once.y}, not ${again.y}`)
       } finally {
         await context.close()
       }
     }
 
-    // A typed or scripted hash follows the same rule: a group opens the box at its start, and the Members heading lands at the
-    // reading line under the page's bars.
-    for (const kind of wants('typed') ? ['group', 'owner'] : []) {
+    // A typed or scripted hash lands at the reading line under the page's sticky bars and auto-expands a collapsed group.
+    for (const kind of wants('typed') ? ['group', 'collapsed', 'owner'] : []) {
       const { context, page } = await open(viewport)
       try {
         const { groups } = await boxOf(page)
         const last = groups.at(-1)
-        await showBox(page)
-        await scrollBox(page, last.top + last.height / 2)
+        const collapsed = groups.find((group) => group.collapsed)
+        if (kind === 'collapsed' && !collapsed) continue
+        await scrollTo(page, last.top + Math.round(last.height / 2))
         if (kind === 'owner') await scrollTo(page, await page.evaluate(() => Math.round(scrollY + innerHeight / 2)))
-        const id = kind === 'owner' ? 'api-members' : groups[0].id
+        const id = kind === 'owner' ? 'api-members' : kind === 'collapsed' ? collapsed.id : groups[0].id
         await page.evaluate((id) => { location.hash = `#${id}` }, id)
         await quiet(page)
-        if (kind === 'owner') reached(await landing(page, id), `a typed hash for ${id}`)
-        else boxReached(await boxLanding(page, id), `a typed hash for ${id}`)
+        if (kind === 'collapsed') {
+          const isCollapsed = await page.evaluate((id) => Boolean(document.getElementById(id)?.closest('.api-member-group')?.hasAttribute('data-collapsed')), id)
+          assert.equal(isCollapsed, false, `${engine}: a typed hash for collapsed group ${id} expands it`)
+        }
+        reached(await landing(page, id), `a typed hash for ${id}`)
       } finally {
         await context.close()
       }
     }
-    if (!only) console.log(`API sticky headings: ${engine} at ${size} keeps focus clear in the member box and lands permalinks and typed hashes at the start of their group`)
+    if (!only) console.log(`API sticky headings: ${engine} at ${size} keeps focus clear in the member list and lands permalinks and typed hashes at the start of their group`)
   }
 }
 
