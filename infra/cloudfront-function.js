@@ -14,8 +14,11 @@
 /** `/go/latest`, `/py/v0.46.2`: a port, then the release names it used to have a folder for. tmux keeps its versions. */
 const RELEASE = /^(\/(?!tmux\/|pr-)[a-z]+)(?:\/(?:latest|next|stable|v?\d+(?:\.(?:\d+|x))+[\w.+-]*))+(?=\/|$)/
 
-/** `/go` of `/go/brand/…`: each port once carried its own copy of the logos, which are all in `/brand/`. */
-const LOGO_COPY = /^\/(?!tmux\/)[a-z]+(?=\/brand\/)/
+/**
+ * `/go` of `/go/brand/…`: each port once carried its own copy of the logos, which are all in `/brand/`.
+ * No section of the site can have a folder of its own called `brand`.
+ */
+const LOGO_COPY = /^\/[a-z]+(?=\/brand\/)/
 
 /**
  * Every extension the assembled tree emits. An object, not a Set: property
