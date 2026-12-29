@@ -15,14 +15,15 @@ import { HOVER_OPEN } from '../src/lib/status-toggletip.ts'
 const PORTS_CHECKED = ['rs', 'go', 'py', 'julia', 'java']
 const INTERACTIVE = 'a[href], button, summary, input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="link"]'
 const PRODUCTS = [['core', 'Core Library'], ['mcp', 'MCP'], ['workspace', 'Workspace Manager']]
+const SOLUTION_LABELS = { core: 'Core Library for tmux', mcp: 'MCP for tmux', workspace: 'Workspace Manager for tmux' }
 // A summary line is about as long as "Repeatable development environments"; a toggletip line is about eight words.
 const SUMMARY_BUDGET = 48
 const TOGGLETIP_BUDGET = 60
 
-const expectedRows = (slug) => PRODUCTS.flatMap(([product, label]) => {
+const expectedRows = (slug, kind = 'picker') => PRODUCTS.flatMap(([product, label]) => {
   const port = PORT_BY_SLUG[slug]
   const status = product === 'core' || productAvailable(port, product) ? productStatus(port, product, registry) : undefined
-  return status ? [{ product, label, status }] : []
+  return status ? [{ product, label: kind === 'solutions' ? SOLUTION_LABELS[product] : label, status }] : []
 })
 
 const nestedInteractive = (root, selector) => [...root.querySelectorAll(selector)]
@@ -71,7 +72,7 @@ const originMainMarkup = (concept) => {
 }
 
 async function checkRows(page, picker, slug, where, kind) {
-  const rows = expectedRows(slug)
+  const rows = expectedRows(slug, kind)
   // The language Home leads the menu and is not a product.
   const entries = picker.locator('[data-surface-entry]:not([data-surface-home])')
   assert.deepEqual(await entries.locator('.surface-label').allTextContents(), rows.map(({ label }) => label), `${where}: one entry per product, in order`)
@@ -110,7 +111,9 @@ async function checkRows(page, picker, slug, where, kind) {
     const [summary] = row.summaries
     assert(summary.text.length <= SUMMARY_BUDGET && summary.lines <= 1,
       `${where}: ${row.label} summary line stays short and on one line (${summary.text.length} characters, ${summary.lines} lines: "${summary.text}")`)
-    const product = PRODUCTS.find(([, label]) => label === row.label)[0]
+    const product = (kind === 'solutions'
+      ? Object.entries(SOLUTION_LABELS).find(([, label]) => label === row.label)
+      : PRODUCTS.find(([, label]) => label === row.label))[0]
     assert.equal(summary.text, PICKER_GROUP_SUMMARY[product], `${where}: ${row.label} says what the product does, the same on every port`)
   }
   for (const block of text.long) {
@@ -252,7 +255,7 @@ export async function checkStatusBadges(browser, base, options = {}) {
             const where = `${solutions ? 'solution menu' : 'picker'} ${slug} at ${width}px (${scheme})`
             await openPicker(picker)
             await checkRows(page, picker, slug, where, solutions ? 'solutions' : 'picker')
-            const expected = expectedRows(slug)
+            const expected = expectedRows(slug, solutions ? 'solutions' : 'picker')
             for (const [index, { label, status }] of expected.entries()) {
               // Behavior once per page on a wide screen, and the first row on a phone.
               if ((scheme === 'light' && width === 1440) || (width === 390 && index === 0)) {

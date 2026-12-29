@@ -419,13 +419,16 @@ describe('the front page solution picker', () => {
     expect(text(first!.querySelector('.surface-group-name strong')), 'the first row is Home').toBe('Home')
     const productNames = products.map((product) => {
       const label = text(product.querySelector('.surface-label'))
-      return label === 'Core Library' ? 'Core' : label
+      return label === 'Core Library for tmux' ? 'core library'
+        : label === 'MCP for tmux' ? 'MCP'
+          : label === 'Workspace Manager for tmux' ? 'workspace manager'
+            : label
     })
     const expectedHomeSummary = productNames.length <= 1
-      ? 'Core library overview'
+      ? 'tmux core library overview'
       : productNames.length === 2
-        ? `${productNames[0]} and ${productNames[1]}`
-        : `${productNames.slice(0, -1).join(', ')} and ${productNames.at(-1)}`
+        ? `tmux ${productNames[0]} and ${productNames[1]}`
+        : `tmux ${productNames.slice(0, -1).join(', ')}, and ${productNames.at(-1)}`
     expect(text(first!.querySelector('.surface-group-name small')), 'Home summarizes the available products').toBe(expectedHomeSummary)
     expect(first!.getAttribute('data-match')).not.toMatch(/\b(core|mcp|workspace)\b/i)
     expect(first!.getAttribute('href')).toBe(portHomeUrl(port, linkedVersionFor(port.slug)))
@@ -490,13 +493,13 @@ describe('the front page solution picker', () => {
     expect(reference.querySelector('img[data-language-icon]')?.getAttribute('data-language-icon')).toBe(port!.slug)
     expect(home.querySelector('.surface-group-name strong')?.textContent).toBe('Home')
     const expectedSummary = surfaces.filter((entry) => entry.id !== 'home').map((entry) =>
-      entry.id === 'core' ? 'Core' : entry.id === 'mcp' ? 'MCP' : entry.id === 'workspace' ? 'Workspace Manager' : entry.label,
+      entry.id === 'core' ? 'core library' : entry.id === 'mcp' ? 'MCP' : entry.id === 'workspace' ? 'workspace manager' : entry.label,
     )
     const summaryText = expectedSummary.length <= 1
-      ? 'Core library overview'
+      ? 'tmux core library overview'
       : expectedSummary.length === 2
-        ? `${expectedSummary[0]} and ${expectedSummary[1]}`
-        : `${expectedSummary.slice(0, -1).join(', ')} and ${expectedSummary.at(-1)}`
+        ? `tmux ${expectedSummary[0]} and ${expectedSummary[1]}`
+        : `tmux ${expectedSummary.slice(0, -1).join(', ')}, and ${expectedSummary.at(-1)}`
     expect(home.querySelector('.surface-group-name small')?.textContent).toBe(summaryText)
     // The port page keeps the current mark and no arrow.
     expect(text(reference)).toBe(`Home ${summaryText} ✓`)

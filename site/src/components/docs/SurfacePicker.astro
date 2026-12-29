@@ -16,13 +16,18 @@ const currentLabel = alternative?.label ?? section.label
 // The sidebar head states a product home's maturity itself (record 0021). From 64rem the trigger omits its badge there, so a reader sees one (record 0095).
 const headStatesStatus = !solutionsOnly && port !== undefined && port in PORT_BY_SLUG && Boolean(sidebarHead(port, version, { surface, section }).title.status)
 const homeProducts = surfaces.filter((entry) => entry.id !== 'home').map((entry) =>
-  entry.id === 'core' ? 'Core' : entry.id === 'mcp' ? 'MCP' : entry.id === 'workspace' ? 'Workspace Manager' : entry.label,
+  entry.id === 'core' ? 'core library' : entry.id === 'mcp' ? 'MCP' : entry.id === 'workspace' ? 'workspace manager' : entry.label,
 )
 const homeSummary = homeProducts.length <= 1
-  ? 'Core library overview'
+  ? 'tmux core library overview'
   : homeProducts.length === 2
-    ? `${homeProducts[0]} and ${homeProducts[1]}`
-    : `${homeProducts.slice(0, -1).join(', ')} and ${homeProducts.at(-1)}`
+    ? `tmux ${homeProducts[0]} and ${homeProducts[1]}`
+    : `tmux ${homeProducts.slice(0, -1).join(', ')}, and ${homeProducts.at(-1)}`
+const solutionLabel = (entry: DocumentationSurface) =>
+  entry.id === 'core' ? 'Core Library for tmux'
+    : entry.id === 'mcp' ? 'MCP for tmux'
+      : entry.id === 'workspace' ? 'Workspace Manager for tmux'
+        : entry.label
 const descriptions: Record<string, string> = { ...PICKER_GROUP_SUMMARY, tmux: 'Commands, configuration and terminal workflows', home: homeSummary,
   ...Object.fromEntries(TOOLS.map((entry) => [entry.slug, entry.summary])) }
 const tool = port ? undefined : toolOf(surface.id)
@@ -61,9 +66,9 @@ const artwork = (id: string) => {
         {solutionsOnly ? <span class="surface-destination-arrow" aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></span>
           : !alternative && surface.id === 'home' && <span class="doc-picker-check" aria-hidden="true">✓</span>}
       </a> : solutionsOnly ? <a class="surface-destination doc-picker-option" href={entry.href}
-        data-picker-option data-match={`${entry.label} ${descriptions[entry.id]}`}>
+        data-picker-option data-match={`${solutionLabel(entry)} ${descriptions[entry.id]}`}>
         <img class="surface-artwork" src={artwork(entry.id)} width="30" height="30" alt="" />
-        <span class="surface-group-name"><strong><span class="surface-label" style={anchorOf(entry.id)}>{entry.label}</span></strong>{' '}<small>{descriptions[entry.id]}</small></span>
+        <span class="surface-group-name"><strong><span class="surface-label" style={anchorOf(entry.id)}>{solutionLabel(entry)}</span></strong>{' '}<small>{descriptions[entry.id]}</small></span>
         <span class="surface-destination-arrow" aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></span>
       </a> : <details class="surface-group" data-surface-group data-picker-group open={entry.id === surface.id}>
         <summary>{port || tool ? <img class="surface-artwork" src={artwork(entry.id)} width="30" height="30" alt="" /> : <TmuxLogo />}
@@ -96,7 +101,7 @@ const artwork = (id: string) => {
           </a>)}
         </div>}
       </details>}
-      {entry.status && <StatusBadge status={entry.status} product={entry.label} id={`surface-status-${solutionsOnly ? `${port ?? 'tmux'}-` : ''}${entry.id}`} class="surface-entry__badge" />}
+      {entry.status && <StatusBadge status={entry.status} product={solutionsOnly ? solutionLabel(entry) : entry.label} id={`surface-status-${solutionsOnly ? `${port ?? 'tmux'}-` : ''}${entry.id}`} class="surface-entry__badge" />}
       </div>)}
     </nav>
     <p class="doc-picker-empty" data-surface-empty data-picker-empty hidden>No matching documentation.</p>
