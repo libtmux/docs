@@ -425,6 +425,19 @@ describe('redesign UI invariants', () => {
     expect(corePlayerCss).toMatch(/@container core-player \(width < 48rem\)[\s\S]*?\.mcp-replay__tip\s*\{[^}]*top:\s*calc\(100% \+ 0\.25rem\)/)
   })
 
+  it('gives SourcePane dialog semantics on overlay, loading state, focus fallback, and rAF code-frame resize sync', () => {
+    const sourcePane = read('src/components/api/SourcePane.astro')
+    const sourceBrowser = read('src/lib/source-pane-browser.ts')
+    const codeFrame = read('src/plugins/ec-code-frame.mjs')
+    expect(sourcePane).toContain('id="lm-source-pane"')
+    expect(sourceBrowser).toContain("trigger.setAttribute('aria-controls', pane.id)")
+    expect(sourceBrowser).toContain("pane.setAttribute('aria-modal', 'true')")
+    expect(sourceBrowser).toContain("loading.setAttribute('data-pane-loading', '')")
+    expect(sourceBrowser).toContain("announce('The source did not load.')")
+    expect(sourceBrowser).toContain("body.removeAttribute('aria-busy')")
+    expect(codeFrame).toContain('requestAnimationFrame(() => {')
+  })
+
   it('unifies AgentPrompt sibling control surfaces, MCP tier border/link styles, PageEnd disclosure chevron, and SearchPanel touch targets', () => {
     const agent = read('src/components/widgets/AgentPrompt.astro')
     const taskPicker = read('src/components/widgets/TaskPicker.astro')
