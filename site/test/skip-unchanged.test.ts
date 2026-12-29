@@ -28,6 +28,11 @@ describe('skip-unchanged', () => {
     }
   })
 
+  // The publisher removes an asset by the date it was last sent, so one in use needs a new date each time.
+  it.each(['_astro/page.js', 'api/_astro/page.js'])('sends the asset %s again though the bucket holds it', (path) => {
+    expect(unchanged([{ ...file, path }], [{ ...object, Key: `go/${path}` }], 'go/', since)).toEqual([])
+  })
+
   // Each query is a process, and a tree has a folder per page: listing them one by one took most of an hour.
   it('dates a changed file now, so sync sends it even when a later build published in between', () => {
     const dir = mkdtempSync(join(tmpdir(), 'libtmux-skip-unchanged-'))

@@ -14,6 +14,9 @@
 // An ETag is the content MD5 only for a single-part upload without SSE-KMS.
 // Any other ETag matches no MD5, so that object is re-uploaded, never skipped.
 //
+// An asset under `_astro/` is always sent: its date tells expire-assets.sh when
+// a build last had it.
+//
 // The one thing sync would then miss is a header change on unchanged content.
 // An object written before --policy-since is always re-uploaded, so a change
 // to the headers publish-root.sh sets moves that date with it
@@ -65,6 +68,7 @@ export function unchanged(files, objects, prefix, policySince) {
   return files.filter(({ path, size, md5 }) => {
     const object = remote.get(`${prefix}${path}`)
     return object !== undefined
+      && !/(?:^|\/)_astro\//.test(path)
       && object.Size === size
       && object.ETag.replaceAll('"', '') === md5
       && Date.parse(object.LastModified) >= since

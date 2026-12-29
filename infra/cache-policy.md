@@ -64,7 +64,7 @@ distribution directly and does not decode gets gzip. `aws s3 cp` and
 
 ## Two sync passes
 
-Assets go up first and are never deleted by the sync, so a page a browser still
+Assets go up first and the sync never deletes one, so a page a browser still
 holds can load the files it names. Pages go up second, with `--delete`:
 
 ```console
@@ -80,8 +80,18 @@ Both passes are scoped to one tree's prefix, never the bucket root; see
 
 `sync --delete` only removes objects the *current invocation's* file filter would have
 uploaded; a file excluded from one pass by `--exclude`/`--include` is excluded
-from that pass's delete too. Assets a page no longer names therefore stay until
-someone removes them.
+from that pass's delete too.
+
+## Old assets go after 30 days
+
+Every publish sends all of its assets again, so the date of an asset is the last
+time a build had it. Once the pages are up, `scripts/expire-assets.sh` removes
+each asset that the build does not hold and no publish has sent for 30 days.
+
+Do not give an `_astro/` folder an S3 lifecycle rule instead. A rule goes by age
+alone, and it would remove the styles of a port that has not published for that
+long. Lifecycle rules cover what nothing reads: previews under `pr-` after 30
+days, and the replaced or deleted version of any object after one day.
 
 ## Migrating already-published prefixes
 

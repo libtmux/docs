@@ -14,14 +14,16 @@
 # carried by the commit that built the tree it is publishing.
 #
 # Reads BUCKET, and shell-paths.json beside `dist/`.
-# Its sibling `large-json.sh` ships beside it, in the repository and in that
-# artifact.
+# Its siblings `large-json.sh` and `expire-assets.sh` ship beside it, in the
+# repository and in that artifact.
 
 set -euo pipefail
 part=${1:-root}
 [[ "$part" == root || "$part" == tmux ]] || { echo "::error::nothing to publish called '$part'" >&2; exit 1; }
 # shellcheck source=large-json.sh
 . "$(dirname "${BASH_SOURCE[0]}")/large-json.sh"
+# shellcheck source=expire-assets.sh
+. "$(dirname "${BASH_SOURCE[0]}")/expire-assets.sh"
 # Filled by `large_json_excludes` before each copy and sync.
 large_json_args=()
 # The artifact declares what other builds publish. Missing metadata must never
@@ -72,8 +74,8 @@ fi
 # Each deleting sync owns one subtree, never the site or a port.
 # A JSON file above CloudFront's compression limit is left out of every copy
 # and sync here and published gzip-encoded last (large-json.sh).
-# Upload immutable assets before any HTML that refers to them. Sync skips
-# unchanged objects whose mtime skip-unchanged cleared while keeping older hashes.
+# Upload immutable assets before any HTML that refers to them, and keep the
+# older ones: expire-assets.sh removes them once no page needs them.
 for name in "${dirs[@]}"; do
   [[ "${name##*/}" == _astro ]] || continue
   large_json_excludes "dist/$name"
@@ -94,6 +96,7 @@ for name in "${dirs[@]}"; do
 done
 if [[ "$part" == tmux ]]; then
   for name in "${dirs[@]}"; do large_json_upload "dist/$name" "s3://$BUCKET/$name" "public, max-age=0, s-maxage=300"; done
+  [[ ! -d dist/tmux/_astro ]] || expire_assets dist/tmux/_astro tmux/_astro
   for name in "${dirs[@]}"; do
     [[ "${name##*/}" == _astro ]] && continue
     aws s3 cp "dist/$name/build-provenance.json" "s3://$BUCKET/$name/build-provenance.json" \
@@ -109,6 +112,7 @@ for file in dist/*; do
 done
 # Every key is its path under dist/, whichever loop above covers its parent.
 large_json_upload dist "s3://$BUCKET" "public, max-age=0, s-maxage=300"
+[[ ! -d dist/_astro ]] || expire_assets dist/_astro _astro
 # trees.json tells the hourly run which builds the site already shows, so it goes up once the site does.
 if [[ -f dist/trees.json ]]; then
   aws s3 cp dist/trees.json "s3://$BUCKET/trees.json" --cache-control "public, max-age=0, s-maxage=300"

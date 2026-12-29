@@ -17,6 +17,7 @@ export interface Upload {
 /**
  * A `aws` that records each call, and keeps a copy of every file a `cp`
  * uploads: the publisher gzips into a scratch file it deletes afterwards.
+ * A listing answers with the keys in `aws.old`, the bucket's old objects.
  * Returns the environment that puts it on PATH.
  */
 export function recordingAws(directory: string, extra: Record<string, string> = {}): NodeJS.ProcessEnv {
@@ -28,11 +29,12 @@ if [[ "$1 $2" == "s3 cp" && -f "$3" && "$4" == s3://* ]]; then
   mkdir -p "$AWS_UPLOADS"
   cp "$3" "$AWS_UPLOADS/$(printf '%s' "$4" | tr '/:' '__')"
 fi
+if [[ "$1" == s3api && -f "$AWS_OLD" ]]; then cat "$AWS_OLD"; fi
 `)
   chmodSync(executable, 0o755)
   return {
     ...process.env, PATH: `${join(directory, 'bin')}:${process.env.PATH}`,
-    AWS_RECORD: join(directory, 'aws.args'), AWS_UPLOADS: join(directory, 'aws.uploads'), ...extra,
+    AWS_RECORD: join(directory, 'aws.args'), AWS_UPLOADS: join(directory, 'aws.uploads'), AWS_OLD: join(directory, 'aws.old'), ...extra,
   }
 }
 
@@ -49,6 +51,12 @@ export function recordedCommands(directory: string): string[][] {
   }
   return commands
 }
+
+/** What the publisher removed by name: the folder, and the paths inside it. */
+export const removed = (commands: string[][]) => commands.filter((args) => args[1] === 'rm').map((args) => {
+  expect(args.slice(3, 6), 'a removal names each file').toEqual(['--recursive', '--exclude', '*'])
+  return [args[2], args.flatMap((arg, index) => args[index - 1] === '--include' ? [arg] : [])]
+})
 
 /** The bytes `aws s3 cp` was given for an object. */
 export const storedBytes = (directory: string, key: string): Buffer =>

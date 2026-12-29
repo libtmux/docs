@@ -171,7 +171,7 @@ jobs:
           # Beside the metadata rather than under scripts/, so the artifact
           # holds it at a path publish-root can name without depending on how
           # upload-artifact roots a multi-path upload.
-          cp scripts/{publish-root.sh,large-json.sh,skip-unchanged.mjs,aws-config} .
+          cp scripts/{publish-root.sh,expire-assets.sh,large-json.sh,skip-unchanged.mjs,aws-config} .
           cat shell-paths.json
 
       - uses: actions/upload-artifact@v7
@@ -187,6 +187,7 @@ jobs:
           path: |
             shell-paths.json
             publish-root.sh
+            expire-assets.sh
             large-json.sh
             skip-unchanged.mjs
             aws-config
@@ -395,7 +396,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/publication-metadata.mjs
-          cp scripts/{publish-root.sh,large-json.sh,skip-unchanged.mjs,aws-config} .
+          cp scripts/{publish-root.sh,expire-assets.sh,large-json.sh,skip-unchanged.mjs,aws-config} .
           # The build renders the shared pages as well; only this folder is its own.
           mkdir dist
           mv _site/tmux dist/tmux
@@ -416,6 +417,7 @@ jobs:
             dist/
             shell-paths.json
             publish-root.sh
+            expire-assets.sh
             large-json.sh
             skip-unchanged.mjs
             aws-config
