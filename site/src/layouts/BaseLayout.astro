@@ -250,7 +250,7 @@ const inventoryPage: InventoryPage = {
          once. The filters are what make a 1,000-symbol reference searchable
          at all: "sessions" is a different question in Go than in Swift. -->
     <div
-      class="flex flex-1 flex-col"
+      class:list={['w-full min-w-0 flex-1', flush && 'flex flex-col']}
       data-pagefind-body={searchable ? '' : undefined}
       data-pagefind-filter={`port:${portSlug ? (PORT_BY_SLUG[portSlug]?.name ?? portSlug) : ROOT_PORT}`}
     >
