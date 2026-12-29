@@ -33,7 +33,7 @@ const hasSafeSectionBar = (apiCss: string) =>
   /\.api-section-bar\[data-overflow\]\s*\{[^}]*position:\s*relative;[^}]*padding-inline:\s*2\.25rem;/s.test(apiCss)
   && /\.api-section-bar\[data-start\]\s*\{\s*padding-inline-start:\s*0;\s*\}/.test(apiCss)
   && /\.api-section-bar\[data-end\]\s*\{\s*padding-inline-end:\s*0;\s*\}/.test(apiCss)
-  && /@media \(max-height: 480px\)[\s\S]*?html\[data-api-sections-measured\]\s*\.api-section-bar\[data-overflow\]\s*\{\s*position:\s*relative;\s*\}/.test(apiCss)
+  && /@media \(max-height: 480px\)[\s\S]*?html\[data-api-sections-measured\]\s*\.api-section-bar\s*\{\s*position:\s*relative;\s*\}/.test(apiCss)
   && /\.api-section-bar\[data-start\]\s*>\s*\.api-section-bar__btn\[data-dir='-1'\]/.test(apiCss)
 
 const hasDistinctSidebarToggle = (markup: string) =>

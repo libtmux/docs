@@ -210,10 +210,9 @@ describe('header links in the ordinary shell', () => {
 
   it('shows exactly one copy at a time by width, and the label only where there is room', () => {
     const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8')
-    expect(css).toMatch(/@media \(max-width: 47\.999rem\) \{\s*\.site-header__destinations \{ display: none; \}/)
+    expect(css).toMatch(/@media \(max-width: 1179px\) \{\s*\.site-header__destinations \{ display: none; \}/)
+    expect(css).toMatch(/@media \(min-width: 768px\) and \(max-width: 1179px\) \{\s*\.site-header__ext-menu \{ display: block; \}/)
     expect(css).toMatch(/@media \(min-width: 48rem\) \{\s*\.site-header__panel-destinations \{ display: none; \}/)
-    // A host's name is longer than the search label, so inline links show from 1180px.
-    expect(css).toMatch(/@media \(max-width: 1179px\) \{\s*\.site-header__destinations :is\(\.header-link__label, \.header-picker__label\) \{ display: none; \}/)
     // A direct link has the disclosure trigger's height, and the hint glyph never widens it.
     expect(css).toMatch(/\.site-header \.header-link,\s*\.site-header \.header-picker > summary \{[^}]*height: 30px/)
     expect(css).toMatch(/\.site-header a\.header-link\[data-external-link\]::after \{\s*content: none;/)

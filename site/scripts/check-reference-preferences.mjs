@@ -137,7 +137,14 @@ const HEADER_PAGES = {
  */
 export async function checkHeaderLinks(page, path, width, scripted) {
   const compact = width < 768
+  const medium = width >= 768 && width < 1180
   const where = `${path} at ${width}px`
+  const extMenu = page.locator('details[data-header-ext-menu]')
+  if (medium) {
+    assert(await extMenu.locator(':scope > summary').isVisible(), `${where}: medium Links disclosure is visible`)
+    await extMenu.locator(':scope > summary').click()
+    await extMenu.locator('.site-header__ext-panel').waitFor({ state: 'visible' })
+  }
   const state = await page.evaluate(() => {
     const box = (element) => { const { left, right, width, height } = element.getBoundingClientRect(); return { left, right, width, height } }
     const shown = (placement) => [
@@ -150,12 +157,13 @@ export async function checkHeaderLinks(page, path, width, scripted) {
     }))
     const edges = (selector) => { const { left, right } = document.querySelector(selector).getBoundingClientRect(); return { left, right } }
     return {
-      bar: shown('bar'), menu: shown('menu'), brand: edges('.site-header__mark'), controls: edges('.site-header__always'),
+      bar: shown('bar'), ext: shown('ext'), menu: shown('menu'), brand: edges('.site-header__mark'), controls: edges('.site-header__always'),
       height: document.querySelector('.site-header__bar').getBoundingClientRect().height,
       language: Boolean(document.querySelector('.site-header-language [data-page-port-switcher]')),
     }
   })
-  const [exposed, hidden] = compact ? [state.menu, state.bar] : [state.bar, state.menu]
+  const exposed = compact ? state.menu : medium ? state.ext : state.bar
+  const hidden = compact ? [...state.bar, ...state.ext] : medium ? [...state.bar, ...state.menu] : [...state.menu, ...state.ext]
   assert.deepEqual(exposed.map(({ kind }) => kind), HEADER_PAGES[path], `${where}: the displayed links and disclosure`)
   assert.equal(hidden.length, 0, `${where}: the other copy is not displayed`)
   assert(state.height <= (state.language && width <= 560 ? 97 : 53), `${where}: the links leave the header height unchanged (${state.height}px)`)
@@ -165,12 +173,12 @@ export async function checkHeaderLinks(page, path, width, scripted) {
     // A pseudo-element with no generated content computes to none, or to normal in some engines.
     assert(['none', 'normal'].includes(entry.glyph), `${where}: ${entry.kind} draws no external-link glyph of its own (${entry.glyph})`)
   }
-  if (!compact) {
+  if (!compact && !medium) {
     assert(state.brand.right <= exposed[0].left && exposed.at(-1).right <= state.controls.left, `${where}: bar links sit between the wordmark and the controls`)
     assert(exposed.every((entry, index) => index === 0 || exposed[index - 1].right <= entry.left + 0.5), `${where}: the links do not overlap`)
     assert(exposed.every((entry) => entry.right <= state.controls.left), `${where}: the links end before the controls`)
   }
-  const placement = compact ? 'menu' : 'bar'
+  const placement = compact ? 'menu' : medium ? 'ext' : 'bar'
   const picker = page.locator(`details[data-header-picker="destinations"][data-placement="${placement}"]`)
   await picker.locator(':scope > summary').click()
   // With JS the panel opens from the asynchronous toggle event, not the click.
@@ -194,9 +202,18 @@ export async function checkHeaderLinks(page, path, width, scripted) {
     const closed = await picker.locator('[data-picker-panel]').waitFor({ state: 'hidden', timeout: 2000 }).then(() => true, () => false)
     assert(closed, `${where}: Escape closes the disclosure`)
     assert(await picker.locator(':scope > summary').evaluate((summary) => summary === document.activeElement), `${where}: Escape returns focus to the trigger`)
+    if (medium) {
+      await page.keyboard.press('Escape')
+      const extClosed = await extMenu.locator('.site-header__ext-panel').waitFor({ state: 'hidden', timeout: 2000 }).then(() => true, () => false)
+      assert(extClosed, `${where}: second Escape closes medium Links menu`)
+    }
   } else {
     await picker.locator(':scope > summary').click()
     await picker.locator('[data-picker-panel]').waitFor({ state: 'hidden' })
+    if (medium) {
+      await extMenu.locator(':scope > summary').click()
+      await extMenu.locator('.site-header__ext-panel').waitFor({ state: 'hidden' })
+    }
   }
 }
 

@@ -601,7 +601,7 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
 }
 
 .api-xref:not([data-link-preview]):hover .api-literal--link {
-  border-color: var(--color-link);
+  border-color: var(--border-strong);
 }
 
 .api-xref:focus-visible {
@@ -1459,7 +1459,7 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
   position: absolute;
   inset: min(0px, calc((1lh - 1.875rem) / 2));
 }
-.api-copy-name:hover { background: var(--color-surface-hover); color: var(--color-link); }
+.api-copy-name:hover { background: var(--color-surface-hover); color: var(--text-color); }
 .api-copy-name:focus-visible {
   outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
@@ -1490,9 +1490,6 @@ html[data-api-sections-measured] .api-section-bar {
 }
 @media (max-height: 480px) {
   html[data-api-sections-measured] .api-section-bar {
-    position: static;
-  }
-  html[data-api-sections-measured] .api-section-bar[data-overflow] {
     position: relative;
   }
 }

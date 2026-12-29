@@ -929,7 +929,7 @@ html[data-theme="purple"][data-theme-mode="dark"] {
     padding: 0.45rem 0.9rem 0.45rem 0;
   }
 
-  .prose :where(tbody tr:last-child td) {
+  .prose :where(tbody tr:last-child :is(th, td)) {
     border-bottom: 0;
   }
 
@@ -1777,7 +1777,7 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm, 6px);
   background: var(--surface-subtle);
   color: var(--text-secondary);
@@ -1977,9 +1977,6 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
  * 48rem and the bar holds them from there, so exactly one copy is displayed
  * and focusable.
  */
-@media (max-width: 47.999rem) {
-  .site-header__destinations { display: none; }
-}
 @media (min-width: 48rem) {
   .site-header__panel-destinations { display: none; }
 }
@@ -2006,11 +2003,7 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
 @media (min-width: 80rem) {
   .site-header__search-hint { display: inline-flex; }
 }
-/* A host's name is longer than the word it replaces, so on desktop (>=1180px) labels show inline. */
-@media (max-width: 1179px) {
-  .site-header__destinations :is(.header-link__label, .header-picker__label) { display: none; }
-}
-/* The Menu button carries its word with the other labels, from the chips' 80rem: below it the word would squeeze the language picker beside it. */
+/* The shortcut cap rides with the labels, from 80rem. */
 @media (max-width: 79.999rem) {
   .site-header__menu-label { display: none; }
   .site-header__bar { gap: 0.5rem; }

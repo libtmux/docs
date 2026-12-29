@@ -979,7 +979,7 @@ html:not([data-js]) .mcp-replay__controls {
   place-items: center;
   width: var(--mcp-button);
   height: var(--mcp-button);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm, 6px);
   background: var(--surface-elevated);
   color: var(--text-secondary);
