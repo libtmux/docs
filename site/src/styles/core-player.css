@@ -33,7 +33,8 @@
   /* The edge above code that has scrolled: subtle in light mode, deeper in dark mode. */
   --core-scroll-shade: rgb(15 19 26 / 0.10);
   --core-scroll-shadow: inset 0 var(--space-2) var(--space-2) calc(-1 * var(--space-2)) var(--core-scroll-shade);
-  border: var(--mcp-edge) solid var(--border-subtle, var(--color-edge));
+  --color-edge: var(--border-subtle);
+  border: var(--mcp-edge) solid var(--color-edge);
   border-radius: var(--radius-md, 10px);
   background: var(--surface-elevated, var(--color-surface));
   box-shadow: var(--shadow-sm);
@@ -147,10 +148,6 @@ html[data-theme-mode='dark'] .home-example-player {
   background: linear-gradient(to bottom, transparent, var(--ec-codeBg, var(--surface-inset)));
   pointer-events: none;
   z-index: 2;
-}
-.expressive-code .core-hang:has(+ pre[data-later-lines]) {
-  -webkit-mask-image: linear-gradient(to bottom, var(--text-color) calc(100% - 2.25rem), transparent 100%);
-  mask-image: linear-gradient(to bottom, var(--text-color) calc(100% - 2.25rem), transparent 100%);
 }
 
 /* The card does not clip, so the code rounds its own start corners (the end corner too where the code stands alone above the tmux). */

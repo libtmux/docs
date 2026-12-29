@@ -293,7 +293,8 @@ describe('redesign UI invariants', () => {
     expect(coreShowcase).toContain('min(calc(34rem - var(--home-toolbar-row, 0rem)), clamp(20.5rem, calc(100dvh - 26rem), 29.5rem))')
     expect(corePlayer).toContain("document.documentElement.toggleAttribute('data-core-preview', hidden)")
     expect(corePlayer).toContain("pre.toggleAttribute('data-later-lines'")
-    expect(corePlayerCss).toContain('.core-hang:has(+ pre[data-later-lines])')
+    expect(corePlayerCss).toContain('.frame:has(> pre[data-later-lines])::after')
+    expect(corePlayerCss).not.toContain('.core-hang:has(+ pre[data-later-lines])')
   })
 
   it('neutralizes remaining port-accent selections across TOC, workspace, search, home pills, installers, and prose inline code', () => {
