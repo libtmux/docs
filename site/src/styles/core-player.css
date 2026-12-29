@@ -211,6 +211,12 @@ html[data-theme-mode='dark'] .home-example-player {
   }
 }
 
+@container core-player (min-width: 78rem) {
+  .home-example-stage {
+    grid-template-columns: minmax(0, 1.45fr) minmax(17.5rem, 1fr);
+  }
+}
+
 /*
  * Hide preview (record 0081): the side column is removed and the code takes the full width at the same stage height, so nothing
  * below the player moves. Stacked, the tmux and result boxes go. A stored choice is on the root before the first paint, so a
@@ -777,15 +783,17 @@ html[data-theme-mode="dark"] .home-example-view {
   font-size: 0.7rem;
 }
 
-@container core-player (min-width: 48rem) and (max-width: 78rem) {
-  .core-player__tmux .mcp-pane {
-    font-size: 0.65rem;
-  }
-
+@container core-player (min-width: 48rem) {
   .core-player__tmux .mcp-pane__text {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     overflow-x: visible;
+  }
+}
+
+@container core-player (min-width: 48rem) and (max-width: 78rem) {
+  .core-player__tmux .mcp-pane {
+    font-size: 0.65rem;
   }
 }
 

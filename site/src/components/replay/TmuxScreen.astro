@@ -10,11 +10,13 @@
  * whose sizes nothing stated; a window of one pane fills the screen, which is
  * what one pane is.
  *
- * A pane's text is a row to a line, and a line wider than its pane ends in "…"
- * rather than wrapping or running off silently. The stylesheet draws the
- * mark, since a pane's width follows its screen's; each line's span carries the
- * whole line as its title. A row tmux itself wrapped when the screen was
- * captured is already a line of its own, so it stays wrapped (record 0098).
+ * A pane's text is a row to a line; each line's span carries the whole line as
+ * its title. By default (`mcp-replay.css`), wider lines scroll horizontally
+ * within their pane (`overflow-x: auto; text-overflow: clip`). On wide
+ * CorePlayer stages (`core-player.css`, `min-width: 48rem`), pane text wraps
+ * (`pre-wrap; overflow-wrap: anywhere`) so commands stay visible beside split
+ * panes. A row tmux itself wrapped when the screen was captured is already a
+ * line of its own, so it stays wrapped (record 0098).
  *
  * With `every`, the screen holds every window of every session side by side,
  * as tmux's own tree mode previews them, each labelled with its index and
