@@ -72,7 +72,13 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   @media (min-width: 56rem) { .documentation-context--reference .documentation-context-navigation { display: none; } }
   .documentation-context :global(.doc-picker) { position: relative; min-width: 0; max-width: 100%; }
   .documentation-context :global(.doc-picker-panel) { left: 0; }
-  .documentation-context :global(.doc-picker:not([data-enhanced]) > .doc-picker-panel) { width: min(var(--picker-width), calc(100vw - 1rem)); }
+  .documentation-context :global(.doc-picker:not([data-enhanced]) > .doc-picker-panel) {
+    box-sizing: border-box;
+    width: min(var(--picker-width), calc(100vw - 1rem));
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .documentation-context :global(.surface-picker > summary) {
     min-width: 0;
     max-width: 100%;
@@ -114,7 +120,7 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context :global(.surface-current strong) { width: 100%; max-width: 100%; overflow: hidden; }
     .documentation-context :global(.surface-current) { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
     .documentation-context :global(.surface-picker > summary) { height: auto; min-height: 2.25rem; padding-inline: 0.3rem; gap: 0.35rem; }
-    :global(.site-header-context-inline) .documentation-context :global(.surface-picker > summary) { height: 2rem; min-height: 2rem; }
+    :global(.site-header-context-inline) .documentation-context :global(.surface-picker > summary) { height: auto; min-height: 2rem; }
     .documentation-context-selectors { flex: none; gap: .2rem; }
     .documentation-context-settings { gap: .2rem; }
     .documentation-context-navigation { gap: .2rem; }

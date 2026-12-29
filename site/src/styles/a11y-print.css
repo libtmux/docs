@@ -36,6 +36,8 @@
   .pw__cmd li[aria-selected="true"],
   .pw__chip[aria-selected="true"],
   .pw__chip[aria-pressed="true"],
+  .api-call-network__current a[aria-current='page'],
+  .api-source-path a[aria-current='page'],
   [role='tab'][aria-selected='true'] {
     forced-color-adjust: none;
     background: Highlight !important;
@@ -52,6 +54,8 @@
   .isMobile a[aria-current='true'] *,
   .isMobile a[aria-current='true']:hover *,
   .isMobile a[aria-current='true']:focus *,
+  .api-call-network__current a[aria-current='page'] *,
+  .api-source-path a[aria-current='page'] *,
   .doc-picker-option[aria-current] *,
   .pw__panel.is-active > .pw__head *,
   .pw__panellist button[aria-pressed='true'] *,

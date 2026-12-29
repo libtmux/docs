@@ -103,6 +103,10 @@ const { label, body, href, external = false, inSidebar = false } = Astro.props a
   .doc-card[data-external-link]::after {
     content: none;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .doc-card { transition: none; }
+  }
 </style>
 
 <style is:global>
