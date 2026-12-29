@@ -214,7 +214,7 @@ describe('header links in the ordinary shell', () => {
     expect(css).toMatch(/@media \(min-width: 768px\) and \(max-width: 1179px\) \{\s*\.site-header__ext-menu \{ display: block; \}/)
     expect(css).toMatch(/@media \(min-width: 48rem\) \{\s*\.site-header__panel-destinations \{ display: none; \}/)
     // A direct link has the disclosure trigger's height, and the hint glyph never widens it.
-    expect(css).toMatch(/\.site-header \.header-link,\s*\.site-header \.header-picker > summary \{[^}]*height: 30px/)
+    expect(css).toMatch(/\.site-header \.header-link,\s*\.site-header \.header-picker > summary \{[^}]*height: 2rem/)
     expect(css).toMatch(/\.site-header a\.header-link\[data-external-link\]::after \{\s*content: none;/)
   })
 

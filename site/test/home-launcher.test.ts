@@ -416,7 +416,8 @@ describe('the front page solution picker', () => {
   it.each(PORTS)('lists $name Home first, at the latest home of that language', async (port) => {
     const document = await frontPage()
     const [first, ...products] = rowsOf(panelOf(document, port.slug))
-    expect(text(first!.querySelector('span')), 'the first row is Home').toBe('Home')
+    expect(text(first!.querySelector('.surface-group-name strong')), 'the first row is Home').toBe('Home')
+    expect(text(first!.querySelector('.surface-group-name small')), 'Home summarizes the language').toBe('Core, MCP and Workspace Manager')
     expect(first!.getAttribute('href')).toBe(portHomeUrl(port, linkedVersionFor(port.slug)))
     // The language page that the language's block already offers is the page the row opens.
     const explore = (await fragmentOf(port)).querySelector('.brand-action')!
@@ -464,7 +465,7 @@ describe('the front page solution picker', () => {
     expect(withLine).toBeLessThan(PORTS.length)
   })
 
-  it('draws the Home row with the icon the documentation picker uses', async () => {
+  it('draws the Home row with the port language logo and summary equal to the documentation picker', async () => {
     const document = await frontPage()
     const [port] = PORTS
     const home = rowsOf(panelOf(document, port!.slug))[0]!
@@ -475,9 +476,12 @@ describe('the front page solution picker', () => {
       props: { surfaces, currentPath: current, port: port!.slug, version: linkedVersionFor(port!.slug) },
     }))
     const reference = portPage.querySelector('[data-surface-home] a')!
-    expect(home.querySelector('svg')!.outerHTML).toBe(reference.querySelector('svg')!.outerHTML)
-    // The port page keeps its compact row: the current mark, no arrow.
-    expect(text(reference)).toBe('Home ✓')
+    expect(home.querySelector('img[data-language-icon]')?.getAttribute('data-language-icon')).toBe(port!.slug)
+    expect(reference.querySelector('img[data-language-icon]')?.getAttribute('data-language-icon')).toBe(port!.slug)
+    expect(home.querySelector('.surface-group-name strong')?.textContent).toBe('Home')
+    expect(home.querySelector('.surface-group-name small')?.textContent).toBe('Core, MCP and Workspace Manager')
+    // The port page keeps the current mark and no arrow.
+    expect(text(reference)).toBe('Home Core, MCP and Workspace Manager ✓')
     expect(reference.classList.contains('surface-destination')).toBe(false)
     expect(reference.querySelector('.surface-destination-arrow')).toBeNull()
     // The launcher only offers a place to go: no current mark on any row.

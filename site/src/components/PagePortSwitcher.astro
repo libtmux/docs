@@ -136,30 +136,15 @@ const details = entries.some((entry) => {
   .page-port-label-sizer > span { grid-area: 1 / 1; }
   .page-port-icon { display: grid; place-items: center; flex: none; }
   .page-port-icon > img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
-  /* The Python SVG reserves space below the snakes for a shadow. */
-  :is(.page-port-icon > img, .port-artwork)[data-language-icon="py"] { transform: translateY(8.333%); }
-  /* At picker sizes the official Lean wordmark has subpixel strokes.
-     Two coincident shadows thicken them without changing the source art. */
-  :is(.page-port-icon > img, .port-artwork)[data-language-icon="lean"] {
-    --strokes: drop-shadow(0 0 0) drop-shadow(0 0 0);
-    filter: var(--strokes);
-  }
-  /* Both marks use dark ink. Let the page choose contrast for Light, Dark and System. */
-  :global(html[data-theme-mode='dark']) :is(.page-port-icon > img, .port-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1) var(--strokes,); }
-  @media (prefers-color-scheme: dark) {
-    :global(html:not([data-theme-mode]):not([data-theme='light'])) :is(.page-port-icon > img, .port-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1) var(--strokes,); }
-  }
-  /* Forced colors repaint the page from the system palette, which neither the theme nor the device scheme predicts: Firefox can paint a dark theme white. The mark keeps its own light plate there; the filter would invert the plate too, and !important outranks the theme rules above. */
-  @media (forced-colors: active) {
-    :is(.page-port-icon > img, .port-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: none !important; background-color: #fff; forced-color-adjust: none; }
-  }
   .page-port-short-name { display: none; }
   @media (max-width: 29.999rem) {
     :global(.site-header-language) .page-port-name { display: none; }
     :global(.site-header-language) .page-port-short-name { display: inline; }
   }
   .port-family + .port-family { margin-top: .65rem; }
-  .port-family h3 { margin: .75rem var(--picker-inset) .25rem; font-size: 0.75rem; font-weight: 600; color: var(--color-muted); }
+  .port-family h3,
+  .tools-area .doc-picker-title,
+  .tmux-area .doc-picker-title { margin: .65rem var(--picker-inset) .25rem; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-muted); }
   /* Each row shows the language's own icon at 26px. A panel of names keeps the shared picker width; rows with an API line or differences widen it to 32rem (records 0068, 0070). */
   .port-picker-panel[data-details] { --picker-width: 32rem; }
   .port-artwork { flex: none; width: 1.625rem; height: 1.625rem; object-fit: contain; }
@@ -169,6 +154,6 @@ const details = entries.some((entry) => {
   .port-picker-panel .doc-picker-option > span:not(.doc-picker-check, .tmux-destination) { flex: 1 1 auto; min-width: 0; overflow-wrap: normal; }
   /* The matched API, cut at its separators by fitQualifiedNames when it does not fit (record 0069); CSS ellipsis until then. */
   .port-picker-panel .doc-picker-api { font-family: var(--font-mono); font-size: .75rem; }
-  .tools-area, .tmux-area { margin-top: .75rem; padding-top: .5rem; border-top: 1px solid var(--color-edge); }
-  .tmux-destination { display: inline-flex; align-items: center; gap: .5rem; margin-left: auto; }
+  .tools-area, .tmux-area { margin-top: .75rem; padding-top: .25rem; border-top: 1px solid var(--border-subtle); }
+  .tmux-destination { display: inline-flex; align-items: center; gap: .5rem; margin-left: auto; color: var(--color-muted); }
 </style>

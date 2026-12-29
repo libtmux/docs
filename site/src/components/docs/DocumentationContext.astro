@@ -90,7 +90,7 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     border-color: var(--border-subtle);
     background: var(--surface-hover);
   }
-  .documentation-context :global(.surface-artwork) { width: 1.125rem; height: 1.125rem; }
+  .documentation-context :global(.surface-picker > summary > .surface-artwork) { width: 1.125rem; height: 1.125rem; }
   .documentation-context :global(.surface-current) { display: inline-flex; flex: 1 1 auto; align-items: center; gap: 0.35rem; min-width: 0; overflow: hidden; line-height: 1; }
   .documentation-context :global(.doc-picker-caret) { flex: none; margin-inline-start: auto; }
   .documentation-context :global(.surface-current small) { display: inline; font-size: 0.78rem; color: var(--color-muted); white-space: nowrap; }
