@@ -21,7 +21,7 @@ describe('the member list (MemberCollection, record 0034)', () => {
     const document = await page(symbolOf(go, 'tmux.Pane'))
     const box = document.querySelector('.api-members .api-member-budget')!
     expect(box, 'Pane has 175 methods').not.toBeNull()
-    expect(box.getAttribute('tabindex')).toBe('0')
+    expect(box.getAttribute('tabindex')).toBeNull()
     expect(box.getAttribute('role')).toBe('region')
     expect(box.getAttribute('aria-label')).toMatch(/^Members of /)
     expect(box.querySelectorAll('li').length).toBeGreaterThan(14)
@@ -49,8 +49,8 @@ describe('the member list (MemberCollection, record 0034)', () => {
     expect(css).toMatch(/\.api-member-link:is\(:hover, :focus-visible\) \{[^}]*color: var\(--color-link\)/)
   }, 60_000)
 
-  it('sizes the box by the list budget token, with its fallback named', () => {
-    expect(css).toMatch(/\.api-member-budget \{[^}]*max-block-size: var\(--list-budget, 28rem\)[^}]*overflow: auto/)
+  it('keeps the member box in normal document flow without a nested scrollbox', () => {
+    expect(css).toMatch(/\.api-member-budget \{[^}]*max-block-size: none;[^}]*overflow: visible;/)
   })
 
   it('leaves a short list flat', async () => {

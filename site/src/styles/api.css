@@ -1614,7 +1614,7 @@ span.gp-sphinx-api-param-since, span.gp-sphinx-api-param-deprecated { font-size:
     z-index: 18;
     clip-path: inset(var(--api-member-heading-clip) 0 0);
   }
-  .api-members[data-api-sticky-members] > .api-member-group > h3 {
+  .api-members[data-api-sticky-members] .api-member-group > h3 {
     position: sticky;
     top: var(--api-group-heading-top);
     z-index: 17;
@@ -1623,21 +1623,21 @@ span.gp-sphinx-api-param-since, span.gp-sphinx-api-param-deprecated { font-size:
   /* Keyboard focus returns a heading to its source box. A pointer press must not move it away.
      Each in-flow state stays positioned, so its z-index keeps it above the gap cover below. */
   .api-members[data-api-sticky-members] > h2:has(:focus-visible),
-  .api-members[data-api-sticky-members] > .api-member-group > h3:has(:focus-visible) {
+  .api-members[data-api-sticky-members] .api-member-group > h3:has(:focus-visible) {
     position: relative;
     top: auto;
     clip-path: none;
   }
   /* Firefox misplaces scrollIntoView on a sticky heading, so the anchor handler's startup scroll runs with the bars in flow. */
   html:is(.fonts-pending, .link-hints-pending) .api-members[data-api-sticky-members] > h2,
-  html:is(.fonts-pending, .link-hints-pending) .api-members[data-api-sticky-members] > .api-member-group > h3 {
+  html:is(.fonts-pending, .link-hints-pending) .api-members[data-api-sticky-members] .api-member-group > h3 {
     position: relative;
     top: auto;
     clip-path: none;
   }
   /* A link or hash aligns a sticky box where it is stuck, which for a group above the viewport is the end of the group. */
   .api-members[data-api-sticky-members] > h2[data-api-arriving],
-  .api-members[data-api-sticky-members] > .api-member-group > h3[data-api-arriving] {
+  .api-members[data-api-sticky-members] .api-member-group > h3[data-api-arriving] {
     position: relative;
     top: auto;
     clip-path: none;
@@ -1645,7 +1645,7 @@ span.gp-sphinx-api-param-since, span.gp-sphinx-api-param-deprecated { font-size:
   /* Stuck together, the owner and group bars read as one toolbar. The group bar's top border stays, transparent, so
      nothing moves when the two meet or part. */
   .api-members[data-api-sticky-members] > h2[data-api-joined] { border-end-start-radius: 0; border-end-end-radius: 0; }
-  .api-members[data-api-sticky-members] > .api-member-group > h3[data-api-stuck] {
+  .api-members[data-api-sticky-members] .api-member-group > h3[data-api-stuck] {
     border-top-color: transparent;
     border-start-start-radius: 0;
     border-start-end-radius: 0;
@@ -1681,10 +1681,6 @@ span.gp-sphinx-api-param-since, span.gp-sphinx-api-param-deprecated { font-size:
   .api-members[data-api-sticky-members] :where(a[href], button, summary, input, select, textarea, [tabindex]) {
     scroll-margin-top: var(--api-bar-clearance);
   }
-  /* A group heading inside the member box sticks to the box's own top, so nothing covers it there: a hash or a focused
-     permalink reaches it at that top, not a Members bar's height below it (where the end of the group before shows). */
-  .api-members[data-api-sticky-members] .api-member-budget > .api-member-group > h3[id] { scroll-margin-top: 0; }
-  .api-members[data-api-sticky-members] .api-member-budget > .api-member-group > h3 { --api-bar-clearance: 0px; }
 }
 @media print {
   .api-page-contents, .api-glossary-contents, .api-section-bar { display: none; }
@@ -1962,9 +1958,6 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
 .api-member-budget .api-member-group { margin-block: 0; }
 .api-member-budget .api-member-list { margin-top: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
 .api-member-budget > .api-member-group > h3 {
-  position: sticky;
-  top: 0;
-  z-index: 1;
   margin: 0;
   padding: 0.5rem 0.75rem;
   border: 0;
@@ -1972,6 +1965,10 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
   border-radius: 0;
   background: var(--surface-subtle);
   overflow-wrap: anywhere;
+}
+.api-member-budget > .api-member-group:first-child > h3:not([data-api-stuck]) {
+  border-start-start-radius: calc(var(--api-member-radius) - 1px);
+  border-start-end-radius: calc(var(--api-member-radius) - 1px);
 }
 .api-member-budget > .api-member-group + .api-member-group > h3 { border-top: 1px solid var(--border-subtle); }
 /*

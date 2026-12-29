@@ -44,7 +44,7 @@ const plural = (kind: string) => {
 }
 // A box is a plain element and a flat list is not wrapped at all, so both draw the same groups.
 const Box = budget ? 'div' : Fragment
-const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 'aria-label': budget.region } : {}
+const box = budget ? { class: 'api-member-budget', role: 'region', 'aria-label': budget.region } : {}
 ---
 {budget && <div class="api-member-tools" data-member-tools data-pagefind-ignore>
   <label class="api-member-search">
@@ -212,7 +212,7 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
         const said = empty.querySelector('[data-member-empty-q]')
         if (said) said.textContent = `“${query}”`
       }
-      box.scrollTop = 0
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
     }
 
     input.addEventListener('input', apply)
@@ -235,6 +235,7 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
       box.dataset.density = mode
       for (const btn of densityChips.querySelectorAll('button')) btn.setAttribute('aria-pressed', String(btn === chip))
       if (status) status.textContent = `Display density: ${mode}`
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
     })
     box.addEventListener('click', (event) => {
       const btn = (event.target as Element).closest<HTMLButtonElement>('[data-group-toggle]')
@@ -244,6 +245,7 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
       setCollapsed(section, next)
       initialCollapsed.set(section, next)
       syncToggleAll()
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
     })
     toggleAllBtn?.addEventListener('click', () => {
       const shouldExpand = sections.some((s) => !s.hidden && s.hasAttribute('data-collapsed'))
@@ -252,6 +254,7 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
         initialCollapsed.set(section, !shouldExpand)
       }
       syncToggleAll()
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
     })
     // Typed before the script bound is searched now.
     if (input.value) apply()
@@ -267,13 +270,13 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
   document.addEventListener('astro:after-swap', mount)
   document.addEventListener('astro:page-load', mount)
 
-  // A group heading inside the box is sticky, so a browser that reaches it while it is stuck sees it in view and leaves the box
-  // wherever it was, deep inside the group. Reaching a group, by its permalink or a typed hash, opens the box at the group's start.
-  function revealGroup(id: string) {
-    const heading = id ? document.getElementById(id) : null
-    const box = heading?.closest<HTMLElement>('.api-member-budget')
-    if (!box || !heading!.matches('.api-member-group > h3')) return
-    const section = heading!.parentElement!
+  // Reaching a collapsed group heading or member anchor by permalink or hash expands it so the browser and
+  // ApiPageContents can align the target against the viewport sticky bars.
+  function revealGroup(id: string, align = false) {
+    const target = id ? document.getElementById(id) : null
+    const box = target?.closest<HTMLElement>('.api-member-budget')
+    const section = target?.closest<HTMLElement>('.api-member-budget .api-member-group')
+    if (!box || !section) return
     if (section.hasAttribute('data-collapsed')) {
       section.removeAttribute('data-collapsed')
       section.querySelector<HTMLButtonElement>('[data-group-toggle]')?.setAttribute('aria-expanded', 'true')
@@ -283,19 +286,17 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
         const anyCollapsed = [...box.querySelectorAll<HTMLElement>('.api-member-group')].some((s) => !s.hidden && s.hasAttribute('data-collapsed'))
         toggleAll.textContent = anyCollapsed ? 'Expand all' : 'Collapse all'
       }
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
     }
-    box.scrollTop += section.getBoundingClientRect().top - box.getBoundingClientRect().top
-    // The heading keeps no scroll margin (it sticks to the box's top), so the page can leave the box's top under the Members
-    // bar that sticks above it: bring the box down to that bar's lower edge.
-    const clearBar = () => {
-      const bar = box.closest('.api-members')?.querySelector<HTMLElement>(':scope > h2')
-      const covered = bar ? bar.getBoundingClientRect().bottom - box.getBoundingClientRect().top : 0
-      if (covered > 0) window.scrollBy({ top: -covered, behavior: 'instant' })
+    if (align && target!.matches('.api-member-group > h3')) {
+      const clearBar = () => {
+        const bar = box.closest('.api-members')?.querySelector<HTMLElement>(':scope > h2')
+        const line = bar ? bar.getBoundingClientRect().bottom : 0
+        window.scrollBy({ top: section.getBoundingClientRect().top - line, behavior: 'instant' })
+      }
+      clearBar()
+      requestAnimationFrame(() => requestAnimationFrame(clearBar))
     }
-    clearBar()
-    // The page's contents tracker pins a hash target to its reading line on the next scroll, which can put the box's top back
-    // under the bar; correct once more after it has run.
-    requestAnimationFrame(() => requestAnimationFrame(clearBar))
   }
   const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
   addEventListener('hashchange', () => revealGroup(hashId()))
@@ -306,7 +307,7 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
     const link = target instanceof Element ? target.closest<HTMLAnchorElement>('.api-member-budget .api-member-group > h3 a.heading-link') : null
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    if (link.hash === location.hash) revealGroup(hashId())
+    if (link.hash === location.hash) revealGroup(hashId(), true)
     else location.hash = link.hash
   }, { capture: true })
   revealGroup(hashId())
