@@ -58,11 +58,10 @@ const rawSource = source && rawSourceUrl(source)
         <a class="muted-link underline" href={`${llmsRoot}llms.txt`}>llms.txt</a>,
         <a class="muted-link underline" href={`${llmsRoot}llms-full.txt`}>llms-full.txt</a>,
         {inventories.scoped && <><a class="muted-link underline" href={inventories.scoped}>objects.inv</a>, </>}
-        <a class="muted-link underline" href={inventories.full}>objects-full.inv</a>
-        <span class="inventory-help">
+        <span class="whitespace-nowrap"><a class="muted-link underline" href={inventories.full}>objects-full.inv</a><span class="inventory-help">
           <a class="inventory-help-link" href={inventories.help} aria-label="About Sphinx inventories" aria-describedby="inventory-tooltip">?</a>
           <span class="inventory-tooltip" id="inventory-tooltip">Sphinx inventories. <a class="underline" href={inventories.help}>Learn how to link to this documentation.</a></span>
-        </span>
+        </span></span>
       </div>
       <div class="icons shrink-0">
         <a class="muted-link" href={githubUrl} aria-label="GitHub">
@@ -75,7 +74,7 @@ const rawSource = source && rawSourceUrl(source)
 
 <style>
   .inventory-help { position: relative; display: inline-flex; vertical-align: middle; margin-left: .25rem; }
-  .inventory-help-link { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border: 1px solid var(--border-strong); border-radius: 50%; font-size: .7rem; line-height: 1; }
+  .inventory-help-link { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border: 1px solid var(--control-border); border-radius: 50%; font-size: .7rem; line-height: 1; }
   @media (pointer: coarse) { .inventory-help-link::after { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2); } }
   .inventory-help a:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
   .inventory-tooltip { position: fixed; bottom: 3.5rem; right: 1rem; width: 15rem; max-width: calc(100vw - 2rem); padding: .5rem .75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm, 6px); background: var(--surface-elevated); color: var(--text-color); box-shadow: var(--shadow-md); font-size: .75rem; opacity: 0; visibility: hidden; z-index: 10; transition: opacity .1s, visibility .1s; transition-delay: .1s; }

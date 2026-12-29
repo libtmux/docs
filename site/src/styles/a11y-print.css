@@ -27,6 +27,8 @@
   .pw__panellist button[aria-pressed='true'],
   .miller__col.is-active .miller__row[aria-selected='true'],
   .miller__ti[aria-selected='true'] > .miller__row,
+  .mcp-tier-filter__option:has(:checked) span,
+  [data-api-section-link][aria-current='location'],
   [aria-pressed='true'],
   [role='tab'][aria-selected='true'] {
     forced-color-adjust: none;
@@ -49,6 +51,8 @@
   .pw__panellist button[aria-pressed='true'] *,
   .miller__col.is-active .miller__row[aria-selected='true'] *,
   .miller__ti[aria-selected='true'] > .miller__row *,
+  .mcp-tier-filter__option:has(:checked) span *,
+  [data-api-section-link][aria-current='location'] *,
   [aria-pressed='true'] *,
   [role='tab'][aria-selected='true'] * {
     color: HighlightText !important;

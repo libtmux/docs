@@ -343,7 +343,7 @@ const segmentNames =
       gap: 0.5rem;
       min-height: var(--touch-target);
       padding: 0 0.8rem;
-      border: 1px solid var(--border-subtle, var(--control-border));
+      border: 1px solid var(--control-border);
       border-radius: var(--radius-md, 0.625rem);
       background: var(--surface-subtle, var(--color-background-secondary));
       font-size: 0.875rem;
@@ -447,6 +447,33 @@ const segmentNames =
 
   .search-panel__seg button:hover {
     color: var(--text-color);
+  }
+
+  @media (max-width: 29.999rem) {
+    .search-panel__seg button {
+      padding: 0 0.45rem;
+      font-size: 0.78125rem;
+    }
+  }
+
+  @media (max-width: 22rem) {
+    .search-panel__seg {
+      -webkit-mask-image: linear-gradient(to right, currentColor 0, currentColor calc(100% - 1.25rem), transparent 100%);
+      mask-image: linear-gradient(to right, currentColor 0, currentColor calc(100% - 1.25rem), transparent 100%);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .search-panel__seg {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .search-panel__seg button {
+      min-height: var(--touch-target);
+    }
   }
 
   .search-panel__seg button[aria-pressed='true'] {

@@ -169,7 +169,7 @@ html[data-theme-mode='dark'] .home-example-player {
 
   /* On the root landing page the hero and product switcher share the first fold, so trim stage height so the Play bar clears 900px. */
   .home-landing .home-example-stage {
-    height: clamp(18.5rem, calc(100dvh - 30rem), 25.5rem);
+    height: clamp(20rem, calc(100dvh - 27.5rem), 27.5rem);
   }
 
   .home-example-stage > .home-example-code,

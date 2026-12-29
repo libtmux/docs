@@ -214,8 +214,8 @@ const activePortRules = items
     --lm-agent-prompt-border: var(--color-edge);
     --lm-agent-prompt-fg: var(--text-color);
     --lm-agent-prompt-fg-muted: var(--color-muted);
-    --lm-agent-prompt-accent: var(--theme-primary);
-    --lm-agent-prompt-hover: rgb(0 0 0 / 4%);
+    --lm-agent-prompt-accent: var(--st-ok-fg);
+    --lm-agent-prompt-hover: var(--surface-hover);
     --lm-agent-prompt-mono: var(--font-ibm-plex-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
 
     border: 1px solid var(--border-subtle, var(--lm-agent-prompt-border));
@@ -225,10 +225,6 @@ const activePortRules = items
     box-shadow: var(--shadow-sm);
     overflow: hidden;
     margin: 1rem 0;
-  }
-
-  html[data-theme-mode='dark'] .lm-agent-prompt {
-    --lm-agent-prompt-hover: var(--surface-hover);
   }
 
   .lm-agent-prompt__controls {

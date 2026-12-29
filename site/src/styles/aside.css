@@ -19,7 +19,7 @@
   --lm-aside-bg: var(--st-info-bg);
   --lm-aside-bd: var(--st-info-bd);
   --lm-aside-fg: var(--st-info-fg);
-  --lm-aside-title: var(--lm-aside-color);
+  --lm-aside-title: var(--lm-aside-fg);
   color: var(--text-color);
 }
 
@@ -87,7 +87,7 @@ html[data-theme-mode="dark"] .lm-aside:not(.lm-aside--ink) {
 }
 
 .lm-aside__icon--inline {
-  color: var(--lm-aside-color);
+  color: var(--lm-aside-fg);
 }
 
 html[data-theme-mode="dark"] .lm-aside__icon--inline {
@@ -108,7 +108,7 @@ html[data-theme-mode="dark"] .lm-aside__icon--soft {
 
 .lm-aside__icon--solid {
   padding: 0.25rem;
-  background: var(--lm-aside-color);
+  background: var(--lm-aside-fg);
   color: var(--text-inverse);
   border-radius: var(--radius-sm, 6px);
   box-shadow: var(--shadow-sm);

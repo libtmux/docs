@@ -35,6 +35,15 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
             ? <code>{group.id === 'apis' ? <SymbolName name={item.label} /> : item.label}</code>
             : item.label}{item.status && group.id !== 'products' && <>{' '}<StatusBadge status={item.status} /></>}</a>
         </li>)}</ul>
+        {group.items.length > 4 && <details class="page-end__more">
+          <summary>+{group.items.length - 4} more</summary>
+          <div class="page-end__more-list">{group.items.slice(4).map((item) => <div class="page-end__more-row">
+            {item.kind && <ApiBadge label={item.kind} variant="kind" value={item.kind} compact />}
+            <a href={item.href}>{item.code
+              ? <code>{group.id === 'apis' ? <SymbolName name={item.label} /> : item.label}</code>
+              : item.label}{item.status && group.id !== 'products' && <>{' '}<StatusBadge status={item.status} /></>}</a>
+          </div>)}</div>
+        </details>}
       </section>)}
     </div>}
     <ul class="page-end__up" aria-label="Up" data-page-end-up>
@@ -69,6 +78,17 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
   .page-end__group li a:has(> code) { text-decoration-style: dotted; text-decoration-color: color-mix(in srgb, currentColor 65%, transparent); }
   .page-end__group li a:has(> code):hover { text-decoration-color: currentColor; }
   .page-end__group li code { font-size: .8125rem; }
+  .page-end__more { margin-top: .375rem; font-size: .875rem; }
+  .page-end__more summary { display: inline-flex; align-items: center; cursor: pointer; color: var(--color-foreground-muted); list-style: none; }
+  .page-end__more summary::-webkit-details-marker { display: none; }
+  .page-end__more summary:hover { color: var(--color-link); text-decoration: underline; }
+  .page-end__more summary:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
+  .page-end__more-list { display: grid; gap: .25rem; margin-top: .25rem; }
+  .page-end__more-row { display: flex; align-items: center; gap: .375rem; min-width: 0; margin: 0; line-height: 1.4; }
+  .page-end__more-row a { min-width: 0; overflow-wrap: anywhere; color: var(--color-link); text-decoration: underline; text-underline-offset: .15em; }
+  .page-end__more-row a:has(> code) { text-decoration-style: dotted; text-decoration-color: color-mix(in srgb, currentColor 65%, transparent); }
+  .page-end__more-row a:has(> code):hover { text-decoration-color: currentColor; }
+  .page-end__more-row code { font-size: .8125rem; }
   .page-end__up { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: .75rem 0 0; border-top: 1px dashed var(--color-edge); list-style: none; font-size: .875rem; }
   /* With no sequence or related groups above it, the up row needs no second rule under the page-end border. */
   .page-end__up:first-child { padding-top: 0; border-top: 0; }
@@ -79,8 +99,9 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
   /* On touch every link of the up row and the related lists is a row of the full touch-target height (record 0071). */
   @media (pointer: coarse) {
     .page-end__up { row-gap: 0; }
-    .page-end__group ul { gap: 0; }
+    .page-end__group ul, .page-end__more-list { gap: 0; }
     :is(.page-end__up a, .page-end__group li a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }
+    :is(.page-end__more summary, .page-end__more-row a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }
   }
   /* Leave the corner clear for Back to top. */
   .page-end__links--products { padding-inline-end: calc(var(--back-to-top-size) + var(--back-to-top-inset)); }

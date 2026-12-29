@@ -349,4 +349,55 @@ describe('redesign UI invariants', () => {
     expect(treeTs).toContain("if (status?.textContent?.startsWith('Could not load')) status.textContent = ''")
     expect(treeTs).toContain("'Could not load the remaining entries. Try again.'")
   })
+
+  it('keeps light-mode aside titles and icons on semantic fg ink for WCAG contrast', () => {
+    const asideCss = read('src/styles/aside.css')
+    expect(asideCss).toContain('--lm-aside-title: var(--lm-aside-fg);')
+    expect(asideCss).not.toContain('--lm-aside-title: var(--lm-aside-color);')
+    expect(asideCss).toMatch(/\.lm-aside__icon--inline\s*\{\s*color:\s*var\(--lm-aside-fg\);/)
+    expect(asideCss).toMatch(/\.lm-aside__icon--solid\s*\{[^}]*background:\s*var\(--lm-aside-fg\);/s)
+  })
+
+  it('avoids contradictory oneOf no-arguments text and duplicate empty copy in ProtocolReference', () => {
+    const proto = read('src/components/mcp/ProtocolReference.astro')
+    expect(proto).toContain('const hasCompositeInput = Boolean(schema && (schema.oneOf?.length || schema.anyOf?.length || schema.allOf?.length))')
+    expect(proto).toContain('{fields.length === 0 && !hasCompositeInput && <p>No named arguments.</p>}')
+    expect(proto).not.toContain('{!entries.length && <p class="mt-6">')
+  })
+
+  it('keeps SearchPanel fold border contrast, mobile segment sizing, and coarse touch targets', () => {
+    const search = read('src/components/SearchPanel.astro')
+    expect(search).toMatch(/\.search-panel__fold-summary\s*\{[^}]*border:\s*1px solid var\(--control-border\);/s)
+    expect(search).toMatch(/@media \(pointer: coarse\)\s*\{\s*\.search-panel__seg button\s*\{\s*min-height:\s*var\(--touch-target\);/)
+    expect(search).toMatch(/@media \(max-width: 29\.999rem\)\s*\{\s*\.search-panel__seg button\s*\{/)
+  })
+
+  it('removes literal rgb() and port-accent from AgentPrompt and aligns TaskPicker select styling', () => {
+    const agent = read('src/components/widgets/AgentPrompt.astro')
+    const taskPicker = read('src/components/widgets/TaskPicker.astro')
+    expect(agent).not.toMatch(/rgba?\(/)
+    expect(agent).toContain('--lm-agent-prompt-accent: var(--st-ok-fg);')
+    expect(taskPicker).toMatch(/\.task-native select\s*\{[^}]*border:\s*1px solid var\(--control-border\);[^}]*border-radius:\s*var\(--radius-sm,\s*6px\);[^}]*var\(--select-caret-svg\)/s)
+    expect(taskPicker).toContain('.task-native select::picker-icon { display: none; }')
+  })
+
+  it('neutralizes active code tabs and hides collapsed TOC sublists from Tab order', () => {
+    const codeTabs = read('src/components/CodeTabs.astro')
+    const toc = read('src/components/TableOfContents/TableOfContentsList.astro')
+    expect(codeTabs).toMatch(/\.code-tab\[aria-selected='true'\]\s*\{[^}]*color:\s*var\(--text-color\);/s)
+    expect(toc).toMatch(/class="toc-chevron"[\s\S]*?aria-hidden="true"/)
+    expect(toc).toMatch(/li\[data-has-children="true"\] > ul\s*\{[^}]*visibility:\s*hidden;/s)
+    expect(toc).toMatch(/li\[data-has-children="true"\]:focus-within > ul/)
+  })
+
+  it('covers MCP tier filter and API section bar in forced-colors mode, adds port search breadcrumb, and discloses extra PageEnd items', () => {
+    const a11y = read('src/styles/a11y-print.css')
+    const searchPage = read('src/pages/search.astro')
+    const pageEnd = read('src/components/docs/PageEnd.astro')
+    expect(a11y).toContain('.mcp-tier-filter__option:has(:checked) span,')
+    expect(a11y).toContain("[data-api-section-link][aria-current='location'],")
+    expect(searchPage).toContain('portHomeUrl(port, version)')
+    expect(pageEnd).toContain('<details class="page-end__more">')
+    expect(pageEnd).toContain('+{group.items.length - 4} more')
+  })
 })
