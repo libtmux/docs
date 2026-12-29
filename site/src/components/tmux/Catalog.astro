@@ -261,8 +261,8 @@ const typeChips = kind ? catalogTypeCounts(tmuxCatalogEntries(version, kind)) : 
   // The filter appears with JavaScript. Without it every row is on the page, in order.
   function mount() {
     for (const filter of document.querySelectorAll<HTMLElement>('[data-catalog-filter]')) {
-      if (filter.dataset.ready) continue
-      filter.dataset.ready = ''
+      if (filter.dataset.ready === '1') continue
+      filter.dataset.ready = '1'
       filter.hidden = false
       const input = filter.querySelector<HTMLInputElement>('[data-catalog-q]')
       const chips = [...filter.querySelectorAll<HTMLButtonElement>('[data-catalog-type]')]

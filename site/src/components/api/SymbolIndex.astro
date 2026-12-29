@@ -268,8 +268,9 @@ const filterLabel = `Filter the ${portName ?? ''} API index`.replace('  ', ' ')
       list.style.setProperty('--fade-start', !fits && list.scrollLeft > 0 ? '1.5rem' : '0px')
       list.style.setProperty('--fade-end', !fits && list.scrollLeft + list.clientWidth < list.scrollWidth - 1 ? '1.5rem' : '0px')
     }
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     for (const button of [back, forward]) {
-      button?.addEventListener('click', () => list.scrollBy({ left: Number(button.dataset.dir) * list.clientWidth * 0.8, behavior: 'smooth' }))
+      button?.addEventListener('click', () => list.scrollBy({ left: Number(button.dataset.dir) * list.clientWidth * 0.8, behavior: reduced ? 'auto' : 'smooth' }))
     }
     list.addEventListener('scroll', sync, { passive: true })
     new ResizeObserver(sync).observe(list)
@@ -279,7 +280,7 @@ const filterLabel = `Filter the ${portName ?? ''} API index`.replace('  ', ' ')
   }
 
   function mount() {
-    for (const root of document.querySelectorAll<HTMLElement>('[data-symidx]')) if (!root.dataset.ready) { root.dataset.ready = ''; enhance(root) }
+    for (const root of document.querySelectorAll<HTMLElement>('[data-symidx]')) if (root.dataset.ready !== '1') { root.dataset.ready = '1'; enhance(root) }
   }
   mount()
   document.addEventListener('astro:after-swap', mount)

@@ -277,8 +277,8 @@ const wrapsBadge = wrapped ? mentionBadge(nativeKind(wrapped, port), wrapped.com
   /** `?tier=` opens the tools index on one tier, which the tool pages' tier badges link to; a change updates the address. */
   function bindTierFilter() {
     const filter = document.querySelector<HTMLElement>('[data-mcp-tier-filter]')
-    if (!filter || filter.dataset.live) return
-    filter.dataset.live = ''
+    if (!filter || filter.dataset.live === '1') return
+    filter.dataset.live = '1'
     const radios = [...filter.querySelectorAll<HTMLInputElement>('input[name="tier"]')]
     const wanted = new URL(window.location.href).searchParams.get('tier')
     const initial = radios.find((radio) => radio.value === wanted)

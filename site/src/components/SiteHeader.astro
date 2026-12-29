@@ -145,25 +145,28 @@ const maturityLabel = unreleased ? 'Unreleased' : 'Alpha'
   }
 
   /** Close the non-modal external links menu on Escape (returning focus) or outside click. */
+  let extAbort: AbortController | undefined
   function bindExtMenu() {
+    extAbort?.abort()
+    extAbort = new AbortController()
+    const { signal } = extAbort
     for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-header-ext-menu]')) {
-      if (menu.dataset.bound) continue
-      menu.dataset.bound = 'yes'
       menu.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && menu.open) {
           event.preventDefault()
           menu.open = false
           menu.querySelector<HTMLElement>('summary')?.focus()
         }
-      })
+      }, { signal })
       document.addEventListener('click', (event) => {
         if (menu.open && !menu.contains(event.target as Node)) menu.open = false
-      })
+      }, { signal })
     }
   }
 
   nameSearchKey()
   bindExtMenu()
+  document.addEventListener('astro:before-swap', () => extAbort?.abort())
   document.addEventListener('astro:after-swap', () => {
     nameSearchKey()
     bindExtMenu()

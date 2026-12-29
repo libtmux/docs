@@ -25,8 +25,8 @@ function resolve(range: LineRange, rows: HTMLAnchorElement[]): { range: LineRang
 
 export function mountSourcePage(doc: Document = document): void {
   const body = doc.querySelector<HTMLElement>('[data-source-body]')
-  if (!body || body.dataset.mounted) return
-  body.dataset.mounted = ''
+  if (!body || body.dataset.mounted === '1') return
+  body.dataset.mounted = '1'
   const rows = rowsOf(doc)
   const status = doc.querySelector<HTMLElement>('[data-source-range]')
   const github = doc.querySelector<HTMLAnchorElement>('[data-source-github]')

@@ -53,10 +53,10 @@ function kindMarkup(doc: Document, kind: string): HTMLElement {
 
 export function mountSourcePane(doc: Document = document): void {
   const found = doc.querySelector<HTMLElement>('[data-source-pane]')
-  if (!found || found.dataset.mounted) return
+  if (!found || found.dataset.mounted === '1') return
   // A named, non-null binding: function declarations below run later and cannot see the narrowing above.
   const pane: HTMLElement = found
-  pane.dataset.mounted = ''
+  pane.dataset.mounted = '1'
   const layout = pane.parentElement!
   const part = <T extends HTMLElement>(name: string) => pane.querySelector<T>(`[data-pane-${name}]`)!
   const [title, prov, body, crumbs, backButton, closeButton, live] =
@@ -136,7 +136,9 @@ export function mountSourcePane(doc: Document = document): void {
   }
   let fitting = 0
   let lastOverlay: boolean | null = null
-  const overlay = () => !(matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`).matches || matchMedia(PANE_DUO_SPLIT_MEDIA).matches)
+  const colQuery = matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`)
+  const duoQuery = matchMedia(PANE_DUO_SPLIT_MEDIA)
+  const overlay = () => !(colQuery.matches || duoQuery.matches)
   const applyMode = () => {
     const asDialog = paneOpen(state) && overlay()
     const flippedToDialog = asDialog && lastOverlay !== true
@@ -144,20 +146,24 @@ export function mountSourcePane(doc: Document = document): void {
     if (asDialog) {
       pane.setAttribute('role', 'dialog')
       pane.setAttribute('aria-modal', 'true')
+      if (title.id) {
+        pane.setAttribute('aria-labelledby', title.id)
+        pane.removeAttribute('aria-label')
+      }
     } else {
       pane.removeAttribute('role')
       pane.removeAttribute('aria-modal')
+      pane.removeAttribute('aria-labelledby')
+      pane.setAttribute('aria-label', 'Source')
     }
     inertPage(asDialog)
     fit()
     if (flippedToDialog && !pane.contains(doc.activeElement)) closeButton.focus({ preventScroll: true })
   }
   const refit = () => {
+    if (paneOpen(state) && overlay() !== lastOverlay) applyMode()
     cancelAnimationFrame(fitting)
-    fitting = requestAnimationFrame(() => {
-      if (paneOpen(state) && overlay() !== lastOverlay) applyMode()
-      else fit()
-    })
+    fitting = requestAnimationFrame(fit)
   }
 
   function renderHead() {
@@ -329,8 +335,8 @@ export function mountSourcePane(doc: Document = document): void {
   window.addEventListener('popstate', () => void sync(), { signal })
   window.addEventListener('scroll', refit, { signal, passive: true })
   window.addEventListener('resize', refit, { signal })
-  matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`).addEventListener('change', applyMode, { signal })
-  matchMedia(PANE_DUO_SPLIT_MEDIA).addEventListener('change', applyMode, { signal })
+  colQuery.addEventListener('change', applyMode, { signal })
+  duoQuery.addEventListener('change', applyMode, { signal })
 
   void sync()
 }

@@ -130,6 +130,8 @@ const lacking = (['mcp', 'workspace'] as const)
         const currentPicker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
         wasOpenOnDown = Boolean(currentPicker?.open)
       })
+      more.addEventListener('pointercancel', () => { wasOpenOnDown = null })
+      more.addEventListener('blur', () => { wasOpenOnDown = null })
       more.addEventListener('click', (event) => {
         event.stopPropagation()
         const currentPicker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
