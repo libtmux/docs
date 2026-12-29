@@ -306,8 +306,10 @@ const wrapsBadge = wrapped ? mentionBadge(nativeKind(wrapped, port), wrapped.com
   .api-overview summary { cursor: pointer; font-weight: 600; margin-bottom: .5rem; }
 </style>
 <style is:global>
-  /* Tools index: a tier baked flush into the bottom-right corner of each card, and a filter. The filter is radio buttons, so it works without script. */
-  .mcp-tool-card { position: relative; overflow: hidden; border-radius: var(--radius-md, 10px); border-color: var(--border-subtle); background: var(--surface-elevated); }
+  /* MCP index cards share prototype surface, border, and radius; tool tier badges bake flush into the bottom-right corner. */
+  .api-reference-content .api-index-card { border-radius: var(--radius-md, 10px); border-color: var(--border-subtle); background: var(--surface-elevated); box-shadow: var(--shadow-sm); }
+  .api-reference-content .api-index-card:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+  .mcp-tool-card { position: relative; overflow: hidden; }
   .mcp-tool-card--tier { padding-bottom: 1.85rem; }
   .mcp-tool-card .mcp-tier.mcp-tool-card__tier { position: absolute; right: 0; bottom: 0; padding: 0.125rem 0.55rem; border-width: 1px 0 0 1px; border-radius: var(--radius-sm, 6px) 0 0 0; }
   .mcp-tier-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; margin-top: 1.25rem; }

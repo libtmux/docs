@@ -143,8 +143,9 @@ const segmentNames =
     gap: 0.5rem;
     padding: 0.6rem 0.8rem;
     border: 1px solid var(--control-border);
-    border-radius: var(--radius-md, 0.375rem);
-    background: var(--color-background-secondary);
+    border-radius: var(--radius-md, 0.625rem);
+    background: var(--surface-elevated, var(--color-background-secondary));
+    box-shadow: var(--shadow-sm);
   }
 
   .search-panel__icon {
@@ -342,9 +343,9 @@ const segmentNames =
       gap: 0.5rem;
       min-height: var(--touch-target);
       padding: 0 0.8rem;
-      border: 1px solid var(--control-border);
-      border-radius: var(--radius-md, 0.375rem);
-      background: var(--color-background-secondary);
+      border: 1px solid var(--border-subtle, var(--control-border));
+      border-radius: var(--radius-md, 0.625rem);
+      background: var(--surface-subtle, var(--color-background-secondary));
       font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
@@ -437,8 +438,8 @@ const segmentNames =
   }
 
   .search-panel__seg button[aria-pressed='true'] {
-    background: color-mix(in oklab, var(--theme-primary) 10%, transparent);
-    color: var(--theme-primary);
+    background: var(--selection-bg);
+    color: var(--text-color);
     font-weight: 600;
   }
 
@@ -475,9 +476,9 @@ const segmentNames =
 
   .search-panel__failure {
     padding: 1rem;
-    border: 1px solid var(--color-background-border);
-    border-radius: var(--radius-md, 0.375rem);
-    background: var(--color-background-secondary);
+    border: 1px solid var(--border-subtle, var(--color-background-border));
+    border-radius: var(--radius-md, 0.625rem);
+    background: var(--surface-subtle, var(--color-background-secondary));
   }
 
   .search-panel__failure p {
@@ -666,8 +667,8 @@ const segmentNames =
     padding: 0.55rem;
     font-size: 0.875rem;
     border: 1px solid var(--control-border);
-    border-radius: var(--radius-md, 0.375rem);
-    background: var(--color-background-secondary);
+    border-radius: var(--radius-md, 0.625rem);
+    background: var(--surface-elevated, var(--color-background-secondary));
     color: var(--color-link);
     cursor: pointer;
   }

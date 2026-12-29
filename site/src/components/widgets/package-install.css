@@ -9,7 +9,7 @@
     --lm-pkg-install-fg: var(--text-color);
     --lm-pkg-install-fg-secondary: var(--text-secondary);
     --lm-pkg-install-fg-muted: var(--color-muted);
-    --lm-pkg-install-accent: var(--brand-solid, var(--color-link));
+    --lm-pkg-install-accent: var(--text-color);
     --lm-pkg-install-hover: var(--surface-hover);
     --lm-pkg-install-code-bg: var(--surface-inset);
     --lm-pkg-install-mono: var(--font-ibm-plex-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
@@ -29,7 +29,7 @@
     --lm-pkg-install-border: var(--border-subtle);
     --lm-pkg-install-fg-secondary: var(--text-secondary);
     --lm-pkg-install-fg-muted: var(--color-muted);
-    --lm-pkg-install-accent: var(--color-link);
+    --lm-pkg-install-accent: var(--text-color);
     --lm-pkg-install-hover: var(--surface-hover);
     --lm-pkg-install-code-bg: var(--surface-inset);
   }
@@ -40,7 +40,7 @@
       --lm-pkg-install-border: var(--border-subtle);
       --lm-pkg-install-fg-secondary: var(--text-secondary);
       --lm-pkg-install-fg-muted: var(--color-muted);
-      --lm-pkg-install-accent: var(--color-link);
+      --lm-pkg-install-accent: var(--text-color);
       --lm-pkg-install-hover: var(--surface-hover);
       --lm-pkg-install-code-bg: var(--surface-inset);
     }
@@ -209,7 +209,7 @@
   }
 
   .lm-pkg-install__links a {
-    color: var(--lm-pkg-install-accent);
+    color: var(--color-link);
     text-decoration: underline;
     text-underline-offset: 2px;
   }

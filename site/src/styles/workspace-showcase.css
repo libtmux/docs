@@ -94,7 +94,7 @@
 .ws-config__radio:nth-of-type(1):checked ~ .ws-config__tabs label:nth-child(1),
 .ws-config__radio:nth-of-type(2):checked ~ .ws-config__tabs label:nth-child(2) {
   background: var(--ws-ground);
-  color: var(--theme-primary, inherit);
+  color: var(--text-color);
 }
 
 .ws-config__radio:nth-of-type(1):focus-visible ~ .ws-config__tabs label:nth-child(1),

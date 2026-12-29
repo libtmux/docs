@@ -305,4 +305,48 @@ describe('redesign UI invariants', () => {
     expect(corePlayer).toContain("pre.toggleAttribute('data-later-lines'")
     expect(corePlayerCss).toContain('.core-hang:has(+ pre[data-later-lines])')
   })
+
+  it('neutralizes remaining port-accent selections across TOC, workspace, search, home pills, installers, and prose inline code', () => {
+    const toc = read('src/components/TableOfContents/TableOfContentsList.astro')
+    const wsShowcase = read('src/styles/workspace-showcase.css')
+    const wsPicker = read('src/styles/workspace-picker.css')
+    const panels = read('src/styles/panels.css')
+    const globalCss = read('src/styles/global.css')
+    const homePort = read('src/components/landing/HomePort.astro')
+    const search = read('src/components/SearchPanel.astro')
+    const pkgInstall = read('src/components/widgets/package-install.css')
+    const mcpInstall = read('src/components/widgets/mcp-install.css')
+    expect(toc).toMatch(/\.isMobile a\[aria-current='true'\][\s\S]*?color:\s*var\(--text-color\);/)
+    expect(toc).not.toContain('var(--theme-primary)')
+    expect(wsShowcase).not.toContain('var(--theme-primary')
+    expect(wsPicker).not.toContain('var(--theme-primary')
+    expect(panels).not.toContain('var(--theme-primary')
+    expect(globalCss).toMatch(/\.topnav-chip\[aria-current='page'\]\s*\{[^}]*color:\s*var\(--text-color\);/s)
+    expect(globalCss).toMatch(/\.prose code:not\(pre code\)\s*\{[^}]*text-\[var\(--text-color\)\]/s)
+    expect(homePort).toMatch(/\.home-lang-pill\[aria-pressed='true'\]\s*\{[^}]*background:\s*var\(--selection-bg\);/s)
+    expect(search).toMatch(/\.search-panel__seg button\[aria-pressed='true'\]\s*\{[^}]*background:\s*var\(--selection-bg\);/s)
+    expect(pkgInstall).not.toMatch(/--lm-pkg-install-accent:\s*var\(--(?:brand-solid|color-link)/)
+    expect(mcpInstall).not.toMatch(/--lm-mcp-install-accent:\s*var\(--(?:brand-solid|color-link)/)
+  })
+
+  it('suppresses external-link arrows inside parameter and JSON Schema signatures', () => {
+    const apiCss = read('src/styles/api.css')
+    expect(apiCss).toMatch(/html :is\(\.api-parameter-signature, \.api-type, \.mcp-schema-type, \.mcp-parameters\) a\[data-external-link\]:not\(\[data-external-link-icon\]\)::after\s*\{\s*content:\s*none;\s*display:\s*none;\s*\}/)
+  })
+
+  it('uses semantic tokens without literal rgb/rgba shadows in aside.css and PageActions.astro', () => {
+    const asideCss = read('src/styles/aside.css')
+    const pageActions = read('src/components/PageActions.astro')
+    expect(asideCss).toContain('--lm-aside-bg: var(--st-info-bg);')
+    expect(asideCss).toContain('--lm-aside-bg: var(--st-warn-bg);')
+    expect(asideCss).not.toMatch(/rgba?\(/)
+    expect(pageActions).toContain('box-shadow: var(--shadow-md);')
+    expect(pageActions).not.toMatch(/rgba?\(/)
+  })
+
+  it('clears stale expandMore error messages on retry and says entries for bucket errors', () => {
+    const treeTs = read('src/components/api/api-tree.ts')
+    expect(treeTs).toContain("if (status?.textContent?.startsWith('Could not load')) status.textContent = ''")
+    expect(treeTs).toContain("'Could not load the remaining entries. Try again.'")
+  })
 })

@@ -396,8 +396,8 @@ html[data-theme-mode="dark"] .prose .row-anchor-link:hover { color: var(--theme-
    background the inactive chips also carry — in dark mode they did, so the
    current port was told apart by weight alone. */
 .topnav-chip[aria-current='page'] {
-  color: var(--theme-accent);
-  background: color-mix(in oklab, var(--topnav-background), var(--theme-accent) 16%);
+  color: var(--text-color);
+  background: var(--selection-bg);
   font-weight: 600;
 }
 
@@ -809,10 +809,11 @@ html[data-theme="purple"][data-theme-mode="dark"] {
 
   .prose code:not(pre code) {
     overflow-wrap: anywhere;
-    @apply bg-[var(--color-inline-code-background)] text-[var(--theme-primary)] dark:text-[var(--theme-accent)];
+    @apply bg-[var(--color-inline-code-background)] text-[var(--text-color)];
     /* Body weight at 0.875em; the 3px side padding keeps "editor;" from
        reading "editor ;" (records 0025 and the typesetting page). */
     @apply rounded font-normal;
+    border: 1px solid var(--border-subtle);
     padding: 0.125rem 0.1875rem;
     font-size: 0.875em;
     @apply before:content-none! after:content-none!;

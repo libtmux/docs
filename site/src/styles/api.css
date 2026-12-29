@@ -484,7 +484,7 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
   background: none;
   padding: 0;
   font: inherit;
-  color: var(--theme-primary);
+  color: var(--color-link);
   cursor: pointer;
   text-decoration: underline;
 }
@@ -719,6 +719,11 @@ a.api-member-link[data-link-preview]:not(:hover, :focus-visible) { text-decorati
 }
 
 html :is(.api-bases, .gp-sphinx-api-signature) a[data-external-link]:not([data-external-link-icon])::after {
+  content: none;
+  display: none;
+}
+
+html :is(.api-parameter-signature, .api-type, .mcp-schema-type, .mcp-parameters) a[data-external-link]:not([data-external-link-icon])::after {
   content: none;
   display: none;
 }

@@ -91,7 +91,7 @@ html[data-theme-mode='dark'] .pw { --pw-a: #22d3ee; --pw-b: #a78bfa; --pw-c: #fb
 .pw__head[data-draggable] { cursor: grab; user-select: none; touch-action: none; }
 .pw-dragging, .pw-dragging * { cursor: grabbing !important; user-select: none; }
 .pw__panel.is-active > .pw__head { background: var(--current-row-bg); }
-.pw__panel.is-active > .pw__head .pw__title { color: var(--theme-primary); }
+.pw__panel.is-active > .pw__head .pw__title { color: var(--text-color); }
 /* A header runs to its panel's edge, so its ring is drawn inside it. */
 .pw__stage .pw__head:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
 /* A name keeps its whole text and gives way only when it alone would crowd out the close button; the readout beside it yields first. */

@@ -37,7 +37,21 @@ html[data-api-view] .api-columns__bar {
 
 html[data-api-view='columns'] .api-columns__config:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 1rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--color-edge); background: var(--color-background-secondary); font: 400 0.8125rem/1.4 var(--font-sans); }
 .api-columns__config label { display: inline-flex; align-items: center; gap: 0.375rem; color: var(--color-foreground-muted); }
-.api-columns__config select { padding: 0.125rem 0.25rem; border: 1px solid var(--control-border, #718294); border-radius: var(--radius-md, 0.375rem); background: var(--background-color); color: var(--text-color); font: inherit; }
+.api-columns__config select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0.125rem 1.65rem 0.125rem 0.5rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-elevated) var(--select-caret-svg) no-repeat right 0.45rem center / 0.75rem 0.75rem;
+  color: var(--text-color);
+  font: inherit;
+  cursor: pointer;
+}
+.api-columns__config select::picker-icon { display: none; }
+@media (forced-colors: active) {
+  .api-columns__config select { appearance: auto; background-image: none; padding-inline-end: 0.5rem; }
+}
 .api-columns__config select:disabled { opacity: 0.5; }
 @media (pointer: coarse) {
   .api-columns__seg button,

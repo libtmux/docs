@@ -40,7 +40,7 @@
   --lm-mcp-install-fg: var(--text-color);
   --lm-mcp-install-fg-secondary: var(--text-secondary);
   --lm-mcp-install-fg-muted: var(--color-muted);
-  --lm-mcp-install-accent: var(--brand-solid, var(--color-link));
+  --lm-mcp-install-accent: var(--text-color);
   --lm-mcp-install-hover: var(--surface-hover);
   --lm-mcp-install-code-fg: var(--text-color);
   --lm-mcp-install-mono: var(--font-ibm-plex-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
@@ -55,7 +55,7 @@ html[data-theme-mode='dark'] .lm-mcp-install {
   --lm-mcp-install-border: var(--border-subtle);
   --lm-mcp-install-fg-secondary: var(--text-secondary);
   --lm-mcp-install-fg-muted: var(--color-muted);
-  --lm-mcp-install-accent: var(--color-link);
+  --lm-mcp-install-accent: var(--text-color);
   --lm-mcp-install-hover: var(--surface-hover);
 }
 
@@ -64,7 +64,7 @@ html[data-theme-mode='dark'] .lm-mcp-install {
     --lm-mcp-install-border: var(--border-subtle);
     --lm-mcp-install-fg-secondary: var(--text-secondary);
     --lm-mcp-install-fg-muted: var(--color-muted);
-    --lm-mcp-install-accent: var(--color-link);
+    --lm-mcp-install-accent: var(--text-color);
     --lm-mcp-install-hover: var(--surface-hover);
   }
 }
@@ -166,7 +166,7 @@ html[data-theme-mode='dark'] .lm-mcp-install {
 }
 
 .lm-mcp-install__note a {
-  color: var(--lm-mcp-install-accent);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

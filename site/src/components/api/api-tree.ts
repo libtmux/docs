@@ -76,10 +76,16 @@ async function expandMore(nav: HTMLElement, item: HTMLElement) {
     reindexGroup(group)
     const first = revealed[0]
     const target = first ? (first.matches(ITEM) ? first : first.querySelector<HTMLElement>(ITEM)) : collapseLi
+    const status = nav.querySelector<HTMLElement>('[data-api-search-status]')
+    if (status?.textContent?.startsWith('Could not load')) status.textContent = ''
     focusRow(tree, target)
   } catch {
     const status = nav.querySelector<HTMLElement>('[data-api-search-status]')
-    if (status) status.textContent = 'Could not load the remaining members. Try again.'
+    if (status) {
+      status.textContent = lazyKey.includes(':bucket:')
+        ? 'Could not load the remaining entries. Try again.'
+        : 'Could not load the remaining members. Try again.'
+    }
   } finally {
     item.removeAttribute('aria-busy')
   }

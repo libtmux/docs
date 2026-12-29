@@ -38,7 +38,7 @@ const defaults = ASIDE_VARIANT_DEFAULTS[ASIDE_DEFAULT_VARIANT]
       <div class="flex flex-col gap-3">
         <label class="flex flex-col">
           <span class={legend}>Variant</span>
-          <select name="variant" class="rounded-md border border-edge bg-[var(--background-color)] px-2 py-1 text-sm">
+          <select name="variant" class="ui-select text-sm">
             {ASIDE_VARIANTS.map((variant) => <option value={variant} selected={variant === ASIDE_DEFAULT_VARIANT}>{variant}</option>)}
           </select>
           <span class="mt-1 text-xs text-muted" data-variant-description>
