@@ -324,7 +324,7 @@ describe('redesign UI invariants', () => {
     expect(globalCss).toMatch(/\.topnav-chip\[aria-current='page'\]\s*\{[^}]*color:\s*var\(--text-color\);/s)
     expect(globalCss).toMatch(/\.prose code:not\(pre code\)\s*\{[^}]*text-\[var\(--text-color\)\]/s)
     expect(homePort).toMatch(/\.home-lang-pill\[aria-pressed='true'\]\s*\{[^}]*background:\s*var\(--selection-bg\);/s)
-    expect(search).toMatch(/\.search-panel__seg button\[aria-pressed='true'\]\s*\{[^}]*background:\s*var\(--selection-bg\);/s)
+    expect(search).toMatch(/\.search-panel__seg button\[aria-pressed='true'\]\s*\{[^}]*background:\s*var\(--surface-elevated\);/s)
     expect(pkgInstall).not.toMatch(/--lm-pkg-install-accent:\s*var\(--(?:brand-solid|color-link)/)
     expect(mcpInstall).not.toMatch(/--lm-mcp-install-accent:\s*var\(--(?:brand-solid|color-link)/)
   })
