@@ -338,6 +338,10 @@ html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .ap
   color: var(--text-color);
 }
 
+.api-nav__leaf {
+  padding-inline-end: 0.625rem;
+}
+
 .api-nav__label {
   flex: 1 1 auto;
   min-width: 0;

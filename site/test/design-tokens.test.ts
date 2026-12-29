@@ -57,7 +57,7 @@ const FALLBACK = rule(tokensCss.slice(tokensCss.indexOf('@media (prefers-color-s
 
 /** The design system's values for the tokens this stylesheet declares: [light, dark]. */
 const THEMED: Record<string, [string, string]> = {
-  'control-border': ['#707a8a', '#758498'],
+  'control-border': ['#808998', '#5a6575'],
   scrim: ['rgba(16, 20, 28, 0.38)', 'rgba(2, 4, 8, 0.72)'],
   'diff-bg': ['#fef3c7', 'rgba(245, 158, 11, 0.18)'],
   'aside-note-ink': ['oklch(0.47 0.15 250)', 'oklch(0.82 0.09 250)'],

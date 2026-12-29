@@ -1561,11 +1561,16 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
 @media (max-height: 30rem) {
   .prerelease-notice--collapsible .prerelease-notice__inner { padding-block: 0.125rem; min-height: 2rem; }
 }
+@media (max-width: 39.999rem) {
+  body { --site-gutter: 0.625rem; }
+  .site-header__mark { padding-inline: 0 6px; }
+}
 @media (width <= 35rem) {
   .site-header__bar { flex-wrap: wrap; padding-block: 4px; gap: 6px; }
   .site-header__ctx { order: 5; flex-basis: 100%; border-top: 1px solid var(--border-subtle); padding-top: 4px; min-width: 0; }
   .site-header-language { flex: 0 1 auto; justify-content: flex-start; min-width: 0; max-width: 100%; }
   .site-header-language > .site-header__sep:first-child { display: none; }
+  .site-header-language [data-page-port-switcher] > summary { padding-inline: 0.15rem 0.45rem; }
   .site-header-context-inline { flex: 1 1 0; min-width: 0; }
 }
 @media (width > 35rem) {
@@ -1853,10 +1858,6 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
 /* Narrow phones: the search label goes, the icon stays. Below this the bar is
    a wordmark and three controls, which is what fits on 320px. */
 @media (max-width: 26rem) {
-  body {
-    --site-gutter: 0.75rem;
-  }
-
   .site-header__search-label {
     display: none;
   }

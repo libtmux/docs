@@ -17,7 +17,7 @@
 
 :root {
   /* An outline that identifies a control: inputs, pickers, segmented filters, copy buttons. Clears 3.0:1 on both page and panel across all 25 palettes. */
-  --control-border: #707a8a;
+  --control-border: #808998;
   --scrim: rgba(16, 20, 28, 0.38);
   --diff-bg: #fef3c7;
   /* A cross-link inside a player keeps its text colour; its dotted underline is the text at partial strength, in either scheme. */
@@ -148,7 +148,7 @@
 }
 
 html[data-theme-mode="dark"] {
-  --control-border: #758498;
+  --control-border: #5a6575;
   --player-accent: var(--text-color);
   --scrim: rgba(2, 4, 8, 0.72);
   --diff-bg: rgba(245, 158, 11, 0.18);
@@ -237,7 +237,7 @@ html[data-theme-mode="dark"] {
 
 @media (prefers-color-scheme: dark) {
   html:not([data-theme-mode]):not([data-theme="light"]) {
-    --control-border: #758498;
+    --control-border: #5a6575;
     --player-accent: var(--text-color);
     --scrim: rgba(2, 4, 8, 0.72);
     --diff-bg: rgba(245, 158, 11, 0.18);
