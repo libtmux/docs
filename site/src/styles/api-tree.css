@@ -214,7 +214,7 @@ html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .ap
   overflow-wrap: anywhere;
 }
 .api-nav__results a:hover { background: var(--color-surface-hover); }
-.api-nav__results strong { color: var(--color-link); font-weight: 600; }
+.api-nav__results strong { color: var(--text-color); font-weight: 600; }
 .api-nav__results small { display: block; margin-top: 0.25rem; color: var(--color-muted); font-size: 0.75rem; }
 
 .api-nav li {

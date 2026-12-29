@@ -446,12 +446,12 @@ html[data-theme-mode="dark"] .mcp-replay {
 
 @media (hover: hover) {
   .mcp-replay[data-live] .mcp-turn[data-turn]:not([data-turn='prompt'], .mcp-turn--answer):not([aria-current='step']):hover {
-    background: color-mix(in srgb, var(--color-link) var(--mcp-tint-hover), transparent);
+    background: color-mix(in srgb, var(--text-color) var(--mcp-tint-hover), transparent);
   }
 }
 
 .mcp-turn[aria-current='step'] {
-  background: color-mix(in srgb, var(--color-link) var(--mcp-tint-current), transparent);
+  background: color-mix(in srgb, var(--text-color) var(--mcp-tint-current), transparent);
 }
 
 /* A speaker's name, in sentence case on a line of its own. */
@@ -529,7 +529,7 @@ html[data-theme-mode="dark"] .mcp-replay {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--color-link);
+  background: var(--text-secondary);
 }
 
 .mcp-call__tool code,
@@ -680,7 +680,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 }
 
 .is-reading {
-  outline: 2px solid var(--color-link);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: -2px;
 }
 

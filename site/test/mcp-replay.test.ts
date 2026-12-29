@@ -467,7 +467,7 @@ describe('the replay component', () => {
 
     it('draws no bar on the start edge of a turn: the tint and aria-current mark the current one', () => {
       expect(css).not.toMatch(startBar)
-      expect(css, 'the tint stays the link colour, at the current share for the current turn').toMatch(/\.mcp-turn\[aria-current='step'\] \{\s*background: color-mix\(in srgb, var\(--color-link\) var\(--mcp-tint-current\), transparent\);/)
+      expect(css, 'the tint stays neutral, at the current share for the current turn').toMatch(/\.mcp-turn\[aria-current='step'\] \{\s*background: color-mix\(in srgb, var\(--text-color\) var\(--mcp-tint-current\), transparent\);/)
       expect(css, 'no pinned state is left to draw').not.toMatch(/is-pinned/)
     })
 
@@ -475,7 +475,7 @@ describe('the replay component', () => {
       expect(css).toMatch(/\.mcp-replay \{\s*--mcp-tint-hover: 5%;\s*--mcp-tint-current: 8%;/)
       expect(css).toMatch(/html\[data-theme-mode="dark"\] \.mcp-replay \{\s*--mcp-tint-hover: 4%;\s*--mcp-tint-current: 7%;/)
       expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*html:not\(\[data-theme-mode\]\):not\(\[data-theme="light"\]\) \.mcp-replay \{\s*--mcp-tint-hover: 4%;\s*--mcp-tint-current: 7%;/)
-      expect(css).toMatch(/:hover \{\s*background: color-mix\(in srgb, var\(--color-link\) var\(--mcp-tint-hover\), transparent\);/)
+      expect(css).toMatch(/:hover \{\s*background: color-mix\(in srgb, var\(--text-color\) var\(--mcp-tint-hover\), transparent\);/)
       expect(css, 'no turn is washed at the old 14% or 24%').not.toMatch(/var\(--color-link\) (14|24)%/)
     })
 

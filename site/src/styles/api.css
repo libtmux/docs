@@ -913,11 +913,11 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
   min-inline-size: 2rem;
   border-color: var(--control-border);
   border-bottom-color: transparent;
-  background: color-mix(in srgb, var(--color-link) 8%, var(--background-color));
-  color: var(--color-link);
+  background: var(--surface-subtle);
+  color: var(--text-color);
   cursor: pointer;
 }
-.api-corner > .api-tab-more.api-tab-more.api-tab-more:hover { background: color-mix(in srgb, var(--color-link) 16%, var(--background-color)); }
+.api-corner > .api-tab-more.api-tab-more.api-tab-more:hover { background: var(--surface-hover); }
 .api-corner > .api-tab-more.api-tab-more.api-tab-more[hidden] { display: none; }
 /* On the narrowest phones Source gives the row its word's room and keeps its mark, and its accessible name. A lone tier fits beside the word. */
 @media (width < 22rem) {
@@ -994,12 +994,12 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
 /* Source and the other ecosystem reference are buttons in the legend chip's box, in the link palette. */
 .api-leg--action {
   --mk-bg: var(--background-color);
-  --mk-fg: var(--color-link);
-  --mk-hue: var(--color-link);
+  --mk-fg: var(--text-color);
+  --mk-hue: var(--border-strong);
   cursor: pointer;
 }
 .api-leg--action:hover { --mk-bg: var(--color-surface-hover); }
-.api-leg--action[aria-expanded="true"] { --mk-bg: color-mix(in srgb, var(--color-link) 12%, var(--background-color)); }
+.api-leg--action[aria-expanded="true"] { --mk-bg: var(--current-row-bg); }
 .api-leg--action .api-leg__m svg { display: block; }
 /* The badge says where it goes; the external-link glyph the shell appends would be a second statement of it. */
 :is(.api-corner, .api-rail) > a.api-leg--action[data-external-link]::after { content: none; display: none; }
@@ -1481,6 +1481,7 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   font-size: 0.8125rem;
+  position: relative;
 }
 html[data-api-sections-measured] .api-section-bar {
   position: sticky;
@@ -1845,9 +1846,9 @@ a.api-doc-link[data-api-kind]:not(.api-mention--chip):hover { text-decoration-st
 }
 .api-directory a.api-mention--chip:hover .api-literal--link,
 .api-directory a.api-mention--chip:focus-visible .api-literal--link {
-  border-color: var(--api-kind-ink, var(--color-link));
-  color: var(--api-kind-ink-lit, var(--color-link));
-  background: color-mix(in srgb, var(--api-kind-ink, var(--color-link)) 10%, var(--color-inline-code-background));
+  border-color: var(--border-strong);
+  color: var(--text-color);
+  background: var(--surface-hover);
 }
 /* Two columns from 52rem, stacked below (ApiDirectory). */
 @container (width < 52rem) {
@@ -1893,9 +1894,9 @@ a.api-doc-link.is-cross-lit:not(.api-mention--chip):not(:has(.api-literal--link)
   box-shadow: 0 0 0 .15em color-mix(in srgb, var(--api-kind-ink, var(--color-link)) 18%, transparent);
 }
 .api-directory a.api-mention--chip.is-cross-lit .api-literal--link {
-  border-color: var(--api-kind-ink, var(--color-link));
-  color: var(--api-kind-ink-lit, var(--color-link));
-  background: color-mix(in srgb, var(--api-kind-ink, var(--color-link)) 14%, var(--color-inline-code-background));
+  border-color: var(--border-strong);
+  color: var(--text-color);
+  background: var(--current-row-bg);
 }
 .api-nav__row.is-cross-lit, a.api-member-link.is-cross-lit {
   background: color-mix(in srgb, var(--color-link) 10%, transparent);
@@ -2053,7 +2054,7 @@ html[data-js] .api-member-tools { display: flex; }
 .api-member-budget .api-member-list li { border-bottom: 0; }
 .api-member-budget .api-member-list li:not([hidden]) ~ li:not([hidden]) { border-top: 1px solid var(--color-background-border, #e2e8f0); }
 .api-member-list li[hidden], .api-member-group[hidden], .api-member-empty[hidden] { display: none; }
-.api-member-list mark { border-radius: 0.125rem; background: color-mix(in srgb, var(--color-link) 22%, transparent); color: inherit; }
+.api-member-list mark { border-radius: 0.125rem; background: color-mix(in srgb, var(--text-color) 18%, transparent); color: inherit; }
 .api-member-empty { margin: 0; padding: 1rem; color: var(--color-muted); font-size: 0.875rem; }
 @media (forced-colors: active) {
   .api-member-chips button[aria-pressed='true'] { background: Highlight; color: HighlightText; }

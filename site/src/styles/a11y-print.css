@@ -30,6 +30,10 @@
   .mcp-tier-filter__option:has(:checked) span,
   [data-api-section-link][aria-current='location'],
   [aria-pressed='true'],
+  .api-directory a.api-mention--chip.is-cross-lit .api-literal--link,
+  .pw__cmd li[aria-selected="true"],
+  .pw__chip[aria-selected="true"],
+  .pw__chip[aria-pressed="true"],
   [role='tab'][aria-selected='true'] {
     forced-color-adjust: none;
     background: Highlight !important;
@@ -54,6 +58,10 @@
   .mcp-tier-filter__option:has(:checked) span *,
   [data-api-section-link][aria-current='location'] *,
   [aria-pressed='true'] *,
+  .api-directory a.api-mention--chip.is-cross-lit .api-literal--link *,
+  .pw__cmd li[aria-selected="true"] *,
+  .pw__chip[aria-selected="true"] *,
+  .pw__chip[aria-pressed="true"] *,
   [role='tab'][aria-selected='true'] * {
     color: HighlightText !important;
   }

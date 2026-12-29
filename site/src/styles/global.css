@@ -348,7 +348,7 @@ html:has(.site-header :focus) {
   text-decoration: none;
 }
 .prose .row-anchor-link:hover { color: var(--theme-secondary); }
-html[data-theme-mode="dark"] .prose .row-anchor-link:hover { color: var(--theme-accent); }
+html[data-theme-mode="dark"] .prose .row-anchor-link:hover { color: var(--text-color); }
 @media (hover: hover) and (pointer: fine) {
   .prose .row-label-link::after,
   .prose .row-anchor-link { opacity: 0; }

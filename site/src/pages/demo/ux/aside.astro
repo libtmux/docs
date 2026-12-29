@@ -71,7 +71,7 @@ const defaults = ASIDE_VARIANT_DEFAULTS[ASIDE_DEFAULT_VARIANT]
                     <input class="sr-only" type="radio" name="icon-style" value={style} checked={style === 'auto'} />
                     {style}
                     <span
-                      class="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-sky-500"
+                      class="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-[var(--text-color)]"
                       data-default-marker={style}
                       hidden={style !== defaults.iconStyle}
                     />
@@ -89,7 +89,7 @@ const defaults = ASIDE_VARIANT_DEFAULTS[ASIDE_DEFAULT_VARIANT]
                     <input class="sr-only" type="radio" name="icon-size" value={size} checked={size === 'auto'} />
                     {size}
                     <span
-                      class="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-sky-500"
+                      class="absolute -right-0.5 -top-0.5 size-1.5 rounded-full bg-[var(--text-color)]"
                       data-default-marker={size}
                       hidden={size !== defaults.iconSize}
                     />
@@ -100,7 +100,7 @@ const defaults = ASIDE_VARIANT_DEFAULTS[ASIDE_DEFAULT_VARIANT]
           </fieldset>
         </div>
         <label class="flex items-center gap-2 text-xs text-muted">
-          <input type="checkbox" name="ink" checked />
+          <input class="accent-[var(--text-color)]" type="checkbox" name="ink" checked />
           Title in the ink token
         </label>
         <p class="text-xs text-muted">A dot marks the variant's default.</p>

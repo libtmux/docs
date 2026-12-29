@@ -45,7 +45,7 @@ const requiresRow = requires?.tmux ? {
   href: hrefFor(requires.source.file, requires.source.line),
 } : undefined
 ---
-{(rows.length > 0 || requiresRow) && <div class="api-behavior"><dl class="api-behavior__grid" aria-label={`Behaviour of ${symbol.name}`}>
+{(rows.length > 0 || requiresRow) && <div class="api-behavior"><dl class="api-behavior__grid" aria-label={`Behavior of ${symbol.name}`}>
   {rows.map(({ row, label, fact, citation, href }) => <div data-row={row}>
     <dt>{label}</dt>
     <dd><ApiDoc text={fact.text} index={index} context={symbol} citations={false} />{href ? <a class="api-behavior__src" href={href}>{citation}</a> : <span class="api-behavior__src">{citation}</span>}</dd>

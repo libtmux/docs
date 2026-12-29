@@ -455,6 +455,26 @@ describe('redesign UI invariants', () => {
     expect(wsPicker).toContain('input.ws-config__radio')
   })
 
+  it('wraps CommandSupport table, uses US/WRITING.md copy, scopes call-graph markers, and stabilizes api-section-bar', () => {
+    const cmdSupport = read('src/components/tmux/CommandSupport.astro')
+    const tmuxUsage = read('src/components/tmux/TmuxUsage.astro')
+    const apiTree = read('src/lib/api-tree.ts')
+    const symbolMd = read('src/lib/symbol-markdown.ts')
+    const demoSearch = read('src/pages/demo/widgets/search.astro')
+    const rel = read('src/components/api/ApiRelationships.astro')
+    const behavior = read('src/components/api/BehaviorFacts.astro')
+    const apiCss = read('src/styles/api.css')
+    expect(cmdSupport).toContain('class="command-support-wrap"')
+    expect(tmuxUsage).toContain('>Programming language</th>')
+    expect(apiTree).not.toContain('${label} — ${child.label}')
+    expect(symbolMd).not.toContain(' — ${path.edges')
+    expect(demoSearch).not.toContain('</code> — {note}')
+    expect(rel).toContain('let graphSeq = 0')
+    expect(rel).toContain('const arrowId = `cg-arrow-${++graphSeq}`')
+    expect(behavior).toContain('Behavior of ${symbol.name}')
+    expect(apiCss).toMatch(/\.api-section-bar\s*\{[^}]*position:\s*relative;/)
+  })
+
   it('unifies AgentPrompt sibling control surfaces, MCP tier border/link styles, PageEnd disclosure chevron, and SearchPanel touch targets', () => {
     const agent = read('src/components/widgets/AgentPrompt.astro')
     const taskPicker = read('src/components/widgets/TaskPicker.astro')

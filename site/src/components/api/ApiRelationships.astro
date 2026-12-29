@@ -76,7 +76,7 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
         {side ? <>
           <ul>{side.items.slice(0, 5).map((symbol, idx) => <li data-graph-node={`${i === 0 ? 'caller' : 'callee'}-${idx}`}><a href={hrefFor(symbol)} title={qualifiedNameOf(symbol)}>{symbol.name}</a></li>)}</ul>
           {side.items.length > 5 && <a class="api-call-network__more ui-link-arrow" href={`#${side.id}`}><span>All {side.items.length} {i === 0 ? 'callers' : 'calls'}</span><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" /></svg></a>}
-        </> : i === 0 && reachedBy.length ? <p class="api-call-network__none">None recorded. Reached through {reachedBy.slice(0, 3).map((symbol, j) => <>{j > 0 && (j === Math.min(reachedBy.length, 3) - 1 ? ' and ' : ', ')}<code>{symbol.name}</code></>)}{reachedBy.length > 3 && ` and ${reachedBy.length - 3} more`}, which reference it as a function pointer (a reference, not a call).</p> : <p class="api-call-network__none">None recorded.</p>}
+        </> : i === 0 && reachedBy.length ? <p class="api-call-network__none">None recorded. Reached through {reachedBy.slice(0, 3).map((symbol, j) => { const targetHref = hrefFor(symbol); return <>{j > 0 && (j === Math.min(reachedBy.length, 3) - 1 ? ' and ' : ', ')}{targetHref ? <a href={targetHref}><code>{symbol.name}</code></a> : <code>{symbol.name}</code>}</> })}{reachedBy.length > 3 && ` and ${reachedBy.length - 3} more`}, which reference it as a function pointer (a reference, not a call).</p> : <p class="api-call-network__none">None recorded.</p>}
       </div>
     </>)}
   </div>
@@ -107,9 +107,12 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
 <script>
   const NS = 'http://www.w3.org/2000/svg'
   const narrowMedia = matchMedia('(max-width: 640px)')
+  let graphSeq = 0
   function mountGraph(root: HTMLElement) {
     if (root.dataset.graphReady) return
     root.dataset.graphReady = 'true'
+    const arrowId = `cg-arrow-${++graphSeq}`
+    const arrowLitId = `${arrowId}-lit`
     const svg = root.querySelector<SVGSVGElement>('[data-call-graph-svg]')
     const center = root.querySelector<HTMLElement>('[data-graph-node="center"] a')
     if (!svg || !center) return
@@ -129,7 +132,7 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
       const cy = cRect.top - box.top + cRect.height / 2
       svg.innerHTML = ''
       const defs = document.createElementNS(NS, 'defs')
-      for (const [id, cls] of [['cg-arrow', 'api-call-network__marker'], ['cg-arrow-lit', 'api-call-network__marker is-lit']] as const) {
+      for (const [id, cls] of [[arrowId, 'api-call-network__marker'], [arrowLitId, 'api-call-network__marker is-lit']] as const) {
         const marker = document.createElementNS(NS, 'marker')
         marker.setAttribute('id', id)
         marker.setAttribute('viewBox', '0 0 10 10')
@@ -160,7 +163,7 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
         const path = document.createElementNS(NS, 'path')
         path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${mx.toFixed(1)} ${y1.toFixed(1)}, ${mx.toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`)
         path.setAttribute('class', 'api-call-network__edge')
-        path.setAttribute('marker-end', 'url(#cg-arrow)')
+        path.setAttribute('marker-end', `url(#${arrowId})`)
         path.dataset.edge = id
         svg.append(path)
       }
@@ -181,7 +184,7 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
         const hit = active === 'center' || e.dataset.edge === active
         e.classList.toggle('is-lit', hit)
         e.classList.toggle('is-dim', !hit)
-        e.setAttribute('marker-end', hit ? 'url(#cg-arrow-lit)' : 'url(#cg-arrow)')
+        e.setAttribute('marker-end', hit ? `url(#${arrowLitId})` : `url(#${arrowId})`)
       }
       for (const n of nodes) {
         const id = n.dataset.graphNode

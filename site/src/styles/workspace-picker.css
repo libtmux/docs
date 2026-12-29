@@ -611,7 +611,7 @@ html[data-js] .ws-picker__panel {
 
 .ws-layout__thumb:hover,
 .ws-layout__thumb:active {
-  background: var(--color-link);
+  background: var(--text-secondary);
 }
 
 .ws-layout__thumb:active {
