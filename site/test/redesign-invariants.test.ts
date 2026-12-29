@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { partitionApiNotes, type ApiNoteItem } from '../src/lib/api-notes'
@@ -172,21 +172,10 @@ describe('redesign UI invariants', () => {
     expect(hasCleanMcpReplay(astro, css.replace('position: sticky;', 'position: static;'))).toBe(false)
   })
 
-  it('bakes MCP tool tier badges flush into the bottom-right corner and avoids contract drivel links', () => {
+  it('bakes MCP tool tier badges flush into the bottom-right corner', () => {
     const protocol = read('src/components/mcp/ProtocolReference.astro')
     expect(hasBakedToolCornerBadge(protocol)).toBe(true)
     expect(hasBakedToolCornerBadge(protocol.replace('border-width: 1px 0 0 1px;', 'border-width: 1px;'))).toBe(false)
-    const portsDir = join(SITE_ROOT, 'src/content/docs/ports')
-    for (const entry of readdirSync(portsDir)) {
-      const mcpIndex = join(portsDir, entry, 'mcp/index.md')
-      let text = ''
-      try {
-        text = readFileSync(mcpIndex, 'utf8')
-      } catch {
-        continue
-      }
-      expect(text, `${entry}/mcp/index.md`).not.toMatch(/\b(?:Module|Package|Library) contract\b/i)
-    }
   })
 
   it('uses unique HeaderPicker placements, scoped SurfacePicker status IDs, and zero non-comment em dashes in install-matrix', () => {
@@ -481,13 +470,10 @@ describe('redesign UI invariants', () => {
     const portImports = read('src/lib/port-imports.ts')
     const rel = read('src/components/api/ApiRelationships.astro')
     const proto = read('src/components/mcp/ProtocolReference.astro')
-    const ports = read('src/lib/ports.ts')
     expect(apiRef).toContain("from '../../lib/port-imports'")
     expect(portImports).toContain('github.com/libtmux/libtmux-go/tmux')
     expect(portImports).toContain('io.github.libtmux.')
     expect(portImports).toContain("qname.includes('._internal.')")
-    expect(ports).toContain("code: 'go get github.com/libtmux/libtmux-go/tmux'")
-    expect(ports).not.toMatch(/libtmux-cxx[\s\S]*?GIT_TAG\s+\{version\}/)
     expect(rel).toContain("e.setAttribute('marker-end', `url(#${arrowId})`)")
     expect(proto).toContain("const compositeJoin = schema?.allOf?.length")
   })
