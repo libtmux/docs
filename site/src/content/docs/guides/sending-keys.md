@@ -10,13 +10,13 @@ tableOfContents: true
 ---
 
 `send-keys -l` types literal characters. Without `-l`, tmux recognizes key names
-such as `Enter`, `C-c`, and `Up`. Typing the word `Enter` and pressing Enter are
+such as `Enter`, `C-c`, and `Up`. Typing the word `Enter` and pressing `Enter` are
 separate operations.
 
 ## Literal text, key names, and whether Enter follows
 
 This complete script types the word `Enter` into a pane running `cat`, then
-presses the Enter key. Neither command starts an interactive tmux client.
+presses the `Enter` key. Neither command starts an interactive tmux client.
 Save it as `send.sh` and run it in a POSIX shell with tmux 3.3a or newer and
 fractional `sleep` support.
 
