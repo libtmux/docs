@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { reviewedCompilers } from '../../packages/api-model/src/languages/lean'
 import { LEAN_EXPORTER, LEAN_REVISION } from '../src/lib/lean-revisions'
 import { API_MODEL_PORTS, PORTS } from '../src/lib/ports'
-import { CLOUDFRONT_LIMIT, excluded, expectLargeJsonGzipped, recordedCommands, recordingAws, writeSized } from './aws-uploads'
+import { CLOUDFRONT_LIMIT, excluded, expectLargeJsonGzipped, recordedCommands, recordingAws, removed, writeSized } from './aws-uploads'
 
 const reusable = readFileSync(new URL('../../.github/workflows/reusable-deploy.yml', import.meta.url), 'utf8')
 const shell = readFileSync(new URL('../../.github/workflows/deploy-shell.yml', import.meta.url), 'utf8')
@@ -444,7 +444,7 @@ describe('shell publish', () => {
     const skip = shell.indexOf('node skip-unchanged.mjs --dir dist')
     expect(skip).toBeGreaterThan(-1)
     expect(skip).toBeLessThan(shell.indexOf('run: bash publish-root.sh'))
-    expect(shell).toContain('cp scripts/{publish-root.sh,large-json.sh,skip-unchanged.mjs,aws-config} .')
+    expect(shell).toContain('cp scripts/{publish-root.sh,expire-assets.sh,large-json.sh,skip-unchanged.mjs,aws-config} .')
   })
 })
 
@@ -485,7 +485,7 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     const directory = mkdtempSync(join(tmpdir(), 'libtmux-reusable-large-json-'))
     scratch.push(directory)
     mkdirSync(join(directory, 'publisher/scripts'), { recursive: true })
-    for (const script of ['large-json.sh', 'publish-tree.sh']) copyFileSync(new URL(`../../scripts/${script}`, import.meta.url), join(directory, 'publisher/scripts', script))
+    for (const script of ['expire-assets.sh', 'large-json.sh', 'publish-tree.sh']) copyFileSync(new URL(`../../scripts/${script}`, import.meta.url), join(directory, 'publisher/scripts', script))
     for (const path of large) writeSized(join(directory, 'dist', path), CLOUDFRONT_LIMIT + 1)
     for (const path of small) writeSized(join(directory, 'dist', path), 1_000_000)
     writeSized(join(directory, 'dist/at-the-limit.json'), CLOUDFRONT_LIMIT)
@@ -522,6 +522,27 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
     const directory = workspace(['targets.json'], ['build-provenance.json'])
     sync(directory, 'go', MUTABLE)
     expect(recordedCommands(directory).at(-1)!.slice(1, 4)).toEqual(['cp', 'dist/build-provenance.json', 's3://docs-test/go/build-provenance.json'])
+  })
+
+  it('removes an asset no publish has sent for 30 days, unless this build has it', () => {
+    const directory = workspace([], ['api/_astro/view.json'])
+    writeFileSync(join(directory, 'aws.old'), 'go/_astro/app.js\ngo/_astro/gone.js\ngo/api/_astro/view.json\n')
+    sync(directory, 'go', MUTABLE)
+    const commands = recordedCommands(directory)
+    expect(removed(commands)).toEqual([['s3://docs-test/go/_astro/', ['gone.js']]])
+    // A page that names the file is live until the sync that replaces it ends.
+    expect(commands.findIndex((args) => args[1] === 'rm')).toBeGreaterThan(commands.findIndex((args) => args.includes('--delete')))
+    const queries = commands.filter((args) => args[0] === 's3api').map((args) => args[args.indexOf('--query') + 1]!)
+    const month = Date.now() - 30 * 24 * 60 * 60 * 1000
+    for (const query of queries) expect(Math.abs(Date.parse(/LastModified<'([^']+)'/.exec(query)![1]!) - month)).toBeLessThan(2 * 60 * 60 * 1000)
+    expect(queries).toHaveLength(2)
+  })
+
+  it.each(['', 'None\n'])('removes nothing when the bucket holds no old asset, printed as %j', (listing) => {
+    const directory = workspace([])
+    writeFileSync(join(directory, 'aws.old'), listing)
+    sync(directory, 'go', MUTABLE)
+    expect(removed(recordedCommands(directory))).toEqual([])
   })
 
   it('excludes a catalog whose name holds wildcards or a newline, and nothing else', () => {
@@ -564,12 +585,13 @@ describe('large JSON in the reusable publisher', { timeout: 30_000 }, () => {
 })
 
 describe('large JSON publication wiring', () => {
-  // publish-root.sh sources large-json.sh from beside itself. The production
+  // publish-root.sh sources two scripts from beside itself. The production
   // job and its dry run use a copy of it with no checkout, so each one has to
-  // carry the library along.
-  it('ships large-json.sh wherever publish-root.sh is copied', () => {
-    expect(publishRoot).toContain('large-json.sh')
-    expect(shell.match(/cp scripts\/\{publish-root\.sh,large-json\.sh,skip-unchanged\.mjs,aws-config\} \./g)).toHaveLength(2)
+  // carry them along.
+  it('ships what publish-root.sh sources wherever it is copied', () => {
+    expect(publishRoot.match(/^\. .+\/([a-z-]+\.sh)"$/gm)).toHaveLength(2)
+    expect(shell.match(/cp scripts\/\{publish-root\.sh,expire-assets\.sh,large-json\.sh,skip-unchanged\.mjs,aws-config\} \./g)).toHaveLength(2)
+    expect(shell.match(/^\s+expire-assets\.sh$/gm)).toHaveLength(2)
     const artifact = shell.slice(shell.lastIndexOf('name: publication-tools', shell.indexOf('  check-publish:')), shell.indexOf('  check-publish:'))
     expect(artifact).toMatch(/^\s+publish-root\.sh$/m)
     expect(artifact).toMatch(/^\s+large-json\.sh$/m)

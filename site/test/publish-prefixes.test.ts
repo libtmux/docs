@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { PORTS as SUPPORTED_PORTS } from '../src/lib/ports'
 import { TMUX_VERSIONS } from '../src/lib/tmux-manual-data'
-import { CLOUDFRONT_LIMIT, expectLargeJsonGzipped, recordedCommands, recordingAws, uploads, writeSized } from './aws-uploads'
+import { CLOUDFRONT_LIMIT, expectLargeJsonGzipped, recordedCommands, recordingAws, removed, uploads, writeSized } from './aws-uploads'
 
 // The publisher the deploy runs, not a copy of it: `deploy-shell.yml` and
 // `check-publish` invoke this same file.
@@ -79,7 +79,9 @@ describe('publishing the shared pages', { timeout: 30_000 }, () => {
       ...TMUX.slice(1).map((name) => [`s3://docs-test/tmux/${name}/`, true]),
     ])
     // The shared pages read a version once its record changes, so the records go up after every page.
-    expect(result.commands.slice(TMUX.length).map((args) => [args[1], args[3]])).toEqual(
+    const [listing, ...records] = result.commands.slice(TMUX.length)
+    expect(listing.slice(0, 6)).toEqual(['s3api', 'list-objects-v2', '--bucket', 'docs-test', '--prefix', 'tmux/_astro/'])
+    expect(records.map((args) => [args[1], args[3]])).toEqual(
       TMUX.slice(1).map((name) => ['cp', `s3://docs-test/tmux/${name}/build-provenance.json`]))
     for (const args of syncs(result.commands).slice(1)) expect(excludes(args)).toContain('build-provenance.json')
   })
@@ -89,6 +91,16 @@ describe('publishing the shared pages', { timeout: 30_000 }, () => {
     expect(first[3]).toBe(`s3://docs-test/${assets}`)
     expect(first).not.toContain('--delete')
     expect(first).toContain('public, max-age=31536000, immutable')
+  })
+
+  it.each([['root', '_astro/', 'shell.js'], ['tmux', 'tmux/_astro/', 'page.js']] as const)('removes from the assets of %s only the old ones it no longer holds', (part, assets, held) => {
+    const directory = fixture(part)
+    writeFileSync(join(directory, 'aws.old'), [held, 'gone.js', 'gone.css'].map((name) => `${assets}${name}\n`).join(''))
+    const { commands } = publish(directory, part)
+    expect(removed(commands)).toEqual([[`s3://docs-test/${assets}`, ['gone.js', 'gone.css']]])
+    // Every page is up by then. Only the record that says so may follow.
+    const later = commands.slice(commands.findIndex((args) => args[1] === 'rm') + 1)
+    expect(later.filter((args) => !/\/(?:trees|build-provenance)\.json$/.test(args[3]!))).toEqual([])
   })
 
   it.each(['go', 'py'])('refuses an artifact that holds the tree of %s', (slug) => {
