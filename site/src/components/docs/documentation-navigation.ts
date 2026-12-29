@@ -4,7 +4,7 @@ import { fitQualifiedNames } from '../../lib/qualified-name'
 let controller: AbortController | undefined
 
 /** What opens as a panel by display: the pickers and the header's Menu (record 0071). */
-const OPEN_PANELS = '[data-doc-picker][open], [data-header-menu][open], [data-header-ext-menu][open]'
+const OPEN_PANELS = '[data-doc-picker][open], [data-header-menu][open]'
 
 /** A sheet locks the page's scroll while it is open; a popover does not. */
 function syncSheetLock() {

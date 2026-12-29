@@ -262,9 +262,9 @@ html { font-size: clamp(1rem, 1rem + (100vw - 120rem) / 480, 1.25rem); }
    and title, keep their drawn size and take a touch-target-tall hit area, so the bar and the head do not grow
    (record 0071). The outline drawer's links are a list, so they take the full row height instead. */
 @media (pointer: coarse) {
-  .site-header :is(.topnav-chip, .scheme-cycle, .site-header__mark, .site-header__ext-trigger), :is(.site-header-language, .site-header .home-launcher) .doc-picker > summary,
+  .site-header :is(.topnav-chip, .scheme-cycle, .site-header__mark), :is(.site-header-language, .site-header .home-launcher) .doc-picker > summary,
   .sidebar-head__up, .sidebar-head__title { position: relative; }
-  .site-header :is(.topnav-chip, .scheme-cycle, .site-header__mark, .site-header__ext-trigger)::before,
+  .site-header :is(.topnav-chip, .scheme-cycle, .site-header__mark)::before,
   :is(.site-header-language, .site-header .home-launcher) .doc-picker > summary::before,
   :is(.sidebar-head__up, .sidebar-head__title)::before { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) -.25rem; }
   .site-header :is(.site-header__controls, .site-header__always) { gap: 10px; }
@@ -1452,7 +1452,7 @@ main[tabindex='-1']:focus {
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
 }
-.site-header:has(:is([data-header-menu][open], [data-header-ext-menu][open], [data-page-port-switcher][open])) {
+.site-header:has(:is([data-header-menu][open], [data-doc-picker][open])) {
   z-index: 60;
 }
 
@@ -1591,16 +1591,19 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
   .site-header-language { flex-wrap: nowrap; min-width: 0; }
   .site-header-language [data-page-port-switcher] > summary { gap: .3rem; padding-inline: .35rem; }
 }
+/* Keep unenhanced header/launcher picker panels bounded and scrollable at all widths. */
+.site-header :is(.site-header-language, .home-launcher) .doc-picker:not([data-enhanced]) > .doc-picker-panel {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 @media (max-width: 46rem) {
   .site-header-language .doc-picker:not([data-enhanced]) > .doc-picker-panel {
-    box-sizing: border-box;
     position: fixed;
     top: auto;
     left: .5rem;
     width: min(var(--picker-width), calc(100% - 1rem));
-    max-height: calc(100dvh - 7rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 }
 
@@ -1631,11 +1634,11 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
   min-height: 2rem;
 }
 
-/* Ghost external links inline on desktop (>= 1180px) */
+/* Direct 1-click external links inline from 48rem, matching Search/Scheme/Menu controls. */
 .site-header__destinations {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 5px;
   margin-right: 4px;
   flex: 0 0 auto;
 }
@@ -1645,15 +1648,16 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
   box-sizing: border-box;
   height: 2rem;
   min-height: 2rem;
-  gap: 4px;
-  padding: 0 7px 0 8px;
-  border: 1px solid transparent;
+  gap: 5px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--control-border);
   border-radius: var(--radius-sm, 6px);
-  background: transparent;
+  background: var(--surface-subtle);
   color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .site-header .header-link {
@@ -1662,7 +1666,6 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
   flex: none;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 120ms, color 120ms;
 }
 
 .site-header .header-link__arrow {
@@ -1675,7 +1678,13 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
 .site-header .header-picker[open] > summary {
   background: var(--surface-hover);
   color: var(--text-color);
-  border-color: transparent;
+  border-color: var(--text-secondary);
+}
+
+.site-header .header-link:focus-visible,
+.site-header .header-picker > summary:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
 }
 
 .site-header .header-picker .doc-picker-caret {
@@ -1697,75 +1706,15 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   color: var(--icon-brand-dark);
 }
 
-/* Non-modal anchored <details> menu on medium widths (768..1179px) */
-.site-header__ext-menu {
-  position: relative;
-  display: none;
-  flex: 0 0 auto;
-}
-.site-header__ext-trigger {
-  box-sizing: border-box;
-  list-style: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 2rem;
-  min-height: 2rem;
-  padding: 0 7px 0 9px;
-  border-radius: var(--radius-sm, 6px);
-  border: 1px solid transparent;
-  color: var(--text-secondary);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.site-header__ext-trigger::-webkit-details-marker { display: none; }
-.site-header__ext-trigger:hover,
-.site-header__ext-menu[open] > .site-header__ext-trigger {
-  background: var(--surface-hover);
-  color: var(--text-color);
-  border-color: var(--border-subtle);
-}
-.site-header__ext-trigger:focus-visible {
-  outline: 2px solid var(--focus-ring-color);
-  outline-offset: 2px;
-}
-.site-header__ext-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  min-width: 220px;
-  padding: 6px;
-  border-radius: var(--radius-md, 10px);
-  border: 1px solid var(--border-strong);
-  background: var(--surface-elevated);
-  box-shadow: var(--shadow-md);
-  z-index: 70;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.site-header__ext-panel .header-link {
-  width: 100%;
-  justify-content: flex-start;
-  height: 34px;
-  padding: 0 10px;
-  color: var(--text-color);
-}
-.site-header__ext-panel .header-link__arrow {
-  margin-left: auto;
-}
-
-@media (max-width: 1179px) {
+@media (max-width: 47.999rem) {
   .site-header__destinations { display: none; }
 }
-@media (min-width: 768px) and (max-width: 1179px) {
-  .site-header__ext-menu { display: block; }
+@media (max-width: 79.999rem) {
+  .site-header__destinations :is(.header-link__label, .header-picker__label, .header-link__arrow) { display: none; }
+  .site-header__destinations :is(.header-link, .header-picker > summary) { min-width: 2rem; justify-content: center; padding-inline: 0.4375rem; }
 }
 
-:is(.site-header__destinations, .site-header__ext-panel) .header-picker:not([data-enhanced]) > .doc-picker-panel {
+.site-header__destinations .header-picker:not([data-enhanced]) > .doc-picker-panel {
   left: auto;
   right: 0;
 }
@@ -1989,18 +1938,6 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   line-height: 1;
 }
 
-.page-port-switcher__summary { gap: 0.35rem; }
-
-/* Points down when the list is closed and up when it is open, so the control
-   says which way it is going rather than only that it opens. */
-.page-port-switcher__caret {
-  transition: transform 120ms ease;
-}
-
-[open] > .page-port-switcher__summary .page-port-switcher__caret {
-  transform: rotate(180deg);
-}
-
 /*
  * The links and the disclosure do not fit a phone bar beside the wordmark,
  * search, colour and menu controls: the no-script colour switch alone is wider
@@ -2051,7 +1988,7 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   .site-header-language [data-page-port-switcher] > summary { padding-inline: .25rem; gap: .2rem; }
 }
 @media (pointer: coarse) and (max-width: 20rem) {
-  .site-header :is(.topnav-chip, .site-header__search, .site-header__menu-button, .scheme-cycle, .site-header__mark, .site-header__ext-trigger)::before,
+  .site-header :is(.topnav-chip, .site-header__search, .site-header__menu-button, .scheme-cycle, .site-header__mark)::before,
   :is(.site-header-language, .site-header .home-launcher) .doc-picker > summary::before {
     inset-inline: 0;
   }
@@ -2168,8 +2105,8 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   .ui-link-arrow .ui-arrow,
   .site-header__search,
   .site-header__menu-button,
-  .site-header__ext-trigger,
   .site-header .header-link,
+  .site-header .header-picker > summary,
   .scheme-cycle,
   .scheme-switch__option,
   .topnav-chip { transition: none; }

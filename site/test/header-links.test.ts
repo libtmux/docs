@@ -210,9 +210,9 @@ describe('header links in the ordinary shell', () => {
 
   it('shows exactly one copy at a time by width, and the label only where there is room', () => {
     const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8')
-    expect(css).toMatch(/@media \(max-width: 1179px\) \{\s*\.site-header__destinations \{ display: none; \}/)
-    expect(css).toMatch(/@media \(min-width: 768px\) and \(max-width: 1179px\) \{\s*\.site-header__ext-menu \{ display: block; \}/)
+    expect(css).toMatch(/@media \(max-width: 47\.999rem\) \{\s*\.site-header__destinations \{ display: none; \}/)
     expect(css).toMatch(/@media \(min-width: 48rem\) \{\s*\.site-header__panel-destinations \{ display: none; \}/)
+    expect(css).toMatch(/@media \(max-width: 79\.999rem\) \{\s*\.site-header__destinations :is\(\.header-link__label, \.header-picker__label, \.header-link__arrow\) \{ display: none; \}/)
     // A direct link has the disclosure trigger's height, and the hint glyph never widens it.
     expect(css).toMatch(/\.site-header \.header-link,\s*\.site-header \.header-picker > summary \{[^}]*height: 2rem/)
     expect(css).toMatch(/\.site-header a\.header-link\[data-external-link\]::after \{\s*content: none;/)
@@ -330,9 +330,9 @@ describe('header links in the ordinary shell', () => {
     const lua = await portPage('lua')
     expect(actions(lua.document, 'bar').map((link) => link.dataset.headerAction)).toEqual(['source', 'package'])
     expect(lua.document.querySelectorAll('[data-header-picker]')).toHaveLength(0)
-    // Control: a port that has more has one in each copy (bar, ext, menu).
+    // Control: a port that has more has one in each copy (bar, menu).
     const kotlin = await portPage('kotlin')
-    expect(kotlin.document.querySelectorAll('[data-header-picker]')).toHaveLength(3)
+    expect(kotlin.document.querySelectorAll('[data-header-picker]')).toHaveLength(2)
   })
 
   it('reaches every destination without a script: ordinary links, a native disclosure, a search that waits for the script', async () => {

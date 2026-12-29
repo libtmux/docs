@@ -56,31 +56,14 @@ const maturityLabel = unreleased ? 'Unreleased' : 'Alpha'
     <div class="site-header__spacer"></div>
 
     {/*
-      Direct inline external links on wide desktop (>= 1180px), non-modal
-      anchored <details> menu on medium widths (768..1179px), and inside Menu
-      panel below 768px.
+      Direct inline external links from 48rem (icons alone from 48rem to
+      79.999rem, icons and labels from 80rem); inside Menu below 48rem.
     */}
     {
       port && links && links.actions.length > 0 && (
         <div class="site-header__destinations" role="group" aria-label="Repository and packages" data-pagefind-ignore="all">
           <HeaderLinks port={port} links={links} placement="bar" pagePath={pagePath} />
         </div>
-      )
-    }
-
-    {
-      port && links && links.actions.length > 0 && (
-        <details class="site-header__ext-menu" data-header-ext-menu data-pagefind-ignore="all">
-          <summary class="site-header__ext-trigger" aria-label="External links">
-            <span>Links</span>
-            <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </summary>
-          <div class="site-header__ext-panel">
-            <HeaderLinks port={port} links={links} placement="ext" pagePath={pagePath} />
-          </div>
-        </details>
       )
     }
 
@@ -144,31 +127,6 @@ const maturityLabel = unreleased ? 'Unreleased' : 'Alpha'
     for (const hint of document.querySelectorAll('[data-search-hint]')) hint.textContent = '⌘K'
   }
 
-  /** Close the non-modal external links menu on Escape (returning focus) or outside click. */
-  let extAbort: AbortController | undefined
-  function bindExtMenu() {
-    extAbort?.abort()
-    extAbort = new AbortController()
-    const { signal } = extAbort
-    for (const menu of document.querySelectorAll<HTMLDetailsElement>('[data-header-ext-menu]')) {
-      menu.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && menu.open) {
-          event.preventDefault()
-          menu.open = false
-          menu.querySelector<HTMLElement>('summary')?.focus()
-        }
-      }, { signal })
-      document.addEventListener('click', (event) => {
-        if (menu.open && !menu.contains(event.target as Node)) menu.open = false
-      }, { signal })
-    }
-  }
-
   nameSearchKey()
-  bindExtMenu()
-  document.addEventListener('astro:before-swap', () => extAbort?.abort())
-  document.addEventListener('astro:after-swap', () => {
-    nameSearchKey()
-    bindExtMenu()
-  })
+  document.addEventListener('astro:after-swap', nameSearchKey)
 </script>
