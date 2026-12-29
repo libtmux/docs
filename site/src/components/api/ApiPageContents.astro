@@ -114,11 +114,11 @@ const { sections, related, outline = true } = Astro.props as Props
         }
         const groupHeight = Math.max(0, ...visibleGroups.map((entry) => entry.height))
         const fontSize = Number.parseFloat(getComputedStyle(root).fontSize) || 16
-        const shortViewport = window.matchMedia?.('(max-height: 480px)').matches
+        const shortViewport = viewportHeight() <= 480
         const stackedHeight = readingTop + memberHeight + groupHeight
         // Keep a reading area beside the stacked bars, scaled to text size and viewport.
         stickyMembers = memberHeight > 0 && !shortViewport &&
-          stackedHeight <= viewportHeight() * 0.32 &&
+          stackedHeight <= viewportHeight() * 0.34 &&
           viewportHeight() - stackedHeight >= Math.max(fontSize * 6, viewportHeight() / 3)
         members.toggleAttribute('data-api-sticky-members', stickyMembers)
         setLength(members, '--api-member-heading-height', memberHeight)

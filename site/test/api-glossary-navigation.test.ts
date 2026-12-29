@@ -12,6 +12,7 @@ import * as model from '@libtmux/api-model'
 import * as glossary from '../src/lib/api-glossary'
 import { NATIVE_API_GLOSSARIES } from '../src/lib/api-glossary-native'
 import * as models from '../src/lib/api-models'
+import * as portImports from '../src/lib/port-imports'
 import * as sections from '../src/lib/api-sections'
 import * as inventory from '../src/lib/inventory-targets'
 import * as relationships from '../src/lib/api-relationships'
@@ -68,7 +69,7 @@ async function components(stubs: Readonly<Record<string, string>> = {}) {
     '@libtmux/api-model': model,
     '@libtmux/api-model/reference': model,
     ...Object.fromEntries(Object.entries({
-      'api-glossary': glossary, 'api-models': models, 'api-sections': sections, 'inventory-targets': inventory,
+      'api-glossary': glossary, 'api-models': models, 'port-imports': portImports, 'api-sections': sections, 'inventory-targets': inventory,
       'api-relationships': relationships, 'api-collections': collections, 'api-equivalents': equivalents, 'api-tmux-sections': tmuxSections, 'api-tree': tree, 'api-search': search, 'api-sidebar': apiSidebar,
       'api-labels': labels, 'word-break': wordBreak, 'native-name': nativeName, ports, registry, 'product-api': products,
       versions, 'site-root': roots, 'docs-paths': docsPaths, sidebar, 'documentation-navigation': documentation, 'sidebar-head': sidebarHead, 'page-end': pageEnd,

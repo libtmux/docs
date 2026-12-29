@@ -231,7 +231,7 @@ describe('the package installer draws one code surface', () => {
     const surface = document.querySelector('.lm-install')!
     const [head, bar, body] = ['.lm-install__head', '.lm-install__bar', '.lm-install__body'].map((selector) => surface.querySelector(selector)!)
     expect([...surface.children].map((child) => child.className)).toEqual([head, bar, body].map((child) => child.className))
-    expect([...head.querySelectorAll('[role="tab"]')].map((tab) => text(tab).replace(' (no cooldown)', ''))).toEqual(['pip', 'uv'])
+    expect([...head.querySelectorAll('[role="tab"]')].map((tab) => text(tab).replace(' (no cooldown)', ''))).toEqual(['pip', 'uv', 'pipx'])
     // The terminal is where a command goes, so the header does not state it; Copy is still there.
     expect(head.querySelector('.lm-install__headend .lm-pkg-install__cmd[data-default] .lm-install__target')).toBeNull()
     expect(head.querySelectorAll('.lm-install__headend [data-copy-key]').length).toBeGreaterThan(0)

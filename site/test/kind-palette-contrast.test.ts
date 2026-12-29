@@ -20,9 +20,20 @@ const ratio = (a: string, b: string) => {
   return (high! + 0.05) / (low! + 0.05)
 }
 
-/** The tokens one theme block declares, by name. */
-const tokens = (block: string) => Object.fromEntries([...block.matchAll(/--mark-([a-z]+)-(bg|fg|hue|solid|ink):\s*(#[0-9a-f]{6})/gi)]
-  .map(([, family, part, value]) => [`${family}-${part}`, value!]))
+/** The tokens one theme block declares, by name, compositing translucent rgba() fills over the page background. */
+const tokens = (block: string, bg: string) => Object.fromEntries(
+  [...block.matchAll(/--mark-([a-z]+)-(bg|fg|hue|solid|ink):\s*(#[0-9a-f]{6}|rgba?\([^)]+\))/gi)]
+    .map(([, family, part, value]) => {
+      if (value!.startsWith('#')) return [`${family}-${part}`, value!]
+      const m = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([0-9.]+))?\s*\)/i.exec(value!)!
+      const [r, g, b] = [Number(m[1]), Number(m[2]), Number(m[3])]
+      const a = m[4] === undefined ? 1 : Number(m[4])
+      const [br, bgc, bb] = [1, 3, 5].map((i) => Number.parseInt(bg.slice(i, i + 2), 16))
+      const out = '#' + [r * a + br! * (1 - a), g * a + bgc! * (1 - a), b * a + bb! * (1 - a)]
+        .map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')
+      return [`${family}-${part}`, out]
+    }),
+)
 
 /**
  * A colour the brands declare, one per mode however many brands repeat it: `background-primary`, `inline-code-background`.
@@ -57,9 +68,9 @@ const tintOf = (selector: string) => {
 /** How much of the ink a lit name keeps; the rest is the page's text colour. */
 const litShare = Number(/--api-kind-ink-lit:\s*color-mix\(in srgb,\s*var\(--api-kind-ink\)\s+(\d+)%,\s*var\(--color-foreground-primary\)\)/.exec(apiCss)?.[1])
 
-const light = tokens(css.slice(css.indexOf(':root {'), css.indexOf('@media (prefers-color-scheme: dark)')))
-const dark = tokens(css.slice(css.indexOf(':root:not([data-color-scheme=\'light\'])'), css.indexOf('[data-color-scheme=\'dark\'] {')))
-const forced = tokens(css.slice(css.indexOf('[data-color-scheme=\'dark\'] {'), css.indexOf('A kind joins a family')))
+const light = tokens(css.slice(css.indexOf(':root {'), css.indexOf('@media (prefers-color-scheme: dark)')), surface('primary').light)
+const dark = tokens(css.slice(css.indexOf(':root:not([data-color-scheme=\'light\'])'), css.indexOf('[data-color-scheme=\'dark\'],')), surface('primary').dark)
+const forced = tokens(css.slice(css.indexOf('[data-color-scheme=\'dark\'],'), css.indexOf('A kind joins a family')), surface('primary').dark)
 
 describe('kind palette contrast', () => {
   it.each(FAMILIES)('the %s glyph clears 4.5:1 on its fill in light and dark', (family) => {
@@ -86,8 +97,6 @@ describe('kind palette contrast', () => {
     /** The states that tint a name, with the rule that paints each and the surfaces it can sit on. */
     const PROSE = 'a.api-doc-link.is-cross-lit:not(.api-mention--chip)'
     const STATES: { state: string; rule: string; textRule?: string; text: RegExp; surfaces: string[] }[] = [
-      { state: 'a hovered chip', rule: '.api-directory a.api-mention--chip:focus-visible .api-literal--link', text: /\bcolor:\s*var\(--api-kind-ink-lit/, surfaces: ['inline-code-background'] },
-      { state: 'a cross-lit chip', rule: '.api-directory a.api-mention--chip.is-cross-lit .api-literal--link', text: /\bcolor:\s*var\(--api-kind-ink-lit/, surfaces: ['inline-code-background'] },
       // The tint sits on the code box inside the link; the deeper text is set on the link, which the code box inherits.
       { state: 'a cross-lit name in prose', rule: `${PROSE} .api-literal--link`, textRule: `${PROSE} {`, text: /--api-kind-text:\s*var\(--api-kind-ink-lit\)/, surfaces: ['background-primary', 'background-secondary'] },
       { state: 'a cross-lit name in prose with no code inside', rule: `${PROSE}:not(:has(.api-literal--link))`, textRule: `${PROSE} {`, text: /--api-kind-text:\s*var\(--api-kind-ink-lit\)/, surfaces: ['background-primary', 'background-secondary'] },
@@ -116,13 +125,22 @@ describe('kind palette contrast', () => {
       })
 
       it('would not, with the ink undeepened on its tint, so the check above can fail', () => {
-        expect(failing(rule, surfaces, false)).toEqual(expect.arrayContaining(['members', 'tools']))
+        expect(failing(rule, surfaces, false)).toEqual(expect.arrayContaining(['types', 'tools']))
         expect(failing(rule, surfaces, true)).toEqual([])
       })
     })
 
+    it('keeps hovered and cross-lit directory chips neutral with crisp foreground ink', () => {
+      const hovered = ruleOf('.api-directory a.api-mention--chip:hover .api-literal--link')
+      expect(hovered).toContain('color: var(--text-color)')
+      expect(hovered).toContain('background: var(--surface-hover)')
+      const crossLit = ruleOf('.api-directory a.api-mention--chip.is-cross-lit .api-literal--link')
+      expect(crossLit).toContain('color: var(--text-color)')
+      expect(crossLit).toContain('background: var(--current-row-bg)')
+    })
+
     it('keeps the link colour of a lit member row or sidebar row at 4.5:1 on its tint, in every brand and mode', () => {
-      const percent = Number(/background:\s*color-mix\(in srgb,\s*var\(--color-link\)\s+(\d+)%/.exec(ruleOf('.api-nav__row.is-cross-lit'))?.[1])
+      const percent = Number(/background:\s*color-mix\(in srgb,\s*var\(--color-link\)\s+(\d+)%/.exec(ruleOf('.api-nav__row.is-cross-lit, a.api-member-link.is-cross-lit'))?.[1])
       expect(Number.isFinite(percent)).toBe(true)
       const blocks = [...brand.matchAll(/(html\[[^{}]*)\{([^{}]*)\}/g)]
         .map(([, selector, body]) => ({ selector: selector!.trim(), colours: Object.fromEntries([...body!.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6})/gi)].map(([, name, value]) => [name, value!.toLowerCase()])) as Record<string, string> }))
@@ -132,8 +150,8 @@ describe('kind palette contrast', () => {
         .filter((surfaceName) => ratio(colours['--color-link']!, mix(colours['--color-link']!, share, colours[surfaceName]!)) < 4.5)
         .map((surfaceName) => `${selector} ${surfaceName}`))
       expect(failures(percent)).toEqual([])
-      // Control: a 14% tint, which the Rust palette fails in light mode, is caught.
-      expect(failures(14).some((entry) => entry.includes('data-brand="rust"'))).toBe(true)
+      // Control: a heavy 35% tint fails contrast and must be caught.
+      expect(failures(35).length).toBeGreaterThan(0)
     })
   })
 

@@ -753,9 +753,10 @@ describe('the player component', () => {
     track.dispatchEvent(new win.FocusEvent('focus') as unknown as Event)
     expect(tip.hidden).toBe(false)
     expect([tip.querySelector('b')!.textContent, tip.querySelector('code')!.textContent, tip.querySelector('span')!.textContent]).toEqual([`${made} · `, 'Session.NewWindow', ' added window 1:logs'])
-    expect(track.getAttribute('aria-valuetext')).toBe(`Step ${made} of ${calls}: Session.NewWindow: added window 1:logs`)
+    expect(track.getAttribute('aria-valuetext')).toBe(`Step ${made} of ${calls}`)
     track.dispatchEvent(new win.FocusEvent('blur') as unknown as Event)
     expect(tip.hidden).toBe(true)
+    expect(track.getAttribute('aria-valuetext')).toBe(`Step ${made} of ${calls}: Session.NewWindow: added window 1:logs`)
   })
 
   it('links a call and the library types it returned to the reference, and leaves the language\'s own types as text', async () => {
@@ -978,7 +979,7 @@ describe('the player component', () => {
     expect(css, 'no pseudo-element stands in for a gutter inside lines').not.toMatch(/\.ec-line::before/)
     expect(css, 'the code keeps the frame\'s standard 0.75rem padding').toMatch(/\.home-example-view \.expressive-code \{[^}]*--ec-codePadInl:\s*0\.75rem;/)
     expect(css, 'the program\'s size keeps standard 0.75rem padding room').toMatch(/calc\(\(100cqi - 1\.5rem\) \/ \(var\(--home-code-columns\) \* 0\.625\)\)/)
-    expect(css, 'the card\'s border is the player\'s one edge width').toMatch(/\.home-example-player \{[^}]*border: var\(--mcp-edge\) solid var\(--border-subtle, var\(--color-edge\)\);/)
+    expect(css, 'the card\'s border is the player\'s one edge width').toMatch(/\.home-example-player \{[^}]*border: var\(--mcp-edge\) solid var\(--color-edge\);/)
     expect(css, 'and the rail centres on a border that wide').toMatch(/\.core-hang \{[^}]*inset-inline-start:\s*calc\(-0\.5 \* \(var\(--gutter-w\) \+ var\(--mcp-edge\)\)\);/)
     const side = css.match(/> \.core-player__side \{[^}]*\}/g) ?? []
     expect(side.filter((rule) => /border-(?:top|inline-start): var\(--mcp-edge\) solid/.test(rule)), 'as are the dividers beside the tmux, stacked and side by side').toHaveLength(3)
@@ -1541,7 +1542,7 @@ describe('the room a layout leaves for hanging markers and numbers (record 0058)
     const css = read('styles/global.css')
     expect(css).toMatch(/\.docs-shell \{[^}]*--code-hang-room: 1rem;/)
     expect(css, 'from lg, where the sidebar sits 2rem away (lg:gap-8)').toMatch(/@media \(min-width: 64rem\) \{[^}]*\.docs-shell \{[^}]*--code-hang-room: 2rem;/)
-    expect(read('layouts/DocsLayout.astro')).toMatch(/class:list=\{\['docs-shell mx-auto flex max-w-\[100rem\] gap-5 lg:gap-8 px-4 py-6 lg:px-5'/)
+    expect(read('layouts/DocsLayout.astro')).toMatch(/class:list=\{\['docs-shell mx-auto flex w-full max-w-\[100rem\] flex-1 gap-5 lg:gap-8 px-4 py-6 lg:px-5'/)
   })
 
   it('keeps the player flush with headings while holding the inset step strip within compact bounds', () => {

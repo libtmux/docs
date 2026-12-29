@@ -42,11 +42,11 @@ describe('the port hero', () => {
   it('places the links in a grid cell of their own, below the text on narrow widths', () => {
     const css = readFileSync(new URL('../src/components/DocumentationHero.astro', import.meta.url), 'utf8')
     expect(css).toContain('grid-template-areas: "mark text links"')
-    expect(css).toMatch(/min-width: 48rem\) \{\s*\.port-hero > div:not\(\.port-hero__links\) \{ max-width: 36rem; \}/)
-    expect(css).not.toMatch(/max-width: 47\.99rem[\s\S]*max-width: 36rem/)
+    expect(css).toMatch(/min-width: 48rem\) \{\s*\.port-hero > div:not\(\.port-hero__links\) \{ max-width: 40rem; \}/)
+    expect(css).not.toMatch(/max-width: 47\.99rem[\s\S]*max-width: 40rem/)
     // Wide: one pill per row at equal width. Narrow: a wrapping row again.
-    expect(css).toMatch(/\.port-hero__links :global\(\.port-links\) \{ display: grid; grid-template-columns: max-content;/)
-    expect(css).toMatch(/max-width: 47\.99rem[\s\S]*\.port-links\) \{ display: flex; flex-wrap: wrap; \}/)
+    expect(css).toMatch(/\.port-hero__links :global\(\.port-links\) \{ display: flex; flex-wrap: wrap; gap: 0\.45rem; justify-content: flex-end; \}/)
+    expect(css).toMatch(/max-width: 47\.99rem[\s\S]*\.port-links\) \{ justify-content: flex-start; \}/)
     expect(css).toMatch(/max-width: 47\.99rem[\s\S]*grid-template-areas: "mark text" "\. links"/)
   })
 })

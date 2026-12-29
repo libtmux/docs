@@ -1472,7 +1472,7 @@ dl.py.gp-sphinx-api-container > dd > .gp-sphinx-api-parameters:last-child > dl.f
  * more links behind it. The row is one line before the script runs. Without scripts it scrolls, with the site's scrollbar.
  */
 .api-section-bar {
-  position: relative;
+  position: static;
   display: flex;
   align-items: center;
   gap: 0.25rem;

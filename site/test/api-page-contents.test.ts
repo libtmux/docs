@@ -99,7 +99,7 @@ it.each([
 ])('keeps unmeasured navigation in ordinary flow at $width × $height with $fontSize px text', (viewport) => {
   mount({ ...viewport, scripting: false })
   const root = win.document.documentElement
-  expect(win.getComputedStyle(win.document.querySelector('.site-header')!).position).toBe('static')
+  expect(win.getComputedStyle(win.document.querySelector('.site-header')!).position).toBe('relative')
   expect(win.getComputedStyle(win.document.querySelector('.api-section-bar')!).position).toBe('static')
   expect(win.getComputedStyle(root).getPropertyValue('--api-header-height')).toBe('0px')
   expect(win.getComputedStyle(root).getPropertyValue('--api-sections-height')).toBe('0px')

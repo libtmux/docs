@@ -22,7 +22,7 @@
 
   /* Ink for a name in running prose: the family's colour as text on the page, 4.5:1 or better. */
   --mark-types-ink: #1d4ed8; --mark-traits-ink: #6d28d9; --mark-callables-ink: #92400e;
-  --mark-members-ink: #15803d; --mark-meta-ink: #9f1239; --mark-tools-ink: #0e7490;
+  --mark-members-ink: #166534; --mark-meta-ink: #9f1239; --mark-tools-ink: #0e7490;
 
   /* Signature and prose accents that are not badges keep their own inks. */
   --api-ink-param: #334155;
@@ -30,7 +30,7 @@
   --api-ink-name: #1d4ed8;
   --api-ink-type: #4338ca;
   /* An attribute is the members family's ink; a string is the colour the site's code blocks give one. */
-  --api-ink-attribute: #15803d;
+  --api-ink-attribute: #166534;
   --api-ink-string: #0369a1;
   --api-ink-danger-border: #fda4af;
 }

@@ -17,7 +17,7 @@ const options = {
     'components/PageToolbar.astro', 'components/api/ApiBadge.astro', 'components/api/BadgeTab.astro', 'components/api/ApiSectionBar.astro', 'components/api/SymbolName.astro',
   ],
   stubs: {
-    'layouts/BaseLayout.astro': '<slot name="context" /><slot />',
+    'layouts/BaseLayout.astro': '<slot name="header-navigation" /><slot name="context" /><slot />',
     'components/docs/DocumentationContext.astro': '<slot name="navigation" />',
   },
   modules: { 'astro-expressive-code/components': { Code: createComponent(() => render`<pre></pre>`) } },

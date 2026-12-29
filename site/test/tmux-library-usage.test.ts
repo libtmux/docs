@@ -702,7 +702,7 @@ describe('the rendered lists', () => {
   it('shows a column for each scope, headed by its flag and the C function', async () => {
     const document = await render({ usage: tmuxResolvedUsage('latest', 'list-panes') })
     const headers = [...document.querySelectorAll('thead th')].map((th) => th.textContent!.replace(/\s+/g, ' ').trim())
-    expect(headers).toEqual(['Language', 'Server -a cmd_list_panes_server', 'Session -s cmd_list_panes_session', 'Window -t cmd_list_panes_window'])
+    expect(headers).toEqual(['Programming language', 'Server -a cmd_list_panes_server', 'Session -s cmd_list_panes_session', 'Window -t cmd_list_panes_window'])
     expect([...document.querySelectorAll('thead a')].map((a) => a.getAttribute('href'))).toEqual(
       ['server', 'session', 'window'].map((scope) => `/tmux/latest/reference/c-function-cmd-list-panes-c-cmd_list_panes_${scope}/`))
   })
@@ -855,7 +855,7 @@ describe('the rendered lists', () => {
   it('renders only the scope asked for on a scope page', async () => {
     const document = await render({ usage: tmuxResolvedUsage('latest', 'list-panes', 'window') })
     expect([...document.querySelectorAll('thead th')].map((th) => th.textContent!.replace(/\s+/g, ' ').trim()))
-      .toEqual(['Language', 'Window -t cmd_list_panes_window'])
+      .toEqual(['Programming language', 'Window -t cmd_list_panes_window'])
     expect(document.querySelectorAll('tbody tr').length).toBeGreaterThan(0)
     expect(document.body.textContent).not.toContain('Server.panes')
   })
@@ -982,7 +982,7 @@ describe('the manual page', () => {
   it('lists a command with no scope helpers in one table headed Methods', async () => {
     const document = await page('capture-pane')
     expect(document.querySelectorAll('.tmux-usage table')).toHaveLength(1)
-    expect([...document.querySelectorAll('.tmux-usage thead th')].map((th) => th.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['Language', 'Methods'])
+    expect([...document.querySelectorAll('.tmux-usage thead th')].map((th) => th.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['Programming language', 'Methods'])
     expect(document.querySelector('.tmux-usage tr[data-port="py"] a')!.getAttribute('href')).toMatch(/\/py\/reference\//)
     // The language picker no longer needs the plain list: the table is the section.
     expect(document.querySelector('h2#capture-pane-use-from-a-library ~ ul')).toBeNull()

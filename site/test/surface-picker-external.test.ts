@@ -71,17 +71,18 @@ describe('the documentation picker offers the language Home first', () => {
     }
     const text = (node: { textContent: string | null } | null) => node?.textContent?.replace(/\s+/g, ' ').trim()
     const language = await render('/rs/')
-    expect(text(language.querySelector('.surface-current'))).toBe('RustHome')
-    // One row labelled Home: no group, description or chevron.
+    expect(text(language.querySelector('.surface-current'))).toBe('Overview')
+    // One row labelled Home: no group or chevron, equalized with sibling products.
     const home = language.querySelector('[data-surface-home]')!
-    expect(text(home)).toBe('Home ✓')
-    expect(home.querySelector('details, small, .surface-chevron')).toBeNull()
+    expect(home.querySelector('strong')?.textContent?.trim()).toBe('Home')
+    expect(home.querySelector('details, .surface-chevron')).toBeNull()
+    expect(home.querySelector('small')?.textContent).toMatch(/tmux/i)
     expect(home.querySelector('a[href="/rs/"]')?.getAttribute('aria-current')).toBe('location')
     expect(language.querySelector('[data-surface-entry]')).toBe(home)
     // The count is the number of products, not counting the Home row.
     expect(text(language.querySelector('.doc-picker-count'))).toBe(String(surfaces.filter((entry) => entry.id !== 'home').length))
     const core = await render('/rs/core/')
-    expect(text(core.querySelector('.surface-current'))).toBe('Core LibraryHome')
+    expect(text(core.querySelector('.surface-current'))).toBe('Core Library')
     expect(core.querySelector('[data-surface-home] a')?.getAttribute('aria-current')).toBeNull()
     expect(core.querySelector('a[href="/rs/core/"][aria-current="location"]')).not.toBeNull()
   })
@@ -91,7 +92,9 @@ describe('the documentation picker omits its badge only where the sidebar head s
   it('marks the trigger badge on a product home and leaves it on a section page', async () => {
     vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
-    const surfaces = withLanguageHome('ts', 'latest', buildDocumentationSurfaces('ts', 'latest', { workspace: [link('Guides', '/ts/workspace/guides/')] }))
+    const surfaces = withLanguageHome('ts', 'latest', buildDocumentationSurfaces('ts', 'latest', { workspace: [
+      { type: 'group', label: 'Guides', items: [link('A', '/ts/workspace/guides/a/'), link('B', '/ts/workspace/guides/b/')] },
+    ] }))
     const picker = await loadAstroTemplate('components/docs/SurfacePicker.astro', { real: ['components/docs/DocumentationIcon.astro', 'components/StatusBadge.astro'] })
     const badge = async (currentPath: string) => {
       const html = await renderAstroTemplate(picker, {

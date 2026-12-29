@@ -60,7 +60,7 @@ describe('source catalog reference navigation', () => {
     expect(firstEntry(tree[0])?.slug).toBe('value')
     const sections = referenceIndexSectionsFor(model, tree)
     expect(sections.map((section) => [section.id, section.name, section.collapsed])).toEqual([
-      ['source', 'Source', false], ['types', 'Source — Header — Types', true],
+      ['source', 'Source', false], ['types', 'Source / Header / Types', true],
     ])
     expect(sections[1].types.map((item) => item.id)).toEqual(['value'])
     const json = referenceTreeFor('tmux:3.7c', model, tree)

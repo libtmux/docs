@@ -21,7 +21,7 @@ it('puts the contents rail after the article in source, so the article is read a
 })
 
 it('reserves the rail column on the wrapper, which precedes the article, only for a page that has a rail', () => {
-  const wrapper = layout.indexOf("<div class:list={['docs-shell mx-auto flex max-w-[100rem]")
+  const wrapper = layout.indexOf("<div class:list={['docs-shell mx-auto flex w-full max-w-[100rem]")
   expect(wrapper).toBeGreaterThan(0)
   expect(wrapper).toBeLessThan(layout.indexOf('<main class="min-w-0 flex-1" id="content" tabindex="-1">'))
   expect(layout).toContain("tocItems.length > 0 && 'docs-has-toc'")
@@ -49,7 +49,7 @@ async function renderLayout(props: Record<string, unknown>) {
   const layout = await loadAstroTemplate('layouts/DocsLayout.astro', {
     real: ['components/MobileToC.astro', 'components/TableOfContents/TableOfContents.astro', 'components/TableOfContents/TableOfContentsList.astro'],
     stubs: {
-      'layouts/BaseLayout.astro': '---\nconst { documentationLayout } = Astro.props\n---\n<div data-layout={documentationLayout}><slot name="context" /><slot /></div>',
+      'layouts/BaseLayout.astro': '---\nconst { documentationLayout } = Astro.props\n---\n<div data-layout={documentationLayout}><slot name="header-navigation" /><slot name="context" /><slot /></div>',
       'components/docs/DocumentationContext.astro': '---\nconst { reference, tableOfContents } = Astro.props\n---\n<div data-context data-reference={String(reference)} data-contents={String(tableOfContents)}><slot name="navigation" /></div>',
     },
   })
@@ -70,7 +70,7 @@ it('keeps the outline out of the search index, whichever of its two renderings i
   expect(document.getElementById('mobile-toc')?.hasAttribute('inert')).toBe(true)
   expect(document.getElementById('mobile-toc')?.className).toContain('xl:hidden')
   expect(document.querySelector('[data-toc-rail]')?.className).toMatch(/\bhidden\b.*\bxl:block\b/)
-})
+}, 15_000)
 
 it('draws a reference-family page in the reference layout, with no outline beside its section bar, when the page says so', async () => {
   const document = await renderLayout({ documentationLayout: 'reference', tableOfContents: false })

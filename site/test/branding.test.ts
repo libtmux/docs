@@ -138,8 +138,9 @@ describe('route branding', () => {
       const colors = new Set(Object.values(palettes).map((palette) => palette[mode][role]))
       expect(colors.size, role).toBe(1)
       const [red, green, blue] = [1, 3, 5].map((i) => Number.parseInt([...colors][0]!.slice(i, i + 2), 16))
-      expect(red).toBeLessThanOrEqual(green!)
-      expect(green).toBeLessThanOrEqual(blue!)
+      const monotonic = (red! <= green! && green! <= blue!) || (red! >= green! && green! >= blue!)
+      expect(monotonic, `${mode} ${role} stays on a warm or cool neutral ramp`).toBe(true)
+      expect(Math.max(red!, green!, blue!) - Math.min(red!, green!, blue!), `${mode} ${role} stays low-chroma neutral`).toBeLessThanOrEqual(40)
     }
     expect(new Set(Object.values(palettes).map((palette) => palette[mode].link)).size).toBeGreaterThan(1)
   })

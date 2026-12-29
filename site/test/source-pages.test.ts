@@ -121,7 +121,7 @@ describe('the source view\'s numbers and marks (record 0058)', () => {
   })
 
   it('leaves the pane\'s scrolling column on the page\'s ground and its lines on the page\'s columns', () => {
-    expect(rule('.lm-pane__body')).toMatch(/background: var\(--background-color\)/)
+    expect(rule('.lm-pane__body')).toMatch(/background: var\(--lm-src-bg\)/)
     expect(rule('.lm-pane__body .lm-src > span'), 'the pane overrides only the scroll margin').not.toMatch(/grid-template-columns/)
   })
 })
