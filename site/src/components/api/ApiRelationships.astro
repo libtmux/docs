@@ -76,7 +76,7 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
         {side ? <>
           <ul>{side.items.slice(0, 5).map((symbol, idx) => <li data-graph-node={`${i === 0 ? 'caller' : 'callee'}-${idx}`}><a href={hrefFor(symbol)} title={qualifiedNameOf(symbol)}>{symbol.name}</a></li>)}</ul>
           {side.items.length > 5 && <a class="api-call-network__more ui-link-arrow" href={`#${side.id}`}><span>All {side.items.length} {i === 0 ? 'callers' : 'calls'}</span><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" /></svg></a>}
-        </> : i === 0 && reachedBy.length ? <p class="api-call-network__none">None recorded. Reached through {reachedBy.slice(0, 3).map((symbol, j) => { const targetHref = hrefFor(symbol); return <>{j > 0 && (j === Math.min(reachedBy.length, 3) - 1 ? ' and ' : ', ')}{targetHref ? <a href={targetHref}><code>{symbol.name}</code></a> : <code>{symbol.name}</code>}</> })}{reachedBy.length > 3 && ` and ${reachedBy.length - 3} more`}, which reference it as a function pointer (a reference, not a call).</p> : <p class="api-call-network__none">None recorded.</p>}
+        </> : i === 0 && reachedBy.length ? <p class="api-call-network__none">None recorded. Reached through {reachedBy.slice(0, 3).map((symbol, j) => { const targetHref = hrefFor(symbol); return <>{j > 0 && (j === Math.min(reachedBy.length, 3) - 1 && reachedBy.length <= 3 ? ' and ' : ', ')}{targetHref ? <a href={targetHref}><code>{symbol.name}</code></a> : <code>{symbol.name}</code>}</> })}{reachedBy.length > 3 && `, and ${reachedBy.length - 3} more`}, which reference it as a function pointer (a reference, not a call).</p> : <p class="api-call-network__none">None recorded.</p>}
       </div>
     </>)}
   </div>
@@ -176,7 +176,10 @@ const callSource = (section: ApiRelationshipSection, symbol: ApiSymbol) => !mode
       const edges = root.querySelectorAll<SVGPathElement>('[data-edge]')
       const nodes = root.querySelectorAll<HTMLElement>('[data-graph-node]')
       if (!active) {
-        for (const e of edges) e.classList.remove('is-lit', 'is-dim')
+        for (const e of edges) {
+          e.classList.remove('is-lit', 'is-dim')
+          e.setAttribute('marker-end', `url(#${arrowId})`)
+        }
         for (const n of nodes) n.classList.remove('is-dim')
         return
       }

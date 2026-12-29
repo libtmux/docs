@@ -411,25 +411,26 @@ const portImportStatement = (): { text: string; lang: string; label: string; don
   if (clientModes && ownClient) return { text: `use ${rustPublicPath(owner)};`, lang: 'rust', label: 'Copy the use statement', done: 'Use statement copied' }
   if (!port || !owner.name) return undefined
   const name = owner.name
+  const qname = qualifiedNameOf(owner)
   switch (port) {
-    case 'py': return { text: `from libtmux import ${name}`, lang: 'python', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'py': return name.startsWith('_') ? undefined : { text: `from libtmux import ${name}`, lang: 'python', label: 'Copy the import statement', done: 'Import statement copied' }
     case 'ts': return { text: `import { ${name} } from 'libtmux'`, lang: 'typescript', label: 'Copy the import statement', done: 'Import statement copied' }
-    case 'go': return { text: `import "github.com/libtmux/libtmux-go"`, lang: 'go', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'go': return { text: `import "github.com/libtmux/libtmux-go/tmux"`, lang: 'go', label: 'Copy the import statement', done: 'Import statement copied' }
     case 'ruby': return { text: `require "libtmux"`, lang: 'ruby', label: 'Copy the require statement', done: 'Require statement copied' }
     case 'lua': return { text: `local libtmux = require("libtmux")`, lang: 'lua', label: 'Copy the require statement', done: 'Require statement copied' }
-    case 'php': return { text: `use LibTmux\\${name};`, lang: 'php', label: 'Copy the use statement', done: 'Use statement copied' }
+    case 'php': return { text: `use ${qname.startsWith('LibTmux\\') ? qname : `LibTmux\\${name}`};`, lang: 'php', label: 'Copy the use statement', done: 'Use statement copied' }
     case 'csharp': return { text: `using LibTmux;`, lang: 'csharp', label: 'Copy the using directive', done: 'Using directive copied' }
     case 'cxx': return { text: `#include <libtmux/libtmux.hpp>`, lang: 'cpp', label: 'Copy the include directive', done: 'Include directive copied' }
-    case 'elixir': return { text: `alias Libtmux.${name}`, lang: 'elixir', label: 'Copy the alias statement', done: 'Alias statement copied' }
+    case 'elixir': return { text: `alias ${qname.startsWith('LibTmux.') ? qname : 'LibTmux'}`, lang: 'elixir', label: 'Copy the alias statement', done: 'Alias statement copied' }
     case 'haskell': return { text: `import LibTmux`, lang: 'haskell', label: 'Copy the import statement', done: 'Import statement copied' }
     case 'julia': return { text: `using LibTmux`, lang: 'julia', label: 'Copy the using statement', done: 'Using statement copied' }
     case 'swift': return { text: `import LibTmux`, lang: 'swift', label: 'Copy the import statement', done: 'Import statement copied' }
-    case 'java': return { text: `import com.libtmux.${name};`, lang: 'java', label: 'Copy the import statement', done: 'Import statement copied' }
-    case 'kotlin': return { text: `import com.libtmux.${name}`, lang: 'kotlin', label: 'Copy the import statement', done: 'Import statement copied' }
-    case 'scala': return { text: `import com.libtmux.${name}`, lang: 'scala', label: 'Copy the import statement', done: 'Import statement copied' }
-    case 'fsharp': return { text: `open LibTmux`, lang: 'fsharp', label: 'Copy the open statement', done: 'Open statement copied' }
+    case 'java': return { text: `import ${qname.startsWith('io.github.libtmux.') ? qname : `io.github.libtmux.${name}`};`, lang: 'java', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'kotlin': return { text: `import ${qname.startsWith('io.github.libtmux.') ? qname : `io.github.libtmux.kotlin.${name}`}`, lang: 'kotlin', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'scala': return { text: `import ${qname.startsWith('io.github.libtmux.') ? qname : `io.github.libtmux.scaladsl.${name}`}`, lang: 'scala', label: 'Copy the import statement', done: 'Import statement copied' }
+    case 'fsharp': return { text: `open LibTmux.FSharp`, lang: 'fsharp', label: 'Copy the open statement', done: 'Open statement copied' }
     case 'ocaml': return { text: `open Libtmux`, lang: 'ocaml', label: 'Copy the open statement', done: 'Open statement copied' }
-    case 'perl': return { text: `use LibTmux;`, lang: 'perl', label: 'Copy the use statement', done: 'Use statement copied' }
+    case 'perl': return { text: `use ${qname.startsWith('LibTmux::') ? qname : 'LibTmux'};`, lang: 'perl', label: 'Copy the use statement', done: 'Use statement copied' }
     case 'raku': return { text: `use LibTmux;`, lang: 'raku', label: 'Copy the use statement', done: 'Use statement copied' }
     default: return undefined
   }

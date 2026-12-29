@@ -90,6 +90,7 @@ const schema = input && typeof input === 'object' ? input : undefined
 const fields = Object.entries(schema?.properties ?? {})
 const hasCompositeInput = Boolean(schema && (schema.oneOf?.length || schema.anyOf?.length || schema.allOf?.length))
 const compositeArms = schema ? (schema.oneOf ?? schema.anyOf ?? schema.allOf ?? []) : []
+const compositeJoin = schema?.allOf?.length && !schema.oneOf?.length && !schema.anyOf?.length ? ' & ' : ' | '
 const compositeSummary = (() => {
   if (!compositeArms.length) return 'union'
   const parts = compositeArms.slice(0, 3).map((arm) => {
@@ -99,7 +100,7 @@ const compositeSummary = (() => {
     const shown = keys.slice(0, 2).join(', ')
     return keys.length > 2 ? `{ ${shown}, … }` : `{ ${shown} }`
   })
-  return `${parts.join(' | ')}${compositeArms.length > 3 ? ' | …' : ''}`
+  return `${parts.join(compositeJoin)}${compositeArms.length > 3 ? `${compositeJoin}…` : ''}`
 })()
 const declaration = object?.item?.uriTemplate ?? object?.item?.uri
 const method = object?.kind === 'tool' ? 'tools/call' : object?.kind === 'prompt' ? 'prompts/get' : 'resources/read'

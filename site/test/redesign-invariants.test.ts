@@ -475,6 +475,20 @@ describe('redesign UI invariants', () => {
     expect(apiCss).toMatch(/\.api-section-bar\s*\{[^}]*position:\s*relative;/)
   })
 
+  it('uses accurate port import statements, resets graph arrowheads, and joins allOf with &', () => {
+    const apiRef = read('src/components/api/ApiReference.astro')
+    const rel = read('src/components/api/ApiRelationships.astro')
+    const proto = read('src/components/mcp/ProtocolReference.astro')
+    const ports = read('src/lib/ports.ts')
+    expect(apiRef).toContain('github.com/libtmux/libtmux-go/tmux')
+    expect(apiRef).toContain('io.github.libtmux.')
+    expect(apiRef).toContain("qname.startsWith('LibTmux.')")
+    expect(apiRef).toContain("name.startsWith('_') ? undefined")
+    expect(ports).toContain("code: 'go get github.com/libtmux/libtmux-go/tmux'")
+    expect(rel).toContain("e.setAttribute('marker-end', `url(#${arrowId})`)")
+    expect(proto).toContain("const compositeJoin = schema?.allOf?.length")
+  })
+
   it('unifies AgentPrompt sibling control surfaces, MCP tier border/link styles, PageEnd disclosure chevron, and SearchPanel touch targets', () => {
     const agent = read('src/components/widgets/AgentPrompt.astro')
     const taskPicker = read('src/components/widgets/TaskPicker.astro')
