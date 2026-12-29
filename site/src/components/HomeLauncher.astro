@@ -54,7 +54,7 @@ const initial = entries[0].port
   }
   /* Scope through .home-launcher-solution so this outranks SurfacePicker's own scoped rule regardless of CSS chunk order. */
   .home-launcher :global([data-page-port-switcher] > summary),
-  .home-launcher .home-launcher-solution :global(.surface-picker > summary) { box-sizing: border-box; height: 2rem; min-height: 2rem; padding: 0 .55rem; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); background: var(--surface-subtle); color: var(--text-color); font-size: .8125rem; line-height: 1; transition: background-color 120ms ease, border-color 120ms ease; }
+  .home-launcher .home-launcher-solution :global(.surface-picker > summary) { box-sizing: border-box; height: 2rem; min-height: 2rem; padding: 0 .55rem; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); background: var(--surface-subtle); color: var(--text-color); font-size: .8125rem; font-weight: 500; line-height: 1; transition: background-color 120ms ease, border-color 120ms ease; }
   .home-launcher :global([data-page-port-switcher] > summary:hover),
   .home-launcher :global([data-page-port-switcher][open] > summary),
   .home-launcher .home-launcher-solution :global(.surface-picker > summary:hover),

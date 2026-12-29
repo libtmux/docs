@@ -1511,27 +1511,29 @@ main[tabindex='-1']:focus {
 }
 
 .site-header-language [data-page-port-switcher] > summary {
-  height: 32px;
-  min-height: 32px;
-  padding: 0 7px 0 8px;
+  box-sizing: border-box;
+  height: 2rem;
+  min-height: 2rem;
+  padding: 0 .55rem;
   border: 1px solid transparent;
   border-radius: var(--radius-sm, 6px);
   background: transparent;
   color: var(--text-color);
-  font-size: 13px;
+  font-size: .8125rem;
   font-weight: 500;
-  gap: 6px;
+  line-height: 1;
+  gap: .45rem;
 }
 .site-header-language [data-page-port-switcher] > summary:hover,
 .site-header-language [data-page-port-switcher][open] > summary {
   background: var(--surface-hover);
   border-color: var(--border-subtle);
 }
-.site-header-language .page-port-icon > img {
-  width: 16px;
-  height: 16px;
+.site-header-language .doc-picker > summary > .page-port-icon > img {
+  width: 1.25rem;
+  height: 1.25rem;
 }
-.site-header-language .doc-picker-caret { margin-inline: 2px 0; }
+.site-header-language [data-page-port-switcher] > summary > .doc-picker-caret { margin-inline: .40625rem; }
 
 .site-header-context-inline {
   display: flex;

@@ -138,7 +138,8 @@ const details = entries.some((entry) => {
   .page-port-icon > img { width: 1.5rem; height: 1.5rem; object-fit: contain; }
   .page-port-short-name { display: none; }
   @media (max-width: 29.999rem) {
-    :global(.site-header-language) .page-port-name { display: none; }
+    :global(.site-header-language) .page-port-name,
+    :global(.site-header-language) .page-port-label-sizer { display: none; }
     :global(.site-header-language) .page-port-short-name { display: inline; }
   }
   .port-family + .port-family { margin-top: .45rem; }
