@@ -783,15 +783,13 @@ html[data-theme-mode="dark"] .home-example-view {
   font-size: 0.7rem;
 }
 
-@container core-player (min-width: 48rem) {
-  .core-player__tmux .mcp-pane__text {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    overflow-x: visible;
-  }
+.core-player__tmux .mcp-pane__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: visible;
 }
 
-@container core-player (min-width: 48rem) and (max-width: 78rem) {
+@container core-player (min-width: 48rem) and (max-width: 77.999rem) {
   .core-player__tmux .mcp-pane {
     font-size: 0.65rem;
   }
