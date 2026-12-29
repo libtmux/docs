@@ -83,7 +83,8 @@ lifecycle rule expires what is left under `pr-` after 30 days.
 The site was published below a language, `/en/`, with a folder per release of
 each port: `/en/go/latest/core/`. It now has one tree: shared pages at `/`, a
 port at `/<port>/`, and tmux's documents at `/tmux/<version>/`. The function
-answers an old address with its new one in a single redirect:
+answers an old address with its new one in a single 301, which browsers and
+Cloudflare may keep for a day:
 
 | Old address | New address |
 | --- | --- |
@@ -98,14 +99,8 @@ Only `en` and `ja` count as a language. Every other first segment is an address
 of its own, so a two-letter port such as `/py/` or `/go/` is never mistaken for
 one.
 
-`PERMANENT` in the function is `false` until the new addresses have served for a
-week. While it is, a forwarded address answers 302 with `no-store`, so a mistake
-can be undone: browsers keep a permanent redirect for good. Set it to `true`
-afterwards, and the same addresses answer 301.
-
-At the switch, the edge can still hold `/` → `/en/` for five minutes while the
-new function sends `/en/` → `/`. Make `/` answer `no-store` one publish earlier,
-or a reader can be sent back and forth until that entry expires.
+A search engine treats a 301 as final, and a reader's browser may too. Never
+reuse an old address for another page.
 
 ## Cloudflare's role
 

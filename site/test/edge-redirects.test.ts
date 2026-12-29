@@ -22,10 +22,10 @@ describe('old addresses at the edge', () => {
     ['/en/csharp/v0.46.2/api/libtmux.client', '/csharp/api/libtmux.client/'],
     ['/en/mise-tmux/', '/mise-tmux/'], ['/en/setup-tmux/inputs/', '/setup-tmux/inputs/'],
     ['/en/guides/start', '/tmux/guides/start/'], ['/en/topics.md', '/tmux/topics.md'], ['/en/examples/index.html', '/tmux/examples/'],
-  ])('sends %s to %s in one hop, unremembered', (uri, target) => {
+  ])('sends %s to %s in one hop, for good', (uri, target) => {
     const answer = ask(uri)
     expect(answer.headers?.location.value).toBe(target)
-    expect([answer.statusCode, answer.headers?.['cache-control'].value]).toEqual([302, 'no-store'])
+    expect([answer.statusCode, answer.headers?.['cache-control'].value]).toEqual([301, 'public, max-age=86400'])
     expect(ask(target).statusCode).toBeUndefined()
   })
 
@@ -38,11 +38,6 @@ describe('old addresses at the edge', () => {
     const manual = `/tmux/${version}/manual/`
     for (const uri of [`/tmux/${version}/`, `/tmux/${version}`, `/en/tmux/${version}/`, `/ja/tmux/${version}/index.html`]) expect(landing(uri)).toBe(manual)
     expect(ask(manual).statusCode).toBeUndefined()
-  })
-
-  it('remembers the moves once they are declared permanent', () => {
-    const answer = load(source.replace('PERMANENT = false', 'PERMANENT = true'))({ request: { uri: '/en/go/latest/' } })
-    expect([answer.statusCode, answer.headers?.['cache-control'].value]).toEqual([301, 'public, max-age=86400'])
   })
 
   it('preserves encoded query values, repeated parameters and empty values', () => {

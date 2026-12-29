@@ -11,13 +11,6 @@
  * Re-check `wc -c` after editing.
  */
 
-/**
- * Whether browsers may remember where an old address moved. They keep a
- * permanent redirect for good, so it stays false until the new addresses
- * have served for a week.
- */
-const PERMANENT = false
-
 /** `/go/latest`, `/py/v0.46.2`: a port, then the release names it used to have a folder for. tmux keeps its versions. */
 const RELEASE = /^(\/(?!tmux\/|pr-)[a-z]+)(?:\/(?:latest|next|stable|v?\d+(?:\.(?:\d+|x))+[\w.+-]*))+(?=\/|$)/
 
@@ -63,7 +56,7 @@ function addressOf(uri) {
     return to.replace(/^(\/tmux\/(?:latest|\d+\.\d+\w*))\/?$/, '$1/manual/')
 }
 
-function redirect(request, target, moved) {
+function redirect(request, target) {
     const parameters = []
     Object.keys(request.querystring || {}).forEach((key) => {
         const item = request.querystring[key]
@@ -71,13 +64,12 @@ function redirect(request, target, moved) {
         values.forEach((value) => parameters.push(`${key}=${value.value}`))
     })
     const query = parameters.join('&')
-    const temporary = moved && !PERMANENT
     return {
-        statusCode: temporary ? 302 : 301,
-        statusDescription: temporary ? 'Found' : 'Moved Permanently',
+        statusCode: 301,
+        statusDescription: 'Moved Permanently',
         headers: {
             location: { value: `${target}${query ? `?${query}` : ''}` },
-            'cache-control': { value: temporary ? 'no-store' : 'public, max-age=86400' },
+            'cache-control': { value: 'public, max-age=86400' },
         },
     }
 }
@@ -103,7 +95,7 @@ function handler(event) {
     const dot = name.lastIndexOf('.')
     const ext = dot === -1 ? '' : name.slice(dot + 1).toLowerCase()
     const target = address.endsWith('/') || ASSET_EXTENSIONS[ext] === 1 ? address : `${address}/`
-    if (target !== uri) return redirect(request, target, address !== uri)
+    if (target !== uri) return redirect(request, target)
 
     // The bucket has no directory index of its own.
     if (uri.endsWith('/')) request.uri = `${uri}index.html`

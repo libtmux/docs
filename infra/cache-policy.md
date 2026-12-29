@@ -148,28 +148,27 @@ the origin s-maxage (libtmux/docs#255)":
 The action is `set_cache_settings` with `cache` true and both the edge TTL and
 the browser TTL set to `respect_origin`. A page, catalog or inventory is kept
 for the `s-maxage=300` the origin sends, and the browser follows `max-age=0`.
-A forwarded address, which the origin marks `no-store` while its redirect is
-temporary, bypasses the cache. A missing page answers 404 with the not-found
-page's own `s-maxage=300`, so a page published at that address can take five
-minutes to appear. Tiered Caching and Smart Tiered Cache are on, so one
-upper-tier cache fetches from CloudFront in place of every Cloudflare data
+A forwarded address that ends in one of those forms is kept for the
+`max-age=86400` of its redirect, so a change to the forwarding needs a purge of
+`/en/`, `/ja/` or the port's old folder. A missing page answers 404 with the
+not-found page's own `s-maxage=300`, so a page published at that address can
+take five minutes to appear. Tiered Caching and Smart Tiered Cache are on, so
+one upper-tier cache fetches from CloudFront in place of every Cloudflare data
 center.
 
-Measured on the live site on 2026-11-04, after the rule went live, when the
-site was still published below `/en/`:
+Ask for a page twice to see it. The first answer can be `MISS`, `REVALIDATED` or
+already `HIT`:
 
 ```console
-$ curl -sI https://libtmux.org/en/ | grep -i cf-cache-status
-cf-cache-status: MISS
-$ curl -sI https://libtmux.org/en/ | grep -i cf-cache-status
+$ curl -sI https://libtmux.org/py/ | grep -i cf-cache-status
+cf-cache-status: REVALIDATED
+$ curl -sI https://libtmux.org/py/ | grep -i cf-cache-status
 cf-cache-status: HIT
-$ curl -sI https://libtmux.org/en/py/ | grep -i cf-cache-status
-cf-cache-status: BYPASS
 ```
 
-`objects.inv` answered `MISS` and then `HIT` as the pages did, the 302 stayed
-`BYPASS`, and Cloudflare still injected the Web Analytics beacon into cached
-HTML. The change added no billable usage.
+When the rule went live on 2026-11-04, `objects.inv` answered `MISS` and then
+`HIT` as the pages did, and Cloudflare still injected the Web Analytics beacon
+into cached HTML. The change added no billable usage.
 
 So Cloudflare adds a staleness window of the origin's five minutes after a
 deploy, the same bound CloudFront has, and a deploy needs no purge. A longer
