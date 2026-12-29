@@ -418,7 +418,7 @@ const activePortRules = items
    * long prompt. `gutter` gives it a column the prompt cannot scroll under.
    * The background is on the holder, so a gutter reads as part of the block. */
   .lm-agent-prompt__code {
-    background: var(--lm-agent-prompt-code-bg);
+    background: var(--surface-inset, var(--lm-agent-prompt-code-bg));
   }
 
   .lm-agent-prompt--copy-overlay .lm-agent-prompt__code {

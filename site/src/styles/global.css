@@ -1452,6 +1452,9 @@ main[tabindex='-1']:focus {
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
 }
+.site-header:has(:is([data-header-menu][open], [data-header-ext-menu][open])) {
+  z-index: 60;
+}
 
 .site-header__bar {
   margin-inline: auto;
