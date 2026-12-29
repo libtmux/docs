@@ -204,14 +204,14 @@ async function applySabotage(page, sabotage) {
   if (sabotage?.window) await page.evaluate(sabotage.window)
 }
 
-/** The language page is above every product: its trigger names the language and Home, and states no product's stage. */
+/** The language page is above every product: its trigger reads Overview, and states no product's stage. */
 async function checkLanguageHome(page, base, slug) {
   await page.goto(`${base}/${slug}/`, { waitUntil: 'load' })
   await page.waitForSelector('[data-documentation-context] [data-surface-picker][data-enhanced]', { state: 'attached' })
   const trigger = page.locator('[data-documentation-context] [data-surface-picker] > summary')
-  assert.equal(await trigger.locator('.status-badge').count(), 0, `${slug} language page: the trigger shows Home, so it shows no product badge`)
+  assert.equal(await trigger.locator('.status-badge').count(), 0, `${slug} language page: the trigger shows Overview, so it shows no product badge`)
   assert.equal(await trigger.getAttribute('aria-description'), null, `${slug} language page: nothing describes a product stage`)
-  assert.match((await trigger.innerText()).replace(/\s+/g, ' ').trim(), new RegExp(`${PORT_BY_SLUG[slug].name} Home$`), `${slug} language page: the trigger reads the language and Home`)
+  assert.match((await trigger.innerText()).replace(/\s+/g, ' ').trim(), /^Overview$/, `${slug} language page: the trigger reads Overview`)
 }
 
 /**

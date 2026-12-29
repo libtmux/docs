@@ -9,7 +9,7 @@
 .page-ports .doc-picker > summary { min-height: 1.5rem; padding: .25rem .5rem; border: 0; font-size: .875rem; line-height: 1; }
 .doc-picker[data-enhanced] > .doc-picker-panel { position: fixed; z-index: 90; margin: 0; overflow-y: auto; overscroll-behavior: contain; }
 .doc-picker-title { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: .25rem 0 .65rem; padding-inline: var(--picker-inset); color: var(--text-color); font-size: .75rem; font-weight: 600; }
-.doc-picker-title-actions { display: flex; align-items: center; gap: .4rem; }
+.doc-picker-title-actions { display: flex; align-items: center; gap: .75rem; }
 .doc-picker-count { display: inline-flex; align-items: center; height: 1.375rem; padding: 0 .4rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-xs, 4px); background: var(--surface-subtle); color: var(--color-muted); font-size: 0.72rem; font-weight: 500; line-height: 1; }
 .doc-picker-search { position: relative; display: flex; align-items: center; margin-bottom: .65rem; }
 .doc-picker-search > svg { position: absolute; left: var(--picker-inset); color: var(--color-muted); pointer-events: none; }
@@ -17,6 +17,8 @@
 .doc-picker-search input:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -1px; border-color: transparent; }
 .doc-picker-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem; }
 .doc-picker-option { display: flex; align-items: center; gap: .6rem; min-height: 2.25rem; padding: .5rem var(--picker-inset); border: 1px solid transparent; border-radius: var(--radius-sm, 6px); color: inherit; text-decoration: none; line-height: 1.4; transition: background-color 120ms ease, border-color 120ms ease; }
+.port-picker-panel { scrollbar-gutter: stable; }
+.port-picker-panel .doc-picker-option { min-height: 2rem; padding: .35rem var(--picker-inset); }
 .doc-picker-option > span { min-width: 0; overflow-wrap: anywhere; }
 .doc-picker-option small { display: block; margin-top: .15rem; font-size: 0.75rem; color: var(--color-muted); }
 /* What differs from the page's own declaration: one muted line, cut with an ellipsis rather than wrapped (record 0030). */
@@ -49,7 +51,7 @@
 /* Both marks use dark ink. Let the page choose contrast for Light, Dark and System. */
 html[data-theme-mode='dark'] :is(.page-port-icon > img, .port-artwork, .surface-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1) var(--strokes,); }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme-mode]):not([data-theme='light']) :is(.page-port-icon > img, .port-artwork, .surface-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1) var(--strokes,); }
+  html:not([data-theme-mode]):not([data-theme='light']):not([data-color-scheme='light']) :is(.page-port-icon > img, .port-artwork, .surface-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1) var(--strokes,); }
 }
 @media (forced-colors: active) {
   :is(.page-port-icon > img, .port-artwork, .surface-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: none !important; background-color: #fff; forced-color-adjust: none; }
@@ -84,7 +86,7 @@ a.header-picker__option[data-external-link]:not([data-external-link-icon])::afte
 /* Picker rows and triggers reach the touch target on touch screens at any width, and below the phone breakpoint (record 0071).
    The header's trigger keeps its drawn height so the header does not grow; global.css gives it a hit area instead. */
 @media (width < 30rem), (pointer: coarse) {
-  .doc-picker-option, .doc-picker-search input, .doc-picker:not(.site-header-language *, .site-header__destinations *, .home-launcher *) > summary, .doc-picker-home { min-height: var(--touch-target); }
+  .doc-picker-option, .doc-picker-search input, .doc-picker:not(.site-header-language *, .site-header-context-inline *, .site-header__destinations *, .home-launcher *) > summary, .doc-picker-home { min-height: var(--touch-target); }
   .doc-picker-home { min-width: var(--touch-target); }
 }
 
@@ -100,9 +102,14 @@ a.header-picker__option[data-external-link]:not([data-external-link-icon])::afte
 /* Side sheet: short landscape screens, from the trigger's side. */
 :is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"] > :is(.doc-picker-panel, .site-header__panel) {
   inset: 0 auto 0 0; width: min(28rem, 70vw); max-width: none; height: 100dvh; max-height: none; margin: 0;
+  padding-top: max(.75rem, env(safe-area-inset-top)); padding-bottom: max(.75rem, env(safe-area-inset-bottom));
+  padding-inline-start: max(.75rem, env(safe-area-inset-left)); padding-inline-end: .75rem;
   border-width: 0 1px 0 0; border-radius: 0 .75rem .75rem 0;
 }
-:is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"][data-panel-side="end"] > :is(.doc-picker-panel, .site-header__panel) { inset: 0 0 0 auto; border-width: 0 0 0 1px; border-radius: .75rem 0 0 .75rem; }
+:is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"][data-panel-side="end"] > :is(.doc-picker-panel, .site-header__panel) {
+  inset: 0 0 0 auto; padding-inline-start: .75rem; padding-inline-end: max(.75rem, env(safe-area-inset-right));
+  border-width: 0 0 0 1px; border-radius: .75rem 0 0 .75rem;
+}
 :is(.doc-picker, .site-header__menu)[data-enhanced]:is([data-panel-mode="sheet"], [data-panel-mode="side"]) > :is(.doc-picker-panel, .site-header__panel)::backdrop { background: var(--scrim); }
 /* The search stays in reach while a sheet's rows scroll. */
 .doc-picker:is([data-panel-mode="sheet"], [data-panel-mode="side"]) .doc-picker-search {
@@ -111,21 +118,29 @@ a.header-picker__option[data-external-link]:not([data-external-link-icon])::afte
 /* A side sheet pins its title row and a Close button above the search (record 0071). documentation-navigation.ts adds the button to
    every panel, and a title row to one with none; both show in a side sheet only. */
 .doc-panel-close, .doc-picker-title[data-panel-head-added] { display: none; }
-.doc-panel-close { flex: none; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0; border: 1px solid var(--control-border); border-radius: .4rem; background: transparent; color: var(--text-color); cursor: pointer; }
-.doc-panel-close:hover { background: var(--color-surface-hover); }
+.doc-panel-close { position: relative; flex: none; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); background: transparent; color: var(--text-color); cursor: pointer; }
+.doc-panel-close:hover { background: var(--surface-hover); border-color: var(--text-secondary); }
 .doc-panel-close:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
 @media (width < 30rem), (pointer: coarse) {
-  .doc-panel-close { width: var(--touch-target); height: var(--touch-target); }
+  .doc-panel-close::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }
 }
 :is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"] > :is(.doc-picker-panel, .site-header__panel) { --panel-head: 3.25rem; scroll-padding-top: var(--panel-head); }
 :is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"] > :is(.doc-picker-panel, .site-header__panel) > .doc-picker-title {
-  position: sticky; top: -.75rem; z-index: 2; display: flex; box-sizing: border-box; min-height: var(--panel-head);
-  margin: -.75rem -.75rem .5rem; padding: 0 .75rem 0 calc(.75rem + var(--picker-inset, .5rem));
+  position: sticky; top: max(-.75rem, calc(-1 * env(safe-area-inset-top))); z-index: 2; display: flex; gap: .5rem; box-sizing: border-box; min-height: var(--panel-head);
+  margin: calc(-1 * max(.75rem, env(safe-area-inset-top))) -.75rem .5rem calc(-1 * max(.75rem, env(safe-area-inset-left)));
+  padding: env(safe-area-inset-top) .75rem 0 calc(max(.75rem, env(safe-area-inset-left)) + var(--picker-inset, .5rem));
   border-bottom: 1px solid var(--color-edge); background: inherit;
+}
+:is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"][data-panel-side="end"] > :is(.doc-picker-panel, .site-header__panel) > .doc-picker-title {
+  margin-inline: -.75rem calc(-1 * max(.75rem, env(safe-area-inset-right)));
+  padding-inline: calc(.75rem + var(--picker-inset, .5rem)) max(.75rem, env(safe-area-inset-right));
 }
 :is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="side"] > :is(.doc-picker-panel, .site-header__panel) > .doc-picker-title > .doc-panel-close { display: grid; margin-inline-start: auto; }
 .doc-picker[data-enhanced][data-panel-mode="side"] .doc-picker-search { top: calc(var(--panel-head) - .75rem); }
 html[data-sheet-open] { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .doc-picker-option { transition: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
   :is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="popover"] > :is(.doc-picker-panel, .site-header__panel):popover-open { animation: doc-picker-rise 120ms ease-out; }
   :is(.doc-picker, .site-header__menu)[data-enhanced][data-panel-mode="sheet"] > :is(.doc-picker-panel, .site-header__panel):popover-open { animation: doc-picker-sheet 200ms ease-out; }

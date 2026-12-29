@@ -40,9 +40,18 @@ const initial = entries[0].port
   /* While the bar can wrap, the label text is not clipped; only the room reserved for the longest language name gives way. */
   .home-launcher :global(.page-port-name),
   .home-launcher :global(.page-port-short-name) { min-width: max-content; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .home-launcher-reset { flex: none; display: inline-flex; align-items: center; height: 1.375rem; padding: 0 .45rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-xs, 4px); background: var(--surface-subtle); color: var(--text-secondary); font-size: .72rem; font-weight: 500; line-height: 1; text-decoration: none; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease; }
-  .home-launcher-reset:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--text-color); }
+  .home-launcher-reset { flex: none; display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0 .35rem; border: 0; border-radius: var(--radius-xs, 4px); background: transparent; color: var(--text-secondary); font-size: .75rem; font-weight: 500; line-height: 1; text-decoration: underline; text-decoration-color: var(--control-border); text-underline-offset: .2em; cursor: pointer; transition: background-color 120ms ease, color 120ms ease, text-decoration-color 120ms ease; }
+  .home-launcher-reset:hover { background: var(--surface-hover); color: var(--text-color); text-decoration-color: currentColor; }
   .home-launcher-reset:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
+  @media (pointer: coarse) {
+    .home-launcher-reset { position: relative; }
+    .home-launcher-reset::after { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) -.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-launcher-reset,
+    .home-launcher :global([data-page-port-switcher] > summary),
+    .home-launcher .home-launcher-solution :global(.surface-picker > summary) { transition: none; }
+  }
   /* Scope through .home-launcher-solution so this outranks SurfacePicker's own scoped rule regardless of CSS chunk order. */
   .home-launcher :global([data-page-port-switcher] > summary),
   .home-launcher .home-launcher-solution :global(.surface-picker > summary) { box-sizing: border-box; height: 2rem; min-height: 2rem; padding: 0 .55rem; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); background: var(--surface-subtle); color: var(--text-color); font-size: .8125rem; line-height: 1; transition: background-color 120ms ease, border-color 120ms ease; }
