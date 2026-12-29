@@ -94,6 +94,7 @@ Cloudflare may keep for a day:
 | `/en/tmux/3.7c/manual/` | `/tmux/3.7c/manual/` |
 | `/en/dotnet/latest/api/libtmux.client` | `/csharp/api/libtmux.client/` |
 | `/ja/concepts/` | `/tmux/concepts/` |
+| `/en/go/latest/brand/go/library/logo.svg`, `/go/brand/go/library/logo.svg` | `/brand/go/library/logo.svg` |
 
 Only `en` and `ja` count as a language. Every other first segment is an address
 of its own, so a two-letter port such as `/py/` or `/go/` is never mistaken for

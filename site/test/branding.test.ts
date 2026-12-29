@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { pageBrand, PORTS, portHomeTitle, portTagline } from '../src/lib/ports'
 import { branding, documentationTitle, jsonLd, palettes, SITE_NAME } from '../src/lib/branding'
 import { nativeBrandHead } from '../../scripts/brand-native-pages.mjs'
+import { SITE_BUILT, publishedHas, siteHas, sitePath } from './site-root'
 
 const publicFile = (path: string) => fileURLToPath(new URL(`../public${path}`, import.meta.url))
 const luminance = (hex: string) => {
@@ -213,5 +214,14 @@ describe('native metadata', () => {
   it('leaves redirect stubs alone', () => {
     const html = '<html><head><meta http-equiv="refresh" content="0;url=/reference/"></head></html>'
     expect(nativeBrandHead(html, { port: 'py', pagePath: '', root: '' })).toBe(html)
+  })
+})
+
+describe.runIf(SITE_BUILT)('the logos of the built site', () => {
+  it.each(PORTS.filter((port) => siteHas(`${port.slug}/index.html`)).map((port) => port.slug))('has %s name the shared logos and carry none', (slug) => {
+    expect(siteHas(`${slug}/brand`)).toBe(false)
+    const names = [...readFileSync(sitePath(slug, 'index.html'), 'utf8').matchAll(/["'](?:https:\/\/libtmux\.org)?(\/[^"']*\/?brand\/[^"'?#]+)["'?#]/g)].map(([, path]) => path!)
+    expect(names.length).toBeGreaterThan(5)
+    for (const name of new Set(names)) expect([name, name.startsWith('/brand/') && publishedHas(name)]).toEqual([name, true])
   })
 })

@@ -29,6 +29,21 @@ describe('old addresses at the edge', () => {
     expect(ask(target).statusCode).toBeUndefined()
   })
 
+  it.each([
+    ['/go/brand/go/library/logo.svg', '/brand/go/library/logo.svg'],
+    ['/en/go/latest/brand/go/library/logo-512.png', '/brand/go/library/logo-512.png'],
+    ['/ja/rs/v0.1.0/brand/rust/library/site.webmanifest', '/brand/rust/library/site.webmanifest'],
+    ['/en/dotnet/latest/brand/catalog.json', '/brand/catalog.json'], ['/en/brand/catalog.json', '/brand/catalog.json'],
+  ])('sends a logo a port used to carry, %s, to the shared one', (uri, target) => {
+    const answer = ask(uri)
+    expect([answer.statusCode, answer.headers?.location.value]).toEqual([301, target])
+    expect(ask(target)).toEqual({ uri: target })
+  })
+
+  it.each(['/py/api/_static/brand/icon.svg', '/tmux/latest/brand/icon.svg', '/pr-go-12/brand/icon.svg', '/go/reference/brand/icon.svg'])('leaves %s where it is', (uri) => {
+    expect(ask(uri)).toEqual({ uri })
+  })
+
   it.each(['3.2a', '3.7c', 'latest'])('keeps tmux version %s', (version) => {
     expect(landing(`/en/tmux/${version}/manual/`)).toBe(`/tmux/${version}/manual/`)
     expect(landing(`/tmux/${version}/manual/`)).toBe(`/tmux/${version}/manual/index.html`)
