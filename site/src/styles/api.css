@@ -1080,7 +1080,7 @@ html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):ha
  * the documentation context bar.
  */
 html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):not([data-api-sections-measured]) .site-header {
-  position: static;
+  position: relative;
 }
 @media (min-width: 56rem) {
   .api-reference-layout:has(> .api-nav-column) { grid-template-columns: 16rem minmax(0, 1fr); }
