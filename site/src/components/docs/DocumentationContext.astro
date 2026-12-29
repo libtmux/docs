@@ -103,7 +103,9 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   @media (min-width: 64rem) { .documentation-context :global(.surface-current__badge--head) { display: none; } }
   @media (max-width: 47.999rem) {
     .documentation-context { border-bottom: 1px solid var(--border-subtle); background: var(--surface-subtle); }
+    :global(.site-header-context-inline) .documentation-context { border-bottom: 0; background: transparent; }
     .documentation-context-inner { max-width: none; padding: 0.2rem max(var(--site-gutter), env(safe-area-inset-right)) 0.2rem max(var(--site-gutter), env(safe-area-inset-left)); }
+    :global(.site-header-context-inline) .documentation-context-inner { padding: 0; gap: 0.25rem; }
     .documentation-context-surface { flex: 1 1 0; min-width: 0; }
     .documentation-context :global(.surface-current small) { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.72rem; color: var(--color-muted); }
     .documentation-context :global(.surface-current small::before) { content: none; }
@@ -143,7 +145,14 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context :global(.surface-picker > summary > .surface-artwork) { display: none; }
   }
   @media (max-width: 20rem) {
-    .documentation-context:not([data-settings-open]) .documentation-context-navigation { padding-right: var(--space-1); }
+    .documentation-context-inner { gap: 0.15rem; }
+    .documentation-context-selectors { min-width: 0; flex-shrink: 1; }
+    .documentation-context :global([data-version-picker] > summary) { padding-inline: .25rem; gap: .15rem; }
+    .documentation-context :global(.version-label) { max-width: 3.25rem; }
+    .documentation-context :global(.surface-picker > summary) { padding-inline: .2rem; gap: .2rem; }
+    .documentation-context .context-settings-toggle { width: 2rem; }
+    .documentation-context:not([data-settings-open]) .documentation-context-navigation { padding-right: 0; }
+    .documentation-context-navigation :global(.toolbar-button) { min-width: 2rem; width: 2rem; }
     .context-settings-back { width: 2.25rem; padding: 0; }
     .context-settings-back span { display: none; }
   }

@@ -1563,15 +1563,10 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
 }
 @media (max-width: 35rem) {
   .site-header__bar { flex-wrap: wrap; padding-block: 4px; gap: 6px; }
-  .site-header__ctx { order: 5; flex-basis: 100%; border-top: 1px solid var(--border-subtle); padding-top: 4px; }
-  .site-header-language { flex: 0 0 auto; justify-content: flex-start; min-width: 0; }
+  .site-header__ctx { order: 5; flex-basis: 100%; border-top: 1px solid var(--border-subtle); padding-top: 4px; min-width: 0; }
+  .site-header-language { flex: 0 1 auto; justify-content: flex-start; min-width: 0; max-width: 100%; overflow: hidden; }
   .site-header-language > .site-header__sep:first-child { display: none; }
   .site-header-context-inline { flex: 1 1 0; min-width: 0; }
-}
-@media (max-width: 20rem) {
-  .site-header__bar { gap: 4px; }
-  .site-header__mark { font-size: 0.875rem; padding-inline: 2px 4px; }
-  .site-header :is(.site-header__controls, .site-header__always) { gap: 4px; }
 }
 @media (min-width: 35.0625rem) and (max-width: 47.999rem) {
   .site-header__bar:has(.site-header-context-inline) { flex-wrap: wrap; padding-block: 4px; gap: 6px; }
@@ -1705,6 +1700,10 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   background: var(--surface-hover);
   color: var(--text-color);
   border-color: var(--border-subtle);
+}
+.site-header__ext-trigger:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
 }
 .site-header__ext-panel {
   position: absolute;
@@ -2023,7 +2022,17 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
 }
 @media (max-width: 20rem) {
   body { --site-gutter: .5rem; }
-  .site-header__bar { column-gap: .25rem; }
+  .site-header__bar { gap: 4px; column-gap: .25rem; }
+  .site-header__mark { font-size: 0.875rem; padding-inline: 2px 4px; }
+  .site-header :is(.site-header__controls, .site-header__always) { gap: 4px; }
+  .site-header__language, .site-header-language { gap: 2px; }
+  .site-header-language [data-page-port-switcher] > summary { padding-inline: .25rem; gap: .2rem; }
+}
+@media (pointer: coarse) and (max-width: 20rem) {
+  .site-header :is(.topnav-chip, .scheme-cycle, .site-header__mark, .site-header__ext-trigger)::before,
+  :is(.site-header-language, .site-header .home-launcher) .doc-picker > summary::before {
+    inset-inline: 0;
+  }
 }
 
 .brand-action,

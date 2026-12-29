@@ -154,6 +154,10 @@ const details = entries.some((entry) => {
     :is(.page-port-icon > img, .port-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: none !important; background-color: #fff; forced-color-adjust: none; }
   }
   .page-port-short-name { display: none; }
+  @media (max-width: 29.999rem) {
+    :global(.site-header-language) .page-port-name { display: none; }
+    :global(.site-header-language) .page-port-short-name { display: inline; }
+  }
   .port-family + .port-family { margin-top: .65rem; }
   .port-family h3 { margin: .75rem var(--picker-inset) .25rem; font-size: 0.75rem; font-weight: 600; color: var(--color-muted); }
   /* Each row shows the language's own icon at 26px. A panel of names keeps the shared picker width; rows with an API line or differences widen it to 32rem (records 0068, 0070). */

@@ -21,8 +21,8 @@ const map = capabilitiesUrl()
 </div>
 <style>
   .command-support-wrap { max-inline-size: 100%; overflow-x: auto; }
-  .command-support-wrap table { width: 100%; border-collapse: collapse; }
+  .command-support-wrap table { display: table; width: 100%; max-inline-size: 100%; margin: 0; border: 0; background: transparent; border-collapse: collapse; overflow: visible; }
   @media (width < 30rem) {
-    .command-support-wrap :is(th, td) { overflow-wrap: anywhere; }
+    .command-support-wrap :is(th, td) { white-space: normal; min-width: 0; overflow-wrap: anywhere; padding: 0.45rem 0.5rem; }
   }
 </style>

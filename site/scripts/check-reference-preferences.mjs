@@ -430,12 +430,16 @@ export async function checkGlobalHeader(browser, base) {
             const menu = document.querySelector('.site-header__menu-button').getBoundingClientRect()
             const bar = document.querySelector('.site-header__bar').getBoundingClientRect()
             return { fits: document.documentElement.scrollWidth <= innerWidth + 1,
+              scrollWidth: document.documentElement.scrollWidth,
+              innerWidth,
               frame: { left: bar.left, width: bar.width, height: bar.height, wordmark: brand.left, controls: controls.left, menu: menu.left },
               wordmarkVisible: brand.width > 40 && brand.height > 20
                 && getComputedStyle(document.querySelector('.site-header__wordmark')).clipPath === 'none',
-              separate: brand.right <= controls.left && (menu.width === 0 || controls.right <= menu.left) }
+              separate: brand.right <= controls.left && (menu.width === 0 || controls.right <= menu.left),
+              brandRight: brand.right, controlsLeft: controls.left, controlsRight: controls.right, menuLeft: menu.left, menuWidth: menu.width }
           })
-          assert(geometry.fits && geometry.separate, `${path} at ${width}px: header controls fit without overlap`)
+          assert(geometry.fits, `${path} at ${width}px (js=${javaScriptEnabled}): page overflows horizontally (scrollWidth=${geometry.scrollWidth} > innerWidth=${geometry.innerWidth})`)
+          assert(geometry.separate, `${path} at ${width}px (js=${javaScriptEnabled}): header controls overlap (brandRight=${geometry.brandRight}, controlsLeft=${geometry.controlsLeft}, controlsRight=${geometry.controlsRight}, menuLeft=${geometry.menuLeft}, menuWidth=${geometry.menuWidth})`)
           assert(geometry.wordmarkVisible, `${path} at ${width}px: the wordmark remains a visible home link`)
           // The probe renders a TypeScript reference page, so it has a port.
           if (HEADER_PAGES[path]) await checkHeaderLinks(page, path, width, javaScriptEnabled)
