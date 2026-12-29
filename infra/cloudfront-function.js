@@ -15,6 +15,12 @@
 const RELEASE = /^(\/(?!tmux\/|pr-)[a-z]+)(?:\/(?:latest|next|stable|v?\d+(?:\.(?:\d+|x))+[\w.+-]*))+(?=\/|$)/
 
 /**
+ * `/go` of `/go/brand/…`: each port once carried its own copy of the logos, which are all in `/brand/`.
+ * No section of the site can have a folder of its own called `brand`.
+ */
+const LOGO_COPY = /^\/[a-z]+(?=\/brand\/)/
+
+/**
  * Every extension the assembled tree emits. An object, not a Set: property
  * lookup is the cheapest membership test in this runtime. It stays above
  * `handler`, which CloudFront calls before anything written after it exists.
@@ -50,7 +56,7 @@ function addressOf(uri) {
         to = to.replace(/^\/dotnet(?=\/|$)/, '/csharp')
             .replace(/^\/(guides|topics|concepts|examples)(?=\/|\.md$|$)/, '/tmux/$1')
     }
-    to = to.replace(RELEASE, '$1')
+    to = to.replace(RELEASE, '$1').replace(LOGO_COPY, '')
     if (to !== uri) to = to.replace(/\/index\.html$/, '/')
     // A tmux version has no page of its own, so its address opens the manual.
     return to.replace(/^(\/tmux\/(?:latest|\d+\.\d+\w*))\/?$/, '$1/manual/')

@@ -1048,6 +1048,9 @@ while IFS='|' read -r slug name renderer generator checkout own_api; do
   LIBTMUX_DOCS_PORT="$slug" LIBTMUX_DOCS_NATIVE_CONTEXT="$native_context" \
     build_shell "$site_root/$tree/" "$port_version" "$port_out"
 
+  # Astro copies all of site/public. Pages name the logos at the site's root, in /brand/.
+  rm -rf "$port_out/brand"
+
   if [ "$skip_refs" -eq 1 ]; then
     summary_rows+=("$slug|$renderer|skipped|--skip-refs")
     continue
