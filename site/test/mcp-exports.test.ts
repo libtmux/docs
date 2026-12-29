@@ -98,7 +98,7 @@ it('leads a protocol page twin with the status bar the page draws under its head
       const status = twin.indexOf('**Concept example** It can change without notice.')
       expect(status, path).toBeGreaterThan(twin.indexOf('# '))
       expect(status, `${path} precedes the page's prose`).toBeLessThan(twin.lastIndexOf('Resolved Go contract'))
-      expect(twin, path).toMatch(/\[What concept means\]\(https:\/\/libtmux\.org\/[^)]*#concept-and-alpha\)/)
+      expect(twin, path).toMatch(/\[Learn more\]\(https:\/\/libtmux\.org\/[^)]*#concept-and-alpha\)/)
       expect(twin, `${path} has no dismiss control`).not.toContain('Dismiss')
       expect(twin.match(/Concept example/g), `${path} states the status once`).toHaveLength(1)
     }

@@ -104,7 +104,7 @@ describe('the status bar of a product', () => {
     const guide = [...text.querySelectorAll('a')]
     if (expected.badge === 'Concept example') {
       expect(text.textContent).toContain('Pin the example and the core library together.')
-      expect(guide.map((link) => link.textContent?.trim())).toEqual(['What concept means'])
+      expect(guide.map((link) => link.textContent?.trim())).toEqual(['Learn more'])
       expect(guide[0]!.getAttribute('href')).toMatch(new RegExp(`${PRODUCT_STATUS_GUIDE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`))
     } else expect(guide).toHaveLength(0)
     const dismiss = element.querySelector('button[data-product-notice-dismiss]')!
