@@ -119,8 +119,8 @@ export async function checkHomeResponsiveLayout(page, width, port = null) {
  * At 200% text (a 32px root) on a 1280px window the header controls do not fit one row. The bar wraps: nothing overlaps or runs past the
  * window, and the language picker keeps its label. `css` lets a control break the rule under test.
  */
-export async function checkHomeEnlargedText(page, css = '') {
-  await page.setViewportSize({ width: 1280, height: 789 })
+export async function checkHomeEnlargedText(page, css = '', width = 1280) {
+  await page.setViewportSize({ width, height: 789 })
   const style = css ? await page.addStyleTag({ content: css }) : null
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
   try {
@@ -153,7 +153,7 @@ export async function checkHomeEnlargedText(page, css = '') {
 async function checkSolutionHome(page, solution, port) {
   const rows = solution.locator('nav a[data-picker-option]')
   const home = rows.first()
-  assert.equal(await home.locator('span').first().textContent(), 'Home', `${port}: Home leads the solution menu`)
+  assert.equal(await home.locator('.surface-group-name strong').textContent(), 'Home', `${port}: Home leads the solution menu`)
   const intro = await page.locator(`.home-landing > [data-home-language="${port}"] .brand-action`).getAttribute('href')
   assert.equal(await home.getAttribute('href'), intro, `${port}: Home opens the language page`)
   assert.equal(Number(await solution.locator('.doc-picker-count').textContent()), (await rows.count()) - 1, `${port}: the count excludes Home`)
@@ -213,7 +213,7 @@ export async function checkHomeLauncher(browser, base) {
     }
     await checkHomeEnlargedText(page)
     // Control: a bar that never wraps collapses the language picker, and the check notices.
-    await assert.rejects(checkHomeEnlargedText(page, '.site-header__bar { flex-wrap: nowrap !important }'), /200% text/)
+    await assert.rejects(checkHomeEnlargedText(page, '.site-header__bar { flex-wrap: nowrap !important }', 820), /200% text/)
     await page.setViewportSize({ width: 1280, height: 777 })
     assert.equal(await logo.count(), 0, 'The top header has no duplicate artwork')
     for (const { slug } of PORTS) {
