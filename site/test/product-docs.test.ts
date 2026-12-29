@@ -702,26 +702,34 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       const navigation = document.querySelectorAll(section === 'reference' ? '.api-nav nav' : '[data-section-navigation] nav')
       expect(navigation.length, `${page.path} documentation navigation`).toBeGreaterThan(0)
       if (section === 'reference') expect(navigation, `${page.path} one reference navigation`).toHaveLength(1)
+      const productPrefix = urlFor(`${portTree(page.port, BUILD)}${page.product}/`).pathname
+      const headTitleHref = document.querySelector('[data-sidebar-head-title]')?.getAttribute('href')
+      const inProductTree = section === 'home' || (headTitleHref !== null && headTitleHref !== undefined
+        && new URL(headTitleHref, urlFor(page.path)).pathname === productPrefix)
       for (const nav of navigation) {
         expect(nav.getAttribute('aria-label'), page.path).toBe(`${surface}: ${sectionLabel}`)
         const links = [...nav.querySelectorAll('a[href]')]
         expect(links.length, `${page.path} current section pages`).toBeGreaterThan(0)
+        if (inProductTree && section !== 'home' && section !== 'reference') {
+          const sectionTarget = urlFor(sectionPath).pathname
+          expect(links.some((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname === sectionTarget),
+            `${page.path} section remains reachable in product sidebar`).toBe(true)
+        }
         const sourceGuidePath = sourceGuide(page.port, page.product) && section === 'guides'
           ? urlFor(`${portTree(page.port, BUILD)}${page.product}/source-guide/`).pathname : undefined
         if (sourceGuidePath) {
           const guides = links.filter((link) => new URL(link.getAttribute('href')!, urlFor(page.path)).pathname === sourceGuidePath)
           expect(guides, `${page.path} native guide`).toHaveLength(1)
-          expect(guides[0].textContent.trim()).toBe(page.product === 'mcp' ? 'MCP server guide' : 'Workspace guide')
+          expect(guides[0].textContent.trim()).toBe(inProductTree ? 'Guides' : page.product === 'mcp' ? 'MCP server guide' : 'Workspace guide')
         }
         for (const link of links) {
           const href = link.getAttribute('href')!
           const path = new URL(href, urlFor(page.path)).pathname
           if (section === 'reference') {
-            const prefix = urlFor(`${portTree(page.port, BUILD)}${page.product}/`).pathname
-            expect(path.startsWith(prefix), `${page.path} reference stays in its app`).toBe(true)
+            expect(path.startsWith(productPrefix), `${page.path} reference stays in its app`).toBe(true)
             expect(page.product === 'mcp' ? ['reference'] : ['reference', 'cli'], `${page.path} reference kinds`)
-              .toContain(path.slice(prefix.length).split('/')[0])
-          } else if (path !== sourceGuidePath) expect(path, `${page.path} scoped sidebar`).toContain(urlFor(sectionPath).pathname)
+              .toContain(path.slice(productPrefix.length).split('/')[0])
+          } else if (path !== sourceGuidePath) expect(path, `${page.path} scoped sidebar`).toContain(inProductTree ? productPrefix : urlFor(sectionPath).pathname)
           expect(resolves(href, urlFor(page.path).href), `${page.path} sidebar destination ${href}`).toBe(true)
         }
         if (page.product === 'mcp' && page.section === 'reference' && productAvailable(port, 'mcp')) {
