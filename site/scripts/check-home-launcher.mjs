@@ -36,8 +36,8 @@ export async function checkHomeLanguageIcon(page, port = null) {
       sizerHidden: getComputedStyle(sizer).visibility === 'hidden' && sizer.getBoundingClientRect().height === 0,
       centerOffset: Math.abs(icon.y + icon.height / 2 - (button.y + button.height / 2)) }
   })
-  assert.equal(geometry.height, 36, `The trigger keeps the same height for every language: ${JSON.stringify(geometry)}`)
-  assert.equal(geometry.iconHeight, 24, 'Every language uses the same icon box')
+  assert.equal(geometry.height, 32, `The trigger keeps the same height for every language: ${JSON.stringify(geometry)}`)
+  assert.equal(geometry.iconHeight, 20, 'Every language uses the same icon box')
   assert(geometry.clearFits, 'Clear occupies the chevron slot without covering the language label')
   assert.equal(geometry.caretVisible, !port, 'The clear button replaces the chevron only for an explicit language')
   assert(geometry.sizerHidden, 'Width measurement never exposes extra language labels')
@@ -54,8 +54,8 @@ export async function checkHomeLanguageIcon(page, port = null) {
     assert(await icons.evaluate((img) => img.complete && img.naturalWidth > 0), 'The selected language SVG is already loaded')
     const image = await icons.boundingBox()
     const box = await trigger.locator('.home-language-icon').boundingBox()
-    assert(Math.abs(image.width - 24) < .1, 'The image fits the icon box width')
-    assert(Math.abs(image.height - 24) < .1, 'Non-square artwork fits the icon box height')
+    assert(Math.abs(image.width - 20) < .1, 'The image fits the icon box width')
+    assert(Math.abs(image.height - 20) < .1, 'Non-square artwork fits the icon box height')
     assert(Math.abs(image.x - box.x) < 1 && Math.abs(image.y - box.y) <= 2, 'The image fits beside the label, allowing a small optical correction')
   }
   const menuIcons = await page.locator('[data-home-launcher] .doc-picker-option[data-port] .port-artwork').evaluateAll((images) => images.map((img) => [img.dataset.languageIcon, img.getAttribute('src')]))

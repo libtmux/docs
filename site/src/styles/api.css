@@ -1360,7 +1360,8 @@ html:not([data-js]) .api-build__note { display: none; }
 }
 .api-reference-relationships > span:first-child { color: var(--color-muted); }
 .page-toolbar-controls--reference :is(.page-control, select) {
-  min-height: 1.875rem;
+  height: 2rem;
+  min-height: 2rem;
   gap: 0.35rem;
   font-size: 0.75rem;
 }

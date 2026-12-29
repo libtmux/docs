@@ -58,11 +58,11 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   .documentation-context-surface { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; padding: 0; border-right: 0; }
   .documentation-context-selectors { display: flex; flex: none; align-items: center; gap: .3rem; min-width: 0; padding: 0; }
   .documentation-context-settings { display: flex; align-items: center; gap: .3rem; }
-  .context-settings-toggle, .context-settings-back { display: none; align-items: center; justify-content: center; flex: none; height: 2rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--surface-subtle); }
+  .context-settings-toggle, .context-settings-back { box-sizing: border-box; display: none; align-items: center; justify-content: center; flex: none; height: 2rem; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); background: var(--surface-subtle); }
   .context-settings-toggle { min-width: 2rem; padding-inline: .55rem; gap: .3rem; font-size: .8125rem; line-height: 1; }
   .context-settings-summary { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .context-settings-back { gap: .3rem; padding-inline: .55rem; font-size: .75rem; }
-  .context-settings-toggle:hover, .context-settings-back:hover { background: var(--surface-hover); }
+  .context-settings-toggle:hover, .context-settings-back:hover { background: var(--surface-hover); border-color: var(--text-secondary); }
   .context-settings-toggle:focus-visible, .context-settings-back:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
   .documentation-context-navigation { display: flex; flex: none; align-items: center; gap: .3rem; margin-left: auto; padding: 0; }
   .documentation-context-navigation:empty { display: none; }
@@ -117,7 +117,7 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context-navigation { gap: .2rem; }
     .documentation-context :global([data-version-picker] > summary) { padding-inline: .35rem; gap: .2rem; }
     .documentation-context :global(.version-label) { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .documentation-context :global(.toolbar-button) { width: 2rem; height: 2.25rem; }
+    .documentation-context :global(.toolbar-button) { width: 2rem; height: 2rem; }
   }
   @media (max-width: 26rem) {
     .documentation-context :global(.surface-current__badge) { display: none; }

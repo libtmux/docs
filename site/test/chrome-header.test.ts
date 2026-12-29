@@ -156,7 +156,7 @@ describe('the bar at an enlarged root size (adoption plan step 51)', () => {
   it('scopes the solution trigger overrides above SurfacePicker regardless of production CSS chunk order', () => {
     expect(launcher).toContain(
       '.home-launcher :global([data-page-port-switcher] > summary),\n'
-      + '  .home-launcher .home-launcher-solution :global(.surface-picker > summary) { min-height: 2.25rem; padding: .25rem .55rem; }',
+      + '  .home-launcher .home-launcher-solution :global(.surface-picker > summary) { box-sizing: border-box; height: 2rem; min-height: 2rem; padding: 0 .55rem;',
     )
     expect(launcher).toContain(
       '.home-launcher :global([data-page-port-switcher] > summary),\n'
