@@ -14,7 +14,6 @@
  */
 
 .lm-aside {
-  --lm-aside-color: var(--aside-note);
   --lm-aside-ink: var(--aside-note-ink);
   --lm-aside-bg: var(--st-info-bg);
   --lm-aside-bd: var(--st-info-bd);
@@ -28,7 +27,6 @@
 }
 
 .lm-aside--tip {
-  --lm-aside-color: var(--aside-tip);
   --lm-aside-ink: var(--aside-tip-ink);
   --lm-aside-bg: var(--st-ok-bg);
   --lm-aside-bd: var(--st-ok-bd);
@@ -36,7 +34,6 @@
 }
 
 .lm-aside--caution {
-  --lm-aside-color: var(--aside-caution);
   --lm-aside-ink: var(--aside-caution-ink);
   --lm-aside-bg: var(--st-warn-bg);
   --lm-aside-bd: var(--st-warn-bd);
@@ -44,7 +41,6 @@
 }
 
 .lm-aside--danger {
-  --lm-aside-color: var(--aside-danger);
   --lm-aside-ink: var(--aside-danger-ink);
   --lm-aside-bg: var(--st-danger-bg);
   --lm-aside-bd: var(--st-danger-bd);
@@ -58,11 +54,6 @@
   font-weight: 600;
   margin: 0 0 0.5rem;
   color: var(--lm-aside-title);
-}
-
-/* The hue lightens for text on the dark ground; the ink tokens are already light there. */
-html[data-theme-mode="dark"] .lm-aside:not(.lm-aside--ink) {
-  --lm-aside-title: var(--lm-aside-fg);
 }
 
 .lm-aside__content {

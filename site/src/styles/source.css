@@ -191,7 +191,10 @@ html[data-theme-mode='dark'] .lm-src code > span { color: var(--shiki-dark); }
 .lm-pane__head { display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem; border-bottom: 1px solid var(--border-subtle); background: var(--surface-elevated); }
 .lm-pane__head h2 { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: .5rem; font: 600 0.875rem/1.25rem var(--font-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
 .lm-pane__head .lm-iconbtn { min-width: 1.75rem; justify-content: center; padding: 0; }
-@media (pointer: coarse) { .lm-pane__head .lm-iconbtn { min-width: var(--touch-target); min-height: var(--touch-target); } }
+@media (pointer: coarse) {
+  .lm-pane__head .lm-iconbtn { min-width: var(--touch-target); min-height: var(--touch-target); }
+  .lm-pane__head [data-pane-back] { min-height: var(--touch-target); }
+}
 .lm-pane__prov {
   display: flex;
   flex-wrap: wrap;

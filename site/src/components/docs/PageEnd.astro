@@ -36,7 +36,7 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
             : item.label}{item.status && group.id !== 'products' && <>{' '}<StatusBadge status={item.status} /></>}</a>
         </li>)}</ul>
         {group.items.length > 4 && <details class="page-end__more">
-          <summary>+{group.items.length - 4} more</summary>
+          <summary><svg class="page-end__more-chevron" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 4 4 4-4 4" /></svg><span>+{group.items.length - 4} more</span></summary>
           <div class="page-end__more-list">{group.items.slice(4).map((item) => <div class="page-end__more-row">
             {item.kind && <ApiBadge label={item.kind} variant="kind" value={item.kind} compact />}
             <a href={item.href}>{item.code
@@ -79,9 +79,11 @@ const products = groups.length === 1 && groups[0]?.id === 'products'
   .page-end__group li a:has(> code):hover { text-decoration-color: currentColor; }
   .page-end__group li code { font-size: .8125rem; }
   .page-end__more { margin-top: .375rem; font-size: .875rem; }
-  .page-end__more summary { display: inline-flex; align-items: center; cursor: pointer; color: var(--color-foreground-muted); list-style: none; }
+  .page-end__more summary { display: inline-flex; align-items: center; gap: .25rem; cursor: pointer; color: var(--color-link); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .15em; list-style: none; }
   .page-end__more summary::-webkit-details-marker { display: none; }
-  .page-end__more summary:hover { color: var(--color-link); text-decoration: underline; }
+  .page-end__more summary:hover { text-decoration-style: solid; }
+  .page-end__more-chevron { flex-shrink: 0; }
+  .page-end__more[open] .page-end__more-chevron { transform: rotate(90deg); }
   .page-end__more summary:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
   .page-end__more-list { display: grid; gap: .25rem; margin-top: .25rem; }
   .page-end__more-row { display: flex; align-items: center; gap: .375rem; min-width: 0; margin: 0; line-height: 1.4; }

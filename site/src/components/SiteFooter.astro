@@ -48,7 +48,7 @@ const rawSource = source && rawSourceUrl(source)
         <li><a class="hover:underline" href={withRoot('/meta/third-party-notices/')}>Third-party notices</a></li>
       </ul>
     </>}
-    <div class:list={[!compact && 'mt-6', 'flex items-start justify-between gap-4', !compact && 'border-t border-[var(--border-subtle)] pt-4', 'opacity-80']}>
+    <div class:list={[!compact && 'mt-6', 'flex items-start justify-between gap-4', !compact && 'border-t border-[var(--border-subtle)] pt-4', 'text-[var(--color-foreground-muted)]']}>
       <div class="page-source min-w-0 wrap-anywhere">
         {source && <>{source.workingCopy ? 'Checkout source' : 'Source'}: <code data-working-copy={source.workingCopy ? 'true' : undefined}>{source.path}</code> &#183; </>}
         Machine-readable:

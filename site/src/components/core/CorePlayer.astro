@@ -311,6 +311,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         revealed = rest ? undefined : call
         openedView = viewName()
         opened = true
+        side.toggleAttribute('data-side-more', side.scrollHeight - side.scrollTop - side.clientHeight > 2)
       },
       tip: (position) => {
         if (position === 0) return { text: 'tmux before the first call' }
@@ -576,6 +577,10 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
 
     const code = root.querySelector<HTMLElement>('.home-example-stage')!
     new ResizeObserver(matchProgramSize).observe(code)
+    const syncSideMore = () => side.toggleAttribute('data-side-more', side.scrollHeight - side.scrollTop - side.clientHeight > 2)
+    side.addEventListener('scroll', syncSideMore, { passive: true })
+    new ResizeObserver(syncSideMore).observe(side)
+    syncSideMore()
     // The choices change which calls the program has. They are set before the first paint (HomeExample); a history step restores them in another script's listener, so the player reads them after it.
     root.addEventListener('change', () => player.refresh())
     window.addEventListener('popstate', () => setTimeout(() => player.refresh(), 0), { signal: lifetime.signal })

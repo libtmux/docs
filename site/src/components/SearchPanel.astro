@@ -456,21 +456,7 @@ const segmentNames =
     }
   }
 
-  @media (max-width: 22rem) {
-    .search-panel__seg {
-      -webkit-mask-image: linear-gradient(to right, currentColor 0, currentColor calc(100% - 1.25rem), transparent 100%);
-      mask-image: linear-gradient(to right, currentColor 0, currentColor calc(100% - 1.25rem), transparent 100%);
-    }
-  }
-
-  @media (forced-colors: active) {
-    .search-panel__seg {
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-  }
-
-  @media (pointer: coarse) {
+  @media (pointer: coarse), (width < 30rem) {
     .search-panel__seg button {
       min-height: var(--touch-target);
     }
