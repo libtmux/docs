@@ -107,6 +107,7 @@ const lacking = (['mcp', 'workspace'] as const)
       more.dataset.bound = 'yes'
       let openedFromMore = false
       let closedByEscape = false
+      let wasOpenOnDown: boolean | null = null
       const syncExpanded = () => {
         const picker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
         more.setAttribute('aria-expanded', String(Boolean(picker?.open)))
@@ -125,11 +126,16 @@ const lacking = (['mcp', 'workspace'] as const)
           }
         })
       }
+      more.addEventListener('pointerdown', () => {
+        const currentPicker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
+        wasOpenOnDown = Boolean(currentPicker?.open)
+      })
       more.addEventListener('click', (event) => {
         event.stopPropagation()
         const currentPicker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
         if (!currentPicker) return
-        const nextOpen = !currentPicker.open
+        const nextOpen = !(wasOpenOnDown ?? Boolean(currentPicker.open))
+        wasOpenOnDown = null
         openedFromMore = nextOpen
         closedByEscape = false
         currentPicker.open = nextOpen

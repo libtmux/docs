@@ -1569,11 +1569,9 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
   .site-header-context-inline { flex: 1 1 0; min-width: 0; }
 }
 @media (min-width: 35.0625rem) and (max-width: 47.999rem) {
-  .site-header__bar:has(.site-header-context-inline) { flex-wrap: wrap; padding-block: 4px; gap: 6px; }
-  .site-header__bar:has(.site-header-context-inline) .site-header__ctx { order: 5; flex-basis: 100%; border-top: 1px solid var(--border-subtle); padding-top: 4px; }
-  .site-header__bar:has(.site-header-context-inline) .site-header-language { flex: 1; justify-content: flex-start; min-width: 0; }
-  .site-header__bar:has(.site-header-context-inline) .site-header-language > .site-header__sep:first-child { display: none; }
-  .site-header-context-inline { flex: 1; min-width: 0; }
+  .site-header__bar:has(.site-header-context-inline) { flex-wrap: nowrap; }
+  .site-header__bar:has(.site-header-context-inline) .site-header-language { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  .site-header-context-inline { flex: 1 1 0; min-width: 0; }
 }
 @media (max-width: 24rem) {
   .site-header-language { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
