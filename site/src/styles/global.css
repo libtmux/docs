@@ -1584,7 +1584,8 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
 }
 @media (min-width: 35.0625rem) {
   .site-header__bar { flex-wrap: nowrap; }
-  .site-header__bar:has(.site-header-context-inline) .site-header-language { flex: 0 0 auto; min-width: 0; }
+  .site-header__bar:has(.site-header-context-inline) .site-header-language { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  .site-header__bar:has(.site-header-context-inline) .site-header-language > [data-page-port-switcher] { flex: 0 0 auto; }
   .site-header-context-inline { flex: 0 1 auto; min-width: 0; max-width: 100%; }
 }
 @media (max-width: 24rem) {
@@ -1694,6 +1695,12 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
 /* Suppress duplicate pseudo-element external arrow since HeaderLinks renders a matched SVG. */
 .site-header a.header-link[data-external-link]::after {
   content: none;
+}
+
+.site-header .header-link .registry-icon--pypi {
+  width: 1.125rem;
+  height: 1.125rem;
+  object-fit: contain;
 }
 
 .site-header .header-link:is(:hover, :focus-visible) .registry-icon,

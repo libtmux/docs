@@ -547,6 +547,8 @@ describe('redesign UI invariants', () => {
     const apiRel = read('src/components/api/ApiRelationships.astro')
     expect(globalCss).toMatch(/@media \(max-width: 69\.999rem\)\s*\{\s*\.site-header__search-label\s*\{\s*display:\s*none;\s*\}\s*\.site-header__search\s*\{\s*width:\s*2rem;\s*padding:\s*0;\s*gap:\s*0;\s*justify-content:\s*center;\s*\}/s)
     expect(globalCss).toMatch(/@media \(max-width: 79\.999rem\)\s*\{\s*\.site-header__destinations\s*:is\([^)]*\)\s*\{\s*display:\s*none;\s*\}\s*\.site-header__destinations \.header-link\s*\{\s*width:\s*2rem;\s*min-width:\s*2rem;\s*padding:\s*0;\s*gap:\s*0;\s*justify-content:\s*center;\s*\}/s)
+    expect(globalCss).toContain('.site-header__bar:has(.site-header-context-inline) .site-header-language { flex: 0 1 auto; min-width: 0; max-width: 100%; }')
+    expect(globalCss).toMatch(/\.site-header \.header-link \.registry-icon--pypi\s*\{[^}]*width:\s*1\.125rem;\s*height:\s*1\.125rem;/s)
     expect(homePage).not.toContain('--brand-border')
     expect(apiRel).not.toMatch(/--brand-(?:border|soft|color)/)
   })
