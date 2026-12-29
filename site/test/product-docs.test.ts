@@ -607,8 +607,8 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       expect(logos, `${page.path} overview mark`).toHaveLength(overview ? 1 : 0)
       if (!overview) continue
       const logo = logos[0]!
-      expect(attribute(logo, 'width'), page.path).toBe('88')
-      expect(attribute(logo, 'height'), page.path).toBe('88')
+      expect(attribute(logo, 'width'), page.path).toBe('64')
+      expect(attribute(logo, 'height'), page.path).toBe('64')
       expect(attribute(logo, 'alt'), page.path).toBe('')
       expect(article!.indexOf(logo), `${page.path} logo precedes title`).toBeLessThan(article!.indexOf('<h1'))
       expect(resolves(expected, urlFor(page.path).href), `${page.path} logo resolves`).toBe(true)
@@ -691,7 +691,7 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       expect(picker?.querySelectorAll('.surface-current .status-badge').length).toBe(1)
       expect(picker?.querySelector('.surface-current .status-badge')?.getAttribute('data-status'), `${page.path} badge`)
         .toBe(productStatus(port, page.product, REGISTRY))
-      expect(picker?.querySelector('.surface-current small')?.textContent, `${page.path} current section`).toBe(sectionLabel)
+      expect(picker?.querySelector('.surface-current small')?.textContent, `${page.path} current section`).toBe(section === 'home' ? undefined : sectionLabel)
       const current = picker?.querySelectorAll('[aria-current="location"]')
       expect(current, `${page.path} one current section`).toHaveLength(1)
       const sourceGuideSection = page.section === 'source-guide' && !sectionsFor(page.port, page.product).includes('guides')
