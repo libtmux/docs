@@ -193,6 +193,21 @@ it('retains search, qualified matching and branch choices when clearing or navig
   expect(nav.querySelector<HappyElement>('#active')!.hidden).toBe(false)
 })
 
+it('keeps the section filter hidden on sparse sidebars with fewer than 4 links', () => {
+  const scroll = win.document.createElement('aside')
+  scroll.setAttribute('data-documentation-scroll', 'desktop')
+  scroll.innerHTML = `<div data-section-navigation data-section-scope="/ruby/mcp/prompts/">
+    <label data-section-search-label hidden><input data-section-search type="search"></label>
+    <nav class="sidebar-nav">
+      <a href="/ruby/mcp/prompts/" aria-current="page" data-sidebar-label="Overview">Overview</a>
+    </nav><p data-section-empty hidden>No matching pages</p>
+  </div>`
+  win.document.body.append(scroll)
+  const nav = scroll.querySelector<HappyElement>('[data-section-navigation]')!
+  initializeDocumentationSidebar(nav as unknown as HTMLElement)
+  expect(nav.querySelector<HappyElement>('[data-section-search-label]')!.hidden).toBe(true)
+})
+
 it('runs as a self-contained inline function before the bundled scripts', () => {
   const { nav, scroll } = mount()
   win.eval(`(${initializeDocumentationSidebar.toString()})(document.querySelector('[data-section-navigation]'))`)

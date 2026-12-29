@@ -78,6 +78,21 @@ describe('the head of each level', () => {
     expect(at('go', '/go/mcp/reference/').head.up.label).toBe('MCP')
   })
 
+  it('keeps a single-page non-protocol section inside its product sidebar instead of a 1-item section sidebar', () => {
+    const port = PORT_BY_SLUG.ruby!
+    const coreMenu: SidebarItem[] = [
+      link('Overview', portPageUrl(port, 'latest', 'core')),
+      link('Attaching to tmux', portPageUrl(port, 'latest', 'guides/attaching-to-tmux')),
+      link('API', portPageUrl(port, 'latest', 'reference')),
+    ]
+    const surfaces = withLanguageHome('ruby', 'latest', buildDocumentationSurfaces('ruby', 'latest', { core: coreMenu }))
+    const selected = currentDocumentation(surfaces, '/ruby/guides/attaching-to-tmux/')
+    const head = sidebarHead('ruby', 'latest', selected)
+    expect(head.level).toBe('product')
+    expect(head.title).toMatchObject({ label: 'Core Library', href: '/ruby/core/' })
+    expect(rowsFor('ruby', head, surfaces, selected, selected.section.items).map((row) => row.label)).toContain('Guides')
+  })
+
   it('is exactly one level higher: the up target is never the scope itself, and each level has its own', () => {
     for (const slug of ['go', 'rs', 'ts', 'lisp']) {
       const levels = ['/', '/core/', '/mcp/', '/workspace/', '/guides/capturing-output/', '/mcp/tools/', '/reference/'].map((path) => at(slug, `/${slug}${path}`).head)

@@ -191,7 +191,7 @@ export function pageEnd(input: PageEndInput & { title: string }): PageEndData {
       items: [{ label: `All ${total} languages`, href: everyLanguage.href }] }] }
   }
 
-  if (head.level === 'product') {
+  if (head.level === 'product' && (section.id === 'home' || (surface.id === 'core' && section.id === 'capabilities'))) {
     const next = firstPage(surface)
     const others = surfaces.filter((entry) => entry.id !== 'home' && entry.id !== surface.id)
     return { ...(next ? { next } : {}), up: [portLink, everyLanguage], groups: others.length ? [{ id: 'products', title: `Also in ${info.name}`,

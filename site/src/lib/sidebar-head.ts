@@ -33,6 +33,11 @@ interface Selection {
   section: DocumentationSection
 }
 
+const PROTOCOL_OR_REFERENCE = new Set(['reference', 'tools', 'prompts', 'resources'])
+
+const leaves = (items: SidebarItem[]): SidebarLinkItem[] =>
+  items.flatMap((item) => item.type === 'link' ? [item] : leaves(item.items))
+
 /** The head for the column of a port page: Port goes up to every language, Product to its port, Section and Page to their product. */
 export function sidebarHead(port: string, version: string, { surface, section }: Selection): SidebarHeadData {
   const info = PORT_BY_SLUG[port]
@@ -43,8 +48,13 @@ export function sidebarHead(port: string, version: string, { surface, section }:
     return { level: 'port', up: { label: 'All languages', href: withRoot('/') },
       title: { label: info.name, href: home, status: productStatus(info, 'core', REGISTRY) } }
   }
-  // The capability matrix is a single Core page without a section tree of its own.
-  if (section.id === 'home' || (surface.id === 'core' && section.id === 'capabilities')) {
+  // A product home or any single-page non-protocol section (e.g. capabilities, or a port with one guide/concept/example)
+  // stays in its product's navigation tree rather than stranding the reader on a 1-item sidebar.
+  if (
+    section.id === 'home'
+    || (surface.id === 'core' && section.id === 'capabilities')
+    || (!PROTOCOL_OR_REFERENCE.has(section.id) && leaves(section.items).length <= 1)
+  ) {
     return { level: 'product', up: { label: info.name, href: home },
       title: { label: surface.label, href: surface.href, ...(surface.status ? { status: surface.status } : {}) } }
   }
@@ -58,9 +68,6 @@ export async function sidebarHeadAt(port: string | undefined, version: string, p
   const surfaces = await getDocumentationSurfaces(port, version)
   return surfaces.length ? sidebarHead(port, version, currentDocumentation(surfaces, pathname)) : undefined
 }
-
-const leaves = (items: SidebarItem[]): SidebarLinkItem[] =>
-  items.flatMap((item) => item.type === 'link' ? [item] : leaves(item.items))
 
 /**
  * The pages a section holds, for the count beside its row.
