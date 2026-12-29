@@ -640,12 +640,15 @@ describe('shared chrome reads tokens, not greys', () => {
     expect(source('components/SearchModal.astro')).toContain('background: var(--scrim);')
   })
 
-  it('draws the reroll button from surface and control tokens without gradients', () => {
+  it('draws the reroll button from named gradient tokens as a documented design exception without inline hex literals', () => {
     const css = source('components/RerollButton.astro')
-    expect(css).not.toContain('linear-gradient')
+    const tokens = source('styles/tokens.css')
+    expect(css).toContain('linear-gradient(to right, var(--lm-reroll-from), var(--lm-reroll-to))')
+    expect(css).toContain('var(--lm-reroll-hover-from)')
+    expect(css).toContain('var(--lm-reroll-hover-to)')
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
-    expect(css).toContain('var(--color-surface)')
-    expect(css).toContain('var(--control-border)')
+    expect(tokens).toContain('--lm-reroll-from:')
+    expect(tokens).toContain('--lm-reroll-to:')
   })
 })
 

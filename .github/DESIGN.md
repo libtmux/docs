@@ -70,3 +70,23 @@ the sidebar, the API tree, code, tables and panes.
 | Styles and sizes | [`scrollbars.css`](../site/src/styles/scrollbars.css) |
 | Drawn slider of the workspace tabs | `.ws-layout__thumb` in [`workspace-picker.css`](../site/src/styles/workspace-picker.css) |
 | Checks | `scrollbars.outer.test.ts` and `design-tokens.test.ts` |
+
+## Reroll button
+
+The random-pick dice button (`RerollButton.astro`) is an explicit exception to
+the neutral-control rule. It keeps its indigo-to-purple gradient across every
+port palette so readers can spot the randomize action immediately beside
+neutral pickers and inputs.
+
+- **Named tokens.** The gradient reads `--lm-reroll-from`, `--lm-reroll-to`,
+  `--lm-reroll-hover-from` and `--lm-reroll-hover-to` from `tokens.css` in
+  light and dark schemes, with no inline hex literals in the component.
+- **Icon and fallbacks.** The button keeps its monochrome SVG die on
+  `--text-inverse`, clears the touch target on coarse pointers, and falls back
+  to a flat `ButtonText` outline with no gradient in `forced-colors: active`.
+
+| Part | Where |
+| ---- | ----- |
+| Markup and styles | [`RerollButton.astro`](../site/src/components/RerollButton.astro) |
+| Tokens | `--lm-reroll-from`, `--lm-reroll-to`, `--lm-reroll-hover-from`, `--lm-reroll-hover-to` in [`tokens.css`](../site/src/styles/tokens.css) |
+| Checks | `design-tokens.test.ts` and `redesign-invariants.test.ts` |

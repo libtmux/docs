@@ -420,7 +420,7 @@ describe('redesign UI invariants', () => {
     const search = read('src/components/SearchPanel.astro')
     const sourceCss = read('src/styles/source.css')
     expect(agent).toMatch(/\.lm-agent-prompt \.task-picker \.doc-picker > summary\s*\{[^}]*background:\s*var\(--surface-subtle\);/s)
-    expect(agent).toMatch(/\.lm-agent-prompt \.lm-reroll\s*\{[^}]*background:\s*var\(--surface-subtle\);/s)
+    expect(agent).not.toMatch(/\.lm-agent-prompt \.lm-reroll\s*\{[^}]*background:\s*var\(--surface-subtle\);/s)
     expect(agent).toMatch(/\.lm-agent-prompt__select\s*\{[^}]*background:\s*var\(--surface-subtle\)/s)
     expect(taskPicker).toMatch(/\.task-native select\s*\{[^}]*background:\s*var\(--surface-subtle\)/s)
     expect(proto).toMatch(/\.mcp-tier-filter__option span\s*\{[^}]*border:\s*1px solid var\(--control-border\);/s)
@@ -447,7 +447,9 @@ describe('redesign UI invariants', () => {
     expect(docCard).not.toContain('--brand-border')
     expect(pageEnd).not.toMatch(/:hover[^}]*border-color:\s*var\(--color-link\)/)
     expect(apiRel).not.toMatch(/\.api-call-network__side li a:hover\s*\{[^}]*--brand-border/)
-    expect(reroll).not.toMatch(/\.lm-reroll:hover\s*\{[^}]*--color-link/)
+    expect(reroll).toContain('var(--lm-reroll-from)')
+    expect(reroll).toContain('var(--lm-reroll-to)')
+    expect(readFileSync(new URL('../../.github/DESIGN.md', import.meta.url), 'utf8')).toContain('## Reroll button')
   })
 
   it('keeps focus rings neutral and scopes the scheme switcher focus ring to :focus-visible', () => {

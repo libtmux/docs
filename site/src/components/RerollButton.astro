@@ -111,24 +111,38 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--control-border);
-    background: var(--color-surface);
-    color: var(--text-color);
+    border: 0;
+    color: var(--text-inverse);
     font: inherit;
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1;
     cursor: pointer;
     user-select: none;
-    transition: background-color 150ms, border-color 150ms, transform 150ms;
+    background-image: linear-gradient(to right, var(--lm-reroll-from), var(--lm-reroll-to));
+    transition: transform 150ms;
   }
 
   .lm-reroll:hover {
-    background: var(--color-surface-hover);
-    border-color: var(--border-strong);
+    transform: translateY(-1px);
+    background-image: linear-gradient(to right, var(--lm-reroll-hover-from), var(--lm-reroll-hover-to));
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--lm-reroll-from) 32%, transparent);
+  }
+
+  html[data-theme-mode="dark"] .lm-reroll:hover {
+    background-image: linear-gradient(to right, var(--lm-reroll-hover-from), var(--lm-reroll-hover-to));
+    filter: brightness(1.08);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--lm-reroll-from) 40%, transparent);
   }
 
   .lm-reroll:active {
-    transform: scale(0.95);
+    transform: translateY(0) scale(0.95);
+  }
+
+  @media (forced-colors: active) {
+    .lm-reroll {
+      background-image: none;
+      border: 1px solid ButtonText;
+    }
   }
 
   .lm-reroll:focus-visible {
