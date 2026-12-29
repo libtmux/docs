@@ -1531,30 +1531,20 @@ main[tabindex='-1']:focus {
 .site-header__maturity {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 24px;
-  padding: 0 9px 0 7px;
+  height: 22px;
+  padding: 0 7px;
   border-radius: var(--radius-pill, 999px);
-  border: 1px solid var(--st-warn-bd);
-  background: var(--st-warn-bg);
-  color: var(--st-warn-fg);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+  color: var(--color-foreground-muted);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   flex: 0 0 auto;
 }
 .site-header__maturity--unreleased {
-  border-color: var(--mark-traits-hue);
-  background: var(--mark-traits-bg);
-  color: var(--mark-traits-fg);
-}
-.site-header__maturity-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  flex: 0 0 auto;
+  border-style: dashed;
 }
 
 @media (max-width: 63.999rem) {

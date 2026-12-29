@@ -28,7 +28,7 @@ const port = portSlug ? PORT_BY_SLUG[portSlug] : undefined
 const links = port ? portHeaderLinks(port) : undefined
 const isTmux = !port && /^tmux(?:\/|$)/.test(pagePath)
 const unreleased = port && releaseMaturity(registryFor(port), port.tagGrammar) === 'unreleased'
-const maturityLabel = unreleased ? 'Unreleased' : 'Early release'
+const maturityLabel = unreleased ? 'Unreleased' : 'Alpha'
 ---
 
 {/* The first tab stop on every page (record 0077). It is hidden until focused and leads to `main#content`; the script below covers a native page, whose article is not a `main`. */}
@@ -47,9 +47,8 @@ const maturityLabel = unreleased ? 'Unreleased' : 'Early release'
     {port && !isTmux && (
       <span
         class:list={['site-header__maturity', unreleased && 'site-header__maturity--unreleased']}
-        title={unreleased ? `${port.packageName} has not been released yet; APIs may change.` : 'Published as an early release; APIs may still change between releases.'}
+        title={unreleased ? `${port.packageName} has not been released yet; APIs may change.` : 'Alpha release; APIs may still change between releases.'}
       >
-        <span class="site-header__maturity-dot" aria-hidden="true"></span>
         <span class="site-header__maturity-label">{maturityLabel}</span>
       </span>
     )}

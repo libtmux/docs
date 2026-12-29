@@ -638,7 +638,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
             <div class="mt-6 grid gap-3 sm:grid-cols-2">
               {Object.entries(API_MODELS).map(([port, m]) => (
                 <a
-                  class="block rounded-[var(--radius-md,10px)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--brand-border)] hover:bg-[var(--surface-hover)]"
+                  class="block rounded-[var(--radius-md,10px)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]"
                   href={PORT_BY_SLUG[port] ? referenceUrl(PORT_BY_SLUG[port], linkedVersionFor(port)) : withRoot('/reference/')}
                 >
                   <span class="text-lg font-semibold">{PORT_NAME[port] ?? port}</span>
@@ -719,7 +719,7 @@ const bases = owner && 'extends' in owner ? owner.extends ?? [] : []
                     const context = indexContext(o)
                     return (
                     <div id={mod.free.includes(o) ? o.publicId ?? o.id : undefined}
-                      class="api-index-card scroll-mt-24 rounded-[var(--radius-md,10px)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--brand-border)] hover:bg-[var(--surface-hover)]">
+                      class="api-index-card scroll-mt-24 rounded-[var(--radius-md,10px)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-3.5 shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)]">
                       {mod.free.includes(o) && legacyIndexAnchors(o).map((id) => <span id={id} class="sr-only" />)}
                       <div class="api-index-card__heading">
                         <a class="api-index-card__link font-mono font-semibold" href={hrefFor(o)}><ApiBadge label={kind} variant="kind" value={kind} compact preview={false} />{o.name}</a>
