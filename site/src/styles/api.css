@@ -1076,8 +1076,8 @@ html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)) {
 html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):has(.site-header :focus) { scroll-padding-top: 0; }
 /*
  * Sticky controls need measured clearance when text wraps or grows. Until
- * that clearance is measured, keep the header static so it does not cover
- * the documentation context bar.
+ * that clearance is measured, keep the header non-sticky and positioned so it
+ * stays above page navigation without covering the documentation context bar.
  */
 html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)):not([data-api-sections-measured]) .site-header {
   position: relative;

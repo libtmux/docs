@@ -238,7 +238,7 @@ export async function checkStatusBadges(browser, base, options = {}) {
             // The development server can replace a page while it optimizes dependencies; load it again once.
             for (const attempt of [1, 2]) {
               try {
-                // The product picker's trigger names the library on a Core Library page; the language page above it names Home.
+                // The product picker's trigger names the library on a Core Library page; the language page above it reads Overview.
                 await page.goto(solutions ? `${base}/?port=${slug}` : `${base}/${slug}/core/`, { waitUntil: 'load' })
                 await page.waitForFunction(() => document.fonts.status === 'loaded')
                 await page.waitForSelector(`${root} [data-surface-picker][data-enhanced]`, { state: 'attached' })

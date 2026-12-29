@@ -2034,7 +2034,7 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   .site-header-language [data-page-port-switcher] > summary { padding-inline: .25rem; gap: .2rem; }
 }
 @media (pointer: coarse) and (max-width: 20rem) {
-  .site-header :is(.topnav-chip, .scheme-cycle, .site-header__mark, .site-header__ext-trigger)::before,
+  .site-header :is(.topnav-chip, .site-header__menu-button, .scheme-cycle, .site-header__mark, .site-header__ext-trigger)::before,
   :is(.site-header-language, .site-header .home-launcher) .doc-picker > summary::before {
     inset-inline: 0;
   }

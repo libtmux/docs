@@ -162,7 +162,7 @@ html[data-theme-mode='dark'] .home-example-player {
 /* Named, because the code column is a container of its own (the font size follows its width) and must not answer for the player. */
 @container core-player (min-width: 48rem) {
   .home-example-stage {
-    grid-template-columns: minmax(0, 1.32fr) minmax(17.5rem, 1fr);
+    grid-template-columns: minmax(0, 1.65fr) minmax(17.5rem, 1fr);
     grid-template-rows: minmax(0, 1fr);
     height: clamp(20.5rem, calc(100dvh - 26rem), 29.5rem);
   }
