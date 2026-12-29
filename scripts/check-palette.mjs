@@ -32,9 +32,15 @@ const PATTERN = /(?:bg|text|border|ring|divide|from|via|to)-(?:slate|gray|zinc|n
 const args = process.argv.slice(2)
 const dir = args.includes('--dir') ? args[args.indexOf('--dir') + 1] : join(root, 'site/src')
 
-const files = execFileSync('rg', ['-l', '--glob', '*.{astro,ts,tsx,css}', PATTERN.source, dir], {
-  encoding: 'utf8',
-}).trim().split('\n').filter(Boolean)
+let rgOutput = ''
+try {
+  rgOutput = execFileSync('rg', ['-l', '--glob', '*.{astro,ts,tsx,css}', PATTERN.source, dir], {
+    encoding: 'utf8',
+  })
+} catch (err) {
+  if (err?.status !== 1) throw err
+}
+const files = rgOutput.trim().split('\n').filter(Boolean)
 
 /** Strip block comments and `//` lines so prose about the old classes is free. */
 const stripComments = (src) =>
