@@ -116,6 +116,12 @@ const maturityLabel = unreleased ? 'Unreleased' : 'Alpha'
         <div class="site-header__panel-row site-header__panel-links">
           <a href={withRoot('/reference/')} class="topnav-chip px-2 py-1 text-sm">Reference</a>
           {port && productAvailable(port, 'mcp') && <a href={portPageUrl(port, version, 'mcp')} class="topnav-chip px-2 py-1 text-sm">MCP</a>}
+          {!port && <>
+            <a href={withRoot('/tmux/latest/manual/')} class="topnav-chip px-2 py-1 text-sm">tmux CLI</a>
+            <a href={withRoot('/prompts/')} class="topnav-chip px-2 py-1 text-sm">Prompts</a>
+            <a href={withRoot('/meta/parity/')} class="topnav-chip px-2 py-1 text-sm">Parity</a>
+            <a href={withRoot('/meta/support/')} class="topnav-chip px-2 py-1 text-sm">Support</a>
+          </>}
         </div>
         {port && links && links.actions.length > 0 && <div class="site-header__panel-row site-header__panel-destinations" role="group" aria-label="Repository and packages" data-pagefind-ignore="all">
           <HeaderLinks port={port} links={links} placement="menu" pagePath={pagePath} />

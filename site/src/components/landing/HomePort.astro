@@ -56,7 +56,7 @@ const lacking = (['mcp', 'workspace'] as const)
           </button>
         ))}
         {moreCount > 0 && (
-          <button type="button" class="home-lang-pill home-lang-pill--more" data-quick-more>
+          <button type="button" class="home-lang-pill home-lang-pill--more" data-quick-more aria-expanded="false" aria-haspopup="dialog">
             <span>More ({moreCount})</span>
             <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </button>
@@ -105,11 +105,29 @@ const lacking = (['mcp', 'workspace'] as const)
     for (const more of document.querySelectorAll<HTMLButtonElement>('[data-quick-more]')) {
       if (more.dataset.bound) continue
       more.dataset.bound = 'yes'
-      more.addEventListener('click', () => {
+      let openedFromMore = false
+      const syncExpanded = () => {
         const picker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
-        if (!picker) return
-        picker.open = true
-        picker.querySelector<HTMLElement>('[data-picker-search]')?.focus()
+        more.setAttribute('aria-expanded', String(Boolean(picker?.open)))
+      }
+      const picker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
+      if (picker) {
+        picker.addEventListener('toggle', () => {
+          syncExpanded()
+          if (!picker.open && openedFromMore) {
+            openedFromMore = false
+            more.focus()
+          }
+        })
+      }
+      more.addEventListener('click', (event) => {
+        event.stopPropagation()
+        const currentPicker = document.querySelector<HTMLDetailsElement>('[data-home-launcher] [data-page-port-switcher]')
+        if (!currentPicker) return
+        openedFromMore = true
+        currentPicker.open = true
+        syncExpanded()
+        currentPicker.querySelector<HTMLElement>('[data-picker-search]')?.focus()
       })
     }
     for (const copy of document.querySelectorAll<HTMLButtonElement>('[data-qinstall-copy]')) {
@@ -273,4 +291,19 @@ const lacking = (['mcp', 'workspace'] as const)
   .home-qinstall__more { color: var(--color-link) !important; font-weight: 500; }
 
   .home-port > :global(.port-landing) { margin-top: 0.65rem; }
+
+  @media (pointer: coarse) {
+    .home-cli-link,
+    .home-lang-pill,
+    .home-qinstall__copy {
+      position: relative;
+    }
+    .home-cli-link::after,
+    .home-lang-pill::after,
+    .home-qinstall__copy::after {
+      content: '';
+      position: absolute;
+      inset: calc((100% - var(--touch-target)) / 2) 0;
+    }
+  }
 </style>
