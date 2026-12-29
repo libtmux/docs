@@ -45,6 +45,7 @@ export default defineEcConfig({
   styleOverrides: {
     borderRadius: '0.375rem',
     borderWidth: '1px',
+    codeBackground: 'var(--surface-inset)',
     codePaddingBlock: '1rem',
     codePaddingInline: '1rem',
     codeFontFamily: 'var(--font-ibm-plex-mono)',

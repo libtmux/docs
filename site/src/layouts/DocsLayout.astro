@@ -311,7 +311,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
       treeLabel={product && selectedDocumentation ? `${selectedDocumentation.surface.label}: ${selectedDocumentation.section.label}` : port ? `${PORT_BY_SLUG[port].name} API` : 'tmux commands'}
       searchLabel={port ? 'Find a type or member' : 'Find a command'} searchPlaceholder={port ? 'Find symbol' : 'Search'}
       filters={[{ id: 'all', label: 'All' }, { id: 'types', label: port ? 'Types' : 'Sections' }, { id: 'members', label: port ? 'Members' : 'Commands' }]} />
-      : <aside class="hidden w-64 shrink-0 lg:block" data-pagefind-ignore="all">
+      : <aside class="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-6 -my-6 lg:-ml-5 lg:block" data-pagefind-ignore="all">
       <div data-documentation-scroll="desktop" class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
         <Sidebar port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
       </div>
