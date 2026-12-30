@@ -622,7 +622,7 @@ html[data-api-nav] .api-nav__item[aria-expanded='false'] > [role='group']:not([d
 @media (width < 56rem) and (height < 30rem) {
   html[data-api-nav] .api-nav > .api-nav__presentation { display: none; }
   html[data-api-nav] .api-nav__head:not(:has(+ .sidebar-head)) { margin-bottom: 0; padding-block: 0.25rem; border-bottom: 0; }
-  html[data-api-nav] .api-nav__search { padding-block: 0 0.5rem; }
+  html[data-api-nav] .api-nav__search { padding-block: 0.25rem 0.5rem; }
   html[data-api-nav] .api-nav__filters { margin-top: 0.4rem; }
 }
 
@@ -660,5 +660,8 @@ html[data-api-nav] .api-nav__item[aria-expanded='false'] > [role='group']:not([d
   }
   .api-nav__row { min-height: var(--touch-target); }
   .api-nav__close { width: var(--touch-target); height: var(--touch-target); }
+  /* Beside the way up it keeps its drawn size, as in the guides' drawer, and takes a touch-target hit area. */
+  .api-nav__head:has(+ .sidebar-head) .api-nav__close { position: relative; width: 2rem; height: 2rem; }
+  .api-nav__head:has(+ .sidebar-head) .api-nav__close::after { content: ''; position: absolute; inset: calc((2rem - var(--touch-target)) / 2); }
   .api-nav__search input[type='search'], .api-nav__filters button { min-height: var(--touch-target); }
 }

@@ -313,7 +313,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
       searchLabel={port ? 'Find a type or member' : 'Find a command'} searchPlaceholder={port ? 'Find symbol' : 'Search'}
       filters={[{ id: 'all', label: 'All' }, { id: 'types', label: port ? 'Types' : 'Sections' }, { id: 'members', label: port ? 'Members' : 'Commands' }]} />
       : <aside class="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 pt-2 pb-6 -mt-3 -mb-6 lg:-ml-5 lg:block" data-pagefind-ignore="all">
-      <div data-documentation-scroll="desktop" class="sticky top-[calc(var(--topnav-height)+.75rem)] max-h-[calc(100vh-var(--topnav-height)-1.5rem)] overflow-y-auto">
+      <div data-documentation-scroll="desktop" class="sticky top-[calc(var(--topnav-height)+.5rem)] max-h-[calc(100vh-var(--topnav-height)-1.5rem)] overflow-y-auto">
         <Sidebar port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
       </div>
     </aside>}
@@ -525,7 +525,8 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
   .docs-reference-navigation { display: grid; grid-template-columns: minmax(0, 1fr); padding-block: 0; }
   .docs-reference-navigation > main { padding-block: var(--space-3) var(--space-6); }
   @media (min-width: 56rem) {
-    .docs-reference-navigation { grid-template-columns: 16rem minmax(0, 1fr); }
+    /* The column starts at the header's edge, as it does on a guide and in the Core Library's reference. */
+    .docs-reference-navigation { grid-template-columns: 16rem minmax(0, 1fr); padding-inline-start: 0; }
   }
   @media (min-width: 80rem) {
     /* A page with a rail has three columns from the first byte; the class is written by the server. */
