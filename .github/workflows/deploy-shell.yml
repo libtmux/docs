@@ -15,15 +15,10 @@ name: deploy-shell
 # on a schedule and on demand. A scheduled run looks at the package registry,
 # at each port's published record and at the docs commit the site shows first,
 # and builds only when one moved.
-#
-# The docs-action branch publishes to the two test sites instead,
-# dev.libtmux.org and cf-dev.libtmux.org. The schedule covers only main, so
-# start a run there after a port has published:
-# gh workflow run deploy-shell.yml --ref docs-action
 
 on:
   push:
-    branches: [main, docs-action]
+    branches: [main]
     tags: ['v*']
   # One slot an hour, off the busy top of the hour. GitHub runs a schedule
   # best-effort and drops slots under load, so hours can pass between runs.
@@ -38,10 +33,10 @@ permissions:
 env:
   NODE_OPTIONS: --max-old-space-size=6144
   # Read and named by every script that needs the site's address.
-  LIBTMUX_DOCS_SITE: https://${{ github.ref == 'refs/heads/docs-action' && 'dev.libtmux.org' || 'libtmux.org' }}
+  LIBTMUX_DOCS_SITE: https://libtmux.org
 
 concurrency:
-  group: deploy-shell${{ github.ref == 'refs/heads/docs-action' && '-test' || '' }}
+  group: deploy-shell
   # Let each production sync finish before the next one starts, and keep every
   # waiting run: the schedule would otherwise cancel a waiting push, whose tmux
   # versions no later scheduled run builds.
@@ -226,7 +221,7 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    environment: ${{ github.ref != 'refs/heads/docs-action' && 'docs' || '' }}
+    environment: docs
     permissions:
       contents: read
       id-token: write
@@ -240,23 +235,9 @@ jobs:
         with:
           name: publication-tools
 
-      - name: Choose the bucket and its role
-        id: target
-        env:
-          ROLE: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
-          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-        run: |
-          # The test site's role is in the account production's role names, and trusts only its branch.
-          if [[ "$GITHUB_REF" == refs/heads/docs-action ]]; then
-            account=${ROLE%%:role/*}
-            echo "::add-mask::${account##*:}"
-            ROLE="$account:role/libtmux-org-dev-root-publisher" BUCKET=s3.dev.libtmux.org
-          fi
-          printf 'role=%s\nbucket=%s\n' "$ROLE" "$BUCKET" >> "$GITHUB_OUTPUT"
-
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ steps.target.outputs.role }}
+          role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
           aws-region: us-east-1
           aws-client-timeout-ms: 30000
           action-timeout-s: 300
@@ -274,7 +255,7 @@ jobs:
       # its content, so the new header reaches it.
       - name: Skip files the bucket already holds
         env:
-          BUCKET: ${{ steps.target.outputs.bucket }}
+          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
           PUBLISH_POLICY_SINCE: '2026-10-12'
         run: |
           node skip-unchanged.mjs --dir dist --bucket "$BUCKET" \
@@ -282,7 +263,7 @@ jobs:
 
       - name: Publish the shared pages
         env:
-          BUCKET: ${{ steps.target.outputs.bucket }}
+          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
         run: bash publish-root.sh
 
       - uses: actions/download-artifact@v8
@@ -293,7 +274,7 @@ jobs:
       # The next deploy's fallback, and the record of what this one resolved.
       - name: Publish the resolved package registry
         env:
-          BUCKET: ${{ steps.target.outputs.bucket }}
+          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
         run: |
           aws s3 cp resolved/registry.json "s3://$BUCKET/registry.json" \
             --content-type application/json \
@@ -312,7 +293,6 @@ jobs:
       # hundreds a per-object model would suggest — but the paths bought
       # almost nothing, which is the actual reason they are gone.
       - name: Invalidate the entry points
-        if: github.ref != 'refs/heads/docs-action'
         run: |
           set -euo pipefail
           # `/index.html`, not `/`. The edge function rewrites a directory URL to
@@ -321,27 +301,6 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id "${{ secrets.LIBTMUX_DOCS_DISTRIBUTION }}" \
             --paths /index.html
-
-      # For the Cloudflare publisher. In a folder of its own, since a checkout empties the one it is given.
-      - uses: actions/checkout@v7
-        if: github.ref == 'refs/heads/docs-action'
-        with:
-          path: publisher
-          sparse-checkout: |
-            scripts
-            infra
-          persist-credentials: false
-
-      - name: Publish them to the Cloudflare test site
-        if: github.ref == 'refs/heads/docs-action'
-        env:
-          SITE: https://cf-dev.libtmux.org
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          cp resolved/registry.json dist/registry.json
-          node publisher/scripts/publish-cloudflare.mjs --shared libtmux-org-cf-dev dist --not-found dist/404.html
 
   # tmux's versions quote nothing a port publishes, so a schedule never
   # rebuilds them.
@@ -428,7 +387,7 @@ jobs:
     needs: [build-tmux]
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    environment: ${{ github.ref != 'refs/heads/docs-action' && 'docs' || '' }}
+    environment: docs
     permissions:
       contents: read
       id-token: write
@@ -437,23 +396,9 @@ jobs:
         with:
           name: tmux-dist
 
-      - name: Choose the bucket and its role
-        id: target
-        env:
-          ROLE: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
-          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-        run: |
-          # The test site's role is in the account production's role names, and trusts only its branch.
-          if [[ "$GITHUB_REF" == refs/heads/docs-action ]]; then
-            account=${ROLE%%:role/*}
-            echo "::add-mask::${account##*:}"
-            ROLE="$account:role/libtmux-org-dev-root-publisher" BUCKET=s3.dev.libtmux.org
-          fi
-          printf 'role=%s\nbucket=%s\n' "$ROLE" "$BUCKET" >> "$GITHUB_OUTPUT"
-
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          role-to-assume: ${{ steps.target.outputs.role }}
+          role-to-assume: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
           aws-region: us-east-1
           aws-client-timeout-ms: 30000
           action-timeout-s: 300
@@ -467,33 +412,9 @@ jobs:
 
       - name: Publish tmux's versions
         env:
-          BUCKET: ${{ steps.target.outputs.bucket }}
+          BUCKET: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
         run: |
           set -euo pipefail
           node skip-unchanged.mjs --dir dist/tmux --bucket "$BUCKET" --prefix tmux/ \
             --policy-since '2026-10-12'
           bash publish-root.sh tmux
-
-      # For the Cloudflare publisher. In a folder of its own, since a checkout empties the one it is given.
-      - uses: actions/checkout@v7
-        if: github.ref == 'refs/heads/docs-action'
-        with:
-          path: publisher
-          sparse-checkout: |
-            scripts
-            infra
-          persist-credentials: false
-
-      - name: Publish them to the Cloudflare test site
-        if: github.ref == 'refs/heads/docs-action'
-        env:
-          SITE: https://cf-dev.libtmux.org
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          set -euo pipefail
-          curl -fsS --retry 3 --max-time 60 -o 404.html "$LIBTMUX_DOCS_SITE/404.html"
-          # This build renders tmux's guides too, and those are the shared pages'.
-          mapfile -t only < <(jq -r '.tmux[] | "--only=tmux/\(.)"' shell-paths.json)
-          ((${#only[@]})) || { echo '::error::shell-paths.json names no tmux folder' >&2; exit 1; }
-          node publisher/scripts/publish-cloudflare.mjs --shared libtmux-org-cf-dev dist "${only[@]}" --not-found 404.html

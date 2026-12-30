@@ -47,37 +47,7 @@ describe('resolve-registry.sh', () => {
   })
 })
 
-describe('a port publish', () => {
-  const workflow = text('.github/workflows/port-docs.yml')
-  const step = workflow.slice(workflow.indexOf("      - name: Resolve the port's package registry\n")).split(/\n\n(?= {6}\S)/)[0]!
-  const script = step.split('        run: |\n')[1]!.replace(/^ {10}/gm, '')
-  const publish = (resolver: string) => {
-    const cwd = temporary()
-    const env = { RUNNER_TEMP: cwd, GITHUB_ENV: join(cwd, 'env'), PORT: 'ts' }
-    writeFileSync(env.GITHUB_ENV, '')
-    // Only `bash scripts/resolve-registry.sh` runs through the stand-in; the step itself runs in the real shell.
-    const result = run(['-e', '-c', `bash() { "${cwd}/bin/resolver" "$@"; }\n${script}`], cwd, 'resolver', resolver, env)
-    return { ...result, environment: readFileSync(env.GITHUB_ENV, 'utf8'), cwd }
-  }
-
-  it('builds from the state it resolved for its own port', () => {
-    const result = publish('echo "$@"')
-    expect(result.stdout.trim()).toBe(`scripts/resolve-registry.sh ${result.cwd}/published.json ${result.cwd}/registry.json --port ts`)
-    expect(result.environment).toBe(`LIBTMUX_DOCS_REGISTRY=${result.cwd}/registry.json\n`)
-  })
-
-  it('still builds, with a warning, when the state cannot be resolved', () => {
-    const result = publish('exit 1')
-    expect(result.status, result.stderr).toBe(0)
-    expect(result.stdout).toContain('::warning::Could not resolve the package registry for ts')
-    expect(result.environment).toBe('')
-  })
-
-  it('resolves the port of its own leg, and keeps the committed state for a pull request', () => {
-    expect(step).toContain("if: github.event_name != 'pull_request' && matrix.kind == 'trunk'\n")
-    expect(step).toContain('          GITHUB_TOKEN: ${{ github.token }}\n          PORT: ${{ matrix.port }}\n')
-  })
-
+describe('a build from resolved package state', () => {
   // The overlay and the published copy as build-site.sh runs them, on directories that hold only the file they replace.
   const build = text('scripts/build-site.sh')
   const overlay = /\nif \[ -n "\$\{LIBTMUX_DOCS_REGISTRY:-\}" \]; then\n[\s\S]*?\nfi\n/.exec(build)![0]

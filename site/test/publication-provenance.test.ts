@@ -5,8 +5,7 @@ import { LEAN_EXPORTER } from '../src/lib/lean-revisions'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  RECORD, checkoutIdentity, docsFile, digest, inventory, normalize, recordBuild, snapshot, unpackArchive,
-  validateDescriptor, verifyBuild, workflowIdentity, receipt,
+  RECORD, checkoutIdentity, docsFile, docsIdentity, inventory, normalize, recordBuild, snapshot, verifyBuild,
 } from '../../scripts/publication-provenance.mjs'
 
 const directories: string[] = []
@@ -24,11 +23,6 @@ const inputs = () => ({ schema: 1, port: 'go', version: 'latest',
 })
 const expected = () => ({ port: 'go', version: 'latest', prefix: 'go',
   publisherRepository: 'libtmux/docs', publisherSha, sourceSha, repository: 'libtmux/libtmux-go',
-  name: 'docs-go-latest', runId: '42', attempt: 2,
-})
-const descriptor = () => ({ schema: 1, sourceSha,
-  artifact: { id: 17, name: 'docs-go-latest', sha256: 'c'.repeat(64) },
-  run: { repository: 'libtmux/libtmux-go', id: '42', attempt: 1 },
 })
 function tree() {
   const root = temporary()
@@ -106,7 +100,6 @@ describe('deterministic build provenance', () => {
     }
     expect(readFileSync(join(root, 'api/index.html'), 'utf8').startsWith('<!doctype html><link')).toBe(true)
     expect(readFileSync(join(root, 'index.html'), 'utf8')).toContain('src="/_shell/shell.js"')
-    expect(receipt(root, descriptor(), expected()).build.sha256).toBe(digest(readFileSync(join(root, RECORD))))
   })
 
   it.each(['changed', 'missing', 'extra', 'duplicate', 'traversal', 'symlink', 'missing-record'])('rejects %s content', (mutation) => {
@@ -318,49 +311,8 @@ describe('deterministic build provenance', () => {
     expect(() => snapshot(docs.directory, { ...env, LIBTMUX_DOCS_INPUT_SNAPSHOT: file })).toThrow('no longer matches checkout revisions')
   })
 
-  it('fails clearly when reusable workflow identity contexts are unavailable', () => {
-    expect(() => workflowIdentity('', '')).toThrow('GitHub Cloud')
-    expect(() => workflowIdentity('libtmux/docs', 'main')).toThrow('full commit SHA')
-  })
-})
-
-describe('artifact identity and safe archive extraction', () => {
-  it('accepts a completed builder attempt when only publishing is rerun', () => {
-    expect(validateDescriptor(descriptor(), expected()).run.attempt).toBe(1)
-  })
-  it.each(['name', 'id', 'digest', 'repository', 'run', 'future-attempt', 'source', 'schema'])('rejects a wrong %s descriptor', (mutation) => {
-    const value = descriptor()
-    if (mutation === 'name') value.artifact.name = 'docs-rs-latest'
-    if (mutation === 'id') value.artifact.id = 0
-    if (mutation === 'digest') value.artifact.sha256 = 'bad'
-    if (mutation === 'repository') value.run.repository = 'libtmux/libtmux-rs'
-    if (mutation === 'run') value.run.id = '43'
-    if (mutation === 'future-attempt') value.run.attempt = 3
-    if (mutation === 'source') value.sourceSha = 'main'
-    if (mutation === 'schema') value.schema = 2
-    expect(() => validateDescriptor(value, expected())).toThrow()
-  })
-  function archive(entry = 'index.html', mode = 'file') {
-    const directory = temporary()
-    const file = join(directory, 'download.zip')
-    execFileSync('python3', ['-c', `import sys, zipfile
-with zipfile.ZipFile(sys.argv[1], 'w') as archive:
-    info = zipfile.ZipInfo(sys.argv[2])
-    if sys.argv[3] == 'symlink': info.external_attr = 0o120777 << 16
-    archive.writestr(info, 'hello')
-    if sys.argv[3] == 'duplicate': archive.writestr(info, 'other')
-`, file, entry, mode], { stdio: 'pipe' })
-    return { directory, value: { ...descriptor(), artifact: { ...descriptor().artifact, sha256: digest(readFileSync(file)) } } }
-  }
-  it('checks the actual ZIP digest against the upload output before extraction', () => {
-    const { directory, value } = archive()
-    const out = join(temporary(), 'dist')
-    unpackArchive(directory, value, out)
-    expect(readFileSync(join(out, 'index.html'), 'utf8')).toBe('hello')
-    expect(() => unpackArchive(directory, descriptor(), join(temporary(), 'bad'))).toThrow('archive SHA256 differs')
-  })
-  it.each([['../outside', 'file'], ['/absolute', 'file'], ['link', 'symlink'], ['same', 'duplicate']])('rejects unsafe archive %s (%s)', (entry, mode) => {
-    const { directory, value } = archive(entry, mode)
-    expect(() => unpackArchive(directory, value, join(temporary(), 'dist'))).toThrow()
+  it('accepts no builder but this repository at a full commit', () => {
+    expect(() => docsIdentity('attacker/docs', publisherSha)).toThrow('libtmux/docs at a full commit SHA')
+    expect(() => docsIdentity('libtmux/docs', 'main')).toThrow('full commit SHA')
   })
 })

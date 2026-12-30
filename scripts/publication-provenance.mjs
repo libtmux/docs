@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-/** Deterministic build inputs and bytes; run-specific artifact identity stays outside the tree. */
-import { appendFileSync, lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+/** Deterministic build inputs and bytes. What a run is called stays outside the tree. */
+import { lstatSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { execFileSync } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,7 +14,6 @@ export { checkoutIdentity }
 
 export const RECORD = 'build-provenance.json'
 const SHA = /^[0-9a-f]{40}$/
-const DIGEST = /^[0-9a-f]{64}$/
 const NATIVE_GENERATOR_PORTS = new Set(['ruby', 'lua', 'powershell', 'julia', 'perl', 'lean'])
 const segment = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/
 const fail = (message) => { throw new Error(`publication-provenance: ${message}`) }
@@ -28,9 +26,9 @@ function validateVersion(version) {
   check(typeof version === 'string' && segment.test(version) && !/[\r\n]/.test(version) && !version.includes('..'), 'invalid version')
 }
 
-export function workflowIdentity(repository, sha) {
+export function docsIdentity(repository, sha) {
   check(repository === 'libtmux/docs' && SHA.test(sha ?? ''),
-    'GitHub Cloud job.workflow_repository/job.workflow_sha must identify libtmux/docs at a full commit SHA')
+    'the builder must be libtmux/docs at a full commit SHA')
   return { repository, sha }
 }
 
@@ -67,7 +65,7 @@ export function snapshot(docsRoot, env = process.env) {
   }
   // GitHub hands an action over without its history, so the commit it was asked for stands in for one read here.
   const docs = env.LIBTMUX_DOCS_ACTION_SHA
-    ? { ...workflowIdentity('libtmux/docs', env.LIBTMUX_DOCS_ACTION_SHA), dirty: false }
+    ? { ...docsIdentity('libtmux/docs', env.LIBTMUX_DOCS_ACTION_SHA), dirty: false }
     : checkoutIdentity(docsRoot)
   check(docs.repository === 'libtmux/docs', 'docs checkout must belong to libtmux/docs')
   const generator = port.slug === 'lean'
@@ -150,53 +148,16 @@ export function recordFiles(root) {
   return record
 }
 
-export function validateDescriptor(value, expected) {
-  check(value?.schema === 1, 'missing artifact descriptor schema')
-  check(value.artifact?.name === expected.name, 'artifact name differs from requested artifact')
-  check(Number.isSafeInteger(value.artifact?.id) && value.artifact.id > 0, 'invalid artifact ID')
-  check(DIGEST.test(value.artifact?.sha256 ?? ''), 'invalid artifact SHA256')
-  check(/^[0-9]+$/.test(value.run?.id ?? ''), 'invalid artifact run ID')
-  check(value.run?.repository === expected.repository && value.run?.id === String(expected.runId), 'artifact belongs to another repository/run')
-  check(Number.isSafeInteger(value.run?.attempt) && value.run.attempt > 0 && value.run.attempt <= Number(expected.attempt), 'invalid artifact run attempt')
-  check(SHA.test(value.sourceSha ?? ''), 'invalid source SHA')
-  return value
-}
-
-// The pinned download action validates against GitHub's digest. Check the
-// descriptor's digest too, before extracting any caller-controlled archive.
-export function unpackArchive(directory, descriptor, out) {
-  const files = paths(directory)
-  check(files.length === 1, 'expected exactly one downloaded archive')
-  const archive = join(directory, files[0])
-  check(digest(readFileSync(archive)) === descriptor.artifact.sha256, 'artifact archive SHA256 differs from descriptor')
-  execFileSync('python3', ['-c', `
-import pathlib, stat, sys, zipfile
-root = pathlib.Path(sys.argv[2])
-root.mkdir(parents=True, exist_ok=False)
-with zipfile.ZipFile(sys.argv[1]) as archive:
-    seen = set()
-    for item in archive.infolist():
-        path = pathlib.PurePosixPath(item.filename)
-        if not path.parts or path.as_posix() != item.filename.rstrip("/") or path.is_absolute() or ".." in path.parts or "\\\\" in item.filename or path.as_posix() in seen:
-            raise ValueError("unsafe or duplicate artifact path: " + item.filename)
-        seen.add(path.as_posix())
-        mode = item.external_attr >> 16
-        if stat.S_ISLNK(mode) or (stat.S_IFMT(mode) and not (stat.S_ISREG(mode) or stat.S_ISDIR(mode))):
-            raise ValueError("non-regular artifact entry: " + item.filename)
-    archive.extractall(root)
-`, archive, out], { stdio: 'pipe' })
-}
-
 export function verifyBuild(root, expected) {
   validateVersion(expected.version)
   const record = json(join(root, RECORD))
   const port = PORT_BY_SLUG[expected.port]
   check(port?.repo === expected.repository, 'caller repository does not own this port')
-  workflowIdentity(expected.publisherRepository, expected.publisherSha)
+  docsIdentity(expected.publisherRepository, expected.publisherSha)
   check(record.schema === 1 && record.port === expected.port && record.version === expected.version,
     'build identity differs from publication destination')
   check(record.docs?.repository === expected.publisherRepository && record.docs?.sha === expected.publisherSha,
-    'builder docs SHA differs from publisher workflow SHA')
+    'the build names another docs commit than the one publishing it')
   check(record.docs.dirty === false, 'docs inputs are dirty')
   if (NATIVE_GENERATOR_PORTS.has(record.port)) {
     check(record.nativeGenerator?.repository === port.repo && SHA.test(record.nativeGenerator?.sha ?? ''), 'missing or invalid native generator repository/SHA')
@@ -210,7 +171,7 @@ export function verifyBuild(root, expected) {
     check(source.repository === repositories[index] && SHA.test(source.sha ?? ''), 'invalid source repository/SHA')
     check(source.dirty === false, 'source inputs are dirty')
   })
-  check(record.sources[0].sha === expected.sourceSha, 'source SHA differs from builder artifact descriptor')
+  check(record.sources[0].sha === expected.sourceSha, 'the build names another source commit than the one selected')
   check(expected.prefix === portTree(record.port, record.version).slice(0, -1), 'destination prefix differs from build')
   // Normalization must already have happened in the builder. Any byte changed
   // here makes the inventory fail, rather than silently publishing other bytes.
@@ -220,40 +181,12 @@ export function verifyBuild(root, expected) {
   return record
 }
 
-export function receipt(root, descriptor, expected) {
-  verifyBuild(root, { ...expected, sourceSha: descriptor.sourceSha })
-  return {
-    build: { url: `/${expected.prefix}/${RECORD}`, sha256: digest(readFileSync(join(root, RECORD))) },
-    artifact: descriptor.artifact,
-    run: { url: `https://github.com/${descriptor.run.repository}/actions/runs/${descriptor.run.id}`, attempt: descriptor.run.attempt },
-    publisher: workflowIdentity(expected.publisherRepository, expected.publisherSha),
-    destination: { prefix: `${expected.prefix}/`, url: `https://libtmux.org/${expected.prefix}/` },
-  }
-}
-
-
-function expected(env) {
-  return { port: env.PORT, version: env.VERSION, prefix: env.PREFIX,
-    publisherRepository: env.PUBLISHER_REPOSITORY, publisherSha: env.PUBLISHER_SHA,
-    name: env.ARTIFACT_NAME, repository: env.GITHUB_REPOSITORY, runId: env.GITHUB_RUN_ID, attempt: env.GITHUB_RUN_ATTEMPT }
-}
-
 function main() {
-  const [command, first, second, third] = process.argv.slice(2)
+  const [command, first, second] = process.argv.slice(2)
   const env = process.env
   if (command === 'snapshot') write(first, snapshot(second, env))
   else if (command === 'record') recordBuild(first, json(second))
   else if (command === 'record-files') recordFiles(first)
-  else if (command === 'workflow') workflowIdentity(env.PUBLISHER_REPOSITORY, env.PUBLISHER_SHA)
-  else if (command === 'descriptor') {
-    const value = { schema: 1, artifact: { id: Number(env.ARTIFACT_ID), name: env.ARTIFACT_NAME, sha256: env.ARTIFACT_DIGEST },
-      run: { repository: env.GITHUB_REPOSITORY, id: env.GITHUB_RUN_ID, attempt: Number(env.GITHUB_RUN_ATTEMPT) }, sourceSha: env.SOURCE_SHA }
-    write(first, validateDescriptor(value, expected(env)))
-  } else if (command === 'select') {
-    const value = validateDescriptor(json(first), expected(env))
-    appendFileSync(env.GITHUB_OUTPUT, `artifact-id=${value.artifact.id}\n`)
-  } else if (command === 'unpack') unpackArchive(first, validateDescriptor(json(second), expected(env)), third)
-  else if (command === 'verify') write(third, receipt(first, validateDescriptor(json(second), expected(env)), expected(env)))
   else fail(`unknown command: ${command}`)
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()

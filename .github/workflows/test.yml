@@ -364,8 +364,7 @@ jobs:
         run: zef install --/test JSON::Fast
 
       # The exporter tests compile a fixture with the package's own toolchain:
-      # the exact pair the integrated Elixir source pins, read as port-docs.yml
-      # reads it.
+      # the exact pair the integrated Elixir source pins.
       - name: Read integrated Elixir toolchain
         id: elixir-runtime
         run: python3 scripts/read-elixir-toolchain.py .port-sources/elixir
@@ -464,7 +463,7 @@ jobs:
           # above, which checks the cache used by ordinary builds. Native API
           # and MCP export freshness remain owning-port checks, not claims of
           # this root audit. Elixir's exporter tests run in the unit step; its
-          # committed model is derived again by port-docs.yml at publication.
+          # committed model is derived again when the port publishes.
           # OCaml's checkout also feeds source-derived usage checks. Its
           # compiled API is qualified by the owning port's exporter job.
           # Common Lisp's checkout stays available here so example sources are checked against the exact revision.
