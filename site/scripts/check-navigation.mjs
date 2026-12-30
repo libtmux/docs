@@ -1076,6 +1076,48 @@ export async function checkReferenceSidebarBoundsFail(browser, base) {
 }
 
 /**
+ * A left column's scrollbar stands on the column's edge, and its rows keep the same room on both sides. The room belongs
+ * inside the box that scrolls: outside it, the bar floats in from the edge and the rows run up against it.
+ * `sabotage` adds a style to the page, for the control below.
+ */
+export async function checkSidebarScrollbars(browser, base, { sabotage } = {}) {
+  for (const [path, width, column, box, row] of [
+    ['/py/topics/', 1280, 'aside:has(> [data-documentation-scroll="desktop"])', '[data-documentation-scroll="desktop"]', '.sidebar-link'],
+    ['/py/reference/', 1280, '.api-nav-column', '.api-nav__tree', '.api-nav__row'],
+    ['/py/reference/', 600, '.api-nav', '.api-nav__tree', '.api-nav__row'],
+  ]) {
+    const page = await newCheckPage(browser, base, { viewport: { width, height: 420 }, reducedMotion: 'reduce' })
+    try {
+      await page.goto(`${base}${path}`)
+      await page.locator('html[data-page-readiness="ready"]').waitFor()
+      if (sabotage) await page.addStyleTag({ content: sabotage })
+      const at = await page.evaluate(([column, box, row]) => {
+        const outer = document.querySelector(column), scroller = document.querySelector(box)
+        const style = getComputedStyle(outer), edge = outer.getBoundingClientRect(), area = scroller.getBoundingClientRect()
+        // The widest row starts at the first level; the others are indented.
+        const rows = [...scroller.querySelectorAll(row)].filter((node) => node.checkVisibility()).map((node) => node.getBoundingClientRect())
+        return { scrolls: scroller.scrollHeight > scroller.clientHeight, rows: rows.length,
+          bar: edge.right - parseFloat(style.borderRightWidth) - area.right,
+          left: Math.min(...rows.map((r) => r.left)) - edge.left - parseFloat(style.borderLeftWidth),
+          right: area.left + scroller.clientLeft + scroller.clientWidth - Math.max(...rows.map((r) => r.right)) }
+      }, [column, box, row])
+      const where = `${path} at ${width}px: ${JSON.stringify(at)}`
+      assert(at.scrolls && at.rows, `${where}: the column scrolls`)
+      assert(Math.abs(at.bar) < 1, `${where}: the scrollbar stands on the column's edge`)
+      assert(at.left > 4 && Math.abs(at.left - at.right) < 1, `${where}: rows keep the same room on both sides`)
+    } finally { await page.close() }
+  }
+  console.log('Sidebar scrollbars: on the edge of each column, with the same room on both sides of the rows')
+}
+
+/** The control for `checkSidebarScrollbars`: the room put back outside the scrolling box must fail it. */
+export async function checkSidebarScrollbarsFail(browser, base) {
+  await assert.rejects(() => checkSidebarScrollbars(browser, base, {
+    sabotage: 'aside:has(> [data-documentation-scroll="desktop"]) { padding-inline: .75rem !important; } [data-documentation-scroll="desktop"] { padding-inline: 0 !important; }',
+  }), /stands on the column's edge/, 'The scrollbar check detects room outside the scrolling box')
+}
+
+/**
  * Sticky Members and group bars in a real engine. Mocked geometry cannot show
  * where a browser aligns a sticky heading or whether the bars cover focus, so
  * this check drives the production reference page. `only` limits the scenarios

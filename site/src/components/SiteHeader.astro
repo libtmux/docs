@@ -2,8 +2,8 @@
 import ColorSchemeSwitcher from './ColorSchemeSwitcher.astro'
 import HeaderLinks from './HeaderLinks.astro'
 import { portHeaderLinks } from '../lib/header-links'
-import { portTree, PORT_BY_SLUG, portPageUrl, productAvailable, releaseMaturity } from '../lib/ports'
-import { registryFor } from '../lib/registry'
+import { portTree, PORT_BY_SLUG, portPageUrl, productAvailable, productStatus, productStatusLine } from '../lib/ports'
+import { REGISTRY } from '../lib/registry'
 import { withRoot } from '../lib/site-root'
 
 interface Props {
@@ -27,8 +27,9 @@ const {
 const port = portSlug ? PORT_BY_SLUG[portSlug] : undefined
 const links = port ? portHeaderLinks(port) : undefined
 const isTmux = !port && /^tmux(?:\/|$)/.test(pagePath)
-const unreleased = port && releaseMaturity(registryFor(port), port.tagGrammar) === 'unreleased'
-const maturityLabel = unreleased ? 'Unreleased' : 'Alpha'
+/* The core library's own stage, as the picker's badge gives it on the port's other pages. */
+const status = port && productStatus(port, 'core', REGISTRY)
+const unreleased = status === 'unreleased'
 ---
 
 {/* The first tab stop on every page (record 0077). It is hidden until focused and leads to `main#content`; the script below covers a native page, whose article is not a `main`. */}
@@ -44,12 +45,12 @@ const maturityLabel = unreleased ? 'Unreleased' : 'Alpha'
       <slot name="navigation" />
     </div>
 
-    {port && !isTmux && (
+    {port && status && !isTmux && (
       <span
         class:list={['site-header__maturity', unreleased && 'site-header__maturity--unreleased']}
-        title={unreleased ? `${port.packageName} has not been released yet; APIs may change.` : 'Alpha release; APIs may still change between releases.'}
+        title={unreleased ? `${port.packageName} has not been released yet; APIs may change.` : productStatusLine(status)}
       >
-        <span class="site-header__maturity-label">{maturityLabel}</span>
+        <span class="site-header__maturity-label">{status[0].toUpperCase() + status.slice(1)}</span>
       </span>
     )}
 

@@ -84,6 +84,12 @@ describe('the port picker', () => {
     expect(document.querySelectorAll('[aria-current]')).toHaveLength(1)
   })
 
+  it.each(PORTS)('names $name in full at every width', async ({ slug, name }) => {
+    const summary = (await render({ portSlug: slug })).querySelector('summary')!
+    expect(summary.querySelector('.page-port-name')?.textContent).toBe(name)
+    expect(summary.querySelector('.page-port-short-name')?.textContent).toBe(name)
+  })
+
   it.each(TOOLS)('shows $name as the current choice on its pages', async (tool) => {
     const document = await render({ tool })
     const current = [...document.querySelectorAll('[aria-current]')]

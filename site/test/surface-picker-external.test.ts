@@ -109,4 +109,20 @@ describe('the documentation picker states the maturity on every page of a produc
       expect((await badge(path))?.getAttribute('data-status'), path).toBe('concept')
     }
   })
+  it('gives a phone the product\'s tab label, so a full language name fits beside it', async () => {
+    vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
+    vi.stubEnv('LIBTMUX_DOCS_PORT', '')
+    const surfaces = withLanguageHome('ts', 'latest', buildDocumentationSurfaces('ts', 'latest', { workspace: [link('A', '/ts/workspace/guides/a/')] }))
+    const picker = await loadAstroTemplate('components/docs/SurfacePicker.astro', { real: ['components/docs/DocumentationIcon.astro', 'components/StatusBadge.astro'] })
+    const names = async (currentPath: string) => {
+      const win = new Window()
+      windows.push(win)
+      win.document.write(await renderAstroTemplate(picker, { url: `https://libtmux.org${currentPath}`, props: { surfaces, currentPath, port: 'ts', version: 'latest' } }))
+      const label = win.document.querySelector('summary .surface-label')!
+      return [label.querySelector('.surface-name-full')?.textContent, label.querySelector('.surface-name-short')?.textContent, label.textContent]
+    }
+    expect((await names('/ts/workspace/')).slice(0, 2)).toEqual(['Workspace Manager', 'Workspace'])
+    // A name that is short already is written once.
+    expect(await names('/ts/core/')).toEqual([undefined, undefined, 'Core Library'])
+  })
 })

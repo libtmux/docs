@@ -687,7 +687,9 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       }
       const section = page.section === 'source-guide' ? 'guides' : page.section.split('/')[0] || 'home'
       const sectionLabel = section === 'reference' ? 'API reference' : section[0].toUpperCase() + section.slice(1)
-      expect(picker?.querySelector('.surface-current .surface-label')?.textContent, `${page.path} current app`).toBe(surface)
+      // A product with a shorter name on a phone holds both, and the style shows one of them.
+      const app = picker?.querySelector('.surface-current .surface-name-full') ?? picker?.querySelector('.surface-current .surface-label')
+      expect(app?.textContent, `${page.path} current app`).toBe(surface)
       expect(picker?.querySelectorAll('.surface-current .status-badge').length).toBe(1)
       expect(picker?.querySelector('.surface-current .status-badge')?.getAttribute('data-status'), `${page.path} badge`)
         .toBe(productStatus(port, page.product, REGISTRY))
