@@ -126,11 +126,9 @@ async function checkRows(page, picker, slug, where, kind) {
     assert.equal(await current.getAttribute('data-status'), rows[0].status, `${where}: the trigger states ${rows[0].status}`)
     assert.equal(await current.evaluate((element) => element.tagName), 'SPAN', `${where}: the trigger's badge is a label`)
     assert.equal(await current.getAttribute('tabindex'), null, `${where}: the trigger's badge takes no focus`)
-    // From 64rem the sidebar head states a product home's maturity, so the trigger hides its copy and keeps its room (record 0095).
-    const wide = page.viewportSize().width >= 1024
-    assert.equal(await current.isVisible(), !wide, `${where}: the trigger's badge is ${wide ? 'hidden beside the sidebar head\'s' : 'shown, as the only maturity on screen'}`)
+    assert.equal(await current.isVisible(), true, `${where}: the trigger's badge is shown, as the only maturity on screen`)
     // The trigger repeats the list's row, so its name and badge sit the same distance apart.
-    if (listGap !== undefined && !wide) {
+    if (listGap !== undefined) {
       const name = await picker.locator(':scope > summary .surface-label').boundingBox()
       const gap = (await current.boundingBox()).x - (name.x + name.width)
       assert(Math.abs(gap - listGap) <= 1, `${where}: the trigger's badge sits ${gap.toFixed(1)}px from its name, the list's ${listGap.toFixed(1)}px`)
@@ -326,9 +324,9 @@ export async function checkStatusBadgesFail(browser, base) {
     ['a trigger badge pressed against its name', { ...picker, widths: [900] }, {
       css: '.surface-current .surface-current__badge { margin-inline-start: 0 !important }',
     }, /trigger's badge sits .*px from its name/],
-    ['a trigger badge repeated beside the sidebar head', picker, {
-      css: '.surface-current .surface-current__badge--head { display: inline-flex !important; visibility: visible !important }',
-    }, /the trigger's badge is hidden beside the sidebar head's/],
+    ['a hidden trigger badge', picker, {
+      css: '.surface-current .surface-current__badge { display: none !important }',
+    }, /the trigger's badge is shown, as the only maturity on screen/],
     ['the concept paragraph in the picker', picker, {
       script: () => document.querySelectorAll('.surface-entry .surface-group').forEach((group, index) => {
         if (index > 0) group.querySelector('.surface-options').before(Object.assign(document.createElement('p'), { className: 'surface-concept-description', textContent: 'Maintained as a working example of core library usage and deployment. Example APIs, tools and configuration may change without a compatibility or product support commitment.' }))

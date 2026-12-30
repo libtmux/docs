@@ -1542,7 +1542,7 @@ describe('the room a layout leaves for hanging markers and numbers (record 0058)
     const css = read('styles/global.css')
     expect(css).toMatch(/\.docs-shell \{[^}]*--code-hang-room: 1rem;/)
     expect(css, 'from lg, where the sidebar sits 2rem away (lg:gap-8)').toMatch(/@media \(min-width: 64rem\) \{[^}]*\.docs-shell \{[^}]*--code-hang-room: 2rem;/)
-    expect(read('layouts/DocsLayout.astro')).toMatch(/class:list=\{\['docs-shell mx-auto flex w-full min-w-0 max-w-\[100rem\] flex-1 gap-5 lg:gap-8 px-4 py-6 lg:px-5'/)
+    expect(read('layouts/DocsLayout.astro')).toMatch(/class:list=\{\['docs-shell mx-auto flex w-full min-w-0 max-w-\[var\(--content-max\)\] flex-1 gap-5 lg:gap-8 px-4 py-6 lg:px-5'/)
   })
 
   it('keeps the player flush with headings while holding the inset step strip within compact bounds', () => {

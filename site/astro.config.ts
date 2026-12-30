@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import { createReadStream, existsSync, statSync } from 'node:fs'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, fontProviders } from 'astro/config'
@@ -325,12 +326,13 @@ export default defineConfig({
     plugins: [tailwindcss() as never, {
       name: 'libtmux-shared-assets-dev',
       apply: 'serve',
+      enforce: 'post',
       configureServer(server) {
         // Port builds use a nested base, while their shell assets belong to
         // the published root. Serve the same public files at that root in dev.
         const root = (env.LIBTMUX_DOCS_ROOT ?? '/').replace(/\/+$/, '')
         if (base.replace(/\/+$/, '') === root) return
-        server.middlewares.use((request, response, next) => {
+        const serve = (request: IncomingMessage, response: ServerResponse, next: () => void) => {
           const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
           if (!pathname.startsWith(`${root}/`)) return next()
           const asset = pathname.slice(root.length + 1)
@@ -341,7 +343,9 @@ export default defineConfig({
             : asset.endsWith('.js') ? 'text/javascript' : 'application/json'
           response.setHeader('Content-Type', contentType)
           createReadStream(file).pipe(response)
-        })
+        }
+        // Astro puts its own check for the base first once every plugin is set up, and that answers 404 outside the base.
+        return () => { server.middlewares.stack.unshift({ route: '', handle: serve }) }
       },
     }],
   },

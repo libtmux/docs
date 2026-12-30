@@ -1066,7 +1066,8 @@ dl.gp-sphinx-api-container > dt.gp-sphinx-api-header > .gp-sphinx-api-layout > .
 .api-reference-content {
   overflow-wrap: anywhere;
 }
-.api-reference-layout { max-width: 108rem; margin-inline: auto; }
+/* The header's width, from the first bytes: sized to its content, a short page would float the column inwards and move it as the page arrives. */
+.api-reference-layout { width: 100%; max-width: var(--content-max); margin-inline: auto; }
 html:has(:is(.api-reference-layout--symbol, .api-reference-layout--glossary)) {
   --api-header-height: 0px;
   --api-sections-height: 0px;

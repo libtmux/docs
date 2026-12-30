@@ -36,7 +36,7 @@ const surfaces = portInfo ? await getDocumentationSurfaces(portInfo.slug, versio
 const selected = surfaces.length ? currentDocumentation(surfaces, currentPath) : undefined
 const pageItems: SidebarItem[] = navigation ?? (selected ? selected.section.items : await getSidebar(port, version, product,
   rootSection(sourcePathOf(currentPath))))
-// A port page's column opens with the way up and the scope its rows list; a root page has no ladder to climb.
+// A port page's column opens with the way up from what its rows list; a root page has no ladder to climb.
 const head = portInfo && selected ? sidebarHead(portInfo.slug, version, selected) : undefined
 const rows = head && selected ? rowsFor(portInfo!.slug, head, surfaces, selected, pageItems) : pageItems
 const leafCount = (list: SidebarItem[]): number => list.reduce((n, item) => n + (item.type === 'link' ? 1 : leafCount(item.items)), 0)
@@ -52,10 +52,10 @@ const sparseSiblings = head?.level === 'section' && selected && selected.section
 const navigationScope = selected?.section.href ?? `tree:${createHash('sha256').update(JSON.stringify(pageItems)).digest('hex')}`
 ---
 
-{head ? <SidebarHead up={head.up} title={head.title} />
+{head ? <SidebarHead up={head.up} />
   : selected && <p class="section-context"><span>{selected.surface.label}</span><a href={selected.section.href}>{selected.section.label}</a></p>}
 <div data-section-navigation data-section-scope={navigationScope}>
-  <label class="section-search" data-section-search-label hidden>
+  <label class:list={['section-search', !head && 'section-search--first']} data-section-search-label hidden>
     <span class="sr-only">Filter this section: {selected?.section.label ?? 'documentation'}</span>
     <input type="search" autocomplete="off" placeholder="Filter this section" data-section-search />
   </label>
@@ -94,6 +94,7 @@ const navigationScope = selected?.section.href ?? `tree:${createHash('sha256').u
   }
   [hidden] { display: none !important; }
   .section-search { display: block; margin-bottom: .65rem; }
+  .section-search--first { margin-top: .25rem; }
   .section-search input { width: 100%; min-width: 0; border: 1px solid var(--control-border); border-radius: .35rem; padding: .5rem .65rem; background: var(--background-color); color: inherit; font-size: .8125rem; }
   .section-search input:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
   .section-empty { padding: .5rem; color: var(--color-muted); font-size: .8125rem; }

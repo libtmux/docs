@@ -276,9 +276,10 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
   <!-- Mobile sidebar drawer -->
   {!apiNavigation && <><div id="mobile-sidebar-overlay" class="fixed inset-0 z-40 bg-[var(--scrim)] opacity-0 invisible lg:hidden"></div>
   <aside id="mobile-sidebar" data-documentation-scroll="mobile" data-pagefind-ignore="all" inert class="drawer-surface fixed left-0 top-0 z-50 h-full w-64 -translate-x-full overflow-y-auto lg:hidden">
-    <div class="p-4">
-      <div class="mb-6 flex items-center justify-between">
-        <h2 class="text-lg font-semibold text-[var(--text-color)]">Navigation</h2>
+    <div class="relative px-3 pt-2 pb-4">
+      {/* A port's column opens with the way up, which shares this row with the close button; only a root page needs the title. */}
+      <div class:list={ladder ? 'absolute right-3 top-2' : 'mb-2 flex items-center justify-between'}>
+        <h2 class:list={ladder ? 'sr-only' : 'text-lg font-semibold text-[var(--text-color)]'}>Navigation</h2>
         <button
           id="mobile-sidebar-close"
           type="button"
@@ -302,7 +303,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
     contents floating a long way short of the right edge with nothing beside
     it; the sidebars now sit near the edges and the middle grows.
   */}
-  <div class:list={['docs-shell mx-auto flex w-full min-w-0 max-w-[100rem] flex-1 gap-5 lg:gap-8 px-4 py-6 lg:px-5', heroBrand && 'docs-product-home', apiNavigation && 'docs-reference-navigation', tocItems.length > 0 && 'docs-has-toc']}>
+  <div class:list={['docs-shell mx-auto flex w-full min-w-0 max-w-[var(--content-max)] flex-1 gap-5 lg:gap-8 px-4 py-6 lg:px-5', heroBrand && 'docs-product-home', apiNavigation && 'docs-reference-navigation', tocItems.length > 0 && 'docs-has-toc']}>
     {apiNavigation ? <ApiTree presentation="outline" inventory={apiNavigation.inventory} selectedSymbol={apiNavigation.selected}
       referenceBase={apiNavigation.base} portName={port ? PORT_BY_SLUG[port].name : 'tmux CLI'} tree={[]} members={[]} withMembers={new Set()}
       currentPath={currentPath} version={apiNavigation.version} indexLabel={port ? 'Reference overview' : 'All commands'}
@@ -311,8 +312,8 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
       treeLabel={product && selectedDocumentation ? `${selectedDocumentation.surface.label}: ${selectedDocumentation.section.label}` : port ? `${PORT_BY_SLUG[port].name} API` : 'tmux commands'}
       searchLabel={port ? 'Find a type or member' : 'Find a command'} searchPlaceholder={port ? 'Find symbol' : 'Search'}
       filters={[{ id: 'all', label: 'All' }, { id: 'types', label: port ? 'Types' : 'Sections' }, { id: 'members', label: port ? 'Members' : 'Commands' }]} />
-      : <aside class="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-6 -mt-3 -mb-6 lg:-ml-5 lg:block" data-pagefind-ignore="all">
-      <div data-documentation-scroll="desktop" class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+      : <aside class="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 pt-2 pb-6 -mt-3 -mb-6 lg:-ml-5 lg:block" data-pagefind-ignore="all">
+      <div data-documentation-scroll="desktop" class="sticky top-[calc(var(--topnav-height)+.75rem)] max-h-[calc(100vh-var(--topnav-height)-1.5rem)] overflow-y-auto">
         <Sidebar port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
       </div>
     </aside>}

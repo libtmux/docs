@@ -154,14 +154,31 @@ describe('redesign UI invariants', () => {
     expect(hasDistinctSidebarToggle('<path d="M2 4h12M2 8h12M2 12h12" />')).toBe(false)
   })
 
-  it('optically centers SidebarHead labels and scopes the header maturity pill to port pages', () => {
-    const sidebarHead = read('src/components/docs/SidebarHead.astro')
+  it('scopes the header maturity pill to port pages', () => {
     const header = read('src/components/SiteHeader.astro')
     const globalCss = read('src/styles/global.css')
-    expect(sidebarHead).toContain('text-box: trim-both cap alphabetic')
     expect(header).toContain('{port && !isTmux && (')
     expect(globalCss).toMatch(/body:has\(\.product-notice\)\s+\.site-header\s+\.surface-current__badge\s*\{\s*display:\s*none;\s*\}/)
     expect(header.replace('{port && !isTmux && (', '{!isTmux && (')).not.toContain('{port && !isTmux && (')
+  })
+
+  it('gives an API page its full width before its content arrives, so the column never moves', () => {
+    expect(read('src/styles/api.css')).toMatch(/\.api-reference-layout \{ width: 100%; max-width: [^;]+; margin-inline: auto; \}/)
+  })
+
+  it('lines the content up with the header and the footer on a wide screen', () => {
+    expect(read('src/styles/global.css')).toMatch(/\.site-header__bar \{[^}]*max-width: var\(--content-max/)
+    expect(read('src/components/SiteFooter.astro')).toContain(`max-w-[${read('src/styles/tokens.css').match(/--content-max: ([\d.]+rem);/)![1]}]`)
+    expect(read('src/layouts/DocsLayout.astro')).toContain('max-w-[var(--content-max)]')
+    for (const [file, page] of [['api', 'api-reference-layout'], ['source', 'lm-source']]) {
+      expect(read(`src/styles/${file}.css`), page).toMatch(new RegExp(`\\.${page} \\{[^}]*max-width: var\\(--content-max\\);`))
+    }
+  })
+
+  it('keeps the way up on screen in every drawer, on the close button\'s row', () => {
+    const css = read('src/styles/api-tree.css')
+    expect(css).toMatch(/\.api-nav__head:has\(\+ \.sidebar-head\) \{\s*position: absolute;/)
+    expect(css).not.toMatch(/\.sidebar-head[^{]*\{[^}]*display: none/)
   })
 
   it('keeps McpReplay continuation bar sticky outside the log with readable empty-terminal contrast and fold clamping', () => {

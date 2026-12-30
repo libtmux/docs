@@ -39,7 +39,7 @@ const first = (port: string, section: McpSection) => mcpObjects(port).find((obje
 const cases = [['rs', 'resources'], ['rs', 'tools'], ['py', 'prompts'], ['py', 'resources']] as const
 
 describe('the menu sidebar on protocol reference pages', () => {
-  it.each(cases)('shows %s %s with the way up and the scope, the section filter and no API browser', async (port, section) => {
+  it.each(cases)('shows %s %s with the way up, the section filter and no API browser', async (port, section) => {
     const document = await page(port, section, first(port, section))
     expect(document.querySelector('.api-nav, #api-nav, [data-api-nav-toggle]'), 'no API tree, filters or its toggle').toBeNull()
     const sidebars = menus(document)
@@ -47,12 +47,11 @@ describe('the menu sidebar on protocol reference pages', () => {
     expect(sidebars.map((sidebar) => sidebar.closest('aside')?.id || 'desktop')).toEqual(['mobile-sidebar', 'desktop'])
     expect(document.querySelectorAll('noscript [data-section-navigation]')).toHaveLength(1)
     for (const sidebar of sidebars) {
-      // One level up from the section is the product; the title is the section, linking to its index.
+      // One level up from the section is the product.
       const head = sidebar.parentElement!.querySelector('[data-sidebar-head]')!
       expect(head.querySelector('[data-sidebar-head-up]')!.getAttribute('aria-label')).toBe('Up to MCP')
       expect(head.querySelector('[data-sidebar-head-up]')!.getAttribute('href')).toBe(`/pr-${port}-12/mcp/`)
-      expect(head.querySelector('[data-sidebar-head-title]')!.textContent).toBe(MCP_SECTIONS[section])
-      expect(head.querySelector('[data-sidebar-head-title]')!.getAttribute('href')).toBe(`/pr-${port}-12/mcp/${section}/`)
+      expect(head.querySelectorAll('a')).toHaveLength(1)
       expect(sidebar.querySelector('input[type="search"][data-section-search]')?.getAttribute('placeholder')).toBe('Filter this section')
       expect(sidebar.querySelector('nav')?.getAttribute('aria-label')).toBe(`MCP: ${MCP_SECTIONS[section]}`)
     }

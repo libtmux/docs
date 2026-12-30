@@ -77,7 +77,7 @@ html[data-theme-mode='dark'] .lm-src code > span { color: var(--shiki-dark); }
 
 /* ---- The page ---- */
 
-.lm-source { max-width: 108rem; margin-inline: auto; }
+.lm-source { max-width: var(--content-max); margin-inline: auto; }
 .lm-source-bar {
   display: flex;
   flex-wrap: wrap;
