@@ -8,7 +8,7 @@ import { dev } from 'astro'
 import { chromium, firefox, webkit } from 'playwright'
 import { API_MODEL_PORTS, PORTS, productAvailable, productChips } from '../src/lib/ports.ts'
 import { checkClipboard, checkCompleteApiExamples } from './check-clipboard.mjs'
-import { checkApiAnchorArrival, checkApiExampleOwnership, checkApiNavigation, checkApiNavigationFail, checkApiStickyHeadings, checkApiStickyHeadingsFail, checkReferenceSidebarBounds, checkReferenceSidebarBoundsFail, checkDocumentationNavigation, checkMcpInstallRevisit, checkNavigation, checkPermalinkReveal, checkPermalinkRevealFail } from './check-navigation.mjs'
+import { checkApiAnchorArrival, checkApiExampleOwnership, checkApiNavigation, checkApiNavigationFail, checkApiStickyHeadings, checkApiStickyHeadingsFail, checkReferenceSidebarBounds, checkReferenceSidebarBoundsFail, checkSidebarScrollbars, checkSidebarScrollbarsFail, checkDocumentationNavigation, checkMcpInstallRevisit, checkNavigation, checkPermalinkReveal, checkPermalinkRevealFail } from './check-navigation.mjs'
 import { checkReferencePreferences, checkGlobalHeader, checkHeaderLinksFail, checkHeaderLinksRender, checkHeaderLinksRenderFail } from './check-reference-preferences.mjs'
 import { checkHeaderMenuSections, checkHeaderMenuSectionsFail } from './check-header-menu-sections.mjs'
 import { checkStatusBadges, checkStatusBadgesFail } from './check-status-badges.mjs'
@@ -967,6 +967,8 @@ try {
   } else if (apiStickyOnly) {
     await checkReferenceSidebarBounds(browser, base)
     await checkReferenceSidebarBoundsFail(browser, base)
+    await checkSidebarScrollbars(browser, base)
+    await checkSidebarScrollbarsFail(browser, base)
     // Each engine aligns a sticky heading differently, so this mode runs all three.
     const sticky = (engineBrowser) => retryReload(() => checkApiStickyHeadings(engineBrowser, base))
       .then(() => checkApiStickyHeadingsFail(engineBrowser, base))
@@ -1390,6 +1392,8 @@ try {
         .then(() => checkApiStickyHeadingsFail(browser, base))
         .then(() => checkReferenceSidebarBounds(browser, base))
         .then(() => checkReferenceSidebarBoundsFail(browser, base))
+        .then(() => checkSidebarScrollbars(browser, base))
+        .then(() => checkSidebarScrollbarsFail(browser, base))
         .then(() => retryReload(() => checkTypeParameters(browser, base))),
       'badges-and-layout': () => retryReload(() => checkBadgeCentring(browser, base, { sample: sampleOnly }))
         .then(() => checkMentionDensity(browser, base))

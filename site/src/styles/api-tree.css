@@ -12,6 +12,8 @@
  */
 
 .api-nav {
+  /* The column's side room. A list that scrolls takes the end room inside itself, so its bar stands on the column's edge. */
+  --api-nav-gutter: 0rem;
   --api-nav-indent: 0.75rem;
   --api-nav-mark: round(1.35em, 2px);
   --api-nav-row-height: 2rem;
@@ -202,8 +204,8 @@ html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .ap
   min-height: 0;
   overflow-y: auto;
   list-style: none;
-  padding: 0;
-  margin: 0;
+  padding: 0 var(--api-nav-gutter) 0 0;
+  margin: 0 calc(-1 * var(--api-nav-gutter)) 0 0;
 }
 .api-nav__results a {
   display: block;
@@ -310,6 +312,8 @@ html:not([data-api-show-picker]) .api-nav:not([data-presentation='focus']) > .ap
 /* Positioned, so a row's offsetTop is measured from the tree it scrolls in. */
 .api-nav__tree {
   position: relative;
+  margin-right: calc(-1 * var(--api-nav-gutter));
+  padding-right: var(--api-nav-gutter);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -515,7 +519,8 @@ html[data-api-nav] .api-nav__item[aria-expanded='false'] > [role='group']:not([d
     display: flex;
     flex-direction: column;
     height: var(--api-nav-height, calc(100dvh - var(--api-nav-top, var(--topnav-height, 3rem))));
-    padding: 0.5rem 0.75rem 1.5rem;
+    --api-nav-gutter: 0.75rem;
+    padding: 0.5rem var(--api-nav-gutter) 1.5rem;
   }
 
   .api-nav__nav {
@@ -540,7 +545,8 @@ html[data-api-nav] .api-nav__item[aria-expanded='false'] > [role='group']:not([d
     display: flex;
     flex-direction: column;
     width: min(20rem, 88vw);
-    padding: env(safe-area-inset-top) 0.75rem max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+    --api-nav-gutter: 0.75rem;
+    padding: env(safe-area-inset-top) var(--api-nav-gutter) max(0.75rem, env(safe-area-inset-bottom)) max(var(--api-nav-gutter), env(safe-area-inset-left));
     background: var(--surface-subtle);
     color: var(--text-color);
     box-shadow: 0 0 2rem rgb(0 0 0 / 0.25);

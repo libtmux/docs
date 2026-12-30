@@ -587,9 +587,16 @@ describe('redesign UI invariants', () => {
     expect(layout).toMatch(/@media \(min-width: 56rem\) \{[^{}]*\.docs-reference-navigation \{[^}]*padding-inline-start: 0;/)
     // The guide column pins where it starts, .5rem under the header, as `.api-nav` does with its own padding.
     expect(layout).toContain('class="sticky top-[calc(var(--topnav-height)+.5rem)]')
-    expect(tree).toMatch(/\.api-nav \{\s*position: sticky;[^}]*padding: 0\.5rem 0\.75rem 1\.5rem;/)
+    expect(tree).toMatch(/\.api-nav \{\s*position: sticky;[^}]*--api-nav-gutter: 0\.75rem;\s*padding: 0\.5rem var\(--api-nav-gutter\) 1\.5rem;/)
     // Both drawers draw the row 2rem tall; a finger gets its room from the hit areas, not from a taller row.
     expect(head).not.toContain('min-height: var(--touch-target)')
     expect(tree).toMatch(/\.api-nav__head:has\(\+ \.sidebar-head\) \.api-nav__close \{ position: relative; width: 2rem; height: 2rem; \}/)
+  })
+
+  it('sizes a header language icon in one rule, so the order of the built stylesheets cannot change it', () => {
+    const size = 'width: var(--home-launcher-icon-size, 1.5rem); height: var(--home-launcher-icon-size, 1.5rem);'
+    expect(read('src/components/PagePortSwitcher.astro')).toContain(`.page-port-icon > img { ${size}`)
+    // A second rule of the same weight in the launcher's sheet won on the local server and lost in the published build.
+    expect(read('src/components/HomeLauncher.astro')).not.toContain('.page-port-icon > img')
   })
 })
