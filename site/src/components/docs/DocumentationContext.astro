@@ -107,8 +107,6 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   .documentation-context :global(.surface-current strong) { display: flex; flex: 0 1 auto; align-items: center; min-width: 0; white-space: nowrap; font-weight: 500; }
   .documentation-context :global(.surface-current .surface-label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-block: 1px; line-height: 1.25; }
   .documentation-context :global(.surface-current__badge) { flex: none; }
-  /* From 64rem the sidebar head states a product home's maturity, so the strip says it once there (record 0095) without leaving an empty badge gap. */
-  @media (min-width: 64rem) { .documentation-context :global(.surface-current__badge--head) { display: none; } }
   @media (max-width: 47.999rem) {
     .documentation-context { border-bottom: 1px solid var(--border-subtle); background: var(--surface-subtle); }
     :global(.site-header-context-inline) .documentation-context { border-bottom: 0; background: transparent; }

@@ -1,14 +1,12 @@
 /**
  * What the left column says about where a reader is, one level at a time.
  *
- * A port has four levels, Port, Product, Section and Page. The column's head
- * names the level its rows list and links one level higher; the rows below it
- * are that level's contents. The levels, the up row, the scope title and the
- * rows are the design system's SidebarHead (record 0021): a reader climbs from
- * any page to the port home and on to every language without the Back button.
+ * A port has four levels, Port, Product, Section and Page. The column's rows
+ * are one level's contents, and its head links one level higher: a reader
+ * climbs from any page to the port home and on to every language without the
+ * browser's Back button.
  */
-import { hasPackageInstalls, PORT_BY_SLUG, portPageUrl, productAvailable, productStatus, type ProductStatus } from './ports'
-import { REGISTRY } from './registry'
+import { hasPackageInstalls, PORT_BY_SLUG, portPageUrl, productAvailable } from './ports'
 import { withRoot } from './site-root'
 import { currentDocumentation, getDocumentationSurfaces, type DocumentationSection, type DocumentationSurface } from './documentation-navigation'
 import type { SidebarItem, SidebarLinkItem } from './sidebar'
@@ -24,8 +22,6 @@ export interface SidebarHeadData {
   level: HeadLevel
   /** Exactly one level higher than the one the column lists. */
   up: HeadLink
-  /** The scope the rows below belong to, linking to that scope's home. */
-  title: HeadLink & { status?: ProductStatus }
 }
 
 interface Selection {
@@ -44,9 +40,7 @@ export function sidebarHead(port: string, version: string, { surface, section }:
   if (!info) throw new Error(`sidebar-head: unknown port slug "${port}"`)
   const home = portPageUrl(info, version)
   if (surface.id === 'home') {
-    // The language's maturity is its core library's.
-    return { level: 'port', up: { label: 'All languages', href: withRoot('/') },
-      title: { label: info.name, href: home, status: productStatus(info, 'core', REGISTRY) } }
+    return { level: 'port', up: { label: 'All languages', href: withRoot('/') } }
   }
   // A product home or any single-page non-protocol section (e.g. capabilities, or a port with one guide/concept/example)
   // stays in its product's navigation tree rather than stranding the reader on a 1-item sidebar.
@@ -55,11 +49,9 @@ export function sidebarHead(port: string, version: string, { surface, section }:
     || (surface.id === 'core' && section.id === 'capabilities')
     || (!PROTOCOL_OR_REFERENCE.has(section.id) && leaves(section.items).length <= 1)
   ) {
-    return { level: 'product', up: { label: info.name, href: home },
-      title: { label: surface.label, href: surface.href, ...(surface.status ? { status: surface.status } : {}) } }
+    return { level: 'product', up: { label: info.name, href: home } }
   }
-  // A section carries no badge of its own: it inherits its product's.
-  return { level: 'section', up: { label: surface.label, href: surface.href }, title: { label: section.label, href: section.href ?? surface.href } }
+  return { level: 'section', up: { label: surface.label, href: surface.href } }
 }
 
 /** The head for the page at `pathname` in a port's documentation, for a page that does not render the docs sidebar itself. */

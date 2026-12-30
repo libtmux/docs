@@ -88,8 +88,8 @@ describe('the documentation picker offers the language Home first', () => {
   })
 })
 
-describe('the documentation picker omits its badge only where the sidebar head states the maturity', () => {
-  it('marks the trigger badge on a product home and leaves it on a section page', async () => {
+describe('the documentation picker states the maturity on every page of a product', () => {
+  it('shows the trigger badge on a product home and on a section page', async () => {
     vi.stubEnv('LIBTMUX_DOCS_BASE', '/')
     vi.stubEnv('LIBTMUX_DOCS_PORT', '')
     const surfaces = withLanguageHome('ts', 'latest', buildDocumentationSurfaces('ts', 'latest', { workspace: [
@@ -105,12 +105,8 @@ describe('the documentation picker omits its badge only where the sidebar head s
       win.document.write(html)
       return win.document.querySelector('summary .surface-current__badge')
     }
-    // Record 0021 puts a badge in the sidebar head of a product home only; record 0095 drops the strip's copy of it from 64rem.
-    const home = await badge('/ts/workspace/')
-    expect(home?.getAttribute('data-status')).toBe('concept')
-    expect(home?.classList.contains('surface-current__badge--head')).toBe(true)
-    const section = await badge('/ts/workspace/guides/')
-    expect(section?.getAttribute('data-status')).toBe('concept')
-    expect(section?.classList.contains('surface-current__badge--head')).toBe(false)
+    for (const path of ['/ts/workspace/', '/ts/workspace/guides/']) {
+      expect((await badge(path))?.getAttribute('data-status'), path).toBe('concept')
+    }
   })
 })

@@ -3,7 +3,6 @@ vi.mock('astro:content', () => ({ getCollection: vi.fn(async () => []) }))
 import { buildDocumentationSurfaces, currentDocumentation, withLanguageHome } from '../src/lib/documentation-navigation'
 import { PORT_BY_SLUG, PORTS, portPageUrl, type DocProduct } from '../src/lib/ports'
 import { hasInstaller, pageCount, portRows, productRows, rowsFor, sidebarHead } from '../src/lib/sidebar-head'
-import { fitInlinePair } from '../src/lib/sidebar-head-fit'
 import { pageBreadcrumbs, type SidebarItem } from '../src/lib/sidebar'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 import { parseHtml } from './header-page'
@@ -38,7 +37,7 @@ describe('the head of each level', () => {
   it('keeps the Core tree and selects tmux capabilities above the API reference', async () => {
     const currentPath = '/go/core/capabilities/'
     const { head } = at('go', currentPath)
-    expect(head.title).toMatchObject({ label: 'Core Library', href: '/go/core/' })
+    expect(head).toEqual({ level: 'product', up: { label: 'Go', href: '/go/' } })
     const sidebar = await loadAstroTemplate('components/docs/Sidebar.astro', {
       real: ['components/docs/SidebarLink.astro'],
     })
@@ -49,11 +48,9 @@ describe('the head of each level', () => {
     expect(links.at(-1)?.textContent?.trim()).toContain('API reference')
   })
 
-  it('goes from the port home to every language, with the core maturity beside the language', () => {
+  it('goes from the port home to every language', () => {
     const { head } = at('go', '/go/')
-    expect(head.level).toBe('port')
-    expect(head.up).toEqual({ label: 'All languages', href: '/' })
-    expect(head.title).toMatchObject({ label: 'Go', href: '/go/', status: '0.x' })
+    expect(head).toEqual({ level: 'port', up: { label: 'All languages', href: '/' } })
   })
 
   it('goes from a product home to its language, so the Core home reaches the port home', () => {
@@ -61,21 +58,16 @@ describe('the head of each level', () => {
       const { head } = at(slug, `/${slug}/core/`)
       expect(head.level).toBe('product')
       expect(head.up).toEqual({ label: PORT_BY_SLUG[slug]!.name, href: `/${slug}/` })
-      expect(head.title.label).toBe('Core Library')
     }
-    const mcp = at('go', '/go/mcp/').head
-    expect(mcp.up.href).toBe('/go/')
-    expect(mcp.title).toMatchObject({ label: 'MCP', status: 'concept' })
+    expect(at('go', '/go/mcp/').head.up.href).toBe('/go/')
   })
 
-  it('goes from a section or a page in it to the product, and carries no badge of its own', () => {
+  it('goes from a section or a page in it to the product', () => {
     const guide = at('go', '/go/guides/capturing-output/').head
     expect(guide.level).toBe('section')
     expect(guide.up).toEqual({ label: 'Core Library', href: '/go/core/' })
-    expect(guide.title).toEqual({ label: 'Guides', href: '/go/guides/' })
     const tools = at('go', '/go/mcp/tools/').head
     expect(tools.up).toEqual({ label: 'MCP', href: '/go/mcp/' })
-    expect(tools.title.label).toBe('Tools')
     expect(at('go', '/go/mcp/reference/').head.up.label).toBe('MCP')
   })
 
@@ -90,15 +82,17 @@ describe('the head of each level', () => {
     const selected = currentDocumentation(surfaces, '/ruby/guides/attaching-to-tmux/')
     const head = sidebarHead('ruby', 'latest', selected)
     expect(head.level).toBe('product')
-    expect(head.title).toMatchObject({ label: 'Core Library', href: '/ruby/core/' })
+    expect(head.up).toEqual({ label: 'Ruby', href: '/ruby/' })
     expect(rowsFor('ruby', head, surfaces, selected, selected.section.items).map((row) => row.label)).toContain('Guides')
   })
 
-  it('is exactly one level higher: the up target is never the scope itself, and each level has its own', () => {
+  it('is exactly one level higher: the up target is never the page itself, and only a port home leads to every language', () => {
     for (const slug of ['go', 'rs', 'ts', 'lisp']) {
-      const levels = ['/', '/core/', '/mcp/', '/workspace/', '/guides/capturing-output/', '/mcp/tools/', '/reference/'].map((path) => at(slug, `/${slug}${path}`).head)
-      for (const head of levels) expect(head.up.href, `${slug} ${head.title.label}`).not.toBe(head.title.href)
-      expect(new Set(levels.filter((head) => head.level === 'port').map((head) => head.up.href))).toEqual(new Set(['/']))
+      const levels = ['/', '/core/', '/mcp/', '/workspace/', '/guides/capturing-output/', '/mcp/tools/', '/reference/'].map((path) => [`/${slug}${path}`, at(slug, `/${slug}${path}`).head] as const)
+      for (const [path, head] of levels) {
+        expect(head.up.href, path).not.toBe(path)
+        expect(head.up.href === '/', path).toBe(head.level === 'port')
+      }
     }
   })
 })
@@ -172,80 +166,15 @@ describe('the breadcrumb', () => {
 })
 
 describe('SidebarHead markup', () => {
-  async function render(props: Record<string, unknown>) {
-    const head = await loadAstroTemplate('components/docs/SidebarHead.astro', { real: ['components/StatusBadge.astro'] })
-    return parseHtml(await renderAstroTemplate(head, { props })).document
-  }
-
-  it('is plain links, so the way up works without a script', async () => {
-    const doc = await render({ up: { label: 'Common Lisp', href: '/lisp/' }, title: { label: 'Core Library', href: '/lisp/core/', status: 'unreleased' } })
-    const up = doc.querySelector('a[data-sidebar-head-up]')!
-    expect(up.getAttribute('href')).toBe('/lisp/')
-    expect(up.getAttribute('aria-label')).toBe('Up to Common Lisp')
-    expect(up.textContent!.trim()).toBe('Common Lisp')
-    expect(doc.querySelector('a[data-sidebar-head-title]')!.getAttribute('href')).toBe('/lisp/core/')
-    expect(doc.querySelector('[data-status="unreleased"]')!.textContent).toBe('unreleased')
-    expect(doc.querySelector('button, script')).toBeNull()
-  })
-
-  it('carries no badge on a section', async () => {
-    const doc = await render({ up: { label: 'Core Library', href: '/core/' }, title: { label: 'Guides', href: '/guides/' } })
-    expect(doc.querySelector('.status-badge')).toBeNull()
-  })
-
-  it('omits the 1.x badge while keeping other maturity badges', async () => {
-    const stable = await render({ up: { label: 'Python', href: '/py/' }, title: { label: 'Workspace Manager', href: '/py/workspace/', status: '1.x' } })
-    expect(stable.querySelector('.status-badge')).toBeNull()
-    const unreleased = await render({ up: { label: 'Common Lisp', href: '/lisp/' }, title: { label: 'Core Library', href: '/lisp/core/', status: 'unreleased' } })
-    expect(unreleased.querySelector('[data-status="unreleased"]')?.textContent).toBe('unreleased')
-  })
-})
-
-describe('fitInlinePair', () => {
-  const charWidth = (text: string, sizePx: number) => text.length * sizePx * 0.56
-
-  it('leaves labels at default CSS sizes when they already fit', () => {
-    expect(fitInlinePair({
-      budget: 240,
-      upText: 'Go',
-      titleText: 'MCP',
-      maxUp: 13,
-      maxTitle: 14,
-      measureUp: charWidth,
-      measureTitle: charWidth,
-    })).toEqual({ upSize: null, titleSize: null })
-  })
-
-  it('shrinks tight labels proportionally onto one line within bounds', () => {
-    const result = fitInlinePair({
-      budget: 170,
-      upText: 'Python',
-      titleText: 'Workspace Manager',
-      maxUp: 13,
-      maxTitle: 14,
-      minPx: 11,
-      measureUp: charWidth,
-      measureTitle: charWidth,
-    })
-    expect(result.upSize).not.toBeNull()
-    expect(result.titleSize).not.toBeNull()
-    expect(result.upSize!).toBeGreaterThanOrEqual(11)
-    expect(result.upSize!).toBeLessThan(13)
-    expect(result.titleSize!).toBeGreaterThanOrEqual(11)
-    expect(result.titleSize!).toBeLessThan(14)
-    expect(charWidth('Python', result.upSize!) + charWidth('Workspace Manager', result.titleSize!)).toBeLessThanOrEqual(170)
-  })
-
-  it('clamps to minPx when labels exceed even the minimum size', () => {
-    expect(fitInlinePair({
-      budget: 80,
-      upText: 'Common Lisp',
-      titleText: 'Workspace Manager',
-      maxUp: 13,
-      maxTitle: 14,
-      minPx: 11,
-      measureUp: charWidth,
-      measureTitle: charWidth,
-    })).toEqual({ upSize: 11, titleSize: 11 })
+  it('is one plain link up, with no second label, badge or script', async () => {
+    const template = await loadAstroTemplate('components/docs/SidebarHead.astro')
+    const { document } = parseHtml(await renderAstroTemplate(template, { props: { up: { label: 'Workspace Manager', href: '/lisp/workspace/' } } }))
+    const head = document.querySelector('[data-sidebar-head]')!
+    expect(head.querySelectorAll('a')).toHaveLength(1)
+    const up = head.querySelector('a[data-sidebar-head-up]')!
+    expect(up.getAttribute('href')).toBe('/lisp/workspace/')
+    expect(up.getAttribute('aria-label')).toBe('Up to Workspace Manager')
+    expect(head.textContent!.trim()).toBe('Workspace Manager')
+    expect(document.querySelector('.status-badge, button, script')).toBeNull()
   })
 })

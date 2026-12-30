@@ -116,7 +116,7 @@ describe('the A-Z page of a port build', () => {
       real: ['components/api/SymbolIndex.astro', 'components/api/ApiBadge.astro', 'components/PageToolbar.astro', 'components/docs/PageEnd.astro'],
       stubs: {
         'layouts/BaseLayout.astro': '<slot name="context" /><slot />',
-        'components/api/ApiTree.astro': '---\nconst { head } = Astro.props\n---\n<aside data-tree><a data-up href={head?.up.href}>{head?.up.label}</a><a data-title href={head?.title.href}>{head?.title.label}</a></aside>',
+        'components/api/ApiTree.astro': '---\nconst { head } = Astro.props\n---\n<aside data-tree><a data-up href={head?.up.href}>{head?.up.label}</a></aside>',
       },
     })
     const go = PORT_BY_SLUG.go!
@@ -131,7 +131,6 @@ describe('the A-Z page of a port build', () => {
     expect(trail.map((item) => item.getAttribute('href'))).toEqual([home, core, reference, null])
     expect(document.querySelector('[data-up]')?.textContent).toBe('Core Library')
     expect(document.querySelector('[data-up]')?.getAttribute('href')).toBe(core)
-    expect(document.querySelector('[data-title]')?.textContent).toBe('API reference')
     const up = [...document.querySelectorAll('nav.page-end [data-page-end-up] a')]
     expect(up.map((link) => link.textContent?.trim())).toEqual(['API reference', 'Core Library', 'Go'])
     expect(up.map((link) => link.getAttribute('href'))).toEqual([reference, core, home])

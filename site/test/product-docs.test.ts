@@ -703,9 +703,10 @@ describe.skipIf(!SITE_BUILT)('assembled MCP and Workspace Manager docs', () => {
       expect(navigation.length, `${page.path} documentation navigation`).toBeGreaterThan(0)
       if (section === 'reference') expect(navigation, `${page.path} one reference navigation`).toHaveLength(1)
       const productPrefix = urlFor(`${portTree(page.port, BUILD)}${page.product}/`).pathname
-      const headTitleHref = document.querySelector('[data-sidebar-head-title]')?.getAttribute('href')
-      const inProductTree = section === 'home' || (headTitleHref !== null && headTitleHref !== undefined
-        && new URL(headTitleHref, urlFor(page.path)).pathname === productPrefix)
+      // A column that lists the product's own rows leads up to the language's home.
+      const upHref = document.querySelector('[data-sidebar-head-up]')?.getAttribute('href')
+      const inProductTree = section === 'home' || (upHref !== null && upHref !== undefined
+        && new URL(upHref, urlFor(page.path)).pathname === urlFor(portTree(page.port, BUILD)).pathname)
       for (const nav of navigation) {
         expect(nav.getAttribute('aria-label'), page.path).toBe(`${surface}: ${sectionLabel}`)
         const links = [...nav.querySelectorAll('a[href]')]

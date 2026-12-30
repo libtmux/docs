@@ -69,7 +69,7 @@ interface Props {
   currentIndex?: string
   glossaryHref?: string
   glossaryLabel?: string
-  /** The way up and the scope the tree lists, for a port's reference; a tmux reference has no ladder. */
+  /** The way up from the tree, for a port's reference; a tmux reference has no ladder. */
   head?: SidebarHeadData
 }
 
@@ -187,7 +187,7 @@ if (!mark(nodes)) {
         </svg>
       </button>
     </div>
-    {head && <SidebarHead up={head.up} title={head.title} />}
+    {head && <SidebarHead up={head.up} />}
     <div class="api-nav__search">
       <label for="api-symbol-search" class="sr-only">{searchLabel}</label>
       <div class="api-nav__search-row">

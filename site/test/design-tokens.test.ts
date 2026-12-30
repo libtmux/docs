@@ -490,7 +490,7 @@ describe('pickers, touch targets, focus and labels', () => {
   it('gives touch screens touch-target taps on the header, the sidebar head and the outline drawer without growing them', () => {
     const css = source('styles/global.css')
     const coarse = css.slice(css.indexOf('@media (pointer: coarse) {\n  .site-header'), css.indexOf('#mobile-toc li > a') + 120)
-    expect(coarse).toContain(':is(.sidebar-head__up, .sidebar-head__title)::before { content: \'\'; position: absolute; inset: calc((100% - var(--touch-target)) / 2) -.25rem; }')
+    expect(coarse).toContain('.sidebar-head__up::before { content: \'\'; position: absolute; inset: calc((100% - var(--touch-target)) / 2) -.25rem; }')
     expect(coarse).toContain('#mobile-toc li > a { display: flex; align-items: center; min-height: var(--touch-target); }')
   })
 
