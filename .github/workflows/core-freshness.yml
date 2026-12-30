@@ -1,6 +1,6 @@
 name: core-freshness
 
-# A port's Core page is data committed here at one source revision, so a port
+# A port's Core page is data its repository records at one source revision, so a
 # release does not move it. This fails when a release whose commit is two weeks
 # old is newer than that data (scripts/check-core-freshness.mjs).
 #
@@ -27,9 +27,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: '26'
+          runtime: node@26
+          cache: true
+          save-cache: false
+          require-lockfile: true
+
+      # The ports' settings and data are in their own repositories.
+      - name: Read what each port published
+        run: |
+          set -euo pipefail
+          node scripts/fetch-published.mjs published --data
+          node scripts/port-docs.mjs lay --bundles published
+
       - run: node scripts/check-core-freshness.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
