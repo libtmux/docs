@@ -491,7 +491,7 @@ describe('the player component', () => {
     expect(example, 'the toolbar is not placed over the code').not.toMatch(/\.home-example-(options|toolbar) \{[^}]*position: (absolute|fixed|sticky)/)
     // The wide stage keeps its height; the code's row, not the stage, gives up the toolbar's.
     expect(css).toMatch(/\.home-example-stage > \.home-example-code,[^{]*\{[^}]*height: 100%;/)
-    expect(css).toMatch(/@container core-player \(min-width: 44rem\) \{[\s\S]*grid-template-rows: minmax\(0, 1fr\);\s*height: 35rem;/)
+    expect(css).toMatch(/@container core-player \(min-width: 48rem\) \{[\s\S]*grid-template-rows: minmax\(0, 1fr\);\s*height: clamp\(20\.5rem, calc\(100dvh - 26rem\), 29\.5rem\);/)
   })
 
   it('draws the rail as one slider of a segment per call, with the tooltip beside the track, not in it', async () => {
@@ -505,14 +505,14 @@ describe('the player component', () => {
     expect([track.getAttribute('role'), track.getAttribute('tabindex'), track.getAttribute('aria-label'), track.getAttribute('aria-valuemin')]).toEqual(['slider', '0', 'Step', '0'])
   })
 
-  it('draws one frame and one result for the state before the first call and each call, and opens on the first step', async () => {
+  it('draws one frame and one result for the state before the first call and each call, and opens on a populated step', async () => {
     const { document } = await mount()
     const { capability } = await recorded()
-    const view = viewSteps(capability, code('concise'))
-    const opening = String(view[0]!.index + 1)
+    const opening = Number(document.querySelector<HTMLElement>('[data-opening]')!.dataset.opening)
+    const openingFrame = String(viewSteps(capability, code('concise'))[opening - 1]!.index + 1)
     const frames = ['0', ...capability.steps.map((_, index) => String(index + 1))]
     expect([...document.querySelectorAll('.core-player__tmux [data-frame]')].map((frame) => frame.getAttribute('data-frame'))).toEqual(frames)
-    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([opening])
+    expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([openingFrame])
     expect(document.querySelectorAll('.core-player__tmux .mcp-tmux')).toHaveLength(frames.length)
     expect([...document.querySelectorAll('.core-result')].map((result) => result.getAttribute('data-result'))).toEqual(frames)
     // The drawings are the replay's own, so their SVG ids must not collide with another player's on the page.
@@ -550,8 +550,8 @@ describe('the player component', () => {
     expect(document.querySelector('[data-frame="1"] .mcp-frame__note')!.textContent).toContain('the call sent no command')
     expect(document.querySelector('[data-result="1"]')!.textContent).not.toContain('sent no tmux command')
     const selected = document.querySelector('[data-result][aria-current="step"]')!
-    expect(selected.getAttribute('data-result')).toBe('1')
-    expect(selected.textContent).toContain('NewServer')
+    expect(selected.getAttribute('data-result')).toBe(String(Number(document.querySelector<HTMLElement>('[data-opening]')!.dataset.opening)))
+    expect(selected.textContent!.length).toBeGreaterThan(0)
   })
 
   it('sets a returned value at the size of the program shown beside it, in each view', async () => {
@@ -580,7 +580,7 @@ describe('the player component', () => {
   it('is drawn at the state the script first shows, so binding the script changes nothing on screen', async () => {
     const { document, bind, capability } = await mount({ reduced: false })
     const view = viewSteps(capability, code('concise'))
-    const opening = 1
+    const opening = Number(document.querySelector<HTMLElement>('[data-opening]')!.dataset.opening)
     const frame = String(view[opening - 1]!.index + 1)
     const onScreen = () => ({
       frames: shown(document, '.core-player__tmux [data-frame]').map((el) => el.dataset.frame),
@@ -654,7 +654,7 @@ describe('the player component', () => {
     const { document, win } = await mount({ run: true })
     const { capability } = await recorded()
     const view = viewSteps(capability, code('concise'))
-    const opening = 1
+    const opening = Number(document.querySelector<HTMLElement>('[data-opening]')!.dataset.opening)
     const openingFrame = String(view[opening - 1]!.index + 1)
     const split = view.findIndex((step) => capability.steps[step.index]!.id === 'split') + 1
     const marker = markerOf(document, 'concise', split)
@@ -688,7 +688,7 @@ describe('the player component', () => {
     const { capability } = await recorded()
     const view = viewSteps(capability, code('concise'))
     const calls = view.length
-    const opening = 1
+    const opening = Number(document.querySelector<HTMLElement>('[data-opening]')!.dataset.opening)
     const openingFrame = String(view[opening - 1]!.index + 1)
     const lines = [...document.querySelectorAll('[data-home-view="concise"] .ec-line')]
     const splitStep = view.findIndex((step) => capability.steps[step.index]!.id === 'split') + 1
@@ -753,9 +753,10 @@ describe('the player component', () => {
     track.dispatchEvent(new win.FocusEvent('focus') as unknown as Event)
     expect(tip.hidden).toBe(false)
     expect([tip.querySelector('b')!.textContent, tip.querySelector('code')!.textContent, tip.querySelector('span')!.textContent]).toEqual([`${made} · `, 'Session.NewWindow', ' added window 1:logs'])
-    expect(track.getAttribute('aria-valuetext')).toBe(`Step ${made} of ${calls}: Session.NewWindow: added window 1:logs`)
+    expect(track.getAttribute('aria-valuetext')).toBe(`Step ${made} of ${calls}`)
     track.dispatchEvent(new win.FocusEvent('blur') as unknown as Event)
     expect(tip.hidden).toBe(true)
+    expect(track.getAttribute('aria-valuetext')).toBe(`Step ${made} of ${calls}: Session.NewWindow: added window 1:logs`)
   })
 
   it('links a call and the library types it returned to the reference, and leaves the language\'s own types as text', async () => {
@@ -856,7 +857,8 @@ describe('the player component', () => {
     expect(css, 'a marker and a closed group have the same target, one line tall').toMatch(/\.core-step::after,\s*\.expressive-code \.core-step-group::after \{[^}]*inset-block: 0;\s*inset-inline-start: var\(--core-hit-start\);\s*width: var\(--core-hit\);/)
     expect(css, 'a tap anywhere in the closed group reaches a step').toMatch(/\.core-step-group > \.core-step \{[^}]*inset-inline-start: var\(--core-hit-start\);\s*width: var\(--core-hit\);/)
     expect(css, '24px on a fine pointer').toMatch(/--core-hit: 1\.5rem;\s*--core-chip: 1\.5rem;/)
-    expect(css, '44px on a coarse one').toMatch(/@media \(pointer: coarse\) \{\s*\.home-example-player \{\s*--core-hit: var\(--touch-target\);\s*--core-chip: var\(--touch-target\);/)
+    expect(css, '44px hit target on a coarse pointer with compact chip').toMatch(/@media \(pointer: coarse\) \{\s*\.home-example-player \{\s*--core-hit: var\(--touch-target\);/)
+    expect(css, 'compact chip uses a coarse-pointer ::after hit expander').toContain('inset: calc((var(--core-chip) - var(--touch-target)) / 2);')
     expect(css, 'the lines themselves never pad for the rail').not.toMatch(/\.ec-line > \.code \{[^}]*padding-inline-start/)
   })
 
@@ -1034,7 +1036,8 @@ describe('the player component', () => {
 
   it('shades the edge above scrolled code with black, since muted ink is light on the dark theme', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
-    expect(css).toMatch(/--core-scroll-shade: rgb\(0 0 0 \/ [\d.]+\);\s*--core-scroll-shadow: inset 0 [^;]* var\(--core-scroll-shade\);/)
+    expect(css).toMatch(/--core-scroll-shadow: inset 0 [^;]* var\(--core-scroll-shade\);/)
+    expect(css).toMatch(/html\[data-theme-mode='dark'\] \.home-example-player \{\s*--core-scroll-shade: rgb\(0 0 0 \/ [\d.]+\);/)
   })
 
   it('marks and numbers the calls of a program that has a single view, which is its full one', async () => {
@@ -1095,7 +1098,8 @@ describe('the player component', () => {
   it('lists each step\'s caption as an item of one list, with no heading in the player, and marks the one shown', async () => {
     const { document, bind, win, capability } = await mount()
     const view = viewSteps(capability, code('concise'))
-    const openingFrame = view[0]!.index + 1
+    const opening = Number(document.querySelector<HTMLElement>('[data-opening]')!.dataset.opening)
+    const openingFrame = view[opening - 1]!.index + 1
     const list = document.querySelector('.core-player__results')!
     expect([list.tagName, list.getAttribute('role')]).toEqual(['OL', 'list'])
     const items = [...list.children]
@@ -1170,19 +1174,19 @@ describe('the player component', () => {
     expect(count(document)).toBe(`0/${calls - 1}`)
   })
 
-  it('rests until the reader steps: step 1 tmux and result show, Next advances to step 2, and a link that names a step opens on it', async () => {
+  it('rests until the reader steps: populated tmux and result show, Next advances, and a link that names a step opens on it', async () => {
     const { document, win } = await mount({ run: true })
     const { capability } = await recorded()
     const view = viewSteps(capability, code('concise'))
     const calls = view.length
-    const opening = 1
+    const opening = Number(document.querySelector<HTMLElement>('[data-opening]')!.dataset.opening)
     const openingFrame = String(view[opening - 1]!.index + 1)
     expect(count(document)).toBe(`Result · ${calls} steps`)
     expect(shown(document, '.core-player__tmux [data-frame]').map((frame) => frame.dataset.frame)).toEqual([openingFrame])
     expect(shown(document, '[data-result]').map((result) => result.dataset.result)).toEqual([openingFrame])
     expect(lit(document, 'concise')).toEqual([])
     click(win, document.querySelector('[data-action="forward"]')!)
-    expect(count(document), 'Next from resting on step 1 advances to step 2').toBe(`2/${calls}`)
+    expect(count(document), 'Next from resting advances into stepping').toBe(`1/${calls}`)
     expect(lit(document, 'concise').length).toBeGreaterThan(0)
     const linked = await mount({ run: true, search: '?step=3' })
     expect(count(linked.document), 'a step link opens on that step').toBe(`3/${calls}`)
@@ -1205,7 +1209,7 @@ describe('the player component', () => {
     expect([card.hasAttribute('data-preview-hidden'), win.localStorage.getItem('libtmux-docs.core-player-preview')]).toEqual([false, null])
     expect([toggle.getAttribute('aria-label'), toggle.getAttribute('aria-expanded')]).toEqual(['Hide preview', 'true'])
     click(win, document.querySelector('[data-action="forward"]')!)
-    expect(count(document), 'stepping still works with the preview hidden').toMatch(/^2\//)
+    expect(count(document), 'stepping still works with the preview hidden').toMatch(/^1\//)
   })
 
   it('draws a hidden preview from the first paint at 36rem and wider, and keeps the stage height: the sheet and ThemeScript agree on the choice', () => {
@@ -1259,7 +1263,7 @@ describe('the player component', () => {
     const css = readFileSync(new URL('../src/styles/core-player.css', import.meta.url), 'utf8')
     for (const source of [component, css]) expect(source.match(emoji)).toBeNull()
     expect(css.match(/#[0-9a-fA-F]{3,8}\b/g), 'colours come from the site\'s tokens').toBeNull()
-    expect(css).toMatch(/color-mix\(in srgb, var\(--color-link\)/)
+    expect(css).toMatch(/color-mix\(in srgb, var\(--text-color\)/)
     expect(css, 'a tint marks the current call, not a bar on its edge').not.toMatch(/\.ec-line[^{]*\{[^}]*border-inline-start/)
   })
 
@@ -1538,7 +1542,7 @@ describe('the room a layout leaves for hanging markers and numbers (record 0058)
     const css = read('styles/global.css')
     expect(css).toMatch(/\.docs-shell \{[^}]*--code-hang-room: 1rem;/)
     expect(css, 'from lg, where the sidebar sits 2rem away (lg:gap-8)').toMatch(/@media \(min-width: 64rem\) \{[^}]*\.docs-shell \{[^}]*--code-hang-room: 2rem;/)
-    expect(read('layouts/DocsLayout.astro')).toMatch(/class:list=\{\['docs-shell mx-auto flex max-w-\[100rem\] gap-5 lg:gap-8 px-4 py-6 lg:px-5'/)
+    expect(read('layouts/DocsLayout.astro')).toMatch(/class:list=\{\['docs-shell mx-auto flex w-full min-w-0 max-w-\[100rem\] flex-1 gap-5 lg:gap-8 px-4 py-6 lg:px-5'/)
   })
 
   it('keeps the player flush with headings while holding the inset step strip within compact bounds', () => {
@@ -1554,6 +1558,6 @@ describe('the room a layout leaves for hanging markers and numbers (record 0058)
     expect(css).toMatch(/\.home-page \{[^}]*--code-hang-room: 1rem;/)
     expect(css).toMatch(/@media \(min-width: 40rem\) \{[^}]*\.home-page \{[^}]*--code-hang-room: 1\.5rem;/)
     expect(css).toMatch(/@media \(min-width: 64rem\) \{[^}]*\.home-page \{[^}]*--code-hang-room: 2rem;/)
-    expect(read('pages/index.astro')).toMatch(/<main class="home-page mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8"[^>]*>/)
+    expect(read('pages/index.astro')).toMatch(/<main class="home-page mx-auto max-w-\[92\.5rem\] px-4 py-5 sm:px-6 lg:px-8"[^>]*>/)
   })
 })

@@ -75,18 +75,27 @@ const sectionGroups = kind ? navigation.tree.find((bucket) => bucket.id === info
 const catalogColumns = kind === 'option' ? ['Name', 'Type', 'Default', 'Summary'] : kind === 'hook' ? ['Name', 'Scope', 'Summary'] : ['Name', 'Type', 'Summary']
 const typeChips = kind ? catalogTypeCounts(tmuxCatalogEntries(version, kind)) : []
 ---
-<BaseLayout title={title} description={description} pagePath={pagePath} documentationLayout="reference"
+<BaseLayout title={title} description={description} pagePath={pagePath} documentationLayout="reference" hasContext
   version={version} noindex={version !== 'latest'} searchable={version === 'latest'} pageSource={pageSource}
   markdown="rendered" markdownIndex={!entry} flush breadcrumbs={breadcrumbs}
   canonicalOverride={new URL(tmuxCatalogUrl(version, kind, name), Astro.site).href}>
-  <div slot="header-navigation" class="site-header-language"><PagePortSwitcher entries={pagePorts} tmux reserveLabelWidth /></div>
-  <DocumentationContext slot="context" version={version}
-    sourcePath={sourcePathOf(Astro.url.pathname)} reference>
-    <button type="button" class="api-nav-toggle" slot="navigation" data-api-nav-toggle data-pagefind-ignore="all" aria-controls="api-nav" aria-expanded="false">
-      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" d="M2 4h12M2 8h12M2 12h8" /></svg>
-      <span class="sr-only">{CATALOG_TITLE} contents</span>
-    </button>
-  </DocumentationContext>
+  <div slot="header-navigation" class="site-header-language">
+    <span class="site-header__sep" aria-hidden="true">/</span>
+    <PagePortSwitcher entries={pagePorts} tmux reserveLabelWidth />
+    <span class="site-header__sep site-header__sep--ctx" aria-hidden="true">/</span>
+    <div class="site-header-context-inline">
+      <DocumentationContext version={version}
+        sourcePath={sourcePathOf(Astro.url.pathname)} reference>
+        <button type="button" class="api-nav-toggle" slot="navigation" data-api-nav-toggle data-pagefind-ignore="all" aria-controls="api-nav" aria-expanded="false">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="1.5" />
+            <path d="M6 2.5v11" />
+          </svg>
+          <span class="sr-only">{CATALOG_TITLE} contents</span>
+        </button>
+      </DocumentationContext>
+    </div>
+  </div>
   <main class:list={['api-reference-layout grid', entry && 'api-reference-layout--symbol']} id="content" tabindex="-1">
     <ApiTree presentation="outline" inventory={navigation.json} selectedSymbol={entry ? `${entry.kind}.${entry.name}` : info ? `section:${info.segment}` : ''}
       referenceBase={base} portName="tmux" tree={navigation.tree} currentRoot={info?.segment}
@@ -252,8 +261,8 @@ const typeChips = kind ? catalogTypeCounts(tmuxCatalogEntries(version, kind)) : 
   // The filter appears with JavaScript. Without it every row is on the page, in order.
   function mount() {
     for (const filter of document.querySelectorAll<HTMLElement>('[data-catalog-filter]')) {
-      if (filter.dataset.ready) continue
-      filter.dataset.ready = ''
+      if (filter.dataset.ready === '1') continue
+      filter.dataset.ready = '1'
       filter.hidden = false
       const input = filter.querySelector<HTMLInputElement>('[data-catalog-q]')
       const chips = [...filter.querySelectorAll<HTMLButtonElement>('[data-catalog-type]')]
@@ -293,7 +302,7 @@ const typeChips = kind ? catalogTypeCounts(tmuxCatalogEntries(version, kind)) : 
   .catalog-filter__chips { display: flex; flex-wrap: wrap; gap: .25rem; }
   .catalog-filter__chips button { min-height: 1.75rem; padding: 0 .625rem; border: 1px solid var(--control-border, var(--color-background-border)); border-radius: 9999px; background: transparent; color: var(--text-color); font: inherit; font-size: .8125rem; cursor: pointer; }
   .catalog-filter__chips button span { color: var(--color-muted); }
-  .catalog-filter__chips button[aria-pressed='true'] { background: color-mix(in oklab, var(--theme-primary) 10%, transparent); color: var(--theme-primary); font-weight: 600; }
+  .catalog-filter__chips button[aria-pressed='true'] { background: var(--selection-bg); border-color: var(--control-border-hover, var(--border-strong)); color: var(--text-color); font-weight: 600; }
   .catalog-filter__chips button[aria-pressed='true'] span { color: inherit; }
   @media (pointer: coarse) {
     .catalog-filter__field input { min-height: var(--touch-target); }

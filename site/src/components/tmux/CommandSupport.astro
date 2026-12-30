@@ -5,15 +5,24 @@ interface Props { rows: MapRow[] }
 const { rows } = Astro.props as Props
 const map = capabilitiesUrl()
 ---
-<table>
-  <thead><tr><th scope="col">Feature</th><th scope="col">tmux</th><th scope="col">Ports</th></tr></thead>
-  <tbody>
-    {rows.map((row) => (
-      <tr>
-        <th scope="row"><a href={`${map}#${row.anchor}`}>{row.label}</a></th>
-        <td>{row.requirement}</td>
-        <td>{row.ports.map(portName).join(', ')}</td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+<div class="command-support-wrap">
+  <table>
+    <thead><tr><th scope="col">Feature</th><th scope="col">tmux</th><th scope="col">Ports</th></tr></thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row"><a href={`${map}#${row.anchor}`}>{row.label}</a></th>
+          <td>{row.requirement}</td>
+          <td>{row.ports.map(portName).join(', ')}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style>
+  .command-support-wrap { max-inline-size: 100%; overflow-x: auto; }
+  .command-support-wrap table { display: table; width: 100%; max-inline-size: 100%; margin: 0; border: 0; background: transparent; border-collapse: collapse; overflow: visible; }
+  @media (width < 30rem) {
+    .command-support-wrap :is(th, td) { white-space: normal; min-width: 0; overflow-wrap: anywhere; padding: 0.45rem 0.5rem; }
+  }
+</style>

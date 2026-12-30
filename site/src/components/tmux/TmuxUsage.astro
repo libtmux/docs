@@ -36,7 +36,7 @@ const reasonParts = (text: string) => text.split(/`([^`]+)`/)
     <caption class="sr-only">{usage.caption ?? `Library methods that send tmux ${usage.command}, by scope`}</caption>
     <thead>
       <tr>
-        <th scope="col">Language</th>
+        <th scope="col">Programming language</th>
         {usage.groups.map((group) => <th scope="col">
           <span class="tmux-usage__scope">{headingOf(group)}{group.scope && flagOf(group.scope) && <>{' '}<code>{flagOf(group.scope)}</code></>}</span>
           {group.function && <a class="tmux-usage__function" href={group.function.href}><code>{group.function.name}</code></a>}

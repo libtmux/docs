@@ -161,6 +161,7 @@ describe('Core Library home page', () => {
     const Code = createComponent((_result: unknown, props: { code: string }) => renderTemplate`<pre>${props.code}</pre>`)
     const template = await loadAstroTemplate('components/CoreHome.astro', {
       real: ['components/widgets/PackageInstall.astro', 'components/widgets/InstallCode.astro'],
+      stubs: { 'components/CoreShowcase.astro': '<slot name="heading" /><slot />' },
       modules: { 'astro-expressive-code/components': { Code } },
     })
     const window = new Window()
@@ -194,7 +195,7 @@ describe('Core Library home page', () => {
     const template = await loadAstroTemplate('components/CoreHome.astro', {
       stubs: {
         'components/HomeExample.astro': '---\nconst { fixed } = Astro.props\n---\n<div data-example data-fixed={String(Boolean(fixed))} />',
-        'components/CoreShowcase.astro': '---\n---\n<div data-showcase />',
+        'components/CoreShowcase.astro': '---\n---\n<div data-showcase><slot name="heading" /></div>',
         'components/DocCard.astro': '---\nconst { label } = Astro.props\n---\n<a data-card>{label}</a>',
         'components/widgets/PackageInstall.astro': '---\nconst { ports } = Astro.props\n---\n<div data-package-install={ports.join()} />',
       },

@@ -10,7 +10,7 @@
 import { kindMark, kindPalette, markClass } from './api-labels'
 import {
   PANE_CLOSED, backEntry, closeAction, paneOpen, paneTop, pushEntry, recordClose, recordOpen, restoreSlug, trailLabel,
-  PANE_COLUMN_FROM_REM, type PaneEntry, type PaneState,
+  PANE_COLUMN_FROM_REM, PANE_DUO_SPLIT_MEDIA, type PaneEntry, type PaneState,
 } from './source-state'
 
 /** What a source page holds that the pane shows. */
@@ -53,10 +53,10 @@ function kindMarkup(doc: Document, kind: string): HTMLElement {
 
 export function mountSourcePane(doc: Document = document): void {
   const found = doc.querySelector<HTMLElement>('[data-source-pane]')
-  if (!found || found.dataset.mounted) return
+  if (!found || found.dataset.mounted === '1') return
   // A named, non-null binding: function declarations below run later and cannot see the narrowing above.
   const pane: HTMLElement = found
-  pane.dataset.mounted = ''
+  pane.dataset.mounted = '1'
   const layout = pane.parentElement!
   const part = <T extends HTMLElement>(name: string) => pane.querySelector<T>(`[data-pane-${name}]`)!
   const [title, prov, body, crumbs, backButton, closeButton, live] =
@@ -82,6 +82,7 @@ export function mountSourcePane(doc: Document = document): void {
   for (const trigger of triggers()) {
     trigger.setAttribute('role', 'button')
     trigger.setAttribute('aria-expanded', 'false')
+    if (pane.id) trigger.setAttribute('aria-controls', pane.id)
     trigger.setAttribute('aria-label', `Show the source of ${trigger.dataset.sourceTitle ?? 'this declaration'} beside the page`)
     if (trigger instanceof HTMLAnchorElement) trigger.href = `${base}sources/${trigger.dataset.sourceFile}/?from=${encodeURIComponent(trigger.dataset.sourceSlug ?? '')}#L${trigger.dataset.sourceLine}`
   }
@@ -134,9 +135,36 @@ export function mountSourcePane(doc: Document = document): void {
     pane.style.height = `${Math.max(0, innerHeight - Math.max(header, layout.getBoundingClientRect().top))}px`
   }
   let fitting = 0
-  const refit = () => { cancelAnimationFrame(fitting); fitting = requestAnimationFrame(fit) }
-  const overlay = () => !matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`).matches
-  const applyMode = () => { inertPage(paneOpen(state) && overlay()); fit() }
+  let lastOverlay: boolean | null = null
+  const colQuery = matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`)
+  const duoQuery = matchMedia(PANE_DUO_SPLIT_MEDIA)
+  const overlay = () => !(colQuery.matches || duoQuery.matches)
+  const applyMode = () => {
+    const asDialog = paneOpen(state) && overlay()
+    const flippedToDialog = asDialog && lastOverlay !== true
+    lastOverlay = paneOpen(state) ? overlay() : null
+    if (asDialog) {
+      pane.setAttribute('role', 'dialog')
+      pane.setAttribute('aria-modal', 'true')
+      if (title.id) {
+        pane.setAttribute('aria-labelledby', title.id)
+        pane.removeAttribute('aria-label')
+      }
+    } else {
+      pane.removeAttribute('role')
+      pane.removeAttribute('aria-modal')
+      pane.removeAttribute('aria-labelledby')
+      pane.setAttribute('aria-label', 'Source')
+    }
+    inertPage(asDialog)
+    fit()
+    if (flippedToDialog && !pane.contains(doc.activeElement)) closeButton.focus({ preventScroll: true })
+  }
+  const refit = () => {
+    if (paneOpen(state) && overlay() !== lastOverlay) applyMode()
+    cancelAnimationFrame(fitting)
+    fitting = requestAnimationFrame(fit)
+  }
 
   function renderHead() {
     const top = paneTop(state)
@@ -153,50 +181,61 @@ export function mountSourcePane(doc: Document = document): void {
     renderHead()
     for (const trigger of triggers()) trigger.setAttribute('aria-expanded', String(trigger.dataset.sourceSlug === top.slug))
     body.setAttribute('aria-busy', 'true')
-    const loaded = await load(top.file)
-    if (paneTop(state)?.slug !== top.slug) return
-    body.removeAttribute('aria-busy')
-    if (!loaded) {
+    const loading = doc.createElement('div')
+    loading.className = 'lm-pane__state'
+    loading.setAttribute('data-pane-loading', '')
+    const loadingText = doc.createElement('p')
+    loadingText.textContent = 'Loading source…'
+    loading.append(loadingText)
+    body.replaceChildren(loading)
+    try {
+      const loaded = await load(top.file)
+      if (paneTop(state)?.slug !== top.slug) return
+      if (!loaded) {
+        prov.replaceChildren()
+        const message = doc.createElement('div')
+        message.className = 'lm-pane__state'
+        const heading = doc.createElement('strong')
+        heading.textContent = 'The source did not load.'
+        const note = doc.createElement('p')
+        note.textContent = 'The reference page is complete without it.'
+        message.append(heading, note)
+        body.replaceChildren(message)
+        announce('The source did not load.')
+        return
+      }
+      // The page knows the whole declaration and its heading; the model records only where it starts.
+      const row = loaded.rows.find((entry) => entry.line === top.line && entry.slug === top.slug) ?? loaded.rows.find((entry) => entry.line === top.line)
+      const [from, to] = row ? [row.from, row.to] : [top.from, top.to]
+      if (row && row.title !== top.title) {
+        state = { trail: [...state.trail.slice(0, -1), { ...top, title: row.title, from, to }] }
+        renderHead()
+      }
+      const pre = loaded.pre.cloneNode(true) as HTMLElement
+      for (const line of pre.querySelectorAll<HTMLElement>('[data-n]')) {
+        const n = Number(line.dataset.n)
+        line.classList.toggle('hl', n >= from && n <= to)
+      }
+      const style = doc.createElement('style')
+      style.textContent = loaded.css
+      body.replaceChildren(style, pre)
+      const range = from === to ? `${from}` : `${from}–${to}`
+      const github = loaded.github && `${loaded.github}#L${from}${to > from ? `-L${to}` : ''}`
       prov.replaceChildren()
-      const message = doc.createElement('div')
-      message.className = 'lm-pane__state'
-      const heading = doc.createElement('strong')
-      heading.textContent = 'The source did not load.'
-      const note = doc.createElement('p')
-      note.textContent = 'The reference page is complete without it.'
-      message.append(heading, note)
-      body.replaceChildren(message)
-      return
+      for (const text of [loaded.provenance, `${top.file}:${range}`]) { const span = doc.createElement('span'); span.textContent = text ?? ''; prov.append(span) }
+      for (const [label, href] of [['Open on GitHub', github], ['Open full file', `${base}sources/${top.file}/?from=${encodeURIComponent(top.slug)}#L${from}${to > from ? `-L${to}` : ''}`]] as const) {
+        if (!href) continue
+        const link = doc.createElement('a')
+        link.href = href
+        link.textContent = label
+        if (label === 'Open on GitHub') link.rel = 'noopener'
+        prov.append(link)
+      }
+      const first = pre.querySelector<HTMLElement>(`[data-n="${from}"]`)
+      body.scrollTop = first ? Math.max(0, first.offsetTop - 60) : 0
+    } finally {
+      if (paneTop(state)?.slug === top.slug || !paneOpen(state)) body.removeAttribute('aria-busy')
     }
-    // The page knows the whole declaration and its heading; the model records only where it starts.
-    const row = loaded.rows.find((entry) => entry.line === top.line && entry.slug === top.slug) ?? loaded.rows.find((entry) => entry.line === top.line)
-    const [from, to] = row ? [row.from, row.to] : [top.from, top.to]
-    if (row && row.title !== top.title) {
-      state = { trail: [...state.trail.slice(0, -1), { ...top, title: row.title, from, to }] }
-      renderHead()
-    }
-    const pre = loaded.pre.cloneNode(true) as HTMLElement
-    for (const line of pre.querySelectorAll<HTMLElement>('[data-n]')) {
-      const n = Number(line.dataset.n)
-      line.classList.toggle('hl', n >= from && n <= to)
-    }
-    const style = doc.createElement('style')
-    style.textContent = loaded.css
-    body.replaceChildren(style, pre)
-    const range = from === to ? `${from}` : `${from}–${to}`
-    const github = loaded.github && `${loaded.github}#L${from}${to > from ? `-L${to}` : ''}`
-    prov.replaceChildren()
-    for (const text of [loaded.provenance, `${top.file}:${range}`]) { const span = doc.createElement('span'); span.textContent = text ?? ''; prov.append(span) }
-    for (const [label, href] of [['Open on GitHub', github], ['Open full file', `${base}sources/${top.file}/?from=${encodeURIComponent(top.slug)}#L${from}${to > from ? `-L${to}` : ''}`]] as const) {
-      if (!href) continue
-      const link = doc.createElement('a')
-      link.href = href
-      link.textContent = label
-      if (label === 'Open on GitHub') link.rel = 'noopener'
-      prov.append(link)
-    }
-    const first = pre.querySelector<HTMLElement>(`[data-n="${from}"]`)
-    body.scrollTop = first ? Math.max(0, first.offsetTop - 60) : 0
   }
 
   function open(entry: PaneEntry, trigger: HTMLElement | null, record = true) {
@@ -216,15 +255,25 @@ export function mountSourcePane(doc: Document = document): void {
   function closeInterface() {
     if (!paneOpen(state)) return
     state = PANE_CLOSED
+    lastOverlay = null
     pane.hidden = true
+    pane.removeAttribute('role')
+    pane.removeAttribute('aria-modal')
+    body.removeAttribute('aria-busy')
     delete layout.dataset.paneState
     pane.style.removeProperty('height')
     inertPage(false)
     for (const trigger of triggers()) trigger.setAttribute('aria-expanded', 'false')
     window.scrollTo(0, scrollY)
-    // The opener may have been swapped out of the page; its replacement is found by slug.
-    if (opener?.isConnected) opener.focus({ preventScroll: true })
-    announce(`Source pane closed. Focus returned to ${opener?.textContent?.trim() || 'the page'}`)
+    // The opener may have been swapped out of the page; fall back to a visible trigger or the heading.
+    const target = opener?.isConnected
+      ? opener
+      : doc.querySelector<HTMLElement>(TRIGGER) ?? doc.querySelector<HTMLElement>('main h1')
+    if (target) {
+      if (target.matches('h1') && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1')
+      target.focus({ preventScroll: true })
+    }
+    announce(`Source pane closed. Focus returned to ${target?.textContent?.trim() || 'the page'}`)
     opener = null
   }
 
@@ -286,7 +335,8 @@ export function mountSourcePane(doc: Document = document): void {
   window.addEventListener('popstate', () => void sync(), { signal })
   window.addEventListener('scroll', refit, { signal, passive: true })
   window.addEventListener('resize', refit, { signal })
-  matchMedia(`(min-width: ${PANE_COLUMN_FROM_REM}rem)`).addEventListener('change', applyMode, { signal })
+  colQuery.addEventListener('change', applyMode, { signal })
+  duoQuery.addEventListener('change', applyMode, { signal })
 
   void sync()
 }

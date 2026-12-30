@@ -54,7 +54,7 @@ const { sections, related, outline = true } = Astro.props as Props
       const root = document.documentElement
       const members = layout?.querySelector('.api-members')
       const memberHeading = members?.querySelector(':scope > h2')
-      const groups = [...(members?.querySelectorAll(':scope > .api-member-group') ?? [])]
+      const groups = [...(members?.querySelectorAll(':scope > .api-member-group, :scope > .api-member-budget > .api-member-group') ?? [])]
       const groupHeadings = groups.flatMap((group) => {
         const heading = group.querySelector(':scope > h3')
         return heading ? [{ group, heading, height: 0 }] : []
@@ -108,15 +108,21 @@ const { sections, related, outline = true } = Astro.props as Props
       const measureMembers = (readingTop) => {
         if (!memberHeading || !members) return
         memberHeight = Math.ceil(memberHeading.getBoundingClientRect().height)
-        for (const entry of groupHeadings) entry.height = Math.ceil(entry.heading.getBoundingClientRect().height)
-        const groupHeight = Math.max(0, ...groupHeadings.map((entry) => entry.height))
+        const visibleGroups = groupHeadings.filter((entry) => !entry.group.hidden)
+        for (const entry of groupHeadings) {
+          entry.height = entry.group.hidden ? 0 : Math.ceil(entry.heading.getBoundingClientRect().height)
+        }
+        const groupHeight = Math.max(0, ...visibleGroups.map((entry) => entry.height))
         const fontSize = Number.parseFloat(getComputedStyle(root).fontSize) || 16
+        const shortViewport = viewportHeight() <= 480
+        const stackedHeight = readingTop + memberHeight + groupHeight
         // Keep a reading area beside the stacked bars, scaled to text size and viewport.
-        stickyMembers = memberHeight > 0 &&
-          viewportHeight() - readingTop - memberHeight - groupHeight >= Math.max(fontSize * 6, viewportHeight() / 3)
+        stickyMembers = memberHeight > 0 && !shortViewport &&
+          stackedHeight <= viewportHeight() * 0.34 &&
+          viewportHeight() - stackedHeight >= Math.max(fontSize * 6, viewportHeight() / 3)
         members.toggleAttribute('data-api-sticky-members', stickyMembers)
         setLength(members, '--api-member-heading-height', memberHeight)
-        const last = groupHeadings.at(-1)
+        const last = visibleGroups.at(-1)
         // Release the owner and final group bars together before their content ends.
         const release = last ? Math.min(0, last.group.getBoundingClientRect().bottom - readingTop - memberHeight - last.height) : 0
         setLength(members, '--api-member-heading-top', readingTop + release)
@@ -124,6 +130,10 @@ const { sections, related, outline = true } = Astro.props as Props
         setLength(members, '--api-member-heading-clip', Math.min(memberHeight, Math.max(0, readingTop - ownerBounds.top)))
         let groupStuck = false
         for (const entry of groupHeadings) {
+          if (entry.group.hidden) {
+            entry.heading.removeAttribute('data-api-stuck')
+            continue
+          }
           setLength(entry.group, '--api-group-heading-height', entry.height)
           setLength(entry.group, '--api-group-heading-top', readingTop + memberHeight + release)
           const bounds = entry.heading.getBoundingClientRect()
@@ -247,6 +257,8 @@ const { sections, related, outline = true } = Astro.props as Props
         schedule()
       }, { signal })
       window.addEventListener('resize', schedule, { signal })
+      window.addEventListener('libtmux:members-layout', schedule, { signal })
+      layout?.addEventListener('libtmux:members-layout', schedule, { signal })
       window.visualViewport?.addEventListener('resize', schedule, { signal })
       // Focus lands before the keyboard shrinks the frame: record the full height first. activeElement is still the old field during focusout, so recompute two frames later.
       document.addEventListener('focusin', () => { viewportHeight() }, { signal })

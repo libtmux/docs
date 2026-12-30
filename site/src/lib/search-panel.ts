@@ -611,6 +611,7 @@ export function mountSearchPanel(root: HTMLElement, bundlePath: string, settings
       return
     }
 
+    status('Searching…')
     const pf = await pagefind()
     if (!pf) {
       if (failed) failure()

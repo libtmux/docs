@@ -201,6 +201,15 @@ export function codeFrame() {
         if (pre.clientHeight) rail.style.height = pre.clientHeight + 'px';
       }
       const watched = new WeakSet();
+      const scheduled = new WeakMap();
+      function scheduleFollow(pre) {
+        if (scheduled.has(pre)) return;
+        const id = requestAnimationFrame(() => {
+          scheduled.delete(pre);
+          followCode(pre);
+        });
+        scheduled.set(pre, id);
+      }
       function ready(root) {
         root.querySelectorAll?.('.expressive-code button[data-cap-pending]').forEach(button => {
           button.disabled = false;
@@ -210,7 +219,7 @@ export function codeFrame() {
           if (watched.has(pre)) return;
           watched.add(pre);
           followCode(pre);
-          if (typeof ResizeObserver === 'function') new ResizeObserver(() => followCode(pre)).observe(pre);
+          if (typeof ResizeObserver === 'function') new ResizeObserver(() => scheduleFollow(pre)).observe(pre);
         });
       }
       ready(document);

@@ -276,7 +276,7 @@ export function referenceIndexSectionsFor(model: ApiModelBase, tree: TreeBucket[
   }
   const sections = (bucket: TreeBucket, label: string, collapsed: boolean): ReturnType<typeof section>[] => [
     section(bucket, label, collapsed),
-    ...bucket.children.flatMap((child) => sections(child, `${label} — ${child.label}`, collapsed || child.collapsed)),
+    ...bucket.children.flatMap((child) => sections(child, `${label} / ${child.label}`, collapsed || child.collapsed)),
   ]
   return tree.flatMap((bucket) => sections(bucket, bucket.label, bucket.collapsed))
     .filter((entry) => entry.types.length || entry.free.length)

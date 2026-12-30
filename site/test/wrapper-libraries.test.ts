@@ -215,7 +215,7 @@ describe.skipIf(!SITE_BUILT)('published wrapper pages', () => {
         if (!route) {
           const logo = document.querySelector('main img')
           expect(logo?.getAttribute('src')).toContain(`/brand/${port.logoLanguage}/library/logo.svg`)
-          expect(logo?.getAttribute('width')).toBe('88')
+          expect(logo?.getAttribute('width')).toBe('64')
           expect(document.querySelector('main')?.textContent).toContain(PORT_BY_SLUG[port.parentLibrary!.slug].name)
           expect(document.querySelector('.port-links a')?.getAttribute('href')).toBe(portSourceUrl(port))
           expect(document.querySelector('footer a[aria-label="GitHub"]')?.getAttribute('href')).toBe(`${portSourceUrl(port)}${port.source ? '' : '/'}`)

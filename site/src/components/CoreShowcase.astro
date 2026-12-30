@@ -64,7 +64,7 @@ const apis = new Map(shown.map((item) => [item.id, listApis ? apisUsed(port, COR
 const heading = await Astro.slots.render('heading')
 // A capability an address names (`?capability=`) shows from the first paint: the inline script below marks the showcase before its panels parse, and these rules show the marked panel.
 const quoted = (value: string) => `"${value.replace(/["\\]/g, '\\$&')}"`
-const selectionRules = shown.map((item) => `.core-showcase[data-selected=${quoted(item.id)}] .core-showcase__panel[data-capability-panel=${quoted(item.id)}]{visibility:visible}`).join('\n')
+const selectionRules = shown.map((item) => `.core-showcase[data-selected=${quoted(item.id)}] .core-showcase__panel[data-capability-panel=${quoted(item.id)}]{visibility:visible;height:auto;overflow:visible;pointer-events:auto}`).join('\n')
 const paintScript = `(function(){try{var r=document.currentScript.parentElement,ids=${JSON.stringify(shown.map((item) => item.id))},id=new URLSearchParams(location.search).get('capability');if(!id||ids.indexOf(id)<1)return;r.setAttribute('data-selected',id);r.querySelector('[data-capability-place]').textContent=ids.indexOf(id)+1;r.querySelectorAll('[data-capability-option]').forEach(function(o){var on=o.getAttribute('data-capability-option')===id;o.querySelector('.doc-picker-check').hidden=!on;if(on){o.setAttribute('aria-current','true');r.querySelector('[data-capability-current]').innerHTML=o.querySelector('[data-capability-name]').innerHTML}else o.removeAttribute('aria-current')})}catch(e){}})()`
 ---
 {shown.length === 0 && <Fragment set:html={heading} />}
@@ -225,6 +225,14 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
   /* The heading and the picker share a line where both fit; the picker closes the example's right edge. */
   .core-showcase__head { display: grid; gap: var(--space-2); }
   .core-showcase__head > :global(.landing-task) { margin: 0; }
+  .core-showcase__head > :global(h2) {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 600;
+    color: var(--text-color);
+    scroll-margin-top: calc(var(--topnav-height, 3rem) + 1.5rem);
+  }
   .core-showcase__picker { display: flex; align-items: center; gap: .5rem; }
   .core-showcase__picker-label { font-size: .8rem; color: var(--color-muted); }
   .core-showcase__menu { flex: 1; min-width: 0; }
@@ -243,23 +251,24 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
   @container (width < 14rem) { .core-showcase__place { display: none; } .core-showcase__current { white-space: normal; overflow-wrap: anywhere; } }
   @container (width >= 33rem) {
     .core-showcase__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); }
-    .core-showcase__head > :global(.landing-task) { flex: none; }
+    .core-showcase__head > :global(:is(.landing-task, h2)) { flex: none; }
     .core-showcase__menu { flex: 0 1 var(--example-picker-width); width: var(--example-picker-width); }
   }
   /* On touch every link below the panel is a touch-target tall row (record 0071). */
   @media (pointer: coarse) {
     :is(.core-showcase__links, .core-showcase__apilist) a { display: inline-flex; align-items: center; min-height: var(--touch-target); }
   }
-  /* The panels share one grid cell, so the column is as tall as the tallest and switching moves nothing below. */
+  /* Inactive panels collapse out of height flow so a taller hidden sibling never leaves dead space below the active example. */
   .core-showcase__panels { display: grid; container-type: inline-size; }
-  .core-showcase__panel { grid-area: 1 / 1; visibility: hidden; }
-  .core-showcase:not([data-selected]) .core-showcase__panel[data-default], .core-showcase :global(.core-showcase__panel.is-selected) { visibility: visible; }
-  /* The treatment of the front page examples: column-fit type size, a fixed height, scrolling inside the block. */
+  .core-showcase__panel { grid-area: 1 / 1; visibility: hidden; height: 0; overflow: hidden; pointer-events: none; }
+  .core-showcase:not([data-selected]) .core-showcase__panel[data-default], .core-showcase :global(.core-showcase__panel.is-selected) { visibility: visible; height: auto; overflow: visible; pointer-events: auto; }
+  /* The treatment of the front page examples: column-fit type size, matching the player stage height, scrolling inside the block. */
   .core-showcase__panel > :global(.expressive-code) {
     --ec-codeFontSize: clamp(.78125rem, calc((100cqi - 2rem) / (var(--home-code-columns, 80) * .625)), .875rem);
   }
-  .core-showcase__panel > :global(.expressive-code pre) { height: calc(34rem - var(--home-toolbar-row, 0rem)); max-height: none; overflow: auto; tab-size: 8; scrollbar-gutter: stable; }
+  .core-showcase__panel > :global(.expressive-code pre) { height: min(calc(34rem - var(--home-toolbar-row, 0rem)), clamp(20.5rem, calc(100dvh - 26rem), 29.5rem)); max-height: none; overflow: auto; tab-size: 8; scrollbar-gutter: stable; }
   .core-showcase__panel > :global(.expressive-code .frame) { --code-scrollbar: var(--scrollbar-room); }
+  :global(.home-landing) .core-showcase__panel > :global(.expressive-code pre) { height: min(calc(34rem - var(--home-toolbar-row, 0rem)), clamp(20rem, calc(100dvh - 27.5rem), 27.5rem)); }
   /* On a short landscape screen a block is as tall as a player is there, the screen under the site's bar, so a capability without a player does not hold the panels at 34rem. */
   @media (height < 30rem) {
     .core-showcase__panel > :global(.expressive-code pre) { height: calc(100dvh - var(--topnav-height, 3rem) - var(--home-toolbar-row, 0rem)); }
@@ -278,7 +287,7 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
   :global(html:not([data-js])) .core-showcase__static { display: flex; flex-wrap: wrap; gap: .375rem; }
   .core-showcase__static a { padding: .45rem .75rem; border: 1px solid var(--color-edge); border-radius: .35rem; font-size: .875rem; color: inherit; text-decoration: none; }
   :global(html:not([data-js])) .core-showcase__panels { display: block; }
-  :global(html:not([data-js])) .core-showcase__panel { visibility: visible; margin-top: 1.5rem; scroll-margin-top: 5rem; }
+  :global(html:not([data-js])) .core-showcase__panel { visibility: visible; height: auto; overflow: visible; pointer-events: auto; margin-top: 1.5rem; scroll-margin-top: 5rem; }
   :global(html:not([data-js])) .core-showcase__panel-title { display: block; }
   .core-showcase__tmux {
     display: inline-block; margin: 0 0 0 .25rem; padding: 0 .35rem; border: 1px solid var(--color-edge); border-radius: .25rem;
@@ -291,4 +300,5 @@ const paintScript = `(function(){try{var r=document.currentScript.parentElement,
   .core-showcase__apilist { flex: 1 1 20rem; min-width: 0; display: flex; flex-wrap: wrap; gap: .125rem 1rem; margin: 0; padding: 0; list-style: none; font-size: .8125rem; line-height: 1.5; }
   .core-showcase__apilist a { color: var(--color-link); }
   .core-showcase__apilist code { font-size: inherit; overflow-wrap: anywhere; }
+  .core-showcase__apilist a code { background: var(--surface-subtle); border: 1px solid var(--border-subtle); color: inherit; padding: 0.125rem 0.4rem; border-radius: var(--radius-xs, 4px); }
 </style>

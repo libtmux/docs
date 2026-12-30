@@ -57,41 +57,41 @@ const FALLBACK = rule(tokensCss.slice(tokensCss.indexOf('@media (prefers-color-s
 
 /** The design system's values for the tokens this stylesheet declares: [light, dark]. */
 const THEMED: Record<string, [string, string]> = {
-  'control-border': ['#7f8d9b', '#718294'],
-  scrim: ['rgba(15, 20, 25, 0.5)', 'rgba(0, 0, 0, 0.6)'],
-  'diff-bg': ['#fdf3d8', '#3a2c0c'],
+  'control-border': ['#808998', '#5a6575'],
+  scrim: ['rgba(16, 20, 28, 0.38)', 'rgba(2, 4, 8, 0.72)'],
+  'diff-bg': ['#fef3c7', 'rgba(245, 158, 11, 0.18)'],
   'aside-note-ink': ['oklch(0.47 0.15 250)', 'oklch(0.82 0.09 250)'],
   'aside-tip-ink': ['oklch(0.46 0.12 130)', 'oklch(0.84 0.11 125)'],
   'aside-caution-ink': ['oklch(0.48 0.12 70)', 'oklch(0.85 0.12 85)'],
   'aside-danger-ink': ['oklch(0.48 0.16 20)', 'oklch(0.82 0.1 15)'],
-  'mod-async-fg': ['#7c3aed', '#c4b5fd'],
-  'mod-async-border': ['#a78bfa', '#7c3aed'],
+  'mod-async-fg': ['#5b21b6', '#c4b5fd'],
+  'mod-async-border': ['#c4b5fd', 'rgba(167, 139, 250, 0.40)'],
   'mod-abstract-fg': ['#4338ca', '#a5b4fc'],
-  'mod-abstract-border': ['#818cf8', '#4338ca'],
-  'mod-classmethod-fg': ['#b45309', '#fcd34d'],
-  'mod-classmethod-border': ['#f59e0b', '#d97706'],
-  'mod-final-fg': ['#047857', '#6ee7b7'],
-  'mod-final-border': ['#34d399', '#059669'],
-  'mod-default-fg': ['#4b5563', '#cbd5e1'],
-  'mod-default-border': ['#9ca3af', '#64748b'],
-  'syntax-bg': ['#ffffff', '#24292e'],
-  'syntax-fg': ['#24292e', '#e1e4e8'],
-  'syntax-keyword': ['#bf3441', '#f97583'],
-  'syntax-string': ['#032f62', '#9ecbff'],
-  'syntax-comment': ['#616972', '#99a0a6'],
-  'syntax-function': ['#6f42c1', '#b392f0'],
-  'syntax-constant': ['#005cc5', '#79b8ff'],
-  'syntax-variable': ['#ae4b07', '#ffab70'],
-  'json-key': ['#963b63', '#f0a0c0'],
-  'json-string': ['#755400', '#e6c86e'],
-  'json-number': ['#6840a0', '#c3a6f4'],
-  'yaml-key': ['#1e7734', '#85e89d'],
-  'tmux-usage-tmux': ['#6d28d9', '#cb84e0'],
-  'tmux-usage-command': ['#16713a', '#98c379'],
-  'tmux-usage-flag': ['#7e22ce', '#56b6c2'],
-  'tmux-usage-param': ['#8a5400', '#e5c07b'],
-  'tmux-usage-bracket': ['#586579', '#ccced4'],
-  'current-row-bg': ['color-mix(in oklab, var(--theme-primary), transparent 90%)', 'color-mix(in oklab, var(--theme-primary), transparent 85%)'],
+  'mod-abstract-border': ['#a5b4fc', 'rgba(129, 140, 248, 0.40)'],
+  'mod-classmethod-fg': ['#92400e', '#fcd34d'],
+  'mod-classmethod-border': ['#fcd34d', 'rgba(251, 191, 36, 0.40)'],
+  'mod-final-fg': ['#166534', '#86efac'],
+  'mod-final-border': ['#86efac', 'rgba(74, 222, 128, 0.38)'],
+  'mod-default-fg': ['#434c59', '#b4bfd0'],
+  'mod-default-border': ['rgba(22, 26, 32, 0.22)', 'rgba(255, 255, 255, 0.22)'],
+  'syntax-bg': ['#f4f2ec', '#05080c'],
+  'syntax-fg': ['#161a20', '#eef2f7'],
+  'syntax-keyword': ['#b91c1c', '#ff7b72'],
+  'syntax-string': ['#025b8c', '#a5d6ff'],
+  'syntax-comment': ['#556072', '#8290a6'],
+  'syntax-function': ['#6d28d9', '#d2a8ff'],
+  'syntax-constant': ['#1d4ed8', '#79c0ff'],
+  'syntax-variable': ['#8f3f06', '#f2cc60'],
+  'json-key': ['#1d4ed8', '#79c0ff'],
+  'json-string': ['#0369a1', '#a5d6ff'],
+  'json-number': ['#b45309', '#f2cc60'],
+  'yaml-key': ['#15803d', '#7ee787'],
+  'tmux-usage-tmux': ['#6d28d9', '#d2a8ff'],
+  'tmux-usage-command': ['#15803d', '#7ee787'],
+  'tmux-usage-flag': ['#5b21b6', '#67e8f9'],
+  'tmux-usage-param': ['#92400e', '#f2cc60'],
+  'tmux-usage-bracket': ['#556072', '#b4bfd0'],
+  'current-row-bg': ['color-mix(in srgb, var(--text-color) 7%, transparent)', 'color-mix(in srgb, var(--text-color) 10%, transparent)'],
 }
 const HUES: Record<string, string> = {
   'aside-note': 'oklch(0.65 0.15 250)',
@@ -101,7 +101,7 @@ const HUES: Record<string, string> = {
 }
 const FIXED: Record<string, string> = {
   'space-1': '4px', 'space-2': '8px', 'space-3': '12px', 'space-4': '16px', 'space-5': '20px', 'space-6': '24px', 'space-8': '32px', 'space-12': '48px',
-  'radius-xs': '4px', 'context-height': '3rem', 'sidebar-width': '16rem', 'outline-width': '14rem', 'content-max': '100rem', 'pane-width': '34rem',
+  'radius-xs': '4px', 'topnav-height': '52px', 'context-height': '0px', 'sidebar-width': '16rem', 'outline-width': '13.5rem', 'content-max': '92.5rem', 'pane-width': '34rem',
   'measure-prose': '72ch', 'measure-reference': '100ch', 'code-columns-example': '80', 'code-columns-api': '60',
   'control-sm': '2rem', 'control-md': '2.5rem', 'control-lg': '3.5rem', 'touch-target': '2.75rem', 'row-compact': '1.75rem', 'row-default': '2.125rem',
   'kind-mark': '1.25rem', 'list-budget': '28rem', 'opacity-deprecated': '0.7',
@@ -204,7 +204,7 @@ describe('contrast of the shared chrome', () => {
     const switchCss = read('global.css')
     const selected = switchCss.slice(switchCss.indexOf(".scheme-switch__option:has(input:checked)"), switchCss.indexOf("/* The attribute is the authority"))
     expect(selected).toMatch(/color:\s*var\(--topnav-text-color\)/)
-    expect(selected).toMatch(/color-mix\(in oklab, var\(--topnav-background\), var\(--topnav-text-color\) 16%\)/)
+    expect(selected).toMatch(/background:\s*var\(--surface-elevated\)/)
     const brand = read('brand.css')
     // Light is `html[data-brand="x"]`; dark is the same with `[data-theme-mode="dark"]`.
     const blocks = [...brand.matchAll(/^html\[data-brand="([^"]+)"\](\[data-theme-mode="dark"\])?[^{]*\{([^}]*)\}/gm)]
@@ -296,8 +296,8 @@ describe('contrast of the shared chrome', () => {
       expect(ratio(hex(muted), hex(panel)), `${name} on the panel`).toBeGreaterThanOrEqual(4.5)
       expect(ratio(tint(hex(muted), share, hex(text)), hex(hover)), `${name} on a hovered row`).toBeGreaterThanOrEqual(4.5)
     }
-    // Control: the muted colour alone misses on a hovered row in the base tokens, which is why the line mixes toward the text colour.
-    for (const mode of modes) expect(ratio(hex(base[mode]['--color-foreground-muted']!), hex(base[mode]['--color-api-background-hover']!)), `base ${mode}`).toBeLessThan(4.5)
+    // The base muted token now clears 4.5:1 on hovered rows in both themes directly; mixing toward text preserves even more headroom.
+    for (const mode of modes) expect(ratio(hex(base[mode]['--color-foreground-muted']!), hex(base[mode]['--color-api-background-hover']!)), `base ${mode}`).toBeGreaterThanOrEqual(4.5)
   })
 
   it('fails the pairs this slice replaced, so the checks above can fail', () => {
@@ -411,9 +411,9 @@ describe('control outlines', () => {
 /** One current-row rule for the API tree, the docs and MCP protocol sidebars and the catalog tree. */
 describe('the current row', () => {
   const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
-  const RULE = /background:\s*var\(--current-row-bg\);\s*color:\s*var\(--theme-primary\);\s*font-weight:\s*600;/
+  const RULE = /background:\s*var\(--current-row-bg\);\s*color:\s*var\(--text-color\);\s*font-weight:\s*600;/
 
-  it('tints the tree row, its closed bucket and the leaf in --theme-primary at weight 600', () => {
+  it('tints the tree row, its closed bucket and the leaf in --text-color at weight 600', () => {
     const tree = source('styles/api-tree.css')
     const start = tree.indexOf(".api-nav__leaf[aria-current='page'],\n.api-nav__row:has(> [aria-current='page']),")
     expect(start).toBeGreaterThan(-1)
@@ -422,9 +422,9 @@ describe('the current row', () => {
   })
 
   it('gives the docs sidebar, which the MCP protocol pages use, and the page outline the same rule', () => {
-    expect(source('components/TableOfContents/TableOfContentsList.astro')).toMatch(/a\[aria-current='true'\] \{\s*color: var\(--theme-primary\);\s*background: var\(--current-row-bg\);\s*font-weight: 600;/)
-    expect(source('components/docs/SidebarLink.astro')).toMatch(/\.sidebar-link\.active \{\s*color: var\(--theme-primary\);\s*background: var\(--current-row-bg\);\s*font-weight: 600;/)
-    expect(source('components/docs/SidebarSection.astro')).toMatch(/> summary \{\s*background: var\(--current-row-bg\);\s*color: var\(--theme-primary\);\s*font-weight: 600;/)
+    expect(source('components/TableOfContents/TableOfContentsList.astro')).toMatch(/a\[aria-current='true'\] \{\s*color: var\(--text-color\);\s*background: var\(--current-row-bg\);\s*font-weight: 600;/)
+    expect(source('components/docs/SidebarLink.astro')).toMatch(/\.sidebar-link\.active \{\s*color: var\(--text-color\);\s*background: var\(--current-row-bg\);\s*font-weight: 600;/)
+    expect(source('components/docs/SidebarSection.astro')).toMatch(/> summary \{\s*background: var\(--current-row-bg\);\s*color: var\(--text-color\);\s*font-weight: 600;/)
   })
 
   it('draws no accent bar at the start edge of the MCP install prerequisite block', () => {
@@ -454,7 +454,7 @@ describe('the start edge of a row', () => {
   it('draws no bar on an entry of the contents of an API page, a glossary or the tmux catalog; the current one is tinted', () => {
     const entry = declarations(api, ':is(.api-page-contents, .api-glossary-contents) a')
     expect(entry).not.toMatch(BAR)
-    expect(declarations(api, ':is(.api-page-contents, .api-glossary-contents) a[aria-current="location"]')).toMatch(/background:\s*var\(--current-row-bg\);[^}]*color:\s*var\(--color-link\);[^}]*font-weight:\s*600;/)
+    expect(declarations(api, ':is(.api-page-contents, .api-glossary-contents) a[aria-current="location"]')).toMatch(/background:\s*var\(--current-row-bg\);[^}]*color:\s*var\(--text-color\);[^}]*font-weight:\s*600;/)
   })
 
   it('marks a tree row or a member link lit by its twin with a tint, not a bar', () => {
@@ -640,12 +640,15 @@ describe('shared chrome reads tokens, not greys', () => {
     expect(source('components/SearchModal.astro')).toContain('background: var(--scrim);')
   })
 
-  it('draws the reroll button from surface and control tokens without gradients', () => {
+  it('draws the reroll button from named gradient tokens as a documented design exception without inline hex literals', () => {
     const css = source('components/RerollButton.astro')
-    expect(css).not.toContain('linear-gradient')
+    const tokens = source('styles/tokens.css')
+    expect(css).toContain('linear-gradient(to right, var(--lm-reroll-from), var(--lm-reroll-to))')
+    expect(css).toContain('var(--lm-reroll-hover-from)')
+    expect(css).toContain('var(--lm-reroll-hover-to)')
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
-    expect(css).toContain('var(--color-surface)')
-    expect(css).toContain('var(--control-border)')
+    expect(tokens).toContain('--lm-reroll-from:')
+    expect(tokens).toContain('--lm-reroll-to:')
   })
 })
 
@@ -679,9 +682,10 @@ describe('the dark signature header (record 0080)', () => {
     expect(read('api.css')).toContain('var(--text-color) var(--signature-ground-share, 6%)')
   })
 
-  it('keeps the approved name red at 4.5:1 on the 3% ground, which the 6% ground does not', () => {
+  it('keeps the approved name red at 4.5:1 on the 3% dark header ground', () => {
     expect(ratio(name, header(0.03))).toBeGreaterThanOrEqual(4.5)
-    expect(ratio(name, header(0.06))).toBeLessThan(4.5)
+    // On the prototype obsidian ground (#080b10), even 6% clears 4.5:1.
+    expect(ratio(name, header(0.06))).toBeGreaterThanOrEqual(4.5)
   })
 })
 

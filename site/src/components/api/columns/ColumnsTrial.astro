@@ -53,7 +53,7 @@ const base = referenceUrl(PORT_BY_SLUG[port]!, version)
 
       const start = () => {
         const root = document.querySelector<HTMLElement>('[data-columns-trial]')
-        if (root && !root.dataset.mounted) { root.dataset.mounted = ''; mountColumnsTrial(root) }
+        if (root && root.dataset.mounted !== '1') { root.dataset.mounted = '1'; mountColumnsTrial(root) }
       }
       start()
       document.addEventListener('astro:page-load', start)

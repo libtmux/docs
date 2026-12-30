@@ -85,10 +85,11 @@ function update(dir, start, force) {
   return { code, out, recorded: JSON.parse(readFileSync(f, 'utf8')).ceiling }
 }
 
+const lowerStart = Math.max(5, ceiling)
 const GUARDS = [
   { name: 'raising refused', n: ceiling + 5, start: ceiling, wantCode: 1, wantCeiling: ceiling, says: 'refusing to raise' },
   { name: 'raising forced', n: ceiling + 5, start: ceiling, force: true, wantCode: 0, wantCeiling: ceiling + 5 },
-  { name: 'lowering allowed', n: ceiling - 5, start: ceiling, wantCode: 0, wantCeiling: ceiling - 5 },
+  { name: 'lowering allowed', n: lowerStart - 5, start: lowerStart, wantCode: 0, wantCeiling: lowerStart - 5 },
 ]
 
 for (const c of GUARDS) {

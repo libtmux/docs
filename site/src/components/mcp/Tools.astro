@@ -127,7 +127,7 @@ const spread = Math.round((ranked[0].n / ranked[ranked.length - 1].n) * 10) / 10
     <ul class="mt-4 flex flex-wrap gap-2">
       {
         everywhere.map((t) => (
-          <li class="rounded border border-slate-200 px-2 py-1 font-mono text-sm dark:border-slate-800">
+          <li class="rounded-md border border-[var(--border-subtle)] bg-[var(--surface-elevated)] px-2.5 py-1 font-mono text-sm">
             {t}
           </li>
         ))
@@ -142,7 +142,7 @@ const spread = Math.round((ranked[0].n / ranked[ranked.length - 1].n) * 10) / 10
     <div class="mt-4 overflow-x-auto">
       <table class="w-full min-w-max border-collapse text-sm">
         <thead>
-          <tr class="border-b border-slate-200 text-left dark:border-slate-800">
+          <tr class="border-b border-[var(--border-subtle)] text-left">
             <th class="px-3 py-2 font-semibold">Tool</th>
             {
               SLUGS.map((s) => (
@@ -185,7 +185,7 @@ const spread = Math.round((ranked[0].n / ranked[ranked.length - 1].n) * 10) / 10
     <div class="mt-4 overflow-x-auto">
       <table class="w-full min-w-max border-collapse text-sm">
         <thead>
-          <tr class="border-b border-slate-200 text-left dark:border-slate-800">
+          <tr class="border-b border-[var(--border-subtle)] text-left">
             <th class="px-3 py-2 font-semibold">Port</th>
             <th class="px-3 py-2 font-semibold">Tools</th>
             <th class="px-3 py-2 font-semibold">Wire prefix</th>

@@ -16,9 +16,7 @@ const jsonHref = `${glossary.path.slice(0, -1)}.json`
       <h3 id={term.id} data-inventory-category="term" data-inventory-id={term.id} data-inventory-display={term.label ?? term.id} data-inventory-native={JSON.stringify([{ type: 'std:term', name: term.id }])}><code>{term.label ?? term.id}</code><HeadingLink href={`#${term.id}`} label={`Link to ${term.label ?? term.id}`} /></h3>
       <p>{term.definition}</p>
       {term.detail && <p>{term.detail}</p>}
-      <p>References: {term.references.map((reference, index) => <>
-        {index > 0 && '; '}<a href={reference.url}>{reference.title}</a>
-      </>)}.</p>
+      <p>References: {term.references.map((reference, index) => <>{index > 0 && '; '}<a href={reference.url}>{reference.title}</a></>)}{'.'}</p>
     </section>)}
   </section>)}
   <p><a href={jsonHref}>Glossary JSON</a></p>

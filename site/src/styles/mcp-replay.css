@@ -22,9 +22,10 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto 1fr auto;
   margin: 0 0 var(--mcp-gap);
-  border: 1px solid var(--color-edge);
-  border-radius: var(--card-radius, 0.5rem);
-  background: var(--color-surface);
+  border: 1px solid var(--border-subtle, var(--color-edge));
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-elevated, var(--color-surface));
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -78,6 +79,12 @@ html[data-player-expanded] {
 @media (height < 30rem) {
   .mcp-replay {
     --mcp-stage: var(--player-stage-short);
+  }
+}
+
+@media (min-height: 30rem) and (max-height: 60rem) {
+  .mcp-replay {
+    --mcp-stage: clamp(24rem, calc(100dvh - 28.5rem), 30rem);
   }
 }
 
@@ -151,6 +158,95 @@ html:not([data-js]) .mcp-replay .mcp-frame[data-off] {
   flex: none;
 }
 
+.mcp-replay__more {
+  position: sticky;
+  bottom: -0.75rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin: 0.75rem -1rem -0.75rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--border-subtle, var(--color-edge));
+  background: var(--surface-elevated, var(--color-surface));
+  box-shadow: 0 -8px 12px -10px color-mix(in srgb, var(--text-color) 28%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.mcp-replay__more[hidden],
+html:not([data-js]) .mcp-replay__more {
+  display: none;
+}
+
+.mcp-replay__more-info {
+  min-width: 0;
+}
+
+.mcp-replay__more-info code {
+  font-family: var(--mcp-mono);
+  font-size: 0.7812rem;
+  color: var(--text-color);
+}
+
+.mcp-replay__more-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex: none;
+}
+
+.mcp-replay__more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--border-subtle, var(--color-edge));
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-subtle);
+  color: var(--text-color);
+  font: 500 0.75rem/1 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mcp-replay__more-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+}
+
+.mcp-replay__more-btn:focus-visible {
+  outline: 2px solid var(--focus-ring-color, currentColor);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .mcp-replay__more-btn {
+    min-height: var(--touch-target);
+  }
+}
+
+.mcp-replay__more-btn--primary {
+  border-color: transparent;
+  background: var(--text-color);
+  color: var(--background-color);
+}
+
+.mcp-replay__more-btn--primary:hover {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text-color) 86%, var(--background-color));
+  color: var(--background-color);
+}
+
+.mcp-replay__more-btn svg {
+  display: block;
+  flex: none;
+}
+
 .mcp-replay--requests .mcp-replay__chat {
   overflow: visible;
 }
@@ -208,6 +304,25 @@ html:not([data-js]) .mcp-replay .mcp-frame[data-off] {
     min-height: 14rem;
     border-top: var(--mcp-edge) solid var(--color-edge);
     border-bottom: 0;
+  }
+
+  .mcp-replay__more {
+    flex-wrap: nowrap;
+    gap: 0.375rem;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .mcp-replay__more-info {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mcp-replay__more-btn {
+    height: 1.625rem;
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
   }
 
   .mcp-replay--requests .mcp-replay__chat {
@@ -331,12 +446,12 @@ html[data-theme-mode="dark"] .mcp-replay {
 
 @media (hover: hover) {
   .mcp-replay[data-live] .mcp-turn[data-turn]:not([data-turn='prompt'], .mcp-turn--answer):not([aria-current='step']):hover {
-    background: color-mix(in srgb, var(--color-link) var(--mcp-tint-hover), transparent);
+    background: color-mix(in srgb, var(--text-color) var(--mcp-tint-hover), transparent);
   }
 }
 
 .mcp-turn[aria-current='step'] {
-  background: color-mix(in srgb, var(--color-link) var(--mcp-tint-current), transparent);
+  background: color-mix(in srgb, var(--text-color) var(--mcp-tint-current), transparent);
 }
 
 /* A speaker's name, in sentence case on a line of its own. */
@@ -376,7 +491,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 
 /* The site's inline-code chip, as the prose rule in global.css draws it (this sheet is `not-prose`): body weight at 0.875em, in the text colour. The extra class outranks `.mcp-replay code` below, which strips the chip from the call's own code. */
 .mcp-replay .mcp-turn--answer :is(code, samp) {
-  padding: 0.125rem 0.1875rem;
+  padding: 0.0625rem 0.125rem;
   border-radius: 0.25rem;
   background: var(--color-inline-code-background);
   font-family: var(--mcp-mono);
@@ -414,7 +529,7 @@ html[data-theme-mode="dark"] .mcp-replay {
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;
-  background: var(--color-link);
+  background: var(--text-secondary);
 }
 
 .mcp-call__tool code,
@@ -467,17 +582,21 @@ html[data-theme-mode="dark"] .mcp-replay {
 .mcp-tmux {
   display: flex;
   flex-direction: column;
-  width: min(100%, 17.5rem);
+  width: min(100%, 19rem);
   margin: 0 auto;
-  border: 1px solid var(--color-edge);
-  border-radius: 0.375rem;
+  background: var(--term-bg);
+  color: var(--term-text);
+  border: 1px solid var(--term-border);
+  border-radius: var(--radius-sm, 6px);
   overflow: hidden;
   font-family: var(--mcp-mono);
+  box-shadow: var(--shadow-sm);
 }
 
 .mcp-tmux__screen {
   position: relative;
   aspect-ratio: 352 / 204;
+  background: var(--term-pane);
 }
 
 .mcp-tmux__screen .gp-tmux-layout {
@@ -508,7 +627,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 .mcp-tmux__screen--empty {
   display: grid;
   place-items: center;
-  color: var(--color-muted);
+  color: var(--term-muted);
   font-size: 0.8125rem;
 }
 
@@ -522,7 +641,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 
 .mcp-pane__id {
   display: block;
-  color: var(--color-muted);
+  color: var(--term-muted);
 }
 
 /* One row to a line. Long pane lines scroll cleanly horizontally rather than truncating mid-word, while each span still carries the whole line as a title. */
@@ -538,12 +657,19 @@ html[data-theme-mode="dark"] .mcp-replay {
   text-overflow: clip;
 }
 
+.mcp-pane__text:focus-visible {
+  outline: 2px solid var(--term-text);
+  outline-offset: -2px;
+}
+
 .mcp-tmux__status {
   display: flex;
   gap: 0.75rem;
   min-height: 1.5rem;
-  padding: 0.125rem 0.5rem;
-  background: var(--color-surface-hover);
+  padding: 0.15rem 0.5rem;
+  background: var(--term-status);
+  border-top: 1px solid var(--term-border);
+  color: var(--term-text);
   font-size: 0.75rem;
   line-height: 1.5;
 }
@@ -555,10 +681,11 @@ html[data-theme-mode="dark"] .mcp-replay {
 
 .mcp-tmux__window.is-current {
   font-weight: 700;
+  color: var(--tmux-green);
 }
 
 .is-reading {
-  outline: 2px solid var(--color-link);
+  outline: 2px solid var(--focus-ring-color);
   outline-offset: -2px;
 }
 
@@ -585,10 +712,11 @@ html[data-theme-mode="dark"] .mcp-replay {
   grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
   min-height: 0;
-  border: 1px solid var(--color-edge);
+  border: 1px solid var(--term-border);
   border-radius: 0.25rem;
   overflow: hidden;
-  background: var(--color-background-secondary);
+  background: var(--term-pane);
+  color: var(--term-text);
 }
 
 .mcp-tile__panes {
@@ -611,7 +739,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 }
 
 .mcp-tile__pane.is-active .mcp-pane__id {
-  color: var(--text-color);
+  color: var(--tmux-green);
   font-weight: 700;
 }
 
@@ -625,7 +753,8 @@ html[data-theme-mode="dark"] .mcp-replay {
 .mcp-tile__status {
   overflow: hidden;
   padding: 0 0.375rem;
-  background: var(--color-surface-hover);
+  background: var(--term-status);
+  color: var(--term-text);
   font-size: 0.75rem;
   line-height: 1.6;
   white-space: nowrap;
@@ -635,7 +764,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 /* A subtle pulse draws the reader's eye to changed panes or new windows while stepping. */
 @keyframes mcp-change-pulse {
   0% {
-    background-color: color-mix(in srgb, var(--color-accent) 26%, var(--color-background-secondary));
+    background-color: color-mix(in srgb, var(--term-text) 16%, var(--term-pane));
   }
   100% {
     background-color: transparent;
@@ -649,7 +778,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 
 .mcp-tile.is-new,
 .mcp-tile__pane.is-changed {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid color-mix(in srgb, var(--term-text) 78%, transparent);
   outline-offset: -2px;
 }
 
@@ -666,10 +795,10 @@ html[data-theme-mode="dark"] .mcp-replay {
   place-content: center;
   justify-items: center;
   gap: 0.375rem;
-  border: 1px dashed var(--color-edge);
+  border: 1px dashed var(--term-border);
   border-radius: 0.25rem;
-  background: color-mix(in srgb, var(--color-background-secondary) 50%, transparent);
-  color: var(--color-muted);
+  background: var(--term-pane);
+  color: var(--term-muted);
   font-size: 0.75rem;
 }
 
@@ -683,7 +812,7 @@ html[data-theme-mode="dark"] .mcp-replay {
 .mcp-tmux__session.is-changed,
 .mcp-tmux__window.is-changed,
 .mcp-tile__pane.is-changed .mcp-pane__id {
-  color: var(--color-accent);
+  color: var(--term-text);
   font-weight: 700;
 }
 
@@ -700,10 +829,11 @@ html[data-theme-mode="dark"] .mcp-replay {
 .mcp-client {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  border: 1px solid var(--color-edge);
-  border-radius: 0.25rem;
+  border: 1px solid var(--term-border);
+  border-radius: var(--radius-sm, 6px);
   overflow: hidden;
-  background: var(--color-background-secondary);
+  background: var(--term-pane);
+  color: var(--term-text);
 }
 
 /* A window shown that the client is not on is a look, not a select-window: the screen's edge says so. */
@@ -770,11 +900,11 @@ html[data-theme-mode="dark"] .mcp-replay {
   min-width: 0;
   margin-left: auto;
   overflow: hidden;
-  color: var(--color-muted);
+  color: var(--term-muted);
 }
 
 .mcp-client__other.is-changed {
-  color: var(--color-accent);
+  color: var(--term-text);
   font-weight: 700;
 }
 
@@ -798,7 +928,6 @@ html[data-theme-mode="dark"] .mcp-replay {
   line-height: 1.4;
   white-space: nowrap;
   text-overflow: ellipsis;
-  pointer-events: none;
 }
 
 .mcp-replay__tip[hidden] {
@@ -838,7 +967,8 @@ html[data-theme-mode="dark"] .mcp-replay {
   align-items: center;
   gap: var(--mcp-control-gap);
   padding: var(--mcp-inset-block) var(--mcp-inset-inline);
-  border-top: var(--mcp-edge) solid var(--color-edge);
+  border-top: var(--mcp-edge) solid var(--border-subtle);
+  background: var(--surface-subtle);
   container-type: inline-size;
 }
 
@@ -854,23 +984,33 @@ html:not([data-js]) .mcp-replay__controls {
   place-items: center;
   width: var(--mcp-button);
   height: var(--mcp-button);
-  border: 0;
-  border-radius: 0.375rem;
-  background: var(--color-surface-hover);
-  color: inherit;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
   font-size: 0.875rem;
   cursor: pointer;
+  transition: background 120ms, color 120ms, border-color 120ms;
+}
+.mcp-replay__button:hover,
+.expressive-code .mcp-replay__button:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-color);
 }
 
-/* Play / Pause / Replay: an icon and a word, as wide as "Replay" (a hidden sizer), borderless like every bar button (record 0086), in the player accent. */
+/* Play / Pause / Replay: crisp solid brand button matching prototype. */
 .mcp-replay__button--play,
 .expressive-code .mcp-replay__button--play {
   display: inline-grid;
   place-items: center;
   width: auto;
-  padding-inline: 0.625rem;
-  background: color-mix(in srgb, var(--player-accent) 12%, var(--color-surface));
-  color: var(--player-accent);
+  height: 2rem;
+  padding-inline: 0.85rem;
+  border: 0;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--text-color);
+  color: var(--background-color);
   font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1;
@@ -878,7 +1018,8 @@ html:not([data-js]) .mcp-replay__controls {
 
 .mcp-replay__button--play:hover,
 .expressive-code .mcp-replay__button--play:hover {
-  background: color-mix(in srgb, var(--player-accent) 20%, var(--color-surface));
+  background: color-mix(in srgb, var(--text-color) 86%, var(--background-color));
+  color: var(--background-color);
 }
 
 .mcp-replay__play-sizer,
@@ -977,7 +1118,7 @@ html:not([data-js]) .mcp-replay__controls {
   min-width: 0;
   height: 4px;
   border-radius: 1px;
-  background: color-mix(in srgb, var(--color-muted) 40%, transparent);
+  background: color-mix(in srgb, var(--color-muted) 75%, transparent);
 }
 
 .mcp-replay__mark[hidden] {

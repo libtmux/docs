@@ -42,7 +42,7 @@
 .miller__row:hover { background: var(--color-surface-hover); }
 /* The current row keeps a tint and weight; never a start-edge bar. */
 .miller__row[aria-selected='true'], .miller__ti[aria-selected='true'] > .miller__row { background: var(--color-surface); font-weight: 600; }
-.miller__col.is-active .miller__row[aria-selected='true'], .miller__ti[aria-selected='true'] > .miller__row { background: color-mix(in srgb, var(--theme-accent) 18%, transparent); }
+.miller__col.is-active .miller__row[aria-selected='true'], .miller__ti[aria-selected='true'] > .miller__row { background: var(--current-row-bg); color: var(--text-color); }
 .miller__row:focus { outline: none; }
 .miller__row:focus-visible, .miller__ti:focus-visible > .miller__row { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
 .miller__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -50,7 +50,8 @@
 .miller__count { flex: none; color: var(--color-foreground-muted); font: 400 0.75rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .miller__group { padding: 0.625rem 0.5rem 0.125rem; color: var(--color-foreground-muted); font: 600 0.75rem/1rem var(--font-sans); }
 .miller__grip { position: absolute; z-index: 1; inset-block: 0; inset-inline-end: -3px; width: 6px; cursor: col-resize; touch-action: none; }
-.miller__grip:hover, .miller__grip:focus-visible { outline: none; background: color-mix(in srgb, var(--color-link) 40%, transparent); }
+.miller__grip:hover { outline: none; background: color-mix(in srgb, var(--text-color) 28%, transparent); }
+.miller__grip:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
 .miller__pane > .miller__grip { inset-inline: -3px auto; }
 
 /* Spine tabs: a folded ancestor column, labelled with what is selected there. */

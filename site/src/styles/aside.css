@@ -14,10 +14,11 @@
  */
 
 .lm-aside {
-  --lm-aside-color: var(--aside-note);
   --lm-aside-ink: var(--aside-note-ink);
-  --lm-aside-bg: color-mix(in oklab, var(--lm-aside-color), white 80%);
-  --lm-aside-title: var(--lm-aside-color);
+  --lm-aside-bg: var(--st-info-bg);
+  --lm-aside-bd: var(--st-info-bd);
+  --lm-aside-fg: var(--st-info-fg);
+  --lm-aside-title: var(--lm-aside-fg);
   color: var(--text-color);
 }
 
@@ -26,18 +27,24 @@
 }
 
 .lm-aside--tip {
-  --lm-aside-color: var(--aside-tip);
   --lm-aside-ink: var(--aside-tip-ink);
+  --lm-aside-bg: var(--st-ok-bg);
+  --lm-aside-bd: var(--st-ok-bd);
+  --lm-aside-fg: var(--st-ok-fg);
 }
 
 .lm-aside--caution {
-  --lm-aside-color: var(--aside-caution);
   --lm-aside-ink: var(--aside-caution-ink);
+  --lm-aside-bg: var(--st-warn-bg);
+  --lm-aside-bd: var(--st-warn-bd);
+  --lm-aside-fg: var(--st-warn-fg);
 }
 
 .lm-aside--danger {
-  --lm-aside-color: var(--aside-danger);
   --lm-aside-ink: var(--aside-danger-ink);
+  --lm-aside-bg: var(--st-danger-bg);
+  --lm-aside-bd: var(--st-danger-bd);
+  --lm-aside-fg: var(--st-danger-fg);
 }
 
 .lm-aside__title {
@@ -47,11 +54,6 @@
   font-weight: 600;
   margin: 0 0 0.5rem;
   color: var(--lm-aside-title);
-}
-
-/* The hue lightens for text on the dark ground; the ink tokens are already light there. */
-html[data-theme-mode="dark"] .lm-aside:not(.lm-aside--ink) {
-  --lm-aside-title: color-mix(in oklab, var(--lm-aside-color), white 30%);
 }
 
 .lm-aside__content {
@@ -76,36 +78,37 @@ html[data-theme-mode="dark"] .lm-aside:not(.lm-aside--ink) {
 }
 
 .lm-aside__icon--inline {
-  color: var(--lm-aside-color);
+  color: var(--lm-aside-fg);
 }
 
 html[data-theme-mode="dark"] .lm-aside__icon--inline {
-  color: color-mix(in oklab, var(--lm-aside-color), white 30%);
+  color: var(--lm-aside-fg);
 }
 
 .lm-aside__icon--soft {
   padding: 0.25rem;
-  background: color-mix(in oklab, var(--lm-aside-color), white 70%);
-  border-radius: 0.375rem;
-  color: var(--lm-aside-color);
+  background: var(--lm-aside-bg);
+  border-radius: var(--radius-sm, 6px);
+  color: var(--lm-aside-fg);
 }
 
 html[data-theme-mode="dark"] .lm-aside__icon--soft {
-  background: color-mix(in oklab, var(--lm-aside-color), transparent 70%);
-  color: color-mix(in oklab, var(--lm-aside-color), white 30%);
+  background: var(--lm-aside-bg);
+  color: var(--lm-aside-fg);
 }
 
 .lm-aside__icon--solid {
   padding: 0.25rem;
-  background: var(--lm-aside-color);
-  color: white;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  background: var(--lm-aside-fg);
+  color: var(--text-inverse);
+  border-radius: var(--radius-sm, 6px);
+  box-shadow: var(--shadow-sm);
 }
 
 html[data-theme-mode="dark"] .lm-aside__icon--solid {
-  background: color-mix(in oklab, var(--lm-aside-color), white 10%);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  background: var(--lm-aside-fg);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-sm);
 }
 
 .lm-aside__icon--sm svg {
@@ -171,86 +174,84 @@ html[data-theme-mode="dark"] .lm-aside__icon--solid {
 }
 
 .lm-aside--compact {
-  padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--lm-aside-color);
-  border-radius: 0 0.375rem 0.375rem 0;
-  background: color-mix(in oklab, var(--lm-aside-color), transparent 93%);
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--lm-aside-bd);
+  border-left: 3px solid var(--lm-aside-fg);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--lm-aside-bg);
 }
 
 html[data-theme-mode="dark"] .lm-aside--compact {
-  background: color-mix(in oklab, var(--lm-aside-color), transparent 90%);
-  border-left-color: color-mix(in oklab, var(--lm-aside-color), white 15%);
+  background: var(--lm-aside-bg);
+  border-left-color: var(--lm-aside-fg);
 }
 
 .lm-aside--slim {
   padding: 0.125rem 0 0.125rem 0.75rem;
-  border-left: 2px solid var(--lm-aside-color);
+  border-left: 2px solid var(--lm-aside-fg);
 }
 
 html[data-theme-mode="dark"] .lm-aside--slim {
-  border-left-color: color-mix(in oklab, var(--lm-aside-color), white 15%);
+  border-left-color: var(--lm-aside-fg);
 }
 
-/* Classic: left border on a flat background. */
+/* Classic: left border on a flat semantic tonal ground. */
 .lm-aside--classic {
-  border-left: 4px solid var(--lm-aside-color);
+  border: 1px solid var(--lm-aside-bd);
+  border-left: 4px solid var(--lm-aside-fg);
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: var(--radius-md, 10px);
   background: var(--lm-aside-bg);
 }
 
 html[data-theme-mode="dark"] .lm-aside--classic {
-  --lm-aside-bg: color-mix(in oklab, var(--lm-aside-color), transparent 85%);
+  background: var(--lm-aside-bg);
 }
 
 /* Refined and hybrid: left border on a flat token ground. They differ
  * only in their default icon. */
 .lm-aside--refined,
 .lm-aside--hybrid {
-  border-left: 5px solid var(--lm-aside-color);
+  border: 1px solid var(--lm-aside-bd);
+  border-left: 4px solid var(--lm-aside-fg);
   padding: 1rem 1.25rem;
   margin: 1.5rem 0;
-  border-radius: 0 0.5rem 0.5rem 0;
+  border-radius: var(--radius-md, 10px);
   background: var(--lm-aside-bg);
   box-shadow: none;
 }
 
 html[data-theme-mode="dark"] .lm-aside--refined,
 html[data-theme-mode="dark"] .lm-aside--hybrid {
-  --lm-aside-bg: color-mix(in oklab, var(--lm-aside-color), transparent 85%);
   background: var(--lm-aside-bg);
-  border-left-color: color-mix(in oklab, var(--lm-aside-color), white 15%);
+  border-left-color: var(--lm-aside-fg);
   box-shadow: none;
 }
 
-/* Card: a bordered card with no left accent. */
+/* Card: a bordered semantic card with no left accent. */
 .lm-aside--card {
-  border: 1px solid color-mix(in oklab, var(--lm-aside-color), white 70%);
-  border-radius: 0.75rem;
+  border: 1px solid var(--lm-aside-bd);
+  border-radius: var(--radius-md, 10px);
   padding: 1.25rem;
   margin: 1.5rem 0;
-  background: color-mix(in oklab, var(--lm-aside-color), white 92%);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: var(--lm-aside-bg);
+  box-shadow: var(--shadow-sm);
 }
 
 html[data-theme-mode="dark"] .lm-aside--card {
-  background: color-mix(in oklab, var(--lm-aside-color), transparent 88%);
-  border-color: color-mix(in oklab, var(--lm-aside-color), transparent 65%);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 color-mix(in oklab, var(--lm-aside-color), transparent 80%);
+  background: var(--lm-aside-bg);
+  border-color: var(--lm-aside-bd);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Minimal: a top border and a medium-weight title. */
 .lm-aside--minimal {
-  border-top: 2px solid var(--lm-aside-color);
+  border-top: 2px solid var(--lm-aside-fg);
   border-radius: 0;
   padding: 1rem 0 1rem 1rem;
   margin: 1.5rem 0;
-  background: color-mix(in oklab, var(--lm-aside-color), white 96%);
+  background: var(--surface-subtle);
   box-shadow: none;
 }
 
@@ -264,6 +265,6 @@ html[data-theme-mode="dark"] .lm-aside--card {
 }
 
 html[data-theme-mode="dark"] .lm-aside--minimal {
-  background: color-mix(in oklab, var(--lm-aside-color), transparent 94%);
-  border-top-color: color-mix(in oklab, var(--lm-aside-color), white 20%);
+  background: var(--surface-subtle);
+  border-top-color: var(--lm-aside-fg);
 }

@@ -36,7 +36,7 @@ const ports = Object.fromEntries(PORTS.map((port) => {
       This URL has no page. Try the search.
     </p>
 
-    <div id="port-hint" data-ports={JSON.stringify(ports)} data-port-path={portPath} class="mt-6 hidden rounded border border-edge bg-surface p-4 text-sm">
+    <div id="port-hint" data-ports={JSON.stringify(ports)} data-port-path={portPath} class="mt-6 hidden rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-4 text-sm shadow-[var(--shadow-sm)]">
       <p>
         This looks like a <strong><span id="port-hint-name"></span></strong> URL. Try:
       </p>

@@ -90,7 +90,7 @@ const homeEntries = PORTS.map((port) => ({
         level up at /<port>/, which is a URL nothing in the navigation offers.
       */}
       <PortLanding port={versionRootPort} version={buildVersion} />
-      <div class="mt-10 grid gap-4 sm:grid-cols-2">
+      <div class="port-home-cards mt-8 grid gap-4 sm:grid-cols-2">
         {versionSections.map((s) => (
           <DocCard href={s.href} label={s.label} body={s.body} />
         ))}
@@ -120,7 +120,7 @@ const homeEntries = PORTS.map((port) => ({
   homeLauncher
 >
   <HomeLauncher slot="header-navigation" entries={homeEntries} solutions={homeSolutions} />
-  <main class="home-page mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8" id="content" tabindex="-1">
+  <main class="home-page mx-auto max-w-[92.5rem] px-4 py-5 sm:px-6 lg:px-8" id="content" tabindex="-1">
     <HomeIntro>
       <HomePort port={PORTS[0]!} surfaces={homeSolutions[0]!.surfaces} />
     </HomeIntro>

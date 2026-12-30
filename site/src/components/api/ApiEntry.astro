@@ -17,6 +17,7 @@ import EquivalentsTable from './EquivalentsTable.astro'
 import BehaviorFacts from './BehaviorFacts.astro'
 import { equivalentsFor } from '../../lib/api-equivalents'
 import ApiProse from './ApiProse.astro'
+import { classifyApiNote, NOTE_TOPIC_LABELS, partitionApiNotes, type NoteTopic } from '../../lib/api-notes'
 import ApiType from './ApiType.astro'
 import { asideFor } from '../../lib/aside'
 import { aliasDeclaration, apiErrorsLabel, apiCommandFacts, apiCommandRelatedLinks, apiOverloadId, apiOverloadIdentity, apiEntryFields, apiMethodDetails, apiMethodHasContent, anonymousDeclarationLabel, nativeSignatureText as unformattedNativeSignatureText, parameterBindingText, usesNativeSignatures } from '../../lib/api-sections'
@@ -278,6 +279,13 @@ const hasBody =
   commandRows.length > 0 ||
   catalogEntries.length > 0 ||
   elsewhere.length > 0
+const notes = [
+  ...(symbol.doc?.since && /\s/.test(symbol.doc.since) ? [{ kind: 'since' as const, type: 'note' as const, title: 'Added', text: symbol.doc.since }] : []),
+  ...(symbol.doc?.changed ? [{ kind: 'changed' as const, type: 'note' as const, title: 'Changed', text: symbol.doc.changed }] : []),
+  ...(symbol.doc?.admonitions ?? []).map((a) => ({ kind: 'admonition' as const, type: asideFor(a.kind).type, title: asideFor(a.kind).title, text: a.text })),
+].map((note) => ({ ...note, topic: classifyApiNote(note) }))
+const { visibleNotes, extraNotes } = partitionApiNotes(notes)
+const noteTopics = [...new Set(notes.map((note) => note.topic))] as NoteTopic[]
 ---
 
 <dl
@@ -659,27 +667,63 @@ const hasBody =
     }
 
     {
-      symbol.doc?.since && /\s/.test(symbol.doc.since) && (
-        <Aside type="note" title="Added">
-          <ApiProse text={symbol.doc.since} index={index} context={symbol} />
-        </Aside>
+      notes.length > 0 && (
+        <section class="api-notes-ledger" data-notes-ledger aria-label="Behavior notes and caveats">
+          <div class="api-notes-ledger__head">
+            <div>
+              <h3 class="api-notes-ledger__title">Behavior notes and caveats</h3>
+              <p class="api-notes-ledger__sub">Filter by topic to inspect specific behavior constraints.</p>
+            </div>
+          </div>
+          {notes.length > 3 && noteTopics.length > 1 && (
+            <div class="api-notes-ledger__filters" role="group" aria-label="Filter notes by topic" data-notes-filters>
+              <button type="button" aria-pressed="true" data-note-filter="all">All</button>
+              {noteTopics.map((topic) => (
+                <button type="button" aria-pressed="false" data-note-filter={topic}>{NOTE_TOPIC_LABELS[topic]}</button>
+              ))}
+            </div>
+          )}
+          <ul class="api-notes-ledger__rows">
+            {visibleNotes.map((a) => (
+              <li class="api-notes-ledger__row" data-note-topic={a.topic} data-note-tone={a.type}>
+                <span class="api-notes-ledger__cat">{NOTE_TOPIC_LABELS[a.topic]}</span>
+                <div class="api-notes-ledger__body">
+                  <span class="api-notes-ledger__lead">{a.title}: </span>
+                  {a.kind === 'since' && symbol.doc?.since
+                    ? <ApiProse text={symbol.doc.since} index={index} context={symbol} />
+                    : a.kind === 'changed' && symbol.doc?.changed
+                      ? <ApiProse text={symbol.doc.changed} index={index} context={symbol} />
+                      : <ApiProse text={a.text} index={index} context={symbol} />}
+                </div>
+                <span class="api-notes-ledger__kind">{a.type}</span>
+              </li>
+            ))}
+          </ul>
+          {extraNotes.length > 0 && (
+            <details class="api-notes-more" data-notes-more>
+              <summary>Show remaining notes</summary>
+              <div class="api-notes-more__body">
+                <ul class="api-notes-ledger__rows">
+                  {extraNotes.map((a) => (
+                    <li class="api-notes-ledger__row" data-note-topic={a.topic} data-note-tone={a.type}>
+                      <span class="api-notes-ledger__cat">{NOTE_TOPIC_LABELS[a.topic]}</span>
+                      <div class="api-notes-ledger__body">
+                        <span class="api-notes-ledger__lead">{a.title}: </span>
+                        {a.kind === 'since' && symbol.doc?.since
+                          ? <ApiProse text={symbol.doc.since} index={index} context={symbol} />
+                          : a.kind === 'changed' && symbol.doc?.changed
+                            ? <ApiProse text={symbol.doc.changed} index={index} context={symbol} />
+                            : <ApiProse text={a.text} index={index} context={symbol} />}
+                      </div>
+                      <span class="api-notes-ledger__kind">{a.type}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          )}
+        </section>
       )
-    }
-
-    {
-      symbol.doc?.changed && (
-        <Aside type="note" title="Changed">
-          <ApiProse text={symbol.doc.changed} index={index} context={symbol} />
-        </Aside>
-      )
-    }
-
-    {
-      (symbol.doc?.admonitions ?? []).map((a) => (
-        <Aside type={asideFor(a.kind).type} title={asideFor(a.kind).title}>
-          <ApiProse text={a.text} index={index} context={symbol} />
-        </Aside>
-      ))
     }
 
     {commandItems.length > 0 && <p class="gp-sphinx-api-mentions">
@@ -721,3 +765,36 @@ const hasBody =
   </dd>
   )}
 </dl>
+
+<script>
+  function bindNoteFilters() {
+    for (const ledger of document.querySelectorAll<HTMLElement>('[data-notes-ledger]')) {
+      const bar = ledger.querySelector<HTMLElement>('[data-notes-filters]')
+      if (!bar || bar.dataset.bound) continue
+      bar.dataset.bound = 'yes'
+      bar.addEventListener('click', (event) => {
+        const btn = (event.target as Element).closest<HTMLButtonElement>('[data-note-filter]')
+        if (!btn) return
+        const topic = btn.dataset.noteFilter ?? 'all'
+        for (const other of bar.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === btn))
+        const more = ledger.querySelector<HTMLDetailsElement>('[data-notes-more]')
+        if (more && topic !== 'all') more.open = true
+        for (const row of ledger.querySelectorAll<HTMLElement>('[data-note-topic]')) {
+          row.hidden = topic !== 'all' && row.dataset.noteTopic !== topic
+        }
+      })
+    }
+  }
+  bindNoteFilters()
+  document.addEventListener('astro:after-swap', bindNoteFilters)
+  document.addEventListener('astro:page-load', bindNoteFilters)
+  let closedBeforePrint: HTMLDetailsElement[] = []
+  window.addEventListener('beforeprint', () => {
+    closedBeforePrint = [...document.querySelectorAll<HTMLDetailsElement>('details[data-notes-more]:not([open])')]
+    for (const d of closedBeforePrint) d.open = true
+  })
+  window.addEventListener('afterprint', () => {
+    for (const d of closedBeforePrint) d.open = false
+    closedBeforePrint = []
+  })
+</script>

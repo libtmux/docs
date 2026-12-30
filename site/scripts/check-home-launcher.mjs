@@ -36,8 +36,8 @@ export async function checkHomeLanguageIcon(page, port = null) {
       sizerHidden: getComputedStyle(sizer).visibility === 'hidden' && sizer.getBoundingClientRect().height === 0,
       centerOffset: Math.abs(icon.y + icon.height / 2 - (button.y + button.height / 2)) }
   })
-  assert.equal(geometry.height, 36, `The trigger keeps the same height for every language: ${JSON.stringify(geometry)}`)
-  assert.equal(geometry.iconHeight, 24, 'Every language uses the same icon box')
+  assert.equal(geometry.height, 32, `The trigger keeps the same height for every language: ${JSON.stringify(geometry)}`)
+  assert.equal(geometry.iconHeight, 20, 'Every language uses the same icon box')
   assert(geometry.clearFits, 'Clear occupies the chevron slot without covering the language label')
   assert.equal(geometry.caretVisible, !port, 'The clear button replaces the chevron only for an explicit language')
   assert(geometry.sizerHidden, 'Width measurement never exposes extra language labels')
@@ -54,8 +54,8 @@ export async function checkHomeLanguageIcon(page, port = null) {
     assert(await icons.evaluate((img) => img.complete && img.naturalWidth > 0), 'The selected language SVG is already loaded')
     const image = await icons.boundingBox()
     const box = await trigger.locator('.home-language-icon').boundingBox()
-    assert(Math.abs(image.width - 24) < .1, 'The image fits the icon box width')
-    assert(Math.abs(image.height - 24) < .1, 'Non-square artwork fits the icon box height')
+    assert(Math.abs(image.width - 20) < .1, 'The image fits the icon box width')
+    assert(Math.abs(image.height - 20) < .1, 'Non-square artwork fits the icon box height')
     assert(Math.abs(image.x - box.x) < 1 && Math.abs(image.y - box.y) <= 2, 'The image fits beside the label, allowing a small optical correction')
   }
   const menuIcons = await page.locator('[data-home-launcher] .doc-picker-option[data-port] .port-artwork').evaluateAll((images) => images.map((img) => [img.dataset.languageIcon, img.getAttribute('src')]))
@@ -119,8 +119,8 @@ export async function checkHomeResponsiveLayout(page, width, port = null) {
  * At 200% text (a 32px root) on a 1280px window the header controls do not fit one row. The bar wraps: nothing overlaps or runs past the
  * window, and the language picker keeps its label. `css` lets a control break the rule under test.
  */
-export async function checkHomeEnlargedText(page, css = '') {
-  await page.setViewportSize({ width: 1280, height: 789 })
+export async function checkHomeEnlargedText(page, css = '', width = 1280) {
+  await page.setViewportSize({ width, height: 789 })
   const style = css ? await page.addStyleTag({ content: css }) : null
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
   try {
@@ -153,7 +153,7 @@ export async function checkHomeEnlargedText(page, css = '') {
 async function checkSolutionHome(page, solution, port) {
   const rows = solution.locator('nav a[data-picker-option]')
   const home = rows.first()
-  assert.equal(await home.locator('span').first().textContent(), 'Home', `${port}: Home leads the solution menu`)
+  assert.equal(await home.locator('.surface-group-name strong').textContent(), 'Home', `${port}: Home leads the solution menu`)
   const intro = await page.locator(`.home-landing > [data-home-language="${port}"] .brand-action`).getAttribute('href')
   assert.equal(await home.getAttribute('href'), intro, `${port}: Home opens the language page`)
   assert.equal(Number(await solution.locator('.doc-picker-count').textContent()), (await rows.count()) - 1, `${port}: the count excludes Home`)
@@ -190,12 +190,14 @@ export async function checkHomeLauncher(browser, base) {
     assert.equal((await language.locator('summary').boundingBox()).width, previousWidth, 'Changing language leaves the adjacent solution selector in place')
     const landing = await page.locator(`.home-landing > [data-home-language="${port}"]`).evaluate((block) => ({
       brand: block.querySelector('.brand-action')?.textContent.trim(),
+      brandArrow: Boolean(block.querySelector('.brand-action svg.ui-arrow')),
       brandShown: Boolean(block.querySelector('.brand-action')?.getClientRects().length),
       core: Boolean(block.querySelector('[data-landing-panel="core"]')?.getClientRects().length),
       // A language with a single product has no tabs; with more, exactly one is chosen.
       tabs: [...block.querySelectorAll('.landing-products label')].map((label) => ({ shown: label.getClientRects().length > 0, checked: label.querySelector('input').checked })),
     }))
-    assert.equal(landing.brand, `Explore ${PORTS.find((entry) => entry.slug === port).name} →`, `${port}: the way into the language leads the block`)
+    assert.equal(landing.brand, `Explore ${PORTS.find((entry) => entry.slug === port).name}`, `${port}: the way into the language leads the block`)
+    assert(landing.brandArrow, `${port}: the primary CTA renders an inline SVG arrow`)
     assert(landing.brandShown && landing.core, `${port}: the way in and the core product are shown`)
     assert(landing.tabs.every((tab) => tab.shown) && (landing.tabs.length === 0 || landing.tabs.filter((tab) => tab.checked).length === 1), `${port}: the product tabs are shown with one chosen`)
   }
@@ -211,7 +213,7 @@ export async function checkHomeLauncher(browser, base) {
     }
     await checkHomeEnlargedText(page)
     // Control: a bar that never wraps collapses the language picker, and the check notices.
-    await assert.rejects(checkHomeEnlargedText(page, '.site-header__bar { flex-wrap: nowrap !important }'), /200% text/)
+    await assert.rejects(checkHomeEnlargedText(page, '.site-header__bar { flex-wrap: nowrap !important }', 820), /200% text/)
     await page.setViewportSize({ width: 1280, height: 777 })
     assert.equal(await logo.count(), 0, 'The top header has no duplicate artwork')
     for (const { slug } of PORTS) {
@@ -469,7 +471,7 @@ export async function checkHomeLauncher(browser, base) {
     await page.goto(`${base}/`)
     const picker = page.locator('[data-home-launcher] [data-page-port-switcher]')
     // Without script the page shows the default language, says so, and a named language changes nothing.
-    const note = `Showing ${PORTS[0].name}. Pick another language in the header.`
+    const note = `Showing ${PORTS[0].name}. Pick another programming language in the header.`
     for (const path of ['/', '/?port=ts']) {
       await page.goto(`${base}${path}`)
       assert.equal(await page.locator('.home-noscript').innerText(), note, `No-JS ${path}: the note says which language the page shows`)

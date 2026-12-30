@@ -52,47 +52,84 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   </div>
 </div>
 <style>
-  .documentation-context { position: relative; z-index: 35; border-bottom: 1px solid var(--color-edge); background: var(--color-surface); }
-  .documentation-context-inner { position: relative; display: flex; align-items: stretch; max-width: var(--site-frame-width, 100rem); margin-inline: auto; }
-  .documentation-context--reference .documentation-context-inner { max-width: var(--site-frame-width, 108rem); }
-  /* Room first (record 0095): the column is 16rem wide and grows to the product name and its badge, so a name is cut only when the strip itself runs out. */
-  .documentation-context-surface { display: flex; align-items: center; flex: 0 1 auto; min-width: 16rem; padding: .25rem .75rem; border-right: 1px solid var(--color-edge); }
-  .documentation-context-selectors { display: flex; flex: none; align-items: center; gap: .4rem; min-width: 0; padding: .25rem .75rem; }
-  .documentation-context-settings { display: flex; align-items: center; gap: .4rem; }
-  .context-settings-toggle, .context-settings-back { display: none; align-items: center; justify-content: center; flex: none; height: 2.25rem; border: 1px solid var(--control-border); border-radius: .375rem; }
-  .context-settings-toggle { min-width: 2.25rem; padding-inline: .6rem; gap: .35rem; font-size: .8125rem; line-height: 1; }
+  .documentation-context { position: relative; z-index: 35; border-bottom: 0; background: transparent; min-width: 0; }
+  .documentation-context-inner { position: relative; display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
+  .documentation-context--reference .documentation-context-inner { max-width: none; }
+  .documentation-context-surface { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; padding: 0; border-right: 0; }
+  .documentation-context-selectors { display: flex; flex: none; align-items: center; gap: .3rem; min-width: 0; padding: 0; }
+  .documentation-context-settings { display: flex; align-items: center; gap: .3rem; }
+  .context-settings-toggle, .context-settings-back { box-sizing: border-box; display: none; align-items: center; justify-content: center; flex: none; height: 2rem; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); background: var(--surface-subtle); }
+  .context-settings-toggle { min-width: 2rem; padding-inline: .55rem; gap: .3rem; font-size: .8125rem; line-height: 1; }
   .context-settings-summary { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .context-settings-back { gap: .35rem; padding-inline: .6rem; font-size: .75rem; }
-  .context-settings-toggle:hover, .context-settings-back:hover { background: var(--color-surface-hover); }
+  .context-settings-back { gap: .3rem; padding-inline: .55rem; font-size: .75rem; }
+  .context-settings-toggle:hover, .context-settings-back:hover { background: var(--surface-hover); border-color: var(--text-secondary); }
   .context-settings-toggle:focus-visible, .context-settings-back:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
-  .documentation-context-navigation { display: flex; flex: none; align-items: center; gap: .4rem; margin-left: auto; padding: .25rem .75rem .25rem 0; }
+  .documentation-context-navigation { display: flex; flex: none; align-items: center; gap: .3rem; margin-left: auto; padding: 0; }
   .documentation-context-navigation:empty { display: none; }
-  .documentation-context-navigation :global(.api-nav-toggle) { flex: none; justify-content: center; width: 2.25rem; height: 2.25rem; margin: 0; padding: 0; gap: 0; }
+  .documentation-context-navigation :global(.api-nav-toggle) { flex: none; justify-content: center; width: 2rem; height: 2rem; margin: 0; padding: 0; gap: 0; }
   @media (min-width: 64rem) { .documentation-context:not(.documentation-context--contents) .documentation-context-navigation { display: none; } }
   @media (min-width: 80rem) { .documentation-context--contents .documentation-context-navigation { display: none; } }
   @media (min-width: 56rem) { .documentation-context--reference .documentation-context-navigation { display: none; } }
-  .documentation-context :global(.doc-picker) { position: static; }
-  .documentation-context :global(.doc-picker-panel) { left: .5rem; }
-  .documentation-context :global(.doc-picker:not([data-enhanced]) > .doc-picker-panel) { width: min(var(--picker-width), calc(100% - 1rem)); }
-  .documentation-context :global(.surface-picker > summary) { border-color: transparent; background: transparent; padding-inline-start: calc(var(--site-gutter) - .75rem - 1px); }
-  .documentation-context :global(.surface-picker > summary:hover), .documentation-context :global(.surface-picker[open] > summary) { border-color: var(--control-border); background: var(--background-color); }
-  .documentation-context :global(.surface-current small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .documentation-context :global(.doc-picker) { position: relative; min-width: 0; max-width: 100%; }
+  .documentation-context :global(.doc-picker-panel) { left: 0; }
+  .documentation-context :global(.doc-picker:not([data-enhanced]) > .doc-picker-panel) {
+    box-sizing: border-box;
+    width: min(var(--picker-width), calc(100vw - 1rem));
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .documentation-context :global(.surface-picker > summary) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    gap: 0.4rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    font-size: 0.8125rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .documentation-context :global(.surface-picker > summary:hover),
+  .documentation-context :global(.surface-picker[open] > summary) {
+    border-color: var(--border-subtle);
+    background: var(--surface-hover);
+  }
+  .documentation-context :global(.surface-picker > summary > .surface-artwork) { width: 1.125rem; height: 1.125rem; }
+  .documentation-context :global(.surface-current) { display: inline-flex; flex: 1 1 auto; align-items: center; gap: 0.35rem; min-width: 0; overflow: hidden; line-height: 1; }
+  .documentation-context :global(.doc-picker-caret) { flex: none; margin-inline-start: auto; }
+  .documentation-context :global(.surface-current small) { display: inline; flex: 0 999 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.78rem; color: var(--color-muted); white-space: nowrap; }
+  .documentation-context :global(.surface-current small::before) { content: '· '; opacity: 0.7; }
   /* The name gives way before its badge: a long status such as "unreleased" stays readable beside a shortened name. */
-  .documentation-context :global(.surface-current strong) { display: flex; align-items: center; min-width: 0; white-space: nowrap; }
-  .documentation-context :global(.surface-current .surface-label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .documentation-context :global(.surface-current strong) { display: flex; flex: 0 1 auto; align-items: center; min-width: 0; white-space: nowrap; font-weight: 500; }
+  .documentation-context :global(.surface-current .surface-label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-block: 1px; line-height: 1.25; }
   .documentation-context :global(.surface-current__badge) { flex: none; }
   /* From 64rem the sidebar head states a product home's maturity, so the strip says it once there (record 0095) without leaving an empty badge gap. */
   @media (min-width: 64rem) { .documentation-context :global(.surface-current__badge--head) { display: none; } }
-  @media (max-width: 40rem) {
-    .documentation-context-surface { flex: 1 1 0; min-width: 0; padding: .25rem; }
-    .documentation-context-selectors { flex: none; gap: .2rem; padding: .25rem; }
+  @media (max-width: 47.999rem) {
+    .documentation-context { border-bottom: 1px solid var(--border-subtle); background: var(--surface-subtle); }
+    :global(.site-header-context-inline) .documentation-context { border-bottom: 0; background: transparent; }
+    .documentation-context-inner { max-width: none; padding: 0.2rem max(var(--site-gutter), env(safe-area-inset-right)) 0.2rem max(var(--site-gutter), env(safe-area-inset-left)); }
+    :global(.site-header-context-inline) .documentation-context-inner { padding: 0; gap: 0.25rem; }
+    .documentation-context-surface { flex: 1 1 0; min-width: 0; }
+    .documentation-context :global(.surface-current small) { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.72rem; color: var(--color-muted); }
+    .documentation-context :global(.surface-current small::before) { content: none; }
+    .documentation-context :global(.surface-current strong) { width: 100%; max-width: 100%; overflow: hidden; }
+    .documentation-context :global(.surface-current) { flex-direction: column; align-items: flex-start; gap: 0.1rem; }
+    .documentation-context :global(.surface-picker > summary) { height: auto; min-height: 2.25rem; padding-inline: 0.3rem; gap: 0.35rem; }
+    :global(.site-header-context-inline) .documentation-context :global(.surface-picker > summary) { height: auto; min-height: 2rem; }
+    .documentation-context-selectors { flex: none; gap: .2rem; }
     .documentation-context-settings { gap: .2rem; }
-    .documentation-context-navigation { gap: .2rem; padding: .25rem .25rem .25rem 0; }
-    .documentation-context :global(.surface-picker > summary) { padding-inline: calc(var(--site-gutter) - .25rem - 1px) .2rem; gap: .3rem; }
-    .documentation-context :global(.surface-artwork) { width: 1.5rem; height: 1.5rem; }
+    .documentation-context-navigation { gap: .2rem; }
     .documentation-context :global([data-version-picker] > summary) { padding-inline: .35rem; gap: .2rem; }
     .documentation-context :global(.version-label) { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .documentation-context :global(.toolbar-button) { width: 2rem; height: 2.25rem; }
+    .documentation-context :global(.toolbar-button) { width: 2rem; height: 2rem; }
+  }
+  @media (max-width: 26rem) {
+    .documentation-context :global(.surface-picker > summary) { gap: 0.25rem; }
   }
   @media (pointer: coarse) {
     .documentation-context-navigation :global(.toolbar-button) { min-width: var(--touch-target); }
@@ -107,17 +144,24 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context[data-settings-open] .documentation-context-settings { display: flex; flex: 1; min-height: 2.5rem; }
     .documentation-context[data-settings-open] .context-settings-back { display: inline-flex; margin-right: auto; }
   }
-  /* Below 22rem the version is a button as wide as a drawer opener. */
+  /* Below 22rem the version button keeps its word readable while the surface icon hides. */
   @media (max-width: 21.875rem) {
-    .documentation-context-inner { min-height: var(--context-height); }
-    .context-settings-toggle { width: var(--touch-target); padding: 0; }
+    .documentation-context-inner { min-height: 2.5rem; }
+    .context-settings-toggle { width: auto; min-width: var(--touch-target); padding-inline: 0.35rem; white-space: nowrap; }
     .context-settings-summary { display: grid; gap: var(--space-1); }
     .context-settings-summary span:first-child { overflow: hidden; text-overflow: ellipsis; }
-    .documentation-context :global(.surface-picker > summary > .surface-artwork) { display: none; }
-    .documentation-context-navigation { padding-right: var(--site-gutter); }
+    .documentation-context :global(.surface-current__badge) { display: none; }
+    .documentation-context :global(.surface-picker > summary > :is(.surface-artwork, .tmux-logo)) { display: none; }
   }
   @media (max-width: 20rem) {
-    .documentation-context:not([data-settings-open]) .documentation-context-navigation { padding-right: var(--space-1); }
+    .documentation-context-inner { gap: 0.15rem; }
+    .documentation-context-selectors { min-width: 0; flex-shrink: 1; }
+    .documentation-context :global([data-version-picker] > summary) { padding-inline: .25rem; gap: .15rem; }
+    .documentation-context :global(.version-label) { max-width: 4rem; }
+    .documentation-context :global(.surface-picker > summary) { padding-inline: .2rem; gap: .2rem; }
+    .documentation-context .context-settings-toggle { width: auto; min-width: 2rem; padding-inline: 0.3rem; }
+    .documentation-context:not([data-settings-open]) .documentation-context-navigation { padding-right: 0; }
+    .documentation-context-navigation :global(.toolbar-button) { min-width: 2rem; width: 2rem; }
     .context-settings-back { width: 2.25rem; padding: 0; }
     .context-settings-back span { display: none; }
   }

@@ -224,6 +224,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
   description={description}
   pagePath={pagePath}
   portSlug={port}
+  hasContext={hasContext}
   documentationLayout={documentationLayout}
   version={version}
   noindex={noindex}
@@ -235,18 +236,22 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
   pageSource={pageSource}
   markdownIndex={markdownIndex}
   markdown={markdown}
-  flush={Boolean(apiNavigation)}
+  flush={true}
   repository={tool?.repo ?? (product && port ? API_MODELS[port]?.sources?.find((source) => source.product === product)?.repo : undefined)}
 >
   {hasContext && <div slot="header-navigation" class="site-header-language">
+    <span class="site-header__sep" aria-hidden="true">/</span>
     <PagePortSwitcher entries={pagePorts} portSlug={port} tmux={!port && !tool} tool={tool} reserveLabelWidth />
+    <span class="site-header__sep site-header__sep--ctx" aria-hidden="true">/</span>
+    <div class="site-header-context-inline">
+      <DocumentationContext port={port} version={contextVersion}
+        sourcePath={sourcePathOf(Astro.url.pathname)} tableOfContents={tocItems.length > 0}
+        reference={documentationLayout === 'reference'}>
+        <DocumentationNavigationButtons slot="navigation" tableOfContents={tocItems.length > 0} api={Boolean(apiNavigation)} />
+      </DocumentationContext>
+    </div>
   </div>}
   {port && statusProduct && <ProductNotice slot="status" port={port} product={statusProduct} />}
-  {hasContext && <DocumentationContext slot="context" port={port} version={contextVersion}
-    sourcePath={sourcePathOf(Astro.url.pathname)} tableOfContents={tocItems.length > 0}
-    reference={documentationLayout === 'reference'}>
-    <DocumentationNavigationButtons slot="navigation" tableOfContents={tocItems.length > 0} api={Boolean(apiNavigation)} />
-  </DocumentationContext>}
   <CodeTabs />
   {!hasContext && <div class:list={['mobile-toolbar', tocItems.length > 0 && 'mobile-toolbar--contents']}><DocumentationNavigationButtons tableOfContents={tocItems.length > 0} api={Boolean(apiNavigation)} /></div>}
 
@@ -297,16 +302,16 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
     contents floating a long way short of the right edge with nothing beside
     it; the sidebars now sit near the edges and the middle grows.
   */}
-  <div class:list={['docs-shell mx-auto flex max-w-[100rem] gap-5 lg:gap-8 px-4 py-6 lg:px-5', heroBrand && 'docs-product-home', apiNavigation && 'docs-reference-navigation', tocItems.length > 0 && 'docs-has-toc']}>
+  <div class:list={['docs-shell mx-auto flex w-full min-w-0 max-w-[100rem] flex-1 gap-5 lg:gap-8 px-4 py-6 lg:px-5', heroBrand && 'docs-product-home', apiNavigation && 'docs-reference-navigation', tocItems.length > 0 && 'docs-has-toc']}>
     {apiNavigation ? <ApiTree presentation="outline" inventory={apiNavigation.inventory} selectedSymbol={apiNavigation.selected}
       referenceBase={apiNavigation.base} portName={port ? PORT_BY_SLUG[port].name : 'tmux CLI'} tree={[]} members={[]} withMembers={new Set()}
       currentPath={currentPath} version={apiNavigation.version} indexLabel={port ? 'Reference overview' : 'All commands'}
       glossaryHref={port ? `${apiNavigation.base}glossary/` : apiNavigation.fullManual} glossaryLabel={port ? 'API glossary' : 'Full manual'}
       head={ladder}
       treeLabel={product && selectedDocumentation ? `${selectedDocumentation.surface.label}: ${selectedDocumentation.section.label}` : port ? `${PORT_BY_SLUG[port].name} API` : 'tmux commands'}
-      searchLabel={port ? 'Find a type or member' : 'Find a command'} searchPlaceholder={port ? 'Find symbol' : 'Find command'}
+      searchLabel={port ? 'Find a type or member' : 'Find a command'} searchPlaceholder={port ? 'Find symbol' : 'Search'}
       filters={[{ id: 'all', label: 'All' }, { id: 'types', label: port ? 'Types' : 'Sections' }, { id: 'members', label: port ? 'Members' : 'Commands' }]} />
-      : <aside class="hidden w-64 shrink-0 lg:block" data-pagefind-ignore="all">
+      : <aside class="hidden w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-6 -mt-3 -mb-6 lg:-ml-5 lg:block" data-pagefind-ignore="all">
       <div data-documentation-scroll="desktop" class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
         <Sidebar port={port} product={product} version={version} currentPath={currentPath} navigation={sidebarNavigation} />
       </div>
@@ -457,6 +462,7 @@ const breadcrumbs = withSidebarBreadcrumbs(requestedBreadcrumbs ?? (product && p
   .docs-shell { padding-top: var(--space-3); }
   @media (height <= 30rem) {
     .docs-product-home { padding-block: var(--space-3); }
+    .docs-product-home > aside { margin-bottom: calc(-1 * var(--space-3)); }
     .docs-product-home :global([data-page-toolbar]) { margin-bottom: var(--space-1); }
   }
   /* A second line under a heading, which the heading still reads whole to a screen reader and to search. */

@@ -77,7 +77,7 @@ describe('header search', () => {
     const cap = search.querySelector('kbd.site-header__search-hint')!
     expect(cap.getAttribute('aria-hidden')).toBe('true')
     expect(cap.textContent).toBe('Ctrl K')
-    expect(ruleIn('(min-width: 80rem)', '.site-header__search-hint')).toMatch(/display:\s*inline-block/)
+    expect(ruleIn('(min-width: 80rem)', '.site-header__search-hint')).toMatch(/display:\s*inline-(?:block|flex)/)
   })
 })
 
@@ -156,7 +156,7 @@ describe('the bar at an enlarged root size (adoption plan step 51)', () => {
   it('scopes the solution trigger overrides above SurfacePicker regardless of production CSS chunk order', () => {
     expect(launcher).toContain(
       '.home-launcher :global([data-page-port-switcher] > summary),\n'
-      + '  .home-launcher .home-launcher-solution :global(.surface-picker > summary) { min-height: 2.25rem; padding: .25rem .55rem; }',
+      + '  .home-launcher .home-launcher-solution :global(.surface-picker > summary) { box-sizing: border-box; height: 2rem; min-height: 2rem; padding: 0 .55rem;',
     )
     expect(launcher).toContain(
       '.home-launcher :global([data-page-port-switcher] > summary),\n'

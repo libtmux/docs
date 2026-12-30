@@ -68,7 +68,7 @@ const panelId = (product: string) => `landing-panel-${product}`
 const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Control tmux from ${port.language} code`
   : product === 'mcp' ? 'Give an assistant tmux tools' : 'Load a workspace file'
 ---
-<section class="port-landing mt-10" aria-label={`Start with ${port.name}`} data-port-landing={port.slug}>
+<section class="port-landing mt-6" aria-label={`Start with ${port.name}`} data-port-landing={port.slug}>
   {panels.length > 1 && <fieldset class="landing-products">
     <legend class="sr-only">Product</legend>
     {panels.map((panel, index) => <label>
@@ -108,9 +108,9 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
       </div>}
       <LandingInstall panel={panel} port={port.slug} />
       <ul class="landing-links">
-        {showcase && <li><a href={`${panel.href}#${toolHeadings(showcase)[0]!.slug}`}>All tools{showcase.groups.some((group) => group.tier) ? ' by tier' : ''} →</a></li>}
-        {showcase && <li><a href={showcase.toolsHref}>Every tool, with its arguments and result →</a></li>}
-        <li><a href={panel.href}>{panel.label} documentation →</a></li>
+        {showcase && <li><a class="ui-link-arrow" href={`${panel.href}#${toolHeadings(showcase)[0]!.slug}`}><span>All tools{showcase.groups.some((group) => group.tier) ? ' by tier' : ''}</span><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></a></li>}
+        {showcase && <li><a class="ui-link-arrow" href={showcase.toolsHref}><span>Every tool, with its arguments and result</span><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></a></li>}
+        <li><a class="ui-link-arrow" href={panel.href}><span>{panel.label} documentation</span><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></a></li>
       </ul>
       {excerpt}
     </> : <>
@@ -138,9 +138,9 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
         </div>
         : <LandingInstall panel={panel} port={port.slug} />}
       <ul class="landing-links">
-        {workspace && <li><a href={`${panel.href}#example-workspaces`}>Example workspaces →</a></li>}
-        {workspaceProgram && <li><a href={portPageUrl(port, version, workspaceProgram.path)}>The <code>{workspaceProgram.program} load</code> command →</a></li>}
-        <li><a href={panel.href}>{panel.label} documentation →</a></li>
+        {workspace && <li><a class="ui-link-arrow" href={`${panel.href}#example-workspaces`}><span>Example workspaces</span><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></a></li>}
+        {workspaceProgram && <li><a class="ui-link-arrow" href={portPageUrl(port, version, workspaceProgram.path)}><span>The <code>{workspaceProgram.program} load</code> command</span><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></a></li>}
+        <li><a class="ui-link-arrow" href={panel.href}><span>{panel.label} documentation</span><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></a></li>
       </ul>
       {excerpt}
     </>}
@@ -193,24 +193,39 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
   /* One content edge: the hero, install and player take the full column, as the cards below them do. */
   .port-landing { container-type: inline-size; }
   .landing-products {
-    display: flex; flex-wrap: nowrap; gap: .125rem; margin: 0 0 1.25rem; padding: 0;
+    display: inline-flex; flex-wrap: nowrap; gap: 2px; margin: 0 0 0.6rem; padding: 3px;
     min-width: 0; min-inline-size: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain;
-    border: 0; border-bottom: 1px solid var(--color-edge);
+    scroll-snap-type: x proximity;
+    border: 1px solid var(--border-subtle); border-radius: var(--radius-md, 10px);
+    background: var(--surface-subtle);
   }
   .landing-products label {
-    position: relative; flex: 0 0 auto; white-space: nowrap;
-    display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0 .9rem;
-    border: 1px solid transparent; border-bottom: 0; border-radius: .35rem .35rem 0 0;
-    font-size: .875rem; color: var(--color-muted); cursor: pointer;
+    position: relative; flex: 0 0 auto; white-space: nowrap; scroll-snap-align: start;
+    display: inline-flex; align-items: center; height: 2rem; min-height: 2rem; padding: 0 .85rem;
+    border: 1px solid transparent; border-radius: var(--radius-sm, 6px);
+    font-size: .8125rem; font-weight: 500; color: var(--text-secondary); cursor: pointer;
+    transition: background 120ms, color 120ms, border-color 120ms;
   }
-  .landing-products label:hover { color: inherit; }
+  @media (max-width: 24rem) {
+    .landing-products {
+      display: flex;
+      -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+      mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 1.5rem), transparent 100%);
+    }
+    .landing-products label { padding-inline: .65rem; font-size: .8125rem; }
+  }
+  @media (forced-colors: active) {
+    .landing-products { -webkit-mask-image: none; mask-image: none; }
+  }
+  .landing-products label:hover { color: var(--text-color); }
   @media (pointer: coarse) {
     .landing-products label { min-height: var(--touch-target); }
     .landing-links { row-gap: 0; }
     .landing-links a { display: inline-flex; align-items: center; min-height: var(--touch-target); }
   }
   .landing-products label:has(:checked) {
-    border-color: var(--color-edge); background: var(--color-surface-hover); color: inherit; font-weight: 600;
+    border-color: var(--border-strong); background: var(--surface-elevated); color: var(--text-color);
+    font-weight: 600; box-shadow: var(--shadow-sm);
   }
   .landing-products label:has(:focus-visible) { outline: 2px solid var(--focus-ring-color, currentColor); outline-offset: -2px; }
   /* The input covers its label, so a click anywhere on the tab selects it. */
@@ -236,8 +251,8 @@ const taskLabel = (product: 'core' | DocProduct) => product === 'core' ? `Contro
   .landing-example > :global(p:not(.mcp-replay-note)) { margin: 0 0 1rem; }
   .landing-note { margin: 0 0 1rem; }
   /* The line a panel opens with: the task in the reader's words, its maturity and the way to the product's home. */
-  .landing-task { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin: 0 0 1rem; font-size: .875rem; color: var(--color-muted); }
-  .landing-task > strong { color: var(--text-color); font-size: 1rem; font-weight: 600; }
+  .landing-task { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin: 0 0 .6rem; font-size: .875rem; color: var(--color-muted); }
+  .landing-task > strong { color: var(--text-secondary); font-size: 0.875rem; font-weight: 500; }
   .landing-links { margin: 1.25rem 0 0; padding: 0; list-style: none; display: grid; gap: .35rem; font-size: .875rem; }
   .landing-links a { color: var(--color-link); }
   .landing-excerpt { margin-top: 1.25rem; }

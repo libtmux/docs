@@ -65,8 +65,8 @@ describe('the card in a browser', () => {
     const [, preview] = (await cardPayloads())[0]!
     const target = await browser.newPage()
     try {
-      const surfaces = { light: { band: 'rgb(248, 249, 251)', page: 'rgb(255, 255, 255)', edge: 'rgb(238, 235, 238)', types: 'rgb(191, 219, 254)', callables: 'rgb(253, 230, 138)' },
-        dark: { band: 'rgb(26, 28, 30)', page: 'rgb(19, 20, 22)', edge: 'rgb(48, 51, 53)', types: 'rgb(30, 64, 175)', callables: 'rgb(120, 53, 15)' } }
+      const surfaces = { light: { band: 'rgb(241, 239, 233)', page: 'rgb(255, 255, 255)', edge: 'rgba(22, 26, 32, 0.094)', types: 'rgb(219, 234, 254)', callables: 'rgb(254, 243, 199)' },
+        dark: { band: 'rgb(15, 20, 29)', page: 'rgb(19, 20, 22)', edge: 'rgba(255, 255, 255, 0.09)', types: 'rgba(59, 130, 246, 0.18)', callables: 'rgba(245, 158, 11, 0.18)' } }
       for (const mode of ['light', 'dark'] as const) {
         await open(target, preview, mode)
         const seen = await target.evaluate(() => {
@@ -102,7 +102,7 @@ describe('the card in a browser', () => {
     const [, preview] = (await cardPayloads())[0]!
     const target = await browser.newPage()
     try {
-      for (const [mode, types] of [['light', 'rgb(191, 219, 254)'], ['dark', 'rgb(30, 64, 175)']] as const) {
+      for (const [mode, types] of [['light', 'rgb(219, 234, 254)'], ['dark', 'rgba(59, 130, 246, 0.18)']] as const) {
         await open(target, preview, mode)
         const fills = await target.evaluate(() => [...document.querySelectorAll('[data-preview-description] a > .api-nav__kind')]
           .map((mark) => [mark.getAttribute('data-api-kind'), getComputedStyle(mark).backgroundColor]))

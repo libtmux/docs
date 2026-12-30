@@ -2,7 +2,8 @@
 import ColorSchemeSwitcher from './ColorSchemeSwitcher.astro'
 import HeaderLinks from './HeaderLinks.astro'
 import { portHeaderLinks } from '../lib/header-links'
-import { portTree, PORT_BY_SLUG, portPageUrl, productAvailable } from '../lib/ports'
+import { portTree, PORT_BY_SLUG, portPageUrl, productAvailable, releaseMaturity } from '../lib/ports'
+import { registryFor } from '../lib/registry'
 import { withRoot } from '../lib/site-root'
 
 interface Props {
@@ -25,29 +26,38 @@ const {
  */
 const port = portSlug ? PORT_BY_SLUG[portSlug] : undefined
 const links = port ? portHeaderLinks(port) : undefined
+const isTmux = !port && /^tmux(?:\/|$)/.test(pagePath)
+const unreleased = port && releaseMaturity(registryFor(port), port.tagGrammar) === 'unreleased'
+const maturityLabel = unreleased ? 'Unreleased' : 'Alpha'
 ---
 
 {/* The first tab stop on every page (record 0077). It is hidden until focused and leads to `main#content`; the script below covers a native page, whose article is not a `main`. */}
 <a class="skip-link" href="#content">Skip to content</a>
 
-<header
-  class="site-header sticky top-0 z-40 border-b border-edge"
-  style="background: var(--topnav-background);"
->
+<header class="site-header sticky top-0 z-40">
   <div class="site-header__bar">
-    <a href={withRoot('/')} class="site-header__mark font-mono text-lg font-semibold tracking-tight">
+    <a href={withRoot('/')} class="site-header__mark font-mono font-bold tracking-tight" aria-label="libtmux home">
       <span class="site-header__wordmark">libtmux</span>
     </a>
 
-    <slot name="navigation" />
+    <div class="site-header__ctx">
+      <slot name="navigation" />
+    </div>
+
+    {port && !isTmux && (
+      <span
+        class:list={['site-header__maturity', unreleased && 'site-header__maturity--unreleased']}
+        title={unreleased ? `${port.packageName} has not been released yet; APIs may change.` : 'Alpha release; APIs may still change between releases.'}
+      >
+        <span class="site-header__maturity-label">{maturityLabel}</span>
+      </span>
+    )}
 
     <div class="site-header__spacer"></div>
 
     {/*
-      The repository and package host are ordinary links, always one click
-      away; the disclosure beside them lists every other package and source
-      directory. They fit the bar from 48rem; below that the Menu panel holds
-      a second copy and CSS leaves one of the two shown.
+      Direct inline external links from 48rem (icons alone from 48rem to
+      79.999rem, icons and labels from 80rem); inside Menu below 48rem.
     */}
     {
       port && links && links.actions.length > 0 && (
@@ -57,7 +67,7 @@ const links = port ? portHeaderLinks(port) : undefined
       )
     }
 
-    {/* Keep search and colour controls visible at every width. They and the Menu button share one group, so a bar that wraps moves them together and never leaves the button alone on a row. */}
+    {/* Keep search and colour controls visible at every width. */}
     <div class="site-header__controls">
     <div class="site-header__always">
       <a
@@ -71,27 +81,14 @@ const links = port ? portHeaderLinks(port) : undefined
           <path d="M10.2 10.2 14 14" stroke-linecap="round" />
         </svg>
         <span class="site-header__search-label">Search</span>
-        {/* The shortcut is announced by aria-keyshortcuts; the cap is for sighted readers. Apple keyboards get the Command glyph from the script below. */}
         <kbd class="site-header__search-hint" aria-hidden="true" data-search-hint>Ctrl K</kbd>
       </a>
       <ColorSchemeSwitcher />
     </div>
 
-    {/*
-      One disclosure rather than a scripted drawer. `<details>` brings its own
-      toggle semantics, its own keyboard handling and a closed state that is
-      genuinely out of the tab order, none of which has to be kept true by
-      hand.
-
-      The button shows only when it holds something the bar does not. Under a
-      ContextStrip the panel's content is the bar's destinations below 48rem
-      and two links the product picker already offers above it, so from 48rem
-      the whole disclosure goes and its panel stays in the document for the
-      first-paint hold below.
-    */}
     <details class:list={['site-header__menu', documentationContext && 'site-header__menu--overflow']} data-header-menu>
-      <summary class="topnav-chip site-header__menu-button" aria-label="More navigation">
-        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <summary class="topnav-chip site-header__menu-button" aria-label="Menu: more navigation">
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
           <path d="M2 4h12M2 8h12M2 12h12" stroke-linecap="round" />
         </svg>
         <span class="site-header__menu-label">Menu</span>
@@ -102,6 +99,12 @@ const links = port ? portHeaderLinks(port) : undefined
         <div class="site-header__panel-row site-header__panel-links">
           <a href={withRoot('/reference/')} class="topnav-chip px-2 py-1 text-sm">Reference</a>
           {port && productAvailable(port, 'mcp') && <a href={portPageUrl(port, version, 'mcp')} class="topnav-chip px-2 py-1 text-sm">MCP</a>}
+          {!port && <>
+            <a href={withRoot('/tmux/latest/manual/')} class="topnav-chip px-2 py-1 text-sm">tmux CLI</a>
+            <a href={withRoot('/prompts/')} class="topnav-chip px-2 py-1 text-sm">Prompts</a>
+            <a href={withRoot('/meta/parity/')} class="topnav-chip px-2 py-1 text-sm">Parity</a>
+            <a href={withRoot('/meta/support/')} class="topnav-chip px-2 py-1 text-sm">Support</a>
+          </>}
         </div>
         {port && links && links.actions.length > 0 && <div class="site-header__panel-row site-header__panel-destinations" role="group" aria-label="Repository and packages" data-pagefind-ignore="all">
           <HeaderLinks port={port} links={links} placement="menu" pagePath={pagePath} />

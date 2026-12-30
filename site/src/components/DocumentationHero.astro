@@ -9,34 +9,59 @@ interface Props { name: string; tagline?: string; logo: string; variant?: 'landi
 const { name, tagline, logo, variant = 'landing' } = Astro.props
 const sentence = tagline !== undefined || Astro.slots.has('tagline')
 ---
-<section class:list={['port-hero', variant === 'product' ? 'port-hero--product not-prose' : 'max-w-4xl']}>
-  <img src={logo} width="88" height="88" alt="" class="port-hero__mark" />
+<section class:list={['port-hero', variant === 'product' ? 'port-hero--product not-prose' : 'max-w-5xl']}>
+  <img src={logo} width="64" height="64" alt="" class="port-hero__mark" />
   <div class:list={['min-w-0 wrap-anywhere', { '@container': variant === 'landing' }]}>
-    <h1 id="_top" class="mt-1 text-3xl font-semibold tracking-tight @sm:text-4xl sm:@md:text-5xl">{name}</h1>
-    {sentence && <p class="port-hero__tagline mt-2 text-xl"><slot name="tagline">{tagline}</slot></p>}
+    <h1 id="_top" class="port-hero__title font-semibold tracking-tight">{name}</h1>
+    {sentence && <p class="port-hero__tagline"><slot name="tagline">{tagline}</slot></p>}
     <slot />
   </div>
   {Astro.slots.has('links') && <div class="port-hero__links"><slot name="links" /></div>}
 </section>
 <style>
-  /* Logo, text and links in one row; the links take the top right and never share the text's column. */
-  .port-hero { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "mark text links"; align-items: start; gap: 1.5rem; }
-  .port-hero__links { grid-area: links; justify-self: end; max-width: 100%; padding-top: .5rem; }
-  .port-hero__mark { grid-area: mark; }
+  /* Compact prototype port hero: clean unframed logo, crisp heading, inline hairline links. */
+  .port-hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "mark text links";
+    align-items: center;
+    gap: 1.15rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .port-hero__mark {
+    grid-area: mark;
+    width: 64px;
+    height: 64px;
+    flex: none;
+    object-fit: contain;
+  }
+  .port-hero__links { grid-area: links; justify-self: end; max-width: 100%; }
   .port-hero > div:not(.port-hero__links) { grid-area: text; }
-  .port-hero h1 { font-size-adjust: ch-width var(--plex-zero-width); }
-  /* About 60 to 65 characters a line: the sentence keeps its measure whether or not the pills are beside it. */
+  .port-hero__title {
+    margin: 0;
+    font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    font-size-adjust: ch-width var(--plex-zero-width);
+  }
+  .port-hero__tagline {
+    margin: 0.35rem 0 0;
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
   @media (min-width: 48rem) {
-    .port-hero > div:not(.port-hero__links) { max-width: 36rem; }
-    .port-hero__links :global(.port-link) { min-width: var(--port-links-min); }
+    .port-hero > div:not(.port-hero__links) { max-width: 40rem; }
   }
   .port-hero--product {
     container: product-hero / inline-size;
-    font-size-adjust: ch-width var(--plex-zero-width);
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas: "mark text";
     gap: 0;
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
   .port-hero--product > div:not(.port-hero__links) { max-width: none; }
   .port-hero--product .port-hero__mark {
@@ -45,20 +70,23 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
     margin-inline-end: var(--product-mark-gap);
     margin-block: 0;
   }
-  .port-hero--product h1 {
+  .port-hero--product .port-hero__title {
     margin: 0;
     max-width: var(--measure-product-title);
     font-size: var(--product-title-size);
     font-weight: 600;
     line-height: 1.12;
+    font-size-adjust: ch-width var(--plex-zero-width);
     hyphens: manual;
     text-wrap: balance;
   }
   .port-hero--product .port-hero__tagline {
     max-width: var(--measure-product-lead);
     margin: var(--space-1) 0 0;
-    font-size: var(--product-lead-size);
-    line-height: 1.45;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.48;
+    color: var(--text-secondary);
     text-wrap: balance;
   }
   .port-hero--product :global(.product-intro) {
@@ -69,45 +97,31 @@ const sentence = tagline !== undefined || Astro.slots.has('tagline')
   }
   .port-hero--product :global(a) { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
   @container product-hero (width >= 36rem) {
-    .port-hero--product h1 { max-width: none; }
+    .port-hero--product .port-hero__title { max-width: none; }
   }
   @container product-hero (width < 32rem) {
     .port-hero--product > div { display: contents; }
-    /* A short title can change from two lines to one when Plex arrives. */
-    .port-hero--product h1 { grid-area: text; min-height: 2lh; align-content: center; }
+    .port-hero--product .port-hero__title { grid-area: text; min-height: 2lh; align-content: center; }
     .port-hero--product .port-hero__mark { align-self: center; }
     .port-hero--product .port-hero__tagline, .port-hero--product :global(.product-intro) { grid-column: 1 / -1; }
   }
   @media (height <= 30rem) {
     .port-hero--product { margin-bottom: var(--space-3); }
     .port-hero--product .port-hero__mark { --product-mark-size: var(--touch-target); }
-    .port-hero--product h1 { --product-title-size: var(--product-title-min); max-width: none; }
+    .port-hero--product .port-hero__title { --product-title-size: var(--product-title-min); max-width: none; }
     .port-hero--product .port-hero__tagline { max-width: none; font-size: var(--text-base); }
-    .port-hero--product .port-hero__tagline, .port-hero--product :global(.product-intro) { margin-top: var(--space-1); }
   }
-  /* One pill per row, as wide as the widest, in the top right cell. */
-  .port-hero__links :global(.port-links) { display: grid; grid-template-columns: max-content; gap: .5rem; justify-items: stretch; }
+  .port-hero__links :global(.port-links) { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: flex-end; }
   .port-hero__links :global(.port-link) { justify-content: flex-start; }
-  /* On touch the chips' hit areas are touch-target tall (`PortLinks.astro`), so the rows sit far enough apart that they do not meet. */
-  @media (pointer: coarse) { .port-hero__links :global(.port-links) { row-gap: 1.125rem; } }
+  @media (pointer: coarse) { .port-hero__links :global(.port-links) { row-gap: 0.75rem; } }
   @media (max-width: 47.99rem) {
-    .port-hero:not(.port-hero--product) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "mark text" ". links"; }
+    .port-hero:not(.port-hero--product) { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "mark text" ". links"; align-items: start; }
     .port-hero__links { justify-self: start; padding-top: 0; }
-    .port-hero__links :global(.port-links) { display: flex; flex-wrap: wrap; }
+    .port-hero__links :global(.port-links) { justify-content: flex-start; }
   }
-  /* Leave the links on the same rows when the font changes. Keep the touch height and row gap. */
-  @media (width < 36rem) {
-    .port-hero__links :global(.port-links) { max-width: calc(var(--measure-prose) / 2); }
-    .port-hero__links :global(.port-link) { gap: var(--space-1); padding-inline: var(--space-2); }
-  }
-  @media (width < 22rem) {
-    .port-hero__links :global(.port-links) { max-width: calc(var(--measure-prose) * 3 / 8); }
-  }
-  .port-hero__mark { width: 88px; height: 88px; flex: none; object-fit: contain; }
-  .port-hero__tagline { color: var(--color-foreground-muted); }
   @media (max-width: 479px) {
     .port-hero:not(.port-hero--product) { display: block; }
     .port-hero__links { margin-top: .75rem; }
-    .port-hero__mark { margin-bottom: 1rem; }
+    .port-hero__mark { margin-bottom: 0.85rem; }
   }
 </style>

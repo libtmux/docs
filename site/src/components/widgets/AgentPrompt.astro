@@ -176,7 +176,7 @@ const activePortRules = items
         </select>
       </label>}
       {/* Beside the label, not in it: a button inside a label passes its click to the select. */}
-      <RerollButton size={showTaskReset ? 'lg' : 'sm'} title="Pick another task" data-action="reroll" />
+      <RerollButton size="lg" title="Pick another task" data-action="reroll" />
     </div>
     <p class="lm-agent-prompt__summary" data-summary hidden={!showSummary}>
       {TOPICS.find((t) => t.id === defaultTopic)!.summary}
@@ -214,20 +214,17 @@ const activePortRules = items
     --lm-agent-prompt-border: var(--color-edge);
     --lm-agent-prompt-fg: var(--text-color);
     --lm-agent-prompt-fg-muted: var(--color-muted);
-    --lm-agent-prompt-accent: var(--theme-primary);
-    --lm-agent-prompt-hover: rgb(0 0 0 / 4%);
+    --lm-agent-prompt-accent: var(--st-ok-fg);
+    --lm-agent-prompt-hover: var(--surface-hover);
     --lm-agent-prompt-mono: var(--font-ibm-plex-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
 
-    border: 1px solid var(--lm-agent-prompt-border);
-    border-radius: 0.375rem;
+    border: 1px solid var(--border-subtle, var(--lm-agent-prompt-border));
+    border-radius: var(--radius-md, 10px);
     background: var(--lm-agent-prompt-bg);
     color: var(--lm-agent-prompt-fg);
+    box-shadow: var(--shadow-sm);
     overflow: hidden;
     margin: 1rem 0;
-  }
-
-  html[data-theme-mode='dark'] .lm-agent-prompt {
-    --lm-agent-prompt-hover: rgb(255 255 255 / 6%);
   }
 
   .lm-agent-prompt__controls {
@@ -236,7 +233,8 @@ const activePortRules = items
     align-items: center;
     gap: 0.75rem;
     padding: 0.7rem 1rem;
-    border-bottom: 1px solid var(--lm-agent-prompt-border);
+    background: var(--surface-elevated);
+    border-bottom: 1px solid var(--border-subtle, var(--lm-agent-prompt-border));
   }
 
   .lm-agent-prompt__control {
@@ -262,6 +260,12 @@ const activePortRules = items
   .lm-agent-prompt__lang-picker .doc-picker > summary {
     min-height: 2.25rem;
     padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-sm, 6px);
+    background: var(--surface-subtle);
+  }
+
+  .lm-agent-prompt .task-picker .doc-picker > summary {
+    background: var(--surface-subtle);
   }
 
   [data-lang-current] {
@@ -298,6 +302,8 @@ const activePortRules = items
     .lm-agent-prompt--full .lm-agent-prompt__controls { gap: 0.5rem; padding-inline: 0.6rem; }
     .lm-agent-prompt--full .lm-agent-prompt__lang,
     .lm-agent-prompt--full .lm-agent-prompt__task { flex: 1 1 100%; }
+    .lm-agent-prompt--full .lm-agent-prompt__control { flex: 1; min-width: 0; }
+    .lm-agent-prompt--full .lm-agent-prompt__select { width: 100%; min-width: 0; }
     .lm-agent-prompt--full .lm-agent-prompt__lang-picker { flex: 1; width: auto; }
     .lm-agent-prompt--full .lm-agent-prompt__lang-static { flex: 1; width: auto; }
     .lm-agent-prompt--full .lm-agent-prompt__summary { display: none; }
@@ -311,20 +317,42 @@ const activePortRules = items
     gap: 0.4rem;
   }
 
+  .lm-agent-prompt .lm-reroll {
+    box-shadow: none;
+    border-radius: var(--radius-sm, 6px);
+  }
+
   .lm-agent-prompt__label {
     font-size: 0.8rem;
     color: var(--lm-agent-prompt-fg-muted);
   }
 
   .lm-agent-prompt__select {
-    appearance: auto;
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    min-height: 2.25rem;
     font: inherit;
-    font-size: 0.85rem;
-    padding: 0.2rem 0.4rem;
-    color: var(--lm-agent-prompt-fg);
-    background: var(--lm-agent-prompt-bg);
-    border: 1px solid var(--lm-agent-prompt-border);
-    border-radius: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    padding: 0.25rem 1.9rem 0.25rem 0.65rem;
+    color: var(--text-color);
+    background: var(--surface-subtle) var(--select-caret-svg) no-repeat right 0.55rem center / 0.75rem 0.75rem;
+    border: 1px solid var(--control-border);
+    border-radius: var(--radius-sm, 6px);
+    cursor: pointer;
+  }
+
+  .lm-agent-prompt__select::picker-icon {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .lm-agent-prompt__select {
+      appearance: auto;
+      background: Canvas;
+      padding-right: 0.5rem;
+    }
   }
 
   .lm-agent-prompt__select:focus-visible {
@@ -390,7 +418,7 @@ const activePortRules = items
    * long prompt. `gutter` gives it a column the prompt cannot scroll under.
    * The background is on the holder, so a gutter reads as part of the block. */
   .lm-agent-prompt__code {
-    background: var(--lm-agent-prompt-code-bg);
+    background: var(--surface-inset, var(--lm-agent-prompt-code-bg));
   }
 
   .lm-agent-prompt--copy-overlay .lm-agent-prompt__code {
@@ -454,9 +482,9 @@ const activePortRules = items
   .lm-agent-prompt__copy {
     appearance: none;
     border: 1px solid var(--control-border);
-    border-radius: 0.25rem;
-    background: var(--lm-agent-prompt-bg);
-    color: var(--lm-agent-prompt-fg-muted);
+    border-radius: var(--radius-sm, 6px);
+    background: var(--surface-elevated);
+    color: var(--text-secondary);
     cursor: pointer;
     font: inherit;
     font-size: 0.75rem;

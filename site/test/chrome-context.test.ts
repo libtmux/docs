@@ -106,7 +106,7 @@ describe('the context strip below bp-phone, before its script runs', () => {
 
   it('leaves a page without script its two pickers: the trigger is hidden by its base rule, not by an attribute the script removes', () => {
     expect(strip).not.toMatch(/data-context-settings-toggle hidden/)
-    expect(strip).toMatch(/\.context-settings-toggle, \.context-settings-back \{ display: none;/)
+    expect(strip).toMatch(/\.context-settings-toggle, \.context-settings-back \{[^}]*display: none;/)
   })
 
   it('has a negative case: the fold that waits for the script is what the check refuses', () => {

@@ -45,7 +45,7 @@ const requiresRow = requires?.tmux ? {
   href: hrefFor(requires.source.file, requires.source.line),
 } : undefined
 ---
-{(rows.length > 0 || requiresRow) && <div class="api-behavior"><dl class="api-behavior__grid" aria-label={`Behaviour of ${symbol.name}`}>
+{(rows.length > 0 || requiresRow) && <div class="api-behavior"><dl class="api-behavior__grid" aria-label={`Behavior of ${symbol.name}`}>
   {rows.map(({ row, label, fact, citation, href }) => <div data-row={row}>
     <dt>{label}</dt>
     <dd><ApiDoc text={fact.text} index={index} context={symbol} citations={false} />{href ? <a class="api-behavior__src" href={href}>{citation}</a> : <span class="api-behavior__src">{citation}</span>}</dd>
@@ -61,15 +61,15 @@ const requiresRow = requires?.tmux ? {
    * block. Cells draw their own end and bottom lines and the grid is pulled over the clip by one pixel, so a last row
    * that is not full leaves page ground, not a grey block.
    */
-  .api-behavior { margin: 0 0 1rem; border: 1px solid var(--color-background-border); border-radius: var(--radius-md, 6px); overflow: hidden; }
+  .api-behavior { margin: 0 0 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md, 10px); overflow: hidden; box-shadow: var(--shadow-sm); }
   /* Under the signature, inside the entry's own border: edge to edge, with no box of its own. */
-  dl.py > dd > .api-behavior:first-child { margin: -0.75rem -1rem 0.75rem; border: 0; border-block-end: 1px solid var(--color-background-border); border-radius: 0; }
-  .api-behavior__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); margin: 0 -1px -1px 0; padding: 0; }
-  .api-behavior__grid > div { padding: 8px 12px; border-inline-end: 1px solid var(--color-background-border); border-block-end: 1px solid var(--color-background-border); background: var(--background-color); }
-  .api-behavior__grid dt { margin: 0; font: 600 0.75rem/1rem var(--font-sans, sans-serif); color: var(--color-foreground-muted); }
-  .api-behavior__grid dd { margin: 2px 0 0; padding: 0; font-size: 0.875rem; line-height: 20px; }
-  .api-behavior__grid dd code { font-size: 0.8125rem; }
-  .api-behavior__src { display: block; margin-top: 2px; font-size: 0.75rem; line-height: 16px; color: var(--color-foreground-muted); text-decoration: none; }
+  dl.py > dd > .api-behavior:first-child { margin: -0.75rem -1rem 0.9rem; border: 0; border-block-end: 1px solid var(--border-subtle); border-radius: 0; box-shadow: none; }
+  .api-behavior__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin: 0 -1px -1px 0; padding: 0; }
+  .api-behavior__grid > div { padding: 10px 14px; border-inline-end: 1px solid var(--border-subtle); border-block-end: 1px solid var(--border-subtle); background: var(--surface-inset); }
+  .api-behavior__grid dt { margin: 0; font: 600 0.6875rem/1rem var(--font-sans, sans-serif); letter-spacing: 0.055em; text-transform: uppercase; color: var(--color-foreground-muted); }
+  .api-behavior__grid dd { margin: 3px 0 0; padding: 0; font-size: 0.8125rem; line-height: 1.4; font-weight: 500; color: var(--text-color); }
+  .api-behavior__grid dd code { font-size: 0.78125rem; }
+  .api-behavior__src { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 0.6875rem; line-height: 15px; font-weight: 400; color: var(--color-foreground-muted); text-decoration: none; }
   a.api-behavior__src:hover { color: var(--color-link); text-decoration: underline; }
   a.api-behavior__src:focus-visible { outline: 2px solid var(--focus-ring-color, var(--theme-primary)); outline-offset: 2px; }
   @media (pointer: coarse) { a.api-behavior__src { display: flex; align-items: center; margin-top: 0; min-height: var(--touch-target); } }

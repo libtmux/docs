@@ -160,22 +160,21 @@
 
 /* Theme mode and color scheme variables */
 :root {
-  /* Default light mode variables */
-  --background-color: white;
-  --text-color: black;
-  --text-color-inverted: white;
+  /* Default light mode variables (prototype warm paper canvas) */
+  --background-color: var(--surface-canvas, #faf9f6);
+  --text-color: #161a20;
+  --text-color-inverted: #ffffff;
 
-  /* Shell prompt, gp-sphinx's Pygments `Generic.Prompt` */
-  /* Violet, 5.4:1 on the white code frame (`#a855f7` was 3.96:1); the dark value below clears the dark frame. */
-  --lm-shell-prompt: #9333ea;
+  /* Shell prompt */
+  --lm-shell-prompt: #7e22ce;
 
-  /* TopNav variables (light mode) */
-  --topnav-background: white;
-  --topnav-border-color: color-mix(in oklab, var(--theme-accent), transparent 90%);
-  --topnav-border-opacity: 0.1;
-  --topnav-text-color: var(--theme-text);
-  --topnav-link-color: var(--theme-primary);
-  --topnav-link-hover-color: color-mix(in oklab, var(--theme-primary), black 10%);
+  /* TopNav variables (light mode frosted glass) */
+  --topnav-background: var(--header-glass, rgba(250, 249, 246, 0.90));
+  --topnav-border-color: var(--border-subtle, rgba(22, 26, 32, 0.095));
+  --topnav-border-opacity: 1;
+  --topnav-text-color: #161a20;
+  --topnav-link-color: #434c59;
+  --topnav-link-hover-color: #161a20;
 
   /* Common variables */
   --loading-screen-min-height: calc(100vh - var(--top-nav-height));
@@ -211,7 +210,7 @@
   --button-height: var(--button-height-md);
 
   /* Focus styling */
-  --focus-ring-color: var(--theme-primary);
+  --focus-ring-color: var(--text-secondary);
   --focus-ring-offset: 2px;
 
   /* Component-specific semantic tokens */
@@ -229,8 +228,8 @@
   --input-border: var(--control-border);
   --input-bg: white;
   --input-text: black;
-  --input-focus-ring: color-mix(in oklab, var(--theme-primary), transparent 70%);
-  --input-focus-border: var(--theme-primary);
+  --input-focus-ring: color-mix(in oklab, var(--text-secondary), transparent 70%);
+  --input-focus-border: var(--text-secondary);
 }
 
 /* Dark mode variables (applies to all themes) */
@@ -268,6 +267,8 @@ html { font-size: clamp(1rem, 1rem + (100vw - 120rem) / 480, 1.25rem); }
   .site-header :is(.topnav-chip, .scheme-cycle, .site-header__mark)::before,
   :is(.site-header-language, .site-header .home-launcher) .doc-picker > summary::before,
   :is(.sidebar-head__up, .sidebar-head__title)::before { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) -.25rem; }
+  .site-header :is(.site-header__controls, .site-header__always) { gap: 10px; }
+  .site-header :is(.site-header__search, .scheme-cycle, .site-header__menu-button) { min-width: 2.25rem; }
   #mobile-toc li > a { display: flex; align-items: center; min-height: var(--touch-target); }
 }
 
@@ -284,6 +285,9 @@ html { font-size: clamp(1rem, 1rem + (100vw - 120rem) / 480, 1.25rem); }
   :is(.prerelease-notice__dismiss, .prerelease-notice__more summary)::after { content: ''; position: absolute; inset: -.25rem -.25rem calc(.25rem + 100% - var(--touch-target)); }
   :is([data-breadcrumb-item], .crumb-collapsed > a, footer ul.flex a, [data-ci-examples] li a) { display: inline-flex; align-items: center; min-height: var(--touch-target); }
   .section-search input { min-height: var(--touch-target); }
+  .site-header :is(.site-header__search, .scheme-cycle, .site-header__menu-button, .header-link, .header-picker > summary), .site-header-context-inline .doc-picker > summary { position: relative; }
+  .site-header :is(.site-header__search, .scheme-cycle, .site-header__menu-button, .header-link, .header-picker > summary)::before,
+  .site-header-context-inline .doc-picker > summary::before { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) min(0px, calc((100% - var(--touch-target)) / 2)); }
   .site-header .scheme-switch__option { position: relative; }
   .site-header .scheme-switch__option::before { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) 0; }
 }
@@ -347,7 +351,7 @@ html:has(.site-header :focus) {
   text-decoration: none;
 }
 .prose .row-anchor-link:hover { color: var(--theme-secondary); }
-html[data-theme-mode="dark"] .prose .row-anchor-link:hover { color: var(--theme-accent); }
+html[data-theme-mode="dark"] .prose .row-anchor-link:hover { color: var(--text-color); }
 @media (hover: hover) and (pointer: fine) {
   .prose .row-label-link::after,
   .prose .row-anchor-link { opacity: 0; }
@@ -397,8 +401,8 @@ html[data-theme-mode="dark"] .prose .row-anchor-link:hover { color: var(--theme-
    background the inactive chips also carry — in dark mode they did, so the
    current port was told apart by weight alone. */
 .topnav-chip[aria-current='page'] {
-  color: var(--theme-accent);
-  background: color-mix(in oklab, var(--topnav-background), var(--theme-accent) 16%);
+  color: var(--text-color);
+  background: var(--selection-bg);
   font-weight: 600;
 }
 
@@ -409,32 +413,21 @@ html[data-theme-mode="dark"] .prose .row-anchor-link:hover { color: var(--theme-
 }
 
 html[data-theme-mode="dark"] {
-  /*
-   * gp-sphinx's page colours, measured from a built page rather than chosen.
-   *
-   * This was slate-900 — `#0f172a`, which is both darker than gp-sphinx's
-   * ground and tinted blue (oklch chroma 0.042 at hue 264 against gp-sphinx's
-   * near-neutral). Reading the two side by side, ours looked like a different
-   * product rather than the same design system, and the API entries we vendor
-   * gp-sphinx's own CSS for sat on a ground it was never drawn against.
-   *
-   * Light already matched exactly: gp-sphinx is white on black there, and so
-   * were we. Only the dark ground diverged.
-   */
-  --background-color: #131416; /* gp-sphinx page background, dark */
-  --text-color: #cfd0d0; /* gp-sphinx body text, dark */
-  --text-color-inverted: black;
+  /* Prototype obsidian 4-step tonal palette */
+  --background-color: var(--surface-canvas, #080b10);
+  --text-color: #eef2f7;
+  --text-color-inverted: #080b10;
 
-  /* Shell prompt, lighter so it holds contrast on the dark ground */
-  --lm-shell-prompt: #c084fc;
+  /* Shell prompt */
+  --lm-shell-prompt: #d2a8ff;
 
-  /* TopNav variables (dark mode) */
-  --topnav-background: #131416;
-  --topnav-border-color: color-mix(in oklab, var(--theme-accent), #1e293b 20%);
-  --topnav-border-opacity: 0.4;
-  --topnav-text-color: white;
-  --topnav-link-color: white;
-  --topnav-link-hover-color: var(--theme-primary);
+  /* TopNav variables (dark mode frosted glass) */
+  --topnav-background: var(--header-glass, rgba(8, 11, 16, 0.88));
+  --topnav-border-color: var(--border-subtle, rgba(255, 255, 255, 0.09));
+  --topnav-border-opacity: 1;
+  --topnav-text-color: #eef2f7;
+  --topnav-link-color: #b4bfd0;
+  --topnav-link-hover-color: #eef2f7;
 
   /* Chart variables (dark mode) */
   --chart-container-background: color-mix(in oklab, var(--background-color), oklch(100% 0 0) 3%);
@@ -821,10 +814,11 @@ html[data-theme="purple"][data-theme-mode="dark"] {
 
   .prose code:not(pre code) {
     overflow-wrap: anywhere;
-    @apply bg-[var(--color-inline-code-background)] text-[var(--theme-primary)] dark:text-[var(--theme-accent)];
+    @apply bg-[var(--color-inline-code-background)] text-[var(--text-color)];
     /* Body weight at 0.875em; the 3px side padding keeps "editor;" from
        reading "editor ;" (records 0025 and the typesetting page). */
     @apply rounded font-normal;
+    border: 1px solid var(--border-subtle);
     padding: 0.125rem 0.1875rem;
     font-size: 0.875em;
     @apply before:content-none! after:content-none!;
@@ -938,7 +932,7 @@ html[data-theme="purple"][data-theme-mode="dark"] {
     padding: 0.45rem 0.9rem 0.45rem 0;
   }
 
-  .prose :where(tbody tr:last-child td) {
+  .prose :where(tbody tr:last-child :is(th, td)) {
     border-bottom: 0;
   }
 
@@ -1027,9 +1021,15 @@ html[data-product-notice-dismissed~='mcp-in-development'] [data-product-notice='
   display: none;
 }
 
+/* Standard top-level release bar is replaced visually by the compact pill inside SiteHeader so chrome stays 52px.
+   ProductNotice (MCP/Workspace) stays visible as a slim dismissible strip outside main. */
+.prerelease-notice[data-prerelease-notice]:not(.product-notice) {
+  display: none;
+}
+
 .prerelease-notice {
-  border-bottom: 1px solid var(--color-background-border);
-  background: var(--color-background-secondary);
+  border-bottom: 1px solid var(--border-subtle, var(--color-background-border));
+  background: var(--surface-subtle, var(--color-background-secondary));
 }
 
 body {
@@ -1066,7 +1066,7 @@ body[data-documentation-layout='reference'] {
 
 .prerelease-notice__inner {
   margin-inline: auto;
-  max-width: var(--site-frame-width, 96rem);
+  max-width: var(--content-max, 92.5rem);
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -1110,7 +1110,7 @@ body[data-documentation-layout='reference'] {
   text-underline-offset: 0.15em;
 }
 
-/* Filled elements use a foreground paired with their own background. */
+/* Tinted warning pill pairs --st-warn-fg against --st-warn-bg with >= 4.5:1 contrast. */
 .prerelease-notice__badge {
   /* `inline-flex` with `line-height: 1`, not the inherited 1.4. A block-level
      strong inside the flex paragraph centred its *box* against the sentence
@@ -1119,9 +1119,10 @@ body[data-documentation-layout='reference'] {
      own box is what makes the three read as one line. */
   display: inline-flex;
   align-items: center;
+  border: 1px solid var(--st-warn-bd);
   border-radius: 0.25rem;
-  background: var(--brand-solid);
-  color: var(--brand-on-solid);
+  background: var(--st-warn-bg);
+  color: var(--st-warn-fg);
   padding: 0.2rem 0.4rem;
   font-size: 0.75rem;
   line-height: 1;
@@ -1282,30 +1283,49 @@ body[data-documentation-layout='reference'] {
  * own.
  */
 .scheme-switch {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  gap: 0.125rem;
+  gap: 1px;
+  min-width: 0;
   margin: 0;
   border: 1px solid var(--control-border);
-  border-radius: var(--radius-md, 0.375rem);
-  padding: 0.125rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-subtle);
+  padding: 2px;
+  height: 2rem;
+  min-height: 2rem;
 }
 
 .scheme-switch__option {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  border-radius: calc(var(--radius-md, 0.375rem) - 0.125rem);
-  padding: 0.2rem 0.45rem;
-  color: var(--topnav-link-color);
+  justify-content: center;
+  gap: 0;
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 0;
+  color: var(--color-muted);
   font-size: 0.75rem;
   line-height: 1;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .scheme-switch__option:hover {
-  background: color-mix(in oklab, var(--topnav-background), var(--topnav-text-color) 10%);
+  color: var(--text-color);
+  background: transparent;
+}
+
+.scheme-switch__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1323,8 +1343,9 @@ body[data-documentation-layout='reference'] {
 html[data-color-scheme='system'] .scheme-switch__option[data-scheme='system'],
 html[data-color-scheme='light'] .scheme-switch__option[data-scheme='light'],
 html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='dark'] {
-  background: color-mix(in oklab, var(--topnav-background), var(--topnav-text-color) 16%);
-  /* The selected label takes the full text colour: the link colour at 12px measured 4.38:1 on this wash. */
+  background: var(--surface-elevated);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
   color: var(--topnav-text-color);
   font-weight: 600;
 }
@@ -1334,6 +1355,8 @@ html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='dark'] {
    because `:has(input:checked)` above matches independently. */
 html[data-color-scheme] .scheme-switch__option:not([data-scheme]) {
   background: none;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 html[data-color-scheme='light'] .scheme-switch__option[data-scheme='system'],
@@ -1343,41 +1366,30 @@ html[data-color-scheme='dark'] .scheme-switch__option[data-scheme='light'],
 html[data-color-scheme='system'] .scheme-switch__option[data-scheme='dark'],
 html[data-color-scheme='light'] .scheme-switch__option[data-scheme='dark'] {
   background: none;
+  border-color: transparent;
+  box-shadow: none;
   font-weight: 400;
+  color: var(--color-muted);
 }
 
-.scheme-switch__option:focus-within {
+.scheme-switch__option:has(:focus-visible) {
+  position: relative;
+  z-index: 1;
   outline: 2px solid var(--focus-ring-color);
   outline-offset: 2px;
 }
 
-.scheme-cycle { display: none; align-items: center; justify-content: center; width: 2rem; height: 1.75rem; padding: .25rem; border: 1px solid var(--control-border); border-radius: var(--radius-md, .375rem); color: var(--topnav-link-color); background: transparent; cursor: pointer; }
+.scheme-cycle { box-sizing: border-box; display: none; align-items: center; justify-content: center; width: 2rem; height: 2rem; min-height: 2rem; padding: 0; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); color: var(--text-secondary); background: var(--surface-subtle); cursor: pointer; transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease; }
 .scheme-cycle [data-scheme-cycle-icon] { display: flex; }
-.scheme-cycle:hover { background: var(--color-surface-hover); }
+.scheme-cycle:hover { background: var(--surface-hover); border-color: var(--text-secondary); color: var(--text-color); }
 .scheme-cycle:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
-@media (max-width: 40rem) {
+@media (max-width: 40rem), (pointer: coarse) {
   @layer base {
     html[data-js] .scheme-cycle[hidden] { display: inline-flex !important; visibility: hidden; }
   }
   html[data-js] .scheme-switch { display: none; }
   .scheme-cycle:not([hidden]) { display: inline-flex; }
   .scheme-switch:has(+ .scheme-cycle:not([hidden])) { display: none; }
-}
-
-/* The scheme labels share the chips' threshold, 80rem: the Menu button no longer takes the room beside them. */
-@media (max-width: 79.999rem) {
-  .scheme-switch__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .scheme-switch__option {
-    padding: 0.25rem 0.35rem;
-  }
 }
 
 /*
@@ -1417,31 +1429,167 @@ main[tabindex='-1']:focus {
  * Language controls use the same height on the homepage and documentation.
  * On phones the picker moves to a second header row.
  */
-/* The bar wraps whenever its content does not fit, at any root size: the controls take a second row rather than running past the
-   viewport or squeezing the language picker to nothing. At the default size they all fit on one row. */
+/* Unified 52px frosted-glass adaptive header matching prototype */
+.site-header {
+  height: auto;
+  min-height: var(--topnav-height, 52px);
+  background: var(--header-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.site-header:has(:is([data-header-menu][open], [data-doc-picker][open])) {
+  z-index: 60;
+}
+
 .site-header__bar {
   margin-inline: auto;
-  max-width: 108rem;
+  max-width: var(--content-max, 92.5rem);
+  min-height: var(--topnav-height, 52px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem var(--site-gutter);
-  min-height: 3.25rem;
+  gap: 6px;
+  padding: 0 max(var(--site-gutter, 16px), env(safe-area-inset-right)) 0 max(var(--site-gutter, 16px), env(safe-area-inset-left));
+}
+
+.site-header__mark {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 7px 4px 3px;
+  border-radius: var(--radius-sm, 6px);
+  color: var(--text-color);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-header__mark:hover {
+  background: var(--surface-hover);
+}
+
+.site-header__ctx {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.site-header__sep {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.55;
+  flex: 0 0 auto;
+  user-select: none;
 }
 
 .site-header-language {
   display: flex;
   align-items: center;
+  gap: 3px;
   min-width: 0;
 }
 
 .site-header-language [data-page-port-switcher] > summary {
-  padding-inline: .55rem;
+  box-sizing: border-box;
+  height: 2rem;
+  min-height: 2rem;
+  padding: 0 .55rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--text-color);
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1;
+  gap: .45rem;
+}
+.site-header-language [data-page-port-switcher] > summary:hover,
+.site-header-language [data-page-port-switcher][open] > summary {
+  background: var(--surface-hover);
+  border-color: var(--border-subtle);
+}
+.site-header-language .doc-picker > summary > .page-port-icon > img {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.site-header-language [data-page-port-switcher] > summary > .doc-picker-caret { margin-inline: .40625rem; }
+@media (max-width: 29.999rem) {
+  .site-header-language [data-page-port-switcher] > summary > .doc-picker-caret { margin-inline: 0; }
 }
 
-.site-header-language .doc-picker-caret { margin-inline: .40625rem; }
+.site-header-context-inline {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
 
+.site-header__maturity {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+  color: var(--color-foreground-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.site-header__maturity--unreleased {
+  border-style: dashed;
+}
+
+@media (max-width: 63.999rem) {
+  .site-header__maturity { display: none; }
+}
+/* Suppress duplicate release-stage pill in header when a ProductNotice banner is already shown. */
+body:has(.product-notice) .site-header__maturity,
+body:has(.product-notice) .site-header .surface-current__badge { display: none; }
+@media (max-width: 24rem) {
+  .prerelease-notice--collapsible .prerelease-notice__lead { display: none; }
+}
+@media (max-height: 30rem) {
+  .prerelease-notice--collapsible .prerelease-notice__inner { padding-block: 0.125rem; min-height: 2rem; }
+}
+@media (max-width: 39.999rem) {
+  body { --site-gutter: 0.625rem; }
+  .site-header__mark { padding-inline: 0 6px; }
+}
+@media (width <= 35rem) {
+  .site-header__bar { flex-wrap: wrap; padding-block: 4px; gap: 6px; }
+  .site-header__ctx { order: 5; flex-basis: 100%; border-top: 1px solid var(--border-subtle); padding-top: 4px; min-width: 0; }
+  .site-header-language { flex: 0 1 auto; justify-content: flex-start; min-width: 0; max-width: 100%; }
+  .site-header-language > .site-header__sep:first-child { display: none; }
+  .site-header-language [data-page-port-switcher] > summary { padding-inline: 0.15rem 0.45rem; }
+  .site-header-context-inline { flex: 1 1 0; min-width: 0; }
+}
+@media (width > 35rem) {
+  .site-header__bar:has(.site-header-context-inline) { flex-wrap: nowrap; }
+  .site-header__bar:has(.site-header-context-inline) .site-header-language { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+  .site-header__bar:has(.site-header-context-inline) .site-header-language > [data-page-port-switcher] { flex: 0 0 auto; }
+  .site-header-context-inline { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+}
+@media (max-width: 24rem) {
+  .site-header-language { flex-wrap: nowrap; min-width: 0; }
+  .site-header-language [data-page-port-switcher] > summary { gap: .3rem; padding-inline: .35rem; }
+}
+/* Keep unenhanced header/launcher picker panels bounded and scrollable at all widths. */
+.site-header :is(.site-header-language, .home-launcher) .doc-picker:not([data-enhanced]) > .doc-picker-panel {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 @media (max-width: 46rem) {
   .site-header-language .doc-picker:not([data-enhanced]) > .doc-picker-panel {
     position: fixed;
@@ -1451,77 +1599,57 @@ main[tabindex='-1']:focus {
   }
 }
 
-@media (max-width: 35rem) {
-  .site-header-language { order: 5; flex-basis: 100%; padding-block: .25rem; }
-}
-
-@media (max-width: 24rem) {
-  .site-header-language [data-page-port-switcher] > summary { gap: .3rem; padding-inline: .35rem; }
-}
-
-.site-header__mark {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
 .site-header__spacer {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 4px;
 }
 
-/* The search and colour controls and the Menu button wrap as one group and sit at the end of their row, so a bar that wraps never
-   leaves the button alone at the start of a row of its own. The group keeps the bar's gap between them. */
 .site-header__controls {
   display: flex;
   align-items: center;
-  gap: inherit;
-  flex: none;
+  gap: 5px;
+  flex: 0 0 auto;
   margin-inline-start: auto;
 }
 
 .site-header__always {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  flex: none;
+  gap: 5px;
+  flex: 0 0 auto;
 }
 
 .site-header__search,
-.site-header .scheme-switch,
 .site-header__menu-button {
   box-sizing: border-box;
-  height: 1.75rem;
+  height: 2rem;
+  min-height: 2rem;
 }
 
-/*
- * The current port's repository, package host and API reference, then the
- * disclosure that lists every other destination, at the height of the search,
- * colour and menu controls. The links and the disclosure's trigger are chips
- * of one shape; the label shows from 80rem and the mark alone, with its
- * accessible name, carries the 48rem to 80rem range. The disclosure is a
- * picker (documentation-picker.css).
- */
+/* Direct 1-click external links inline from 48rem, matching Search/Scheme/Menu controls. */
 .site-header__destinations {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  flex: none;
+  gap: 5px;
+  margin-right: 4px;
+  flex: 0 0 auto;
 }
 
 .site-header .header-link,
 .site-header .header-picker > summary {
   box-sizing: border-box;
-  height: 1.75rem;
-  min-height: 0;
-  gap: 0.35rem;
+  height: 2rem;
+  min-height: 2rem;
+  gap: 5px;
   padding: 0 0.5rem;
   border: 1px solid var(--control-border);
-  border-radius: var(--radius-md, 0.375rem);
-  background: color-mix(in oklab, var(--topnav-background), var(--topnav-text-color) 7%);
-  color: var(--topnav-link-color);
-  font-size: 0.875rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
   line-height: 1;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
 }
 
 .site-header .header-link {
@@ -1532,23 +1660,40 @@ main[tabindex='-1']:focus {
   white-space: nowrap;
 }
 
+.site-header .header-link__arrow {
+  opacity: 0.65;
+  flex: 0 0 auto;
+}
+
 .site-header .header-link:is(:hover, :focus-visible),
 .site-header .header-picker > summary:is(:hover, :focus-visible),
 .site-header .header-picker[open] > summary {
-  background: color-mix(in oklab, var(--topnav-background), var(--topnav-text-color) 16%);
-  color: var(--topnav-link-hover-color);
+  background: var(--surface-hover);
+  color: var(--text-color);
+  border-color: var(--text-secondary);
+}
+
+.site-header .header-link:focus-visible,
+.site-header .header-picker > summary:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
 }
 
 .site-header .header-picker .doc-picker-caret {
   margin-left: 0;
 }
 
-/* A chip with a mark is self-explanatory, and the hint's glyph would widen a bar with no room. */
+/* Suppress duplicate pseudo-element external arrow since HeaderLinks renders a matched SVG. */
 .site-header a.header-link[data-external-link]::after {
   content: none;
 }
 
-/* The brand colour arrives on interaction, as on the links in a port's hero. */
+.site-header .header-link .registry-icon--pypi {
+  width: 1.125rem;
+  height: 1.125rem;
+  object-fit: contain;
+}
+
 .site-header .header-link:is(:hover, :focus-visible) .registry-icon,
 .site-header .header-picker > summary:is(:hover, :focus-visible) .registry-icon {
   color: var(--icon-brand);
@@ -1559,19 +1704,48 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   color: var(--icon-brand-dark);
 }
 
-/* A panel with no script hangs from its trigger's right edge, never off the viewport. */
+@media (max-width: 47.999rem) {
+  .site-header__destinations { display: none; }
+}
+@media (max-width: 79.999rem) {
+  .site-header__destinations :is(.header-link__label, .header-picker__label, .header-link__arrow) { display: none; }
+  .site-header__destinations .header-link { width: 2rem; padding: 0; gap: 0; justify-content: center; }
+  .site-header__destinations .header-picker > summary { min-width: 2rem; justify-content: center; padding-inline: 0.375rem; gap: 0.25rem; }
+}
+@media (pointer: coarse) {
+  .site-header__destinations { gap: 10px; margin-right: 0; }
+  .site-header__destinations .header-link { min-width: 2.25rem; }
+}
+
 .site-header__destinations .header-picker:not([data-enhanced]) > .doc-picker-panel {
   left: auto;
   right: 0;
 }
 
+/* Inset search trigger matching scheme switcher and menu button */
 .site-header__search {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.875rem;
+  gap: 7px;
+  padding: 0 9px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
   line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.site-header__search:hover {
+  background: var(--surface-hover);
+  border-color: var(--text-secondary);
+  color: var(--text-color);
+}
+.site-header__search:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
 }
 
 /* ── The disclosure ─────────────────────────────────────
@@ -1590,12 +1764,24 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   align-items: center;
   gap: 0.35rem;
   border: 1px solid var(--control-border);
-  border-radius: var(--radius-md, 0.375rem);
-  padding: 0.3rem 0.5rem;
-  font-size: 0.875rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  padding: 0 0.55rem;
+  font-size: 0.8125rem;
   line-height: 1;
   cursor: pointer;
   list-style: none;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.site-header__menu-button:hover {
+  background: var(--surface-hover);
+  border-color: var(--text-secondary);
+  color: var(--text-color);
+}
+.site-header__menu-button:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
 }
 
 .site-header__menu-button::-webkit-details-marker {
@@ -1624,10 +1810,10 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   max-height: calc(100dvh - 5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid var(--color-background-border);
-  border-radius: 0.5rem;
-  background: var(--color-background-secondary);
-  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.35);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-elevated);
+  box-shadow: var(--shadow-md);
   padding: 0.75rem;
   display: flex;
   flex-direction: column;
@@ -1650,6 +1836,11 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   min-height: var(--touch-target);
 }
 
+/* Hide closed header menu panel layout boxes so hidden chips do not inflate viewport clipping checks. */
+.site-header__menu:not([open]) > .site-header__panel:not(:popover-open) {
+  display: none;
+}
+
 .site-header__panel-row {
   display: flex;
   flex-wrap: wrap;
@@ -1667,25 +1858,12 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
 /* Narrow phones: the search label goes, the icon stays. Below this the bar is
    a wordmark and three controls, which is what fits on 320px. */
 @media (max-width: 26rem) {
-  body {
-    --site-gutter: 0.75rem;
-  }
-
   .site-header__search-label {
     display: none;
   }
 
   .site-header__bar {
     gap: 0.5rem;
-  }
-}
-
-/* A landscape phone has ~320px of height and the sticky bar is charged
-   against every one of them. */
-@media (max-height: 30rem) {
-  .site-header__bar {
-    min-height: 2.5rem;
-    padding-block: 0.25rem;
   }
 }
 
@@ -1749,25 +1927,14 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
 }
 
 .page-control {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 1.5rem;
-  padding: 0.25rem 0.5rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.55rem;
   font-size: 0.875rem;
   line-height: 1;
-}
-
-.page-port-switcher__summary { gap: 0.35rem; }
-
-/* Points down when the list is closed and up when it is open, so the control
-   says which way it is going rather than only that it opens. */
-.page-port-switcher__caret {
-  transition: transform 120ms ease;
-}
-
-[open] > .page-port-switcher__summary .page-port-switcher__caret {
-  transform: rotate(180deg);
 }
 
 /*
@@ -1777,9 +1944,6 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
  * 48rem and the bar holds them from there, so exactly one copy is displayed
  * and focusable.
  */
-@media (max-width: 47.999rem) {
-  .site-header__destinations { display: none; }
-}
 @media (min-width: 48rem) {
   .site-header__panel-destinations { display: none; }
 }
@@ -1790,41 +1954,162 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
 /* The shortcut cap rides with the labels, from 80rem. */
 .site-header__search-hint {
   display: none;
-  padding: .125rem .3rem;
-  border: 1px solid var(--control-border, #7f8d9b);
-  border-bottom-width: 2px;
-  border-radius: var(--radius-xs, .25rem);
-  background: transparent;
-  color: var(--topnav-link-color);
-  font: 500 0.75rem/1 var(--font-mono, ui-monospace, monospace);
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface-elevated);
+  color: var(--color-muted);
+  font: 500 10.5px/1 var(--font-mono, ui-monospace, monospace);
   letter-spacing: 0;
   white-space: nowrap;
 }
 @media (min-width: 80rem) {
-  .site-header__search-hint { display: inline-block; }
+  .site-header__search-hint { display: inline-flex; }
+  .site-header__search { padding: 0 6px 0 9px; }
 }
-/* A host's name is longer than the word it replaces, so the labels wait for more room than the search label does. */
-@media (max-width: 79.999rem) {
-  .site-header__destinations :is(.header-link__label, .header-picker__label) { display: none; }
-}
-/* The Menu button carries its word with the other labels, from the chips' 80rem: below it the word would squeeze the language picker beside it. */
+/* The shortcut cap rides with the labels, from 80rem. */
 @media (max-width: 79.999rem) {
   .site-header__menu-label { display: none; }
+  .site-header__menu-button { width: 2rem; padding: 0; gap: 0; justify-content: center; }
   .site-header__bar { gap: 0.5rem; }
 }
 @media (max-width: 69.999rem) {
   .site-header__search-label { display: none; }
+  .site-header__search { width: 2rem; padding: 0; gap: 0; justify-content: center; }
 }
 @media (max-width: 20rem) {
   body { --site-gutter: .5rem; }
-  .site-header__bar { column-gap: .25rem; }
+  .site-header__bar { gap: 4px; column-gap: .25rem; }
+  .site-header__mark { font-size: 0.875rem; padding-inline: 2px 4px; }
+  .site-header :is(.site-header__controls, .site-header__always) { gap: 4px; }
+  .site-header__language, .site-header-language { gap: 2px; }
+  .site-header-language [data-page-port-switcher] > summary { padding-inline: .25rem; gap: .2rem; }
+}
+@media (pointer: coarse) and (max-width: 20rem) {
+  .site-header :is(.topnav-chip, .site-header__search, .site-header__menu-button, .scheme-cycle, .site-header__mark)::before,
+  :is(.site-header-language, .site-header .home-launcher) .doc-picker > summary::before {
+    inset-inline: 0;
+  }
 }
 
+.brand-action,
+.brand-action-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: var(--ui-control-h, 2.25rem);
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md, 0.375rem);
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
+}
 .brand-action {
   background: var(--brand-solid);
   color: var(--brand-on-solid);
+  font-weight: 600;
 }
 .brand-action:hover {
-  background: color-mix(in srgb, var(--brand-solid), #000 12%);
+  background: color-mix(in srgb, var(--brand-solid), var(--brand-action-hover-mix, var(--shadow-base)) var(--brand-action-hover-share, 14%));
   color: var(--brand-on-solid);
+}
+.brand-action:active,
+.brand-action-secondary:active { transform: translateY(0.5px); }
+.brand-action-secondary {
+  background: var(--surface-elevated);
+  color: var(--text-color);
+  border-color: var(--border-strong, var(--control-border));
+  font-weight: 500;
+}
+.brand-action-secondary:hover {
+  background: var(--color-surface-hover);
+  color: var(--text-color);
+}
+.brand-action:focus-visible,
+.brand-action-secondary:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.ui-arrow { display: block; flex: none; }
+.ui-link-arrow { display: inline-flex; align-items: center; gap: 0.3rem; line-height: 1.25; }
+.ui-link-arrow .ui-arrow { transition: transform 140ms ease; }
+.ui-link-arrow:hover .ui-arrow { transform: translateX(2px); }
+
+/* Zero-specificity optical centering for single-line interactive controls. Truncated picker labels are excluded so underscores and descenders never clip. */
+:where(.brand-action, .brand-action-secondary, .topnav-chip, .landing-products label, .api-member-chips button, .api-eq-chipset button, .api-member-expand-all, .page-control, .toolbar-button, .lm-source-action, .site-header__search-hint) > :where(span:not(.doc-picker-label):not(.page-port-name):not(.page-port-short-name):not(.api-nav__name):not(.api-nav__kind):not(.api-badge)) {
+  display: block;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+:where(.brand-action, .brand-action-secondary, .topnav-chip, .api-member-chips button, .api-eq-chipset button, .api-member-expand-all, .site-header__search-hint):where(:not(:has(*))) {
+  text-box: trim-both cap alphabetic;
+  line-height: 1;
+}
+@supports not (text-box: trim-both cap alphabetic) {
+  :where(.brand-action, .brand-action-secondary, .topnav-chip, .api-member-chips button, .api-eq-chipset button, .page-control, .toolbar-button, .lm-source-action) {
+    align-items: center;
+  }
+}
+
+/* Custom optical <select> without double carets in modern Chromium. */
+.page-toolbar-controls--reference select,
+.ui-select {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  height: var(--ui-control-sm-h, 2rem);
+  line-height: calc(var(--ui-control-sm-h, 2rem) - 2px);
+  padding: 0 1.75rem 0 0.625rem;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-subtle) var(--select-caret-svg) no-repeat right 0.55rem center / 0.75rem 0.75rem;
+  color: var(--text-color);
+  cursor: pointer;
+}
+:is(.page-toolbar-controls--reference select, .ui-select)::picker-icon { display: none; }
+@media (forced-colors: active) {
+  .page-toolbar-controls--reference select,
+  .ui-select {
+    appearance: auto;
+    background-image: none;
+    padding-inline-end: 0.625rem;
+  }
+}
+
+/* Short landscape header tightening while keeping pseudo-element touch targets and notch safe areas intact. */
+@media (max-height: 480px) {
+  .site-header__bar {
+    min-height: 2.75rem;
+    padding-block: 0.25rem;
+    padding-inline-start: max(var(--site-gutter), env(safe-area-inset-left));
+    padding-inline-end: max(var(--site-gutter), env(safe-area-inset-right));
+  }
+}
+
+/* Keep truncated header picker labels unclipped on underscores and descenders. */
+.site-header :is(.page-port-name, .page-port-short-name),
+.doc-picker > summary :is(.page-port-name, .page-port-short-name) {
+  line-height: 1.3;
+  padding-block: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-action,
+  .brand-action-secondary,
+  .ui-link-arrow .ui-arrow,
+  .site-header__search,
+  .site-header__menu-button,
+  .site-header .header-link,
+  .site-header .header-picker > summary,
+  .scheme-cycle,
+  .scheme-switch__option,
+  .topnav-chip { transition: none; }
 }

@@ -46,7 +46,7 @@ const lead = concept ? 'Pin versions.' : product === 'mcp' ? 'Tools may change.'
       <span class="prerelease-notice__lead" aria-hidden="true">{lead}</span>
       <span class="prerelease-notice__full">
         {status.text}
-        {concept && <>Pin the example and the core library together. <a href={withRoot(PRODUCT_STATUS_GUIDE)}>What concept means</a></>}
+        {concept && <>Pin the example and the core library together. <a href={withRoot(PRODUCT_STATUS_GUIDE)}>Learn more</a></>}
       </span>
     </p>
     {/* Below 64rem the sentence waits behind this disclosure, which opens without a script (`global.css`, `.prerelease-notice--collapsible`). */}

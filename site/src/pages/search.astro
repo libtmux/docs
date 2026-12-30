@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 import SearchPanel from '../components/SearchPanel.astro'
 import PageToolbar from '../components/PageToolbar.astro'
 import { withRoot } from '../lib/site-root'
-import { portTree, PORT_BY_SLUG, portPageUrl, referenceUrl } from '../lib/ports'
+import { portHomeUrl, portTree, PORT_BY_SLUG, portPageUrl, referenceUrl } from '../lib/ports'
 import { buildTarget } from '../lib/versions'
 
 const port = PORT_BY_SLUG[process.env.LIBTMUX_DOCS_PORT ?? '']
@@ -11,7 +11,9 @@ const port = PORT_BY_SLUG[process.env.LIBTMUX_DOCS_PORT ?? '']
 const version = buildTarget(process.env).version
 const searchHref = port ? withRoot(`/${portTree(port.slug, version)}search/`) : withRoot('/search/')
 const fallbackLinks = port ? [{ label: `${port.name} API index`, href: referenceUrl(port, version) }, { label: `${port.name} guides`, href: portPageUrl(port, version, 'guides') }] : undefined
-const breadcrumbs = [{ name: 'libtmux', url: withRoot('/') }, { name: 'Search', url: searchHref }]
+const breadcrumbs = port
+  ? [{ name: 'libtmux', url: withRoot('/') }, { name: port.name, url: portHomeUrl(port, version) }, { name: 'Search', url: searchHref }]
+  : [{ name: 'libtmux', url: withRoot('/') }, { name: 'Search', url: searchHref }]
 
 /**
  * The search page: the same panel the Cmd-K modal uses.

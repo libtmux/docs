@@ -292,7 +292,7 @@ describe('the shared product hero', () => {
     expect(product).toMatch(/<p class="port-hero__tagline[^"]*"[^>]*>One sentence\.<\/p>/)
     expect(product).not.toContain('port-hero__links')
     const landing = await renderAstroTemplate(template, { props: { name: 'libtmux for Rust', tagline: 'Rust-based tmux client', logo: '/logo.svg' } })
-    expect(landing).toMatch(/class="port-hero max-w-4xl[^"]*"/)
+    expect(landing).toMatch(/class="port-hero max-w-5xl[^"]*"/)
     expect(landing).toContain('Rust-based tmux client')
     expect(landing).not.toContain('port-hero--product')
   })

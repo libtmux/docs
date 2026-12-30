@@ -30,14 +30,20 @@
   --core-hit-start: calc(var(--gutter-w) / 2 - min(var(--core-hit) / 2, var(--code-hang-room, 1rem)));
   /* A code block's copy button: its offset from the top of the block plus its 2rem square. */
   --core-copy-reach: 2.5rem;
-  /* The edge above code that has scrolled. Black in both themes: a light shadow glows on the dark one. */
-  --core-scroll-shade: rgb(0 0 0 / 0.5);
+  /* The edge above code that has scrolled: subtle in light mode, deeper in dark mode. */
+  --core-scroll-shade: rgb(15 19 26 / 0.10);
   --core-scroll-shadow: inset 0 var(--space-2) var(--space-2) calc(-1 * var(--space-2)) var(--core-scroll-shade);
+  --color-edge: var(--border-subtle);
   border: var(--mcp-edge) solid var(--color-edge);
-  border-radius: var(--card-radius, 0.5rem);
-  background: var(--color-surface);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface-elevated, var(--color-surface));
+  box-shadow: var(--shadow-sm);
   /* The controls tooltip escapes vertically while code/stage corners round themselves. */
   overflow: visible;
+}
+
+html[data-theme-mode='dark'] .home-example-player {
+  --core-scroll-shade: rgb(0 0 0 / 0.35);
 }
 
 .home-example-player:has([data-hang-n='2']) { --hang-n: 2; }
@@ -99,6 +105,7 @@
 /* The program is sized to its column less the frame's standard 0.75rem a side, from 13px (record 0032) to 14px. Step markers hang outside the code, never in this padding (record 0058). */
 .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code {
   --ec-codePadInl: 0.75rem;
+  --ec-codeBg: var(--surface-inset);
   --ec-codeFontSize: clamp(0.8125rem, calc((100cqi - 1.5rem) / (var(--home-code-columns) * 0.625)), 0.875rem);
   position: relative;
 }
@@ -128,6 +135,21 @@
   &[data-earlier-lines] { box-shadow: var(--core-scroll-shadow); }
 }
 
+/* Soft bottom scroll fade cue on both code and step-bead rail so truncated lines and hollow beads dissolve instead of shearing against the toolbar border. */
+.home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code .frame:has(> pre[data-later-lines]) {
+  position: relative;
+}
+.home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code .frame:has(> pre[data-later-lines])::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 2.25rem;
+  background: linear-gradient(to bottom, transparent, var(--ec-codeBg, var(--surface-inset)));
+  pointer-events: none;
+  z-index: 2;
+}
+
 /* The card does not clip, so the code rounds its own start corners (the end corner too where the code stands alone above the tmux). */
 .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code :is(.frame, pre) {
   border-start-start-radius: var(--core-code-radius);
@@ -135,11 +157,20 @@
 }
 
 /* Named, because the code column is a container of its own (the font size follows its width) and must not answer for the player. */
-@container core-player (min-width: 44rem) {
+@container core-player (min-width: 48rem) {
   .home-example-stage {
-    grid-template-columns: minmax(0, 1fr) 19.5rem;
+    grid-template-columns: minmax(0, 2fr) minmax(17.5rem, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    height: 35rem;
+    height: clamp(20.5rem, calc(100dvh - 26rem), 29.5rem);
+  }
+
+  /* On the root landing page the hero and product switcher share the first fold, so trim stage height so the Play bar clears 900px. */
+  .home-landing .home-example-stage {
+    height: clamp(20rem, calc(100dvh - 27.5rem), 27.5rem);
+  }
+
+  .home-landing .core-player__tmux {
+    padding: 0.5rem 0.75rem 0.25rem;
   }
 
   .home-example-stage > .home-example-code,
@@ -160,8 +191,26 @@
     border-inline-start: var(--mcp-edge) solid var(--color-edge);
   }
 
+  .home-example-stage > .core-player__side[data-side-more] > .core-player__results {
+    -webkit-mask-image: linear-gradient(to bottom, var(--text-color) 0, var(--text-color) calc(100% - 2.5rem), transparent 100%);
+    mask-image: linear-gradient(to bottom, var(--text-color) 0, var(--text-color) calc(100% - 2.5rem), transparent 100%);
+  }
+
+  @media (forced-colors: active) {
+    .home-example-stage > .core-player__side[data-side-more] > .core-player__results {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
   .home-example[data-player] .home-example-player .home-example-stage > .home-example-code > .home-example-view .expressive-code :is(.frame, pre) {
     border-start-end-radius: 0;
+  }
+}
+
+@container core-player (min-width: 78rem) {
+  .home-example-stage {
+    grid-template-columns: minmax(0, 1.45fr) minmax(17.5rem, 1fr);
   }
 }
 
@@ -201,7 +250,12 @@ html[data-js] .home-example-player {
   }
 }
 
-@container core-player (width < 44rem) {
+@container core-player (width < 48rem) {
+  .mcp-replay__tip {
+    bottom: auto;
+    top: calc(100% + 0.25rem);
+  }
+
   .home-example-player > .home-example-stage {
     grid-row: 1 / span 4;
     grid-template-rows: subgrid;
@@ -271,6 +325,14 @@ html[data-js] .home-example-player {
   }
 }
 
+@media (height >= 30rem) {
+  @container core-player (width >= 36rem) and (width < 48rem) {
+    .home-example[data-player] :is(.home-example-player[data-preview-hidden], html[data-core-preview] .home-example-player:not([data-live])) .home-example-stage > .home-example-code > .home-example-view .expressive-code pre {
+      height: calc(clamp(25rem, calc(100dvh - 19rem), 34rem) - var(--home-toolbar-row, 0rem));
+    }
+  }
+}
+
 @container core-player (min-width: 44rem) {
   :is(.home-example-player[data-preview-hidden], html[data-core-preview] .home-example-player:not([data-live])) .home-example-stage {
     grid-template-columns: minmax(0, 1fr);
@@ -282,9 +344,7 @@ html[data-js] .home-example-player {
 }
 
 /*
- * The call a reader is previewing from its marker, then the call being shown. A tint, not a bar: the code's own colours stay readable on it
- * (record 0079): `--color-link` at these shares over the code background keeps every syntax ink at 4.5:1 or more. The shares differ by
- * theme; dark is the resolved data-theme-mode or, before the theme script runs, the system preference, as in tokens.css.
+ * The call a reader is previewing from its marker, then the call being shown. A neutral tint, not a bar or port hue: the code's own colours stay readable on it.
  */
 .home-example-view {
   --core-tint-hover: 5%;
@@ -304,15 +364,15 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .home-example-view .ec-line.is-hover {
-  background: color-mix(in srgb, var(--color-link) var(--core-tint-hover), transparent);
+  background: color-mix(in srgb, var(--text-color) var(--core-tint-hover), transparent);
 }
 
 .home-example-view .ec-line.is-line-hover:not(.is-current) {
-  background: color-mix(in srgb, var(--color-link) var(--core-tint-hover), transparent);
+  background: color-mix(in srgb, var(--text-color) var(--core-tint-hover), transparent);
 }
 
 .home-example-view .ec-line.is-current {
-  background: color-mix(in srgb, var(--color-link) var(--core-tint-current), transparent);
+  background: color-mix(in srgb, var(--text-color) var(--core-tint-current), transparent);
 }
 
 /* Focus gently towards the active lines when actively stepping, while leaving every line crisp at rest. Only opacity eases: a tint snaps, so a theme switch repaints the code at once. */
@@ -321,7 +381,7 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .home-example-player.is-stepping .expressive-code .ec-line:not(.is-current):not(.is-hover):not(.is-line-hover) {
-  opacity: 0.68;
+  opacity: 0.92;
 }
 
 /*
@@ -612,16 +672,25 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 @container core-player (max-width: 22rem) {
-  .home-example-toolbar {
-    gap: 0 0.5rem;
-    padding: 0 0.375rem 0 0.5rem;
+  .home-example-player .home-example-toolbar {
+    flex-wrap: nowrap;
+    gap: 0.25rem;
+    padding: 0.35rem 0.375rem;
   }
 
-  .home-example-toolbar .core-copy {
-    padding: 0 0.375rem;
+  .home-example-player .home-example-toolbar label {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.7rem;
   }
 
-  .home-example-toolbar .core-copy__label {
+  .home-example-player .home-example-toolbar .core-copy {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+  }
+
+  .home-example-player .home-example-toolbar .core-copy__label {
     display: none;
   }
 }
@@ -642,7 +711,7 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .home-example-toolbar .core-copy[data-copied] {
-  color: var(--color-link);
+  color: var(--text-color);
 }
 
 /* High enough that the icon clears the second line's text: a step's call mostly comes to rest there (record 0100). */
@@ -674,7 +743,7 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .expressive-code .core-copy[data-copied] {
-  color: var(--color-link);
+  color: var(--ec-codeFg, var(--text-color));
 }
 
 .expressive-code .core-copy:focus-visible {
@@ -703,8 +772,24 @@ html[data-theme-mode="dark"] .home-example-view {
 }
 
 .core-player__tmux .mcp-tmux {
-  width: min(100%, 19.5rem);
+  width: min(100%, 21.5rem);
   margin-inline: auto;
+}
+
+.core-player__tmux .mcp-pane {
+  font-size: 0.7rem;
+}
+
+.core-player__tmux .mcp-pane__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: visible;
+}
+
+@container core-player (min-width: 48rem) and (max-width: 77.999rem) {
+  .core-player__tmux .mcp-pane {
+    font-size: 0.65rem;
+  }
 }
 
 /* The results are as tall as the tallest step's (the steps share one grid cell below), so no result scrolls (record 0099). */
@@ -985,7 +1070,12 @@ html[data-js] .core-player__results > .core-result[data-off] {
 @media (pointer: coarse) {
   .home-example-player {
     --core-hit: var(--touch-target);
-    --core-chip: var(--touch-target);
     --core-copy-reach: calc(0.5rem + var(--touch-target));
+  }
+
+  .expressive-code .core-step-group:is(:hover, :focus-within, [data-open]):not([data-closed]) > .core-step::after {
+    content: '';
+    position: absolute;
+    inset: calc((var(--core-chip) - var(--touch-target)) / 2);
   }
 }

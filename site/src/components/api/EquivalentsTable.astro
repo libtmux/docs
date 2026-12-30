@@ -48,6 +48,11 @@ const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'p
       {filterable && <div class="api-eq-chipset" role="group" aria-label="Show" data-eq-filter hidden>
         <button type="button" aria-pressed="true" data-eq-show="all">All mapped</button>
         <button type="button" aria-pressed="false" data-eq-show="diff">Only with differences</button>
+        <label class="api-eq-search">
+          <span class="sr-only">Filter programming languages and symbols</span>
+          <input type="search" placeholder="Filter port or symbol" autocomplete="off" spellcheck="false" data-eq-query />
+        </label>
+        <span class="sr-only" role="status" aria-live="polite" data-eq-status></span>
       </div>}
       <div class="api-eq-wrap">
         <table class="api-eq-table">
@@ -73,6 +78,7 @@ const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'p
             </tr>)}
           </tbody>
         </table>
+        <p class="api-eq-empty" data-eq-empty hidden>No matching equivalents.</p>
       </div>
       {(group.absent.length > 0 || generic || unmapped) && <div class="api-eq-absent">
         {group.absent.map((row) => <div class="api-eq-state">
@@ -86,19 +92,37 @@ const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'p
   })}
 </RelationshipCollection>
 <script>
-  /** "Only with differences": the page's own row stays, every other row is kept or hidden. Without script the chips never show. */
+  /** "Only with differences" and programming language filter. Without script the controls never show. */
   function mount(root: HTMLElement) {
     const bar = root.querySelector<HTMLElement>('[data-eq-filter]')
     if (!bar || bar.dataset.ready) return
     bar.dataset.ready = 'true'
     bar.hidden = false
+    const input = bar.querySelector<HTMLInputElement>('[data-eq-query]')
+    const status = bar.querySelector<HTMLElement>('[data-eq-status]')
+    const empty = root.querySelector<HTMLElement>('[data-eq-empty]')
+    let only = false
+    const apply = () => {
+      const q = (input?.value ?? '').trim().toLowerCase()
+      let shown = 0
+      for (const row of root.querySelectorAll<HTMLElement>('tbody tr')) {
+        const text = (row.textContent ?? '').toLowerCase()
+        const hideForDiff = only && !row.hasAttribute('aria-current') && !row.hasAttribute('data-differs')
+        const hideForQuery = Boolean(q) && !text.includes(q)
+        row.hidden = hideForDiff || hideForQuery
+        if (!row.hidden) shown += 1
+      }
+      if (empty) empty.hidden = shown > 0
+      if (status) status.textContent = `${shown} matching ${shown === 1 ? 'entry' : 'entries'}`
+    }
     bar.addEventListener('click', (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>('[data-eq-show]')
       if (!button) return
       for (const other of bar.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === button))
-      const only = button.dataset.eqShow === 'diff'
-      for (const row of root.querySelectorAll<HTMLElement>('tbody tr')) row.hidden = only && !row.hasAttribute('aria-current') && !row.hasAttribute('data-differs')
+      only = button.dataset.eqShow === 'diff'
+      apply()
     })
+    input?.addEventListener('input', apply)
   }
   const run = () => document.querySelectorAll<HTMLElement>('[data-eq-group]').forEach(mount)
   document.addEventListener('astro:page-load', run)
@@ -125,11 +149,18 @@ const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'p
   .api-eq-count { font: 400 0.75rem/1 var(--font-sans, sans-serif); color: var(--color-foreground-muted); font-variant-numeric: tabular-nums; }
   .api-eq-why { margin: 0 0 .5rem; max-inline-size: var(--eq-measure); font-size: 0.8125rem; line-height: 19.5px; color: var(--color-foreground-muted); }
   .api-eq-why b { font-weight: 600; color: var(--text-color); }
-  .api-eq-chipset { display: flex; flex-wrap: wrap; gap: 4px; margin-block-end: .5rem; }
+  .api-eq-chipset { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-block-end: .5rem; }
   .api-eq-chipset[hidden] { display: none; }
+  .api-eq-search { margin-inline-start: auto; flex: 1 1 11rem; max-width: 16rem; min-width: 9.5rem; }
+  .api-eq-search input { width: 100%; min-height: 26px; padding: 0 8px; border: 1px solid var(--eq-control-border); border-radius: var(--radius-md, 0.375rem); background: var(--surface-elevated, var(--background-color)); color: var(--text-color); font: inherit; font-size: 0.75rem; }
+  .api-eq-search input:focus-visible { outline: 2px solid var(--focus-ring-color, var(--theme-primary)); outline-offset: 2px; }
+  .api-eq-empty { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--color-foreground-muted); }
+  @media (pointer: coarse) {
+    .api-eq-search input { min-height: var(--touch-target); font-size: 1rem; }
+  }
   .api-eq-chipset button { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 8px; border: 1px solid var(--eq-control-border); border-radius: 9999px; background: var(--background-color); color: var(--text-color); font: inherit; font-size: 0.75rem; cursor: pointer; }
   .api-eq-chipset button:hover { background: var(--color-api-background-hover, var(--color-surface-hover)); }
-  .api-eq-chipset button[aria-pressed='true'] { background: color-mix(in srgb, var(--color-link) 12%, var(--background-color)); border-color: color-mix(in srgb, var(--color-link) 45%, transparent); color: var(--color-link); font-weight: 600; }
+  .api-eq-chipset button[aria-pressed='true'] { background: var(--selection-bg); border-color: var(--control-border); color: var(--text-color); font-weight: 600; }
   .api-eq-chipset button:focus-visible { outline: 2px solid var(--focus-ring-color, var(--theme-primary)); outline-offset: 2px; }
   /* On touch the chips keep their drawn size and take a touch-target-tall hit area, kept off the next row by the row gap; a
      cell's link takes the full row height through its padding, so its marks stay on the name's baseline (record 0071). */
@@ -142,20 +173,22 @@ const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'p
   }
   /* A table wider than its column scrolls inside its own bordered box. */
   .api-eq-wrap {
-    overflow-x: auto; border: 1px solid var(--color-background-border); border-radius: var(--radius-md, 6px);
-    /* A fade at a clipped edge says there is more to scroll to; it follows the scroll position. */
+    overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md, 10px);
+    box-shadow: var(--shadow-sm);
     background:
-      linear-gradient(to right, var(--background-color) 30%, transparent) left / 2rem 100% no-repeat local,
-      linear-gradient(to left, var(--background-color) 30%, transparent) right / 2rem 100% no-repeat local,
+      linear-gradient(to right, var(--surface-elevated) 30%, transparent) left / 2rem 100% no-repeat local,
+      linear-gradient(to left, var(--surface-elevated) 30%, transparent) right / 2rem 100% no-repeat local,
       linear-gradient(to right, color-mix(in srgb, var(--text-color) 14%, transparent), transparent) left / .75rem 100% no-repeat scroll,
-      linear-gradient(to left, color-mix(in srgb, var(--text-color) 14%, transparent), transparent) right / .75rem 100% no-repeat scroll;
+      linear-gradient(to left, color-mix(in srgb, var(--text-color) 14%, transparent), transparent) right / .75rem 100% no-repeat scroll,
+      var(--surface-elevated);
   }
   .api-eq-table { display: table; inline-size: 100%; min-inline-size: 44rem; border-collapse: collapse; font-size: 0.875rem; margin: 0; }
-  .api-eq-table :is(th, td) { padding: 8px 10px; border: 0; border-block-start: 1px solid var(--color-background-border); text-align: start; vertical-align: top; }
-  .api-eq-table thead th { border-block-start: 0; font: 600 0.75rem/1rem var(--font-sans, sans-serif); color: var(--color-foreground-muted); }
+  .api-eq-table :is(th, td) { padding: 9px 12px; border: 0; border-block-start: 1px solid var(--border-subtle); text-align: start; vertical-align: top; }
+  .api-eq-table thead th { border-block-start: 0; background: var(--surface-subtle); font: 600 0.75rem/1rem var(--font-sans, sans-serif); color: var(--color-foreground-muted); }
   .api-eq-table tbody th { font-weight: 600; white-space: nowrap; }
-  .api-eq-table :is(th:first-child, td:first-child) { position: sticky; inset-inline-start: 0; background: var(--background-color); }
-  .api-eq-table tr[aria-current] :is(th, td) { background: var(--color-background-secondary); }
+  .api-eq-table :is(th:first-child, td:first-child) { position: sticky; inset-inline-start: 0; background: var(--surface-elevated); }
+  .api-eq-table thead th:first-child { background: var(--surface-subtle); }
+  .api-eq-table tr[aria-current] :is(th, td) { background: var(--selection-bg); }
   .api-eq-table td code { font-size: 0.8125rem; overflow-wrap: anywhere; }
   .api-eq-name { display: inline-flex; align-items: baseline; gap: .3rem; }
   /* Kind marks are neutral ink inside a table: the chip keeps its shape, and the hue stays out of a grid of rows. */
@@ -172,7 +205,7 @@ const countText = (count: number) => `${count} other ${count === 1 ? 'port' : 'p
   .api-eq-note { margin-block-start: 4px; }
   .api-eq-muted { color: var(--color-foreground-muted); }
   .api-eq-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-  .api-eq-diff { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border-radius: var(--radius-xs, 4px); background: var(--eq-diff-bg); color: var(--eq-diff-ink); font-size: 0.75rem; font-weight: 600; }
+  .api-eq-diff { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border: 1px solid var(--st-warn-bd); border-radius: var(--radius-xs, 4px); background: var(--st-warn-bg); color: var(--st-warn-fg); font-size: 0.72rem; font-weight: 600; }
   .api-eq-absent { display: grid; gap: 8px; margin-block-start: 12px; }
   .api-eq-state { display: grid; gap: 6px; justify-items: start; padding: 16px; border: 1px dashed var(--eq-control-border); border-radius: var(--radius-md, 6px); font-size: 0.875rem; }
   .api-eq-state strong { font-size: 0.9375rem; font-weight: 600; }

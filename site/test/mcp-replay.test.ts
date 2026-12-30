@@ -467,7 +467,7 @@ describe('the replay component', () => {
 
     it('draws no bar on the start edge of a turn: the tint and aria-current mark the current one', () => {
       expect(css).not.toMatch(startBar)
-      expect(css, 'the tint stays the link colour, at the current share for the current turn').toMatch(/\.mcp-turn\[aria-current='step'\] \{\s*background: color-mix\(in srgb, var\(--color-link\) var\(--mcp-tint-current\), transparent\);/)
+      expect(css, 'the tint stays neutral, at the current share for the current turn').toMatch(/\.mcp-turn\[aria-current='step'\] \{\s*background: color-mix\(in srgb, var\(--text-color\) var\(--mcp-tint-current\), transparent\);/)
       expect(css, 'no pinned state is left to draw').not.toMatch(/is-pinned/)
     })
 
@@ -475,7 +475,7 @@ describe('the replay component', () => {
       expect(css).toMatch(/\.mcp-replay \{\s*--mcp-tint-hover: 5%;\s*--mcp-tint-current: 8%;/)
       expect(css).toMatch(/html\[data-theme-mode="dark"\] \.mcp-replay \{\s*--mcp-tint-hover: 4%;\s*--mcp-tint-current: 7%;/)
       expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*html:not\(\[data-theme-mode\]\):not\(\[data-theme="light"\]\) \.mcp-replay \{\s*--mcp-tint-hover: 4%;\s*--mcp-tint-current: 7%;/)
-      expect(css).toMatch(/:hover \{\s*background: color-mix\(in srgb, var\(--color-link\) var\(--mcp-tint-hover\), transparent\);/)
+      expect(css).toMatch(/:hover \{\s*background: color-mix\(in srgb, var\(--text-color\) var\(--mcp-tint-hover\), transparent\);/)
       expect(css, 'no turn is washed at the old 14% or 24%').not.toMatch(/var\(--color-link\) (14|24)%/)
     })
 
@@ -501,10 +501,10 @@ describe('the replay component', () => {
       expect(rule(tier, '.mcp-tier')).not.toMatch(/999px/)
     })
 
-    it('draws the rail in the players\' one accent (record 0050): segments 4px with 2px gaps, the current one 6px', () => {
+    it('draws the rail in neutral base ink: segments 4px with 2px gaps, the current one 6px', () => {
       const tokens = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8')
-      expect(tokens).toMatch(/--player-accent: var\(--brand-solid, var\(--color-link\)\);/)
-      expect(tokens, 'the dark theme\'s brand solids are too dark for a progress mark').toMatch(/html\[data-theme-mode="dark"\] \{[^}]*--player-accent: var\(--color-link\);/)
+      expect(tokens).toMatch(/--player-accent: var\(--text-color\);/)
+      expect(tokens, 'the dark theme uses neutral base ink for high-contrast progress marks').toMatch(/html\[data-theme-mode="dark"\] \{[^}]*--player-accent: var\(--text-color\);/)
       expect(rule(css, '.mcp-replay__track')).toMatch(/gap: 2px;/)
       expect(rule(css, '.mcp-replay__mark')).toMatch(/height: 4px;/)
       expect(rule(css, '.mcp-replay__mark.is-done')).toMatch(/background: var\(--player-accent\);/)
@@ -991,6 +991,20 @@ describe('the replay component', () => {
     const requests = await mount('go', { recorded: false })
     expect(requests.document.querySelector('[data-pin]')).toBeNull()
     expect(requests.document.querySelector('[tabindex]')).toBeNull()
+  })
+
+  it('dismisses the track tooltip on Escape without re-showing it', async () => {
+    const { document } = await mount('ts', { run: true })
+    const view = document.defaultView!
+    const track = document.querySelector<HTMLElement>('[data-track]')!
+    const tip = document.querySelector<HTMLElement>('[data-tip]')!
+    track.focus()
+    track.dispatchEvent(new view.FocusEvent('focus'))
+    expect(tip.hidden).toBe(false)
+    expect(track.getAttribute('aria-describedby')).toBe(tip.id)
+    track.dispatchEvent(new view.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    expect(tip.hidden).toBe(true)
+    expect(track.hasAttribute('aria-describedby')).toBe(false)
   })
 
   it('shows requests only, with no preview or control, for a port with no recording, and the script leaves it alone', async () => {

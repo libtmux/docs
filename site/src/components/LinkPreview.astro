@@ -22,11 +22,15 @@ const { id = 'reference-link-preview', preview, class: className } = Astro.props
     text-decoration-color: currentColor;
     text-underline-offset: .2em;
   }
+  a[data-link-preview]:not(.api-badge):hover,
+  a[data-link-preview]:not(.api-badge):hover > .api-nav__kind ~ :is(.api-symbol-link__name, code) {
+    text-decoration-color: currentColor;
+  }
   a[data-link-preview]:not(.api-badge):has(.api-literal--link) { color: var(--color-link); }
-  a[data-link-preview]:not(.api-badge) code { text-decoration-line: none; }
+  a[data-link-preview]:not(.api-badge):not(:has(> .api-nav__kind)) code { text-decoration-line: none; }
   /* Keep the preview dots inside the code frame, clear of its bottom border. */
-  a[data-link-preview]:not(.api-badge):is(.api-literal, :has(.api-literal)),
-  .api-literal a[data-link-preview]:not(.api-badge) {
+  a[data-link-preview]:not(.api-badge):not(:has(> .api-nav__kind)):is(.api-literal, :has(.api-literal)),
+  .api-literal a[data-link-preview]:not(.api-badge):not(:has(> .api-nav__kind)) {
     text-underline-offset: .08em;
     text-decoration-thickness: 1px;
   }

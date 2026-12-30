@@ -39,6 +39,15 @@ const pageItems: SidebarItem[] = navigation ?? (selected ? selected.section.item
 // A port page's column opens with the way up and the scope its rows list; a root page has no ladder to climb.
 const head = portInfo && selected ? sidebarHead(portInfo.slug, version, selected) : undefined
 const rows = head && selected ? rowsFor(portInfo!.slug, head, surfaces, selected, pageItems) : pageItems
+const leafCount = (list: SidebarItem[]): number => list.reduce((n, item) => n + (item.type === 'link' ? 1 : leafCount(item.items)), 0)
+const sparseSiblings = head?.level === 'section' && selected && selected.section.id !== 'reference' && leafCount(rows) <= 3
+  ? [
+      { label: 'Overview', href: selected.surface.href },
+      ...selected.surface.sections
+        .filter((s) => s.id !== 'home' && s.id !== selected.section.id && s.href && !s.disabled)
+        .map((s) => ({ label: s.label, href: s.href! })),
+    ]
+  : []
 // Root pages can supply a versioned manual or glossary tree of their own.
 const navigationScope = selected?.section.href ?? `tree:${createHash('sha256').update(JSON.stringify(pageItems)).digest('hex')}`
 ---
@@ -66,6 +75,15 @@ const navigationScope = selected?.section.href ?? `tree:${createHash('sha256').u
 
 <script is:inline data-astro-rerun set:html={`(${initializeDocumentationSidebar.toString()})(document.currentScript.previousElementSibling)`} />
 
+{sparseSiblings.length > 0 && selected && (
+  <nav class="sidebar-siblings" aria-label={`More in ${selected.surface.label}`}>
+    <p class="sidebar-siblings__label">In {selected.surface.label}</p>
+    {sparseSiblings.map((link) => (
+      <SidebarLink href={link.href} label={link.label} isActive={false} />
+    ))}
+  </nav>
+)}
+
 <style>
   .section-context { margin: 0 0 .75rem; }
   .section-context span { display: block; color: var(--color-muted); font-size: .75rem; }
@@ -79,4 +97,6 @@ const navigationScope = selected?.section.href ?? `tree:${createHash('sha256').u
   .section-search input { width: 100%; min-width: 0; border: 1px solid var(--control-border); border-radius: .35rem; padding: .5rem .65rem; background: var(--background-color); color: inherit; font-size: .8125rem; }
   .section-search input:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
   .section-empty { padding: .5rem; color: var(--color-muted); font-size: .8125rem; }
+  .sidebar-siblings { margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--border-subtle); font-size: .875rem; }
+  .sidebar-siblings__label { margin: 0 0 .25rem; padding-inline: .65rem; color: var(--color-muted); font-size: .75rem; font-weight: 600; letter-spacing: .01em; }
 </style>

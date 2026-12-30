@@ -45,7 +45,7 @@ reliably apply that rule to this site's color setting when the file is shown
 as an image. The rule is removed, its paths are unchanged, and the page
 lightens the mark on a dark theme instead.
 
-| Language | Credit and terms | Local source record |
+| Programming language | Credit and terms | Local source record |
 |---|---|---|
 | Python | Python Software Foundation. The [PSF logo terms](https://www.python.org/psf/trademarks/) permit the unaltered mark to identify Python. | [Python provenance](/brand/languages/py/provenance.json) |
 | Ruby | Copyright © 2006, Yukihiro Matsumoto. The [Ruby logo](https://www.ruby-lang.org/en/about/logo/) is licensed under [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). | [Ruby provenance](/brand/languages/ruby/provenance.json) |

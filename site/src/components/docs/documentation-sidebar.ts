@@ -95,8 +95,8 @@ export function initializeDocumentationSidebar(nav: HTMLElement | null) {
     if (!query) searchSaved = undefined
     nav.querySelector<HTMLElement>('[data-section-empty]')!.hidden = links.some((link) => !link.hidden)
   }, { signal })
-  // Bind and reveal together, before the parser paints this sidebar.
-  nav.querySelector<HTMLElement>('[data-section-search-label]')!.hidden = false
+  // Bind and reveal together, before the parser paints this sidebar; hide the filter on tiny 1-3 item lists.
+  if (links.length >= 4) nav.querySelector<HTMLElement>('[data-section-search-label]')!.hidden = false
   for (const event of ['wheel', 'pointerdown', 'keydown']) {
     scroll?.addEventListener(event, () => { interacted = true }, { signal, once: true })
   }

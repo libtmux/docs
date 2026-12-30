@@ -167,7 +167,7 @@ const CODEX_SCOPES: readonly Scope[] = [
     id: 'project',
     label: 'Project',
     configFile: '.codex/config.toml (in repo)',
-    note: "Codex's CLI doesn't support project scope yet — paste this into .codex/config.toml at the repo root.",
+    note: "Codex CLI does not support project scope yet. Paste this into .codex/config.toml at the repo root.",
   },
 ]
 
@@ -524,7 +524,7 @@ export const SERVERS: Readonly<Record<string, ServerSpec>> = {
       return builtFromSource(
         'swift build --product libtmux-mcp',
         '/absolute/path/to/.build/debug/libtmux-mcp',
-        'Nothing publishes this server as a binary yet. The server takes no flags — which tmux it talks to is environment, so the client config is where you say so.',
+        'Nothing publishes this server as a binary yet. The server takes no flags; which tmux it talks to comes from the environment, so set it in the client config.',
       )
     },
   },

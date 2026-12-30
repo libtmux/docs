@@ -299,7 +299,7 @@ describe('the Core player\'s Copy over a program with no toolbar', () => {
     expect(ground, 'the strip is the code\'s own colour').toBe(true)
     const strip = { moved: false, strip: 34, below: 0, clear: true, inset: [6, 1], size: [32, 32], rail: 0 }
     expect(drawn).toEqual({ ...strip, height: 272, corners: ['7px 7px', '0px 0px'] })
-    expect(await measure(1100, true), 'a tablet, whose tmux stands beside the code').toMatchObject({ ...strip, height: 560, corners: ['7px 0px', '0px 0px'] })
+    expect(await measure(1100, true), 'a tablet, whose tmux stands beside the code').toMatchObject({ ...strip, height: 472, corners: ['7px 0px', '0px 0px'] })
   })
 
   it('rounds the strip with the card where the code meets the tmux or stands without it', async () => {
@@ -309,7 +309,7 @@ describe('the Core player\'s Copy over a program with no toolbar', () => {
   })
 
   it('stands at the code\'s top right with a mouse, clear of the scrollbar', async () => {
-    expect(await measure(1100, false)).toMatchObject({ moved: false, height: 560, strip: 0, below: 0, inset: [16, 2], size: [32, 32], rail: 0 })
+    expect(await measure(1100, false)).toMatchObject({ moved: false, height: 472, strip: 0, below: 0, inset: [16, 2], size: [32, 32], rail: 0 })
   })
 
   it('wraps a long first line short of the button with a mouse, and leaves it whole on touch', async () => {

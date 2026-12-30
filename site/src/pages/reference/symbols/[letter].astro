@@ -113,22 +113,28 @@ const title = port ? `${portName} API index` : 'Symbol index'
   portSlug={port || undefined}
   version={port ? version : undefined}
   documentationLayout={column ? 'reference' : undefined}
+  hasContext={Boolean(column)}
   flush={Boolean(column)}
   inventoryExclude={Boolean(port)}
   noindex={true}
 >
   {column && <div slot="header-navigation" class="site-header-language">
+    <span class="site-header__sep" aria-hidden="true">/</span>
     <PagePortSwitcher entries={pagePorts} portSlug={port} reserveLabelWidth />
+    <span class="site-header__sep site-header__sep--ctx" aria-hidden="true">/</span>
+    <div class="site-header-context-inline">
+      <DocumentationContext port={port} version={version}
+        sourcePath={sourcePathOf(Astro.url.pathname)} reference>
+        <button type="button" class="api-nav-toggle" slot="navigation" data-api-nav-toggle data-pagefind-ignore="all" aria-controls="api-nav" aria-expanded="false">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="1.5" />
+            <path d="M6 2.5v11" />
+          </svg>
+          <span class="sr-only">{portName} API contents</span>
+        </button>
+      </DocumentationContext>
+    </div>
   </div>}
-  {column && <DocumentationContext slot="context" port={port} version={version}
-    sourcePath={sourcePathOf(Astro.url.pathname)} reference>
-    <button type="button" class="api-nav-toggle" slot="navigation" data-api-nav-toggle data-pagefind-ignore="all" aria-controls="api-nav" aria-expanded="false">
-      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-        <path stroke-linecap="round" d="M2 4h12M2 8h12M2 12h8" />
-      </svg>
-      <span class="sr-only">{portName} API contents</span>
-    </button>
-  </DocumentationContext>}
   {column ? (
     <main class="api-reference-layout grid" id="content" tabindex="-1">
       <ApiTree

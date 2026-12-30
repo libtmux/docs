@@ -235,7 +235,7 @@ describe('renderLayout', () => {
 describe('stylesheet', () => {
   const read = (name: string) => readFileSync(new URL(`../src/styles/${name}`, import.meta.url), 'utf8')
   const sheet = read('tmux-layout.css')
-  const siteTokens = ['gp-sphinx-tokens.css', 'api-kinds.css', 'global.css'].map(read).join('\n')
+  const siteTokens = ['tokens.css', 'gp-sphinx-tokens.css', 'api-kinds.css', 'global.css'].map(read).join('\n')
 
   // Classes the lexer gives the commands a workspace holds, other than the plain-text ones.
   const painted = new Set(Object.values(pygments.highlight).flatMap((html) => [...html.matchAll(/class="([^"]+)"/g)].map((match) => match[1]!)))

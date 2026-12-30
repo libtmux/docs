@@ -39,6 +39,8 @@ interface Props {
   pagePath?: string
   /** Port slug when this page belongs to one. */
   portSlug?: string
+  /** Whether the page renders documentation context navigation inside the header bar. */
+  hasContext?: boolean
   /** Match the header and notice to the page's documentation frame. */
   documentationLayout?: 'prose' | 'reference'
   /** Resolve the homepage language choice before painting its launcher and logo. */
@@ -83,6 +85,7 @@ const {
   description,
   pagePath: requestedPagePath,
   portSlug,
+  hasContext = false,
   documentationLayout,
   homeLauncher = false,
   version: requestedVersion,
@@ -221,11 +224,11 @@ const inventoryPage: InventoryPage = {
     changing the token moved nothing, and the page stayed on slate-950 while
     every component around it followed the token.
   -->
-  <body class="min-h-screen antialiased" data-documentation-layout={documentationLayout}>
+  <body class="flex min-h-screen flex-col antialiased" data-documentation-layout={documentationLayout}>
     {
       !bare && (
         <SiteHeader
-          documentationContext={Astro.slots.has('context')}
+          documentationContext={hasContext || Astro.slots.has('context')}
           portSlug={navPort}
           version={navVersion}
           pagePath={sourcePath ?? pagePath}
@@ -247,6 +250,7 @@ const inventoryPage: InventoryPage = {
          once. The filters are what make a 1,000-symbol reference searchable
          at all: "sessions" is a different question in Go than in Swift. -->
     <div
+      class:list={['w-full min-w-0 flex-1', flush && 'flex flex-col']}
       data-pagefind-body={searchable ? '' : undefined}
       data-pagefind-filter={`port:${portSlug ? (PORT_BY_SLUG[portSlug]?.name ?? portSlug) : ROOT_PORT}`}
     >
@@ -259,5 +263,9 @@ const inventoryPage: InventoryPage = {
     <SearchModal port={navPort} version={navVersion} />
     <LinkPreview />
     <DocumentationScript />
+    <script>
+      import { initSidebarHeadFit } from '../lib/sidebar-head-fit'
+      initSidebarHeadFit()
+    </script>
   </body>
 </html>

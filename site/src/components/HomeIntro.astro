@@ -32,9 +32,8 @@ const shown = rendered.replace(PAGE_ASSETS, '')
 <section class="home-preview" aria-label="Explore libtmux">
   <div class="home-intro">
     <h1>Control tmux from your application.</h1>
-    <p class="home-lede">Create sessions, arrange panes, send input, and capture output.</p>
-    {/* The first language is the page's default without a script; the note says which, so it reads as a choice. */}
-    <noscript><p class="home-noscript">Showing {initial!.name}. Pick another language in the header.</p></noscript>
+    <p class="home-lede">Create sessions, arrange panes, send input, and capture output. Install the client for your programming language or connect an MCP client to tmux.</p>
+    <noscript><p class="home-noscript">Showing {initial!.name}. Pick another programming language in the header.</p></noscript>
   </div>
   <Fragment set:html={assets} />
   <div class="home-landing" data-home-landing data-home-fragments={withRoot('/home-landing/')}>
@@ -79,11 +78,12 @@ const shown = rendered.replace(PAGE_ASSETS, '')
 </script>
 
 <style>
-  .home-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  .home-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .home-preview > * { min-width: 0; }
-  h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 600; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
-  .home-noscript { max-width: 36ch; margin-top: 1rem; font-size: .8125rem; color: var(--color-muted); }
-  .home-lede { max-width: 60ch; margin-top: .75rem; color: var(--color-muted); line-height: 1.65; }
+  .home-intro { max-width: 46rem; }
+  h1 { font-size: clamp(2rem, 3.6vw, 2.75rem); font-weight: 700; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; color: var(--text-color); margin: 0; }
+  .home-noscript { max-width: 36ch; margin-top: 0.4rem; font-size: .8125rem; color: var(--color-muted); }
+  .home-lede { max-width: 58ch; margin-top: .35rem; font-size: 0.95rem; color: var(--text-secondary); line-height: 1.44; text-wrap: balance; }
   .home-landing { position: relative; }
   /* The default block is hidden but keeps its height while another language arrives; its place is a quiet surface that names the wait. */
   .home-landing[aria-busy='true']:not([data-home-settled])::before { content: ''; position: absolute; inset: 0; border: 1px solid var(--color-edge); border-radius: .5rem; background: var(--color-surface); }

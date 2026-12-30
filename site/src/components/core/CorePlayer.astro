@@ -59,9 +59,26 @@ const total = steps.length
 const frames = coreFrames(capability)
 // Where each call is in each view of the program: the views differ in the lines they add.
 const views = Object.fromEntries(shownViews.map((view) => [view, viewSteps(capability, homeProgram(example, view).replace(/\n$/, ''), port)]))
-// Open at rest on the first step so the program starts at the top and never opens scrolled mid-script.
-const opening = Math.min(1, views.concise!.length)
-const openings = Object.fromEntries(shownViews.map((view) => [view, Math.min(1, views[view]!.length)]))
+// Open on the richest populated tmux state (most panes before cleanup/kill) so readers immediately see real panes and output instead of "No tmux server is running yet."
+function pickOpeningStep(placedSteps: readonly { index: number }[]): number {
+  let best = Math.min(1, placedSteps.length)
+  let bestScore = -1
+  for (let i = 0; i < placedSteps.length; i++) {
+    const step = steps[placedSteps[i]!.index]
+    if (!step) continue
+    if (/kill|close|destroy|cleanup|remove/i.test(step.id + ' ' + step.label)) continue
+    const paneCount = step.tmux.panes.length
+    const hasOutput = (step.commands ?? []).some((c) => c.tmux.includes('capture-pane') && c.stdout.trim().length > 0)
+    const score = paneCount * 10 + step.tmux.windows.length * 3 + (hasOutput ? 5 : 0)
+    if (paneCount > 0 && score > bestScore) {
+      bestScore = score
+      best = i + 1
+    }
+  }
+  return best
+}
+const opening = pickOpeningStep(views.concise!)
+const openings = Object.fromEntries(shownViews.map((view) => [view, pickOpeningStep(views[view]!)]))
 const openingFrame = opening > 0 ? views.concise![opening - 1]!.index + 1 : 0
 // The most steps any one line holds in any view: the rail reserves that many markers' width from the first paint (record 0088).
 const hangN = hang ?? markersOnALine(capability, shownViews.map((view) => homeProgram(example, view)), port)
@@ -218,13 +235,9 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       scrolled(pre)
     }
 
-    const revealRest = (call: Placed, step: number, instant: boolean) => {
-      if (step <= 1) {
-        const pre = codeLines(viewName())[0]?.closest('pre')
-        if (pre) { scripted = 0; pre.scrollTo({ top: 0, behavior: 'auto' }) }
-        return
-      }
-      reveal(call, instant)
+    const revealRest = (_call: Placed, _step: number, _instant: boolean) => {
+      const pre = codeLines(viewName())[0]?.closest('pre')
+      if (pre) { scripted = 0; pre.scrollTo({ top: 0, behavior: 'auto' }) }
     }
 
     // Full screen takes the frame that holds the program, the tmux and the controls, not the choices above it or the setup below.
@@ -298,6 +311,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         revealed = rest ? undefined : call
         openedView = viewName()
         opened = true
+        side.toggleAttribute('data-side-more', side.scrollHeight - side.scrollTop - side.clientHeight > 2)
       },
       tip: (position) => {
         if (position === 0) return { text: 'tmux before the first call' }
@@ -409,6 +423,7 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
       const follow = () => {
         track.style.transform = `translateY(${-pre.scrollTop}px)`
         pre.toggleAttribute('data-earlier-lines', pre.scrollTop > 0)
+        pre.toggleAttribute('data-later-lines', pre.scrollHeight - pre.scrollTop - pre.clientHeight > 1)
         scrolled(pre)
         // The code's own scrollbar is not code, so the rail stops above it.
         rail.style.bottom = `${pre.offsetHeight - pre.clientHeight}px`
@@ -539,10 +554,39 @@ const tips = steps.map((step, index) => ({ call: step.label, text: noteParts(ind
         frame.append(button, said)
       }
     }
-    bindPreview(card, { key: PREVIEW_KEY, column: side, toggle: card.querySelector<HTMLButtonElement>('[data-action="preview"]') })
+    bindPreview(card, {
+      key: PREVIEW_KEY,
+      column: side,
+      toggle: card.querySelector<HTMLButtonElement>('[data-action="preview"]'),
+      onChange: (hidden) => {
+        document.documentElement.toggleAttribute('data-core-preview', hidden)
+        const label = hidden ? 'Show preview' : 'Hide preview'
+        const showcase = card.closest('[data-core-showcase]') ?? document
+        for (const sibling of showcase.querySelectorAll<HTMLElement>('.home-example-player')) {
+          if (sibling === card) continue
+          sibling.toggleAttribute('data-preview-hidden', hidden)
+          const btn = sibling.querySelector<HTMLButtonElement>('[data-action="preview"]')
+          if (btn) {
+            btn.setAttribute('aria-expanded', String(!hidden))
+            btn.setAttribute('aria-label', label)
+            btn.title = label
+          }
+        }
+      },
+    })
 
     const code = root.querySelector<HTMLElement>('.home-example-stage')!
     new ResizeObserver(matchProgramSize).observe(code)
+    const syncSideMore = () => side.toggleAttribute('data-side-more', side.scrollHeight - side.scrollTop - side.clientHeight > 2)
+    side.addEventListener('scroll', syncSideMore, { passive: true, signal: lifetime.signal })
+    side.addEventListener('toggle', syncSideMore, { capture: true, signal: lifetime.signal })
+    const sideObserver = new ResizeObserver(syncSideMore)
+    sideObserver.observe(side)
+    side.querySelectorAll('.core-player__tmux, .core-player__results').forEach((child) => sideObserver.observe(child))
+    lifetime.signal.addEventListener('abort', () => sideObserver.disconnect())
+    document.fonts?.ready?.then(syncSideMore)
+    document.fonts?.addEventListener?.('loadingdone', syncSideMore, { signal: lifetime.signal })
+    syncSideMore()
     // The choices change which calls the program has. They are set before the first paint (HomeExample); a history step restores them in another script's listener, so the player reads them after it.
     root.addEventListener('change', () => player.refresh())
     window.addEventListener('popstate', () => setTimeout(() => player.refresh(), 0), { signal: lifetime.signal })

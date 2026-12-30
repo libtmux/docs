@@ -94,6 +94,8 @@ export interface ReplayPlayer {
   autoplaying: () => boolean
 }
 
+let tipSeq = 0
+
 /**
  * Bind the controls inside `root`. Nothing is bound, and nothing returned, when
  * the page has no controls (a replay of requests only).
@@ -117,6 +119,7 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
   const valueText = (at: number, last: number) => {
     const content = named(at)
     const label = content ? [content.call, content.text].filter(Boolean).join(': ') : at === 0 ? 'before the first step' : marks[at - 1]?.dataset.label
+    if (tip && !tip.hidden) return `Step ${at} of ${last}`
     return `Step ${at} of ${last}${label ? `: ${label}` : ''}`
   }
 
@@ -232,10 +235,25 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
   root.querySelector('[data-action="back"]')!.addEventListener('click', () => go(step - 1))
   root.querySelector('[data-action="forward"]')!.addEventListener('click', stepForward)
   // A tip above the rail names a step: "n · call what it did", one line, clamped to the rail's width and cut with an ellipsis.
+  if (tip && !tip.id) tip.id = `mcp-replay-tip-${++tipSeq}`
   let tipTimer: ReturnType<typeof setTimeout> | undefined
-  const hideTip = () => { clearTimeout(tipTimer); if (tip) tip.hidden = true }
+  let tipHideTimer: ReturnType<typeof setTimeout> | undefined
+  const hideTip = () => {
+    clearTimeout(tipTimer)
+    clearTimeout(tipHideTimer)
+    if (tip) tip.hidden = true
+    track?.removeAttribute('aria-describedby')
+    track?.setAttribute('aria-valuetext', valueText(step, total()))
+  }
+  const scheduleHideTip = () => {
+    clearTimeout(tipHideTimer)
+    tipHideTimer = setTimeout(() => {
+      if (doc.activeElement !== track) hideTip()
+    }, 120)
+  }
   const showTip = (at: number, delay = 0) => {
     clearTimeout(tipTimer)
+    clearTimeout(tipHideTimer)
     if (!tip || !track) return
     const draw = () => {
       const content = named(at)
@@ -247,6 +265,8 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
       text.textContent = content ? ` ${content.text}` : at === 0 ? 'Before the first step' : ''
       tip.replaceChildren(number, ...(content?.call ? [call] : []), text)
       tip.hidden = false
+      if (tip.id) track.setAttribute('aria-describedby', tip.id)
+      track.setAttribute('aria-valuetext', valueText(at, total()))
       const rail = tip.parentElement!.getBoundingClientRect()
       const segment = marks[at - 1]?.getBoundingClientRect()
       const half = tip.offsetWidth / 2
@@ -290,9 +310,12 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) track.addEventListener(type, release)
     track.addEventListener('pointerleave', () => {
       if (dragging) return
-      if (doc.activeElement !== track) hideTip()
+      if (doc.activeElement !== track) scheduleHideTip()
       if (hover !== null) { hover = null; render() }
     })
+    track.addEventListener('pointerenter', () => clearTimeout(tipHideTimer))
+    tip?.addEventListener('pointerenter', () => clearTimeout(tipHideTimer))
+    tip?.addEventListener('pointerleave', scheduleHideTip)
     // A click with no press before it (an assistive tool, a script) on a segment goes to that step.
     track.addEventListener('click', (event) => {
       const mark = (event.target as HTMLElement).closest<HTMLElement>('[data-mark]')
@@ -333,9 +356,10 @@ export function bindReplay(root: HTMLElement, options: ReplayOptions): ReplayPla
     else if (event.key === 'Home') go(0)
     else if (event.key === 'End') go(total())
     else if (event.key === ' ' && target === body) { if (playing) { stop(); render() } else start() }
+    else if (event.key === 'Escape' && tip && !tip.hidden) { hideTip() }
     else if (event.key === 'Escape' && pinned !== null) { pinned = null; hover = null; render() }
     else return
-    if (target === track) showTip(step)
+    if (target === track && event.key !== 'Escape') showTip(step)
     event.preventDefault()
   })
 
@@ -457,6 +481,8 @@ export interface PreviewOptions {
   places?: { parent: HTMLElement; before?: Element | null }[]
   /** Legacy Show preview class when no in-place `toggle` is supplied. */
   showClass?: string
+  /** Optional listener invoked when the user toggles the preview state. */
+  onChange?: (hidden: boolean) => void
 }
 
 /**
@@ -464,7 +490,7 @@ export interface PreviewOptions {
  * With an in-place controls button (`toggle`), that button stays visible and switches its label and icon between
  * Hide preview and Show preview. Legacy callers passing `head` and `places` inject separate Hide/Show buttons.
  */
-export function bindPreview(root: HTMLElement, { key, column, toggle, head, places = [], showClass = '' }: PreviewOptions) {
+export function bindPreview(root: HTMLElement, { key, column, toggle, head, places = [], showClass = '', onChange }: PreviewOptions) {
   const doc = root.ownerDocument
   if (!column.id) column.id = `replay-preview-${++previews}`
   if (toggle) {
@@ -480,6 +506,7 @@ export function bindPreview(root: HTMLElement, { key, column, toggle, head, plac
       const hidden = !root.hasAttribute('data-preview-hidden')
       apply(hidden)
       remember(key, hidden)
+      onChange?.(hidden)
     })
     apply(hiddenBefore(key))
     return

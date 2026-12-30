@@ -794,7 +794,7 @@ async function checkReferenceAndHeroes(browser, base) {
       assert.equal(await page.title(), title)
       assert.equal(await page.locator('.api-source-details dt', { hasText: /^Package$/ }).locator('xpath=following-sibling::dd[1]').innerText(), 'io.github.libtmux',
         'The source and package disclosure names the Java package')
-      assert.equal(await page.locator('[data-api-copy-name]').getAttribute('data-api-copy-name'), qualifiedName)
+      assert.equal(await page.locator('.api-qualified-name [data-api-copy-name]').getAttribute('data-api-copy-name'), qualifiedName)
       const legacyId = qualifiedName.replace('libtmux.Server', 'libtmux.Server.Server')
       assert(await page.locator(`[id="${legacyId}"]`).evaluate((element) => element.matches('dt.gp-sphinx-api-header')),
         'The stable symbol fragment reaches its declaration')
@@ -1119,39 +1119,86 @@ try {
               const target = await page.request.get(base + expected)
               assert(target.ok(), `Equivalent target: HTTP ${target.status()}`)
             }
-            for (const width of [1600, 1440, 1024, 832, 768, 390]) {
+            for (const width of [1600, 1440, 1280, 1024, 832, 768, 390]) {
               await page.setViewportSize({ width, height: 1000 })
 
-              const result = await page.evaluate(() => ({
-                overflow: document.documentElement.scrollWidth - innerWidth,
-                headerHeight: document.querySelector('.site-header__bar').getBoundingClientRect().height,
-                headerPicker: Boolean(document.querySelector('.site-header-language [data-page-port-switcher]')),
-                badgeForeground: ((badge) => badge && getComputedStyle(badge).color)(document.querySelector('.prerelease-notice__badge')),
-                schemeLabelWidth: document.querySelector('.scheme-switch__label').getBoundingClientRect().width,
-                headerControls: ['.site-header__search', '.scheme-switch, .scheme-cycle', '.site-header__menu-button'].map((selector) => {
-                  const control = [...document.querySelectorAll(selector)].find((node) => node.checkVisibility())
-                  if (!control) return undefined
-                  const { top, height } = control.getBoundingClientRect()
-                  return { top, height }
-                }).filter(Boolean),
-                redundantHeaderLinks: document.querySelectorAll('.site-header__wide-link').length,
-                columns: [...document.querySelectorAll('table')].flatMap((table) => {
-                  const head = [...(table.tHead?.rows[0]?.cells ?? [])]
-                  const body = [...(table.tBodies[0]?.rows[0]?.cells ?? [])]
-                  return head.length === body.length && [...head, ...body].every((cell) => cell.colSpan === 1)
-                    ? head.map((cell, i) => Math.abs(cell.getBoundingClientRect().x - body[i].getBoundingClientRect().x)) : []
-                }),
-              }))
+              const result = await page.evaluate(() => {
+                const badge = [...document.querySelectorAll('.prerelease-notice__badge')].find((node) => node.checkVisibility())
+                let badgeContrast = null
+                if (badge) {
+                  const ctx = document.createElement('canvas').getContext('2d')
+                  const parseRgba = (color) => {
+                    ctx.clearRect(0, 0, 1, 1)
+                    ctx.fillStyle = color
+                    ctx.fillRect(0, 0, 1, 1)
+                    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+                    return [r, g, b, a / 255]
+                  }
+                  const lum = ([r, g, b]) => {
+                    const ch = [r, g, b].map((v) => {
+                      const s = v / 255
+                      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+                    })
+                    return ch[0] * 0.2126 + ch[1] * 0.7152 + ch[2] * 0.0722
+                  }
+                  const layers = []
+                  for (let el = badge; el; el = el.parentElement) layers.unshift(parseRgba(getComputedStyle(el).backgroundColor))
+                  let bg = [255, 255, 255]
+                  for (const [r, g, b, a] of layers) bg = [r * a + bg[0] * (1 - a), g * a + bg[1] * (1 - a), b * a + bg[2] * (1 - a)]
+                  const fg = parseRgba(getComputedStyle(badge).color)
+                  const fgRgb = [fg[0] * fg[3] + bg[0] * (1 - fg[3]), fg[1] * fg[3] + bg[1] * (1 - fg[3]), fg[2] * fg[3] + bg[2] * (1 - fg[3])]
+                  const pair = [lum(fgRgb), lum(bg)].sort((a, b) => b - a)
+                  badgeContrast = (pair[0] + 0.05) / (pair[1] + 0.05)
+                }
+                const schemeSwitch = document.querySelector('[data-scheme-switch]')
+                const schemeLabels = [...document.querySelectorAll('.scheme-switch__label')].map((el) => el.textContent.trim())
+                const schemeOptionsVisible = schemeSwitch?.checkVisibility()
+                  ? [...schemeSwitch.querySelectorAll('.scheme-switch__option')].filter((el) => el.checkVisibility()).length
+                  : 0
+                const surfaceSummary = document.querySelector('[data-surface-picker] > summary')
+                const surfaceTruncated = surfaceSummary?.checkVisibility()
+                  ? [...surfaceSummary.querySelectorAll('.surface-label, small')].some((el) => el.scrollWidth > el.clientWidth + 1)
+                  : false
+                return {
+                  overflow: document.documentElement.scrollWidth - innerWidth,
+                  headerHeight: document.querySelector('.site-header__bar').getBoundingClientRect().height,
+                  headerPicker: Boolean(document.querySelector('.site-header-language [data-page-port-switcher]')),
+                  badgePresent: Boolean(badge),
+                  badgeContrast,
+                  schemeLabelWidth: document.querySelector('.scheme-switch__label').getBoundingClientRect().width,
+                  schemeLabels,
+                  schemeOptionsVisible,
+                  surfaceSummaryWidth: surfaceSummary?.checkVisibility() ? surfaceSummary.getBoundingClientRect().width : null,
+                  surfaceTruncated,
+                  headerControls: ['.site-header__search', '.scheme-switch, .scheme-cycle', '.site-header__menu-button'].map((selector) => {
+                    const control = [...document.querySelectorAll(selector)].find((node) => node.checkVisibility())
+                    if (!control) return undefined
+                    const { top, height } = control.getBoundingClientRect()
+                    return { top, height }
+                  }).filter(Boolean),
+                  redundantHeaderLinks: document.querySelectorAll('.site-header__wide-link').length,
+                  columns: [...document.querySelectorAll('table')].flatMap((table) => {
+                    const head = [...(table.tHead?.rows[0]?.cells ?? [])]
+                    const body = [...(table.tBodies[0]?.rows[0]?.cells ?? [])]
+                    return head.length === body.length && [...head, ...body].every((cell) => cell.colSpan === 1)
+                      ? head.map((cell, i) => Math.abs(cell.getBoundingClientRect().x - body[i].getBoundingClientRect().x)) : []
+                  }),
+                }
+              })
               assert(result.headerHeight <= (result.headerPicker && width <= 560 ? 97 : 53), `${path} at ${width}px: responsive header fits`)
               assert.equal(result.redundantHeaderLinks, 0, 'Surface destinations are absent from the header bar')
               assert(result.headerControls.every((control) => Math.abs(control.height - result.headerControls[0].height) < 0.1
                 && Math.abs(control.top - result.headerControls[0].top) < 0.1), `${path} at ${width}px: header controls align at equal heights`)
               // tmux pages document tmux itself, so the libtmux release notice is absent there.
-              if (path.startsWith('tmux/')) assert.equal(result.badgeForeground, null, `${path}: no libtmux release notice`)
-              else assert.equal(result.badgeForeground, 'rgb(255, 255, 255)', 'Filled badge uses white foreground')
-              // The labels share the chips' 80rem threshold (global.css).
-              if (width < 1280) assert(result.schemeLabelWidth <= 1, 'Compact color-scheme controls hide their text visually')
-              else assert(result.schemeLabelWidth > 1, 'Wide color-scheme controls show their text')
+              if (path.startsWith('tmux/')) assert.equal(result.badgePresent, false, `${path}: no libtmux release notice`)
+              else if (result.badgePresent) assert(result.badgeContrast >= 4.5, `${path} at ${width}px: notice badge contrast ${result.badgeContrast?.toFixed(2)}:1 >= 4.5:1`)
+              // Color-scheme switcher stays icon-only across desktop widths with accessible labels preserved.
+              assert(result.schemeLabelWidth <= 1, `${path} at ${width}px: color-scheme labels remain visually hidden`)
+              assert.deepEqual(result.schemeLabels, ['Auto', 'Light', 'Dark'], `${path} at ${width}px: color-scheme accessible names preserved`)
+              if (width >= 768) assert.equal(result.schemeOptionsVisible, 3, `${path} at ${width}px: all three scheme icons are visible`)
+              if (width >= 1280 && result.surfaceSummaryWidth !== null) {
+                assert(result.surfaceSummaryWidth >= 100 && !result.surfaceTruncated, `${path} at ${width}px: surface picker stays untruncated (${result.surfaceSummaryWidth}px)`)
+              }
               assert(result.overflow <= 1, `${path} at ${width}px: page overflow ${result.overflow}px`)
               assert(result.columns.every((delta) => delta <= 1), `${path} at ${width}px: table columns misaligned`)
               if (hasSwitcher) {
@@ -1265,11 +1312,16 @@ try {
             const toolbar = await page.evaluate(() => {
               delete document.documentElement.dataset.themeMode
               const style = (selector) => getComputedStyle(document.querySelector(selector))
+              const probe = document.createElement('span')
+              probe.style.color = 'var(--text-secondary)'
+              document.body.append(probe)
+              const secondary = getComputedStyle(probe).color
+              probe.remove()
               return { background: style('.mobile-toolbar').backgroundColor, page: style('body').backgroundColor,
-                icon: style('.toolbar-button').color, text: style('body').color }
+                icon: style('.toolbar-button').color, secondary }
             })
             assert.equal(toolbar.background, toolbar.page, `${colorScheme}: toolbar uses the page surface before theme initialization`)
-            assert.equal(toolbar.icon, toolbar.text, `${colorScheme}: toolbar icons use the page text color`)
+            assert.equal(toolbar.icon, toolbar.secondary, `${colorScheme}: toolbar icons use the secondary text token before theme initialization`)
             const context = await newCheckContext(browser, base, { javaScriptEnabled: false, colorScheme, viewport: { width: 390, height: 844 } })
             const noScript = await context.newPage()
             await noScript.goto(`${base}/tmux/concepts/server-session-window-pane/`, { waitUntil: 'load' })

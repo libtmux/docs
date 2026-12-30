@@ -32,8 +32,8 @@ const inventories = inventoryLinks(port, version, pagePath)
 const rawSource = source && rawSourceUrl(source)
 ---
 
-<footer class:list={[!flush && !compact && 'mt-16', 'border-t border-edge']} data-site-footer>
-  <div class:list={['mx-auto max-w-7xl px-4', compact ? 'py-2' : 'py-8', 'text-sm']}>
+<footer class:list={[!flush && !compact && 'mt-16', 'border-t border-[var(--border-subtle)] bg-[var(--surface-subtle)]']} data-site-footer>
+  <div class:list={['mx-auto max-w-[92.5rem] px-4', compact ? 'py-2' : 'py-8', 'text-sm']}>
     {!compact && <>
       <p class="mb-4">
         libtmux provides libraries for controlling tmux.
@@ -48,7 +48,7 @@ const rawSource = source && rawSourceUrl(source)
         <li><a class="hover:underline" href={withRoot('/meta/third-party-notices/')}>Third-party notices</a></li>
       </ul>
     </>}
-    <div class:list={[!compact && 'mt-6', 'flex items-start justify-between gap-4', !compact && 'border-t border-edge pt-4', 'opacity-80']}>
+    <div class:list={[!compact && 'mt-6', 'flex items-start justify-between gap-4', !compact && 'border-t border-[var(--border-subtle)] pt-4', 'text-[var(--color-foreground-muted)]']}>
       <div class="page-source min-w-0 wrap-anywhere">
         {source && <>{source.workingCopy ? 'Checkout source' : 'Source'}: <code data-working-copy={source.workingCopy ? 'true' : undefined}>{source.path}</code> &#183; </>}
         Machine-readable:
@@ -58,11 +58,10 @@ const rawSource = source && rawSourceUrl(source)
         <a class="muted-link underline" href={`${llmsRoot}llms.txt`}>llms.txt</a>,
         <a class="muted-link underline" href={`${llmsRoot}llms-full.txt`}>llms-full.txt</a>,
         {inventories.scoped && <><a class="muted-link underline" href={inventories.scoped}>objects.inv</a>, </>}
-        <a class="muted-link underline" href={inventories.full}>objects-full.inv</a>
-        <span class="inventory-help">
+        <span class="whitespace-nowrap"><a class="muted-link underline" href={inventories.full}>objects-full.inv</a><span class="inventory-help">
           <a class="inventory-help-link" href={inventories.help} aria-label="About Sphinx inventories" aria-describedby="inventory-tooltip">?</a>
           <span class="inventory-tooltip" id="inventory-tooltip">Sphinx inventories. <a class="underline" href={inventories.help}>Learn how to link to this documentation.</a></span>
-        </span>
+        </span></span>
       </div>
       <div class="icons shrink-0">
         <a class="muted-link" href={githubUrl} aria-label="GitHub">
@@ -75,9 +74,10 @@ const rawSource = source && rawSourceUrl(source)
 
 <style>
   .inventory-help { position: relative; display: inline-flex; vertical-align: middle; margin-left: .25rem; }
-  .inventory-help-link { display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border: 1px solid currentColor; border-radius: 50%; font-size: .75rem; }
+  .inventory-help-link { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border: 1px solid var(--control-border); border-radius: 50%; font-size: .7rem; line-height: 1; }
+  @media (pointer: coarse) { .inventory-help-link::after { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2); } }
   .inventory-help a:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
-  .inventory-tooltip { position: fixed; bottom: 3.5rem; right: 1rem; width: 15rem; max-width: calc(100vw - 2rem); padding: .5rem .75rem; border: 1px solid var(--color-edge); border-radius: .25rem; background: var(--color-surface); color: var(--color-fg); font-size: .75rem; opacity: 0; visibility: hidden; z-index: 10; transition: opacity .1s, visibility .1s; transition-delay: .1s; }
+  .inventory-tooltip { position: fixed; bottom: 3.5rem; right: 1rem; width: 15rem; max-width: calc(100vw - 2rem); padding: .5rem .75rem; border: 1px solid var(--border-strong); border-radius: var(--radius-sm, 6px); background: var(--surface-elevated); color: var(--text-color); box-shadow: var(--shadow-md); font-size: .75rem; opacity: 0; visibility: hidden; z-index: 10; transition: opacity .1s, visibility .1s; transition-delay: .1s; }
   .inventory-tooltip::after { content: ''; position: absolute; inset: 100% 0 auto; height: .5rem; }
   .inventory-tooltip[data-below]::after { inset: auto 0 100%; }
   /* Showing flips visibility at once, so the link inside is tabbable as soon as the help link has focus; only the opacity fades. */

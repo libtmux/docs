@@ -3,6 +3,7 @@ vi.mock('astro:content', () => ({ getCollection: vi.fn(async () => []) }))
 import { buildDocumentationSurfaces, currentDocumentation, withLanguageHome } from '../src/lib/documentation-navigation'
 import { PORT_BY_SLUG, PORTS, portPageUrl, type DocProduct } from '../src/lib/ports'
 import { hasInstaller, pageCount, portRows, productRows, rowsFor, sidebarHead } from '../src/lib/sidebar-head'
+import { fitInlinePair } from '../src/lib/sidebar-head-fit'
 import { pageBreadcrumbs, type SidebarItem } from '../src/lib/sidebar'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 import { parseHtml } from './header-page'
@@ -76,6 +77,21 @@ describe('the head of each level', () => {
     expect(tools.up).toEqual({ label: 'MCP', href: '/go/mcp/' })
     expect(tools.title.label).toBe('Tools')
     expect(at('go', '/go/mcp/reference/').head.up.label).toBe('MCP')
+  })
+
+  it('keeps a single-page non-protocol section inside its product sidebar instead of a 1-item section sidebar', () => {
+    const port = PORT_BY_SLUG.ruby!
+    const coreMenu: SidebarItem[] = [
+      link('Overview', portPageUrl(port, 'latest', 'core')),
+      link('Attaching to tmux', portPageUrl(port, 'latest', 'guides/attaching-to-tmux')),
+      link('API', portPageUrl(port, 'latest', 'reference')),
+    ]
+    const surfaces = withLanguageHome('ruby', 'latest', buildDocumentationSurfaces('ruby', 'latest', { core: coreMenu }))
+    const selected = currentDocumentation(surfaces, '/ruby/guides/attaching-to-tmux/')
+    const head = sidebarHead('ruby', 'latest', selected)
+    expect(head.level).toBe('product')
+    expect(head.title).toMatchObject({ label: 'Core Library', href: '/ruby/core/' })
+    expect(rowsFor('ruby', head, surfaces, selected, selected.section.items).map((row) => row.label)).toContain('Guides')
   })
 
   it('is exactly one level higher: the up target is never the scope itself, and each level has its own', () => {
@@ -175,5 +191,61 @@ describe('SidebarHead markup', () => {
   it('carries no badge on a section', async () => {
     const doc = await render({ up: { label: 'Core Library', href: '/core/' }, title: { label: 'Guides', href: '/guides/' } })
     expect(doc.querySelector('.status-badge')).toBeNull()
+  })
+
+  it('omits the 1.x badge while keeping other maturity badges', async () => {
+    const stable = await render({ up: { label: 'Python', href: '/py/' }, title: { label: 'Workspace Manager', href: '/py/workspace/', status: '1.x' } })
+    expect(stable.querySelector('.status-badge')).toBeNull()
+    const unreleased = await render({ up: { label: 'Common Lisp', href: '/lisp/' }, title: { label: 'Core Library', href: '/lisp/core/', status: 'unreleased' } })
+    expect(unreleased.querySelector('[data-status="unreleased"]')?.textContent).toBe('unreleased')
+  })
+})
+
+describe('fitInlinePair', () => {
+  const charWidth = (text: string, sizePx: number) => text.length * sizePx * 0.56
+
+  it('leaves labels at default CSS sizes when they already fit', () => {
+    expect(fitInlinePair({
+      budget: 240,
+      upText: 'Go',
+      titleText: 'MCP',
+      maxUp: 13,
+      maxTitle: 14,
+      measureUp: charWidth,
+      measureTitle: charWidth,
+    })).toEqual({ upSize: null, titleSize: null })
+  })
+
+  it('shrinks tight labels proportionally onto one line within bounds', () => {
+    const result = fitInlinePair({
+      budget: 170,
+      upText: 'Python',
+      titleText: 'Workspace Manager',
+      maxUp: 13,
+      maxTitle: 14,
+      minPx: 11,
+      measureUp: charWidth,
+      measureTitle: charWidth,
+    })
+    expect(result.upSize).not.toBeNull()
+    expect(result.titleSize).not.toBeNull()
+    expect(result.upSize!).toBeGreaterThanOrEqual(11)
+    expect(result.upSize!).toBeLessThan(13)
+    expect(result.titleSize!).toBeGreaterThanOrEqual(11)
+    expect(result.titleSize!).toBeLessThan(14)
+    expect(charWidth('Python', result.upSize!) + charWidth('Workspace Manager', result.titleSize!)).toBeLessThanOrEqual(170)
+  })
+
+  it('clamps to minPx when labels exceed even the minimum size', () => {
+    expect(fitInlinePair({
+      budget: 80,
+      upText: 'Common Lisp',
+      titleText: 'Workspace Manager',
+      maxUp: 13,
+      maxTitle: 14,
+      minPx: 11,
+      measureUp: charWidth,
+      measureTitle: charWidth,
+    })).toEqual({ upSize: 11, titleSize: 11 })
   })
 })

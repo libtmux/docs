@@ -15,14 +15,15 @@ import { HOVER_OPEN } from '../src/lib/status-toggletip.ts'
 const PORTS_CHECKED = ['rs', 'go', 'py', 'julia', 'java']
 const INTERACTIVE = 'a[href], button, summary, input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="link"]'
 const PRODUCTS = [['core', 'Core Library'], ['mcp', 'MCP'], ['workspace', 'Workspace Manager']]
+const SOLUTION_LABELS = { core: 'Core Library for tmux', mcp: 'MCP for tmux', workspace: 'Workspace Manager for tmux' }
 // A summary line is about as long as "Repeatable development environments"; a toggletip line is about eight words.
 const SUMMARY_BUDGET = 48
 const TOGGLETIP_BUDGET = 60
 
-const expectedRows = (slug) => PRODUCTS.flatMap(([product, label]) => {
+const expectedRows = (slug, kind = 'picker') => PRODUCTS.flatMap(([product, label]) => {
   const port = PORT_BY_SLUG[slug]
   const status = product === 'core' || productAvailable(port, product) ? productStatus(port, product, registry) : undefined
-  return status ? [{ product, label, status }] : []
+  return status ? [{ product, label: kind === 'solutions' ? SOLUTION_LABELS[product] : label, status }] : []
 })
 
 const nestedInteractive = (root, selector) => [...root.querySelectorAll(selector)]
@@ -71,7 +72,7 @@ const originMainMarkup = (concept) => {
 }
 
 async function checkRows(page, picker, slug, where, kind) {
-  const rows = expectedRows(slug)
+  const rows = expectedRows(slug, kind)
   // The language Home leads the menu and is not a product.
   const entries = picker.locator('[data-surface-entry]:not([data-surface-home])')
   assert.deepEqual(await entries.locator('.surface-label').allTextContents(), rows.map(({ label }) => label), `${where}: one entry per product, in order`)
@@ -110,7 +111,9 @@ async function checkRows(page, picker, slug, where, kind) {
     const [summary] = row.summaries
     assert(summary.text.length <= SUMMARY_BUDGET && summary.lines <= 1,
       `${where}: ${row.label} summary line stays short and on one line (${summary.text.length} characters, ${summary.lines} lines: "${summary.text}")`)
-    const product = PRODUCTS.find(([, label]) => label === row.label)[0]
+    const product = (kind === 'solutions'
+      ? Object.entries(SOLUTION_LABELS).find(([, label]) => label === row.label)
+      : PRODUCTS.find(([, label]) => label === row.label))[0]
     assert.equal(summary.text, PICKER_GROUP_SUMMARY[product], `${where}: ${row.label} says what the product does, the same on every port`)
   }
   for (const block of text.long) {
@@ -204,14 +207,14 @@ async function applySabotage(page, sabotage) {
   if (sabotage?.window) await page.evaluate(sabotage.window)
 }
 
-/** The language page is above every product: its trigger names the language and Home, and states no product's stage. */
+/** The language page is above every product: its trigger reads Overview, and states no product's stage. */
 async function checkLanguageHome(page, base, slug) {
   await page.goto(`${base}/${slug}/`, { waitUntil: 'load' })
   await page.waitForSelector('[data-documentation-context] [data-surface-picker][data-enhanced]', { state: 'attached' })
   const trigger = page.locator('[data-documentation-context] [data-surface-picker] > summary')
-  assert.equal(await trigger.locator('.status-badge').count(), 0, `${slug} language page: the trigger shows Home, so it shows no product badge`)
+  assert.equal(await trigger.locator('.status-badge').count(), 0, `${slug} language page: the trigger shows Overview, so it shows no product badge`)
   assert.equal(await trigger.getAttribute('aria-description'), null, `${slug} language page: nothing describes a product stage`)
-  assert.match((await trigger.innerText()).replace(/\s+/g, ' ').trim(), new RegExp(`${PORT_BY_SLUG[slug].name} Home$`), `${slug} language page: the trigger reads the language and Home`)
+  assert.match((await trigger.innerText()).replace(/\s+/g, ' ').trim(), /^Overview$/, `${slug} language page: the trigger reads Overview`)
 }
 
 /**
@@ -238,7 +241,7 @@ export async function checkStatusBadges(browser, base, options = {}) {
             // The development server can replace a page while it optimizes dependencies; load it again once.
             for (const attempt of [1, 2]) {
               try {
-                // The product picker's trigger names the library on a Core Library page; the language page above it names Home.
+                // The product picker's trigger names the library on a Core Library page; the language page above it reads Overview.
                 await page.goto(solutions ? `${base}/?port=${slug}` : `${base}/${slug}/core/`, { waitUntil: 'load' })
                 await page.waitForFunction(() => document.fonts.status === 'loaded')
                 await page.waitForSelector(`${root} [data-surface-picker][data-enhanced]`, { state: 'attached' })
@@ -252,7 +255,7 @@ export async function checkStatusBadges(browser, base, options = {}) {
             const where = `${solutions ? 'solution menu' : 'picker'} ${slug} at ${width}px (${scheme})`
             await openPicker(picker)
             await checkRows(page, picker, slug, where, solutions ? 'solutions' : 'picker')
-            const expected = expectedRows(slug)
+            const expected = expectedRows(slug, solutions ? 'solutions' : 'picker')
             for (const [index, { label, status }] of expected.entries()) {
               // Behavior once per page on a wide screen, and the first row on a phone.
               if ((scheme === 'light' && width === 1440) || (width === 390 && index === 0)) {
@@ -310,7 +313,7 @@ export async function checkStatusBadgesFail(browser, base) {
   }
   const controls = [
     ['the pre-badge picker markup', picker, { script: originMainMarkup, arg: CONCEPT_DESCRIPTIONS.mcp }, /Core Library has exactly one status badge/],
-    ['the pre-badge solution menu markup', solutions, { script: originMainMarkup, arg: CONCEPT_DESCRIPTIONS.mcp }, /Core Library has exactly one status badge/],
+    ['the pre-badge solution menu markup', solutions, { script: originMainMarkup, arg: CONCEPT_DESCRIPTIONS.mcp }, /Core Library for tmux has exactly one status badge/],
     ['a second badge on a row', picker, {
       script: () => document.querySelectorAll('.surface-entry:not([data-surface-home])').forEach((entry) => entry.querySelector('.surface-label').after(Object.assign(document.createElement('span'), { className: 'status-badge', textContent: 'alpha' }))),
     }, /has exactly one status badge/],

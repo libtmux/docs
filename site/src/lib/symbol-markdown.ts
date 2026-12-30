@@ -472,7 +472,7 @@ export function symbolMarkdown(ctx: MarkdownContext): string {
   if (paths.length) {
     out.push('## Paths through the source', '', 'Arrows name source relationships, not a runtime execution order.', '')
     for (const path of paths) out.push(`### ${path.title}`, '', path.symbols.map((entry, i) =>
-      `${i > 0 ? ` — ${path.edges[i - 1] === 'call' ? 'calls' : 'references'} → ` : ''}${symbolLink(entry)}`).join(''), '')
+      `${i > 0 ? ` - ${path.edges[i - 1] === 'call' ? 'calls' : 'references'} → ` : ''}${symbolLink(entry)}`).join(''), '')
   }
   for (const section of apiRelationshipSections(model, symbol)) {
     out.push(`## ${section.label}`, '')

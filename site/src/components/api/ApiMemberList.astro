@@ -44,7 +44,7 @@ const plural = (kind: string) => {
 }
 // A box is a plain element and a flat list is not wrapped at all, so both draw the same groups.
 const Box = budget ? 'div' : Fragment
-const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 'aria-label': budget.region } : {}
+const box = budget ? { class: 'api-member-budget', role: 'region', 'aria-label': budget.region } : {}
 ---
 {budget && <div class="api-member-tools" data-member-tools data-pagefind-ignore>
   <label class="api-member-search">
@@ -53,22 +53,34 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
     <input type="search" placeholder={`Filter members of ${budget.owner}`} autocomplete="off" spellcheck="false" data-member-q />
   </label>
   {showGroups && <div class="api-member-chips" role="group" aria-label="Member group" data-member-groups>
+    <span class="api-member-chips__label">Group</span>
     <button type="button" aria-pressed="true" data-v="">All <span>{all.length}</span></button>
     {groups.map((group) => <button type="button" aria-pressed="false" data-v={group.id}>{group.label} <span>{group.members.length}</span></button>)}
   </div>}
   {mixed && kinds.length > 1 && <div class="api-member-chips" role="group" aria-label="Member kind" data-member-kinds>
+    <span class="api-member-chips__label">Kind</span>
     <button type="button" aria-pressed="true" data-v="">All <span>{all.length}</span></button>
     {kinds.map((kind) => <button type="button" aria-pressed="false" data-v={kind}>{plural(kind)} <span>{all.filter((member) => kindOf(member) === kind).length}</span></button>)}
   </div>}
+  <div class="api-member-view-controls" role="group" aria-label="Member layout">
+    <div class="api-member-chips" role="group" aria-label="Display density" data-member-density>
+      <button type="button" aria-pressed="true" data-density="detailed">Detailed</button>
+      <button type="button" aria-pressed="false" data-density="compact">Compact</button>
+    </div>
+    {showGroups && groups.length > 2 && <button type="button" class="api-member-expand-all" data-groups-toggle-all>Expand all</button>}
+  </div>
   <p class="sr-only" role="status" data-member-status></p>
 </div>}
 <Box {...box}>
-{groups.map((group) => <section id={showGroups ? undefined : group.id} class:list={['api-member-group', !showGroups && 'api-member-group--single']} aria-labelledby={showGroups ? group.id : 'api-members'} data-member-group={group.id}>
-  {showGroups && <h3 id={group.id}>{group.label}<span class="api-section-count">{group.members.length}</span><HeadingLink href={`#${group.id}`} label={`Link to ${group.label}`} /></h3>}
-  <ul class="api-member-list mt-3">
+{groups.map((group, groupIndex) => {
+  const collapsible = Boolean(budget && showGroups && groups.length > 2)
+  const startCollapsed = collapsible && groupIndex >= 2
+  return <section id={showGroups ? undefined : group.id} class:list={['api-member-group', !showGroups && 'api-member-group--single']} aria-labelledby={showGroups ? group.id : 'api-members'} data-member-group={group.id} data-collapsed={startCollapsed ? '' : undefined}>
+  {showGroups && <h3 id={group.id}>{collapsible ? <button type="button" class="api-group-toggle" data-group-toggle aria-expanded={startCollapsed ? 'false' : 'true'} aria-controls={`${group.id}-list`}><svg class="api-group-chev" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3.5 4.5 4.5-4.5 4.5" /></svg><span>{group.label}</span></button> : group.label}<span class="api-section-count">{group.members.length}</span><HeadingLink href={`#${group.id}`} label={`Link to ${group.label}`} /></h3>}
+  <ul id={collapsible ? `${group.id}-list` : undefined} class="api-member-list mt-3">
     {group.members.map((m) => (
       <li data-member-kind={kindOf(m)} data-requires={requires?.(m).join(' ') || undefined}>
-        <span><ApiBadge label={kindOf(m)} variant="kind" value={kindOf(m)} compact preview={false} /><a class="api-member-link" href={hrefFor(m)}>{m.name}</a>{m.type && <span class="api-member-type">: <ApiType type={m.type} index={index} context={m} /></span>}{gates?.(m).map((feature) => <span class="api-feature-gate">needs {feature}</span>)}</span>
+        <span><ApiBadge label={kindOf(m)} variant="kind" value={kindOf(m)} compact preview={false} /><a class="api-member-link" href={hrefFor(m)} title={m.name}>{m.name}</a>{m.type && <span class="api-member-type">: <ApiType type={m.type} index={index} context={m} /></span>}{gates?.(m).map((feature) => <span class="api-feature-gate">needs {feature}</span>)}</span>
         {/* Hidden anchors follow the head: the mark's spacing, baseline and hover rules select `li > span:first-child`. */}
         {anchorsFor?.(m).map((id) => <span id={id} class="sr-only" />)}
         {(mixed || m.inheritedFrom) && <span class="api-member-badges">
@@ -83,7 +95,7 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
       </li>
     ))}
   </ul>
-</section>)}
+</section>})}
 {budget && <p class="api-member-empty" data-member-empty hidden>No members of {budget.owner} match <span data-member-empty-q></span>. The filter searches only this type. <a href={budget.searchHref}>Search the whole API</a>.</p>}
 </Box>
 
@@ -128,11 +140,26 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
     if (!box || !input) return
     const groupChips = tools.querySelector<HTMLElement>('[data-member-groups]')
     const kindChips = tools.querySelector<HTMLElement>('[data-member-kinds]')
+    const densityChips = tools.querySelector<HTMLElement>('[data-member-density]')
+    const toggleAllBtn = tools.querySelector<HTMLButtonElement>('[data-groups-toggle-all]')
     const status = tools.querySelector<HTMLElement>('[data-member-status]')
     const empty = box.querySelector<HTMLElement>('[data-member-empty]')
     const heading = root.querySelector<HTMLElement>(':scope > h2 .api-section-count')
     const noun = /^\d+ (.+)$/.exec(heading?.textContent ?? '')?.[1] ?? 'members'
     const sections = [...box.querySelectorAll<HTMLElement>('.api-member-group')]
+    const initialCollapsed = new Map(sections.map((section) => [section, section.hasAttribute('data-collapsed')]))
+    const setCollapsed = (section: HTMLElement, collapsed: boolean) => {
+      section.toggleAttribute('data-collapsed', collapsed)
+      const btn = section.querySelector<HTMLButtonElement>('[data-group-toggle]')
+      if (btn) btn.setAttribute('aria-expanded', String(!collapsed))
+    }
+    for (const [section, collapsed] of initialCollapsed) setCollapsed(section, collapsed)
+    const syncToggleAll = () => {
+      if (!toggleAllBtn) return
+      const anyCollapsed = sections.some((s) => !s.hidden && s.hasAttribute('data-collapsed'))
+      toggleAllBtn.textContent = anyCollapsed ? 'Expand all' : 'Collapse all'
+    }
+    syncToggleAll()
     const rows: Row[] = sections.flatMap((section) => [...section.querySelectorAll<HTMLElement>(':scope > ul > li')].map((item) => ({
       item, section, group: section.dataset.memberGroup ?? '', kind: item.dataset.memberKind ?? '',
       text: `${item.querySelector('.api-member-link')?.textContent ?? ''} ${item.querySelector('.api-member-summary')?.textContent ?? ''}`,
@@ -164,12 +191,16 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
           if (visible && words.length > 0) mark(part, words)
         }
       }
+      const filtering = Boolean(words.length || group || kind)
       for (const section of sections) {
         const left = rows.filter((row) => row.section === section && !row.item.hidden).length
         section.hidden = left === 0
+        if (filtering && left > 0) setCollapsed(section, false)
+        else if (!filtering && initialCollapsed.has(section)) setCollapsed(section, Boolean(initialCollapsed.get(section)))
         const count = section.querySelector(':scope > h3 > .api-section-count')
         if (count) count.textContent = String(left)
       }
+      syncToggleAll()
       const counts = tally(rows, words, group, kind)
       paint(groupChips, counts.groups, Object.values(counts.groups).reduce((sum, figure) => sum + figure, 0), group)
       paint(kindChips, counts.kinds, Object.values(counts.kinds).reduce((sum, figure) => sum + figure, 0), kind)
@@ -181,7 +212,7 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
         const said = empty.querySelector('[data-member-empty-q]')
         if (said) said.textContent = `“${query}”`
       }
-      box.scrollTop = 0
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
     }
 
     input.addEventListener('input', apply)
@@ -197,6 +228,34 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
       kind = chip.dataset.v ?? ''
       apply()
     })
+    densityChips?.addEventListener('click', (event) => {
+      const chip = (event.target as Element).closest<HTMLButtonElement>('button')
+      if (!chip?.dataset.density) return
+      const mode = chip.dataset.density
+      box.dataset.density = mode
+      for (const btn of densityChips.querySelectorAll('button')) btn.setAttribute('aria-pressed', String(btn === chip))
+      if (status) status.textContent = `Display density: ${mode}`
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
+    })
+    box.addEventListener('click', (event) => {
+      const btn = (event.target as Element).closest<HTMLButtonElement>('[data-group-toggle]')
+      const section = btn?.closest<HTMLElement>('.api-member-group')
+      if (!btn || !section) return
+      const next = !section.hasAttribute('data-collapsed')
+      setCollapsed(section, next)
+      initialCollapsed.set(section, next)
+      syncToggleAll()
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
+    })
+    toggleAllBtn?.addEventListener('click', () => {
+      const shouldExpand = sections.some((s) => !s.hidden && s.hasAttribute('data-collapsed'))
+      for (const section of sections) {
+        setCollapsed(section, !shouldExpand)
+        initialCollapsed.set(section, !shouldExpand)
+      }
+      syncToggleAll()
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
+    })
     // Typed before the script bound is searched now.
     if (input.value) apply()
   }
@@ -209,25 +268,35 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
   }
   mount()
   document.addEventListener('astro:after-swap', mount)
+  document.addEventListener('astro:page-load', mount)
 
-  // A group heading inside the box is sticky, so a browser that reaches it while it is stuck sees it in view and leaves the box
-  // wherever it was, deep inside the group. Reaching a group, by its permalink or a typed hash, opens the box at the group's start.
-  function revealGroup(id: string) {
-    const heading = id ? document.getElementById(id) : null
-    const box = heading?.closest<HTMLElement>('.api-member-budget')
-    if (!box || !heading!.matches('.api-member-group > h3')) return
-    box.scrollTop += heading!.parentElement!.getBoundingClientRect().top - box.getBoundingClientRect().top
-    // The heading keeps no scroll margin (it sticks to the box's top), so the page can leave the box's top under the Members
-    // bar that sticks above it: bring the box down to that bar's lower edge.
-    const clearBar = () => {
-      const bar = box.closest('.api-members')?.querySelector<HTMLElement>(':scope > h2')
-      const covered = bar ? bar.getBoundingClientRect().bottom - box.getBoundingClientRect().top : 0
-      if (covered > 0) window.scrollBy({ top: -covered, behavior: 'instant' })
+  // Reaching a collapsed group heading or member anchor by permalink or hash expands it so the browser and
+  // ApiPageContents can align the target against the viewport sticky bars.
+  function revealGroup(id: string, align = false) {
+    const target = id ? document.getElementById(id) : null
+    const box = target?.closest<HTMLElement>('.api-member-budget')
+    const section = target?.closest<HTMLElement>('.api-member-budget .api-member-group')
+    if (!box || !section) return
+    if (section.hasAttribute('data-collapsed')) {
+      section.removeAttribute('data-collapsed')
+      section.querySelector<HTMLButtonElement>('[data-group-toggle]')?.setAttribute('aria-expanded', 'true')
+      const tools = box.parentElement?.querySelector<HTMLElement>('[data-member-tools]')
+      const toggleAll = tools?.querySelector<HTMLButtonElement>('[data-groups-toggle-all]')
+      if (toggleAll) {
+        const anyCollapsed = [...box.querySelectorAll<HTMLElement>('.api-member-group')].some((s) => !s.hidden && s.hasAttribute('data-collapsed'))
+        toggleAll.textContent = anyCollapsed ? 'Expand all' : 'Collapse all'
+      }
+      box.dispatchEvent(new CustomEvent('libtmux:members-layout', { bubbles: true }))
     }
-    clearBar()
-    // The page's contents tracker pins a hash target to its reading line on the next scroll, which can put the box's top back
-    // under the bar; correct once more after it has run.
-    requestAnimationFrame(() => requestAnimationFrame(clearBar))
+    if (align && target!.matches('.api-member-group > h3')) {
+      const clearBar = () => {
+        const bar = box.closest('.api-members')?.querySelector<HTMLElement>(':scope > h2')
+        const line = bar ? bar.getBoundingClientRect().bottom : 0
+        window.scrollBy({ top: section.getBoundingClientRect().top - line, behavior: 'instant' })
+      }
+      clearBar()
+      requestAnimationFrame(() => requestAnimationFrame(clearBar))
+    }
   }
   const hashId = () => { try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' } }
   addEventListener('hashchange', () => revealGroup(hashId()))
@@ -238,7 +307,7 @@ const box = budget ? { class: 'api-member-budget', role: 'region', tabindex: 0, 
     const link = target instanceof Element ? target.closest<HTMLAnchorElement>('.api-member-budget .api-member-group > h3 a.heading-link') : null
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    if (link.hash === location.hash) revealGroup(hashId())
+    if (link.hash === location.hash) revealGroup(hashId(), true)
     else location.hash = link.hash
   }, { capture: true })
   revealGroup(hashId())

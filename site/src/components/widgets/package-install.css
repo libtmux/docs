@@ -3,43 +3,46 @@
    * widget never uses the `hidden` attribute either, so the point is moot
    * here, but the two widgets stay consistent about it. */
   .lm-pkg-install {
-    --lm-pkg-install-bg: var(--background-color);
-    --lm-pkg-install-bg-tabs: #f1f5f9; /* slate-100 */
-    --lm-pkg-install-border: #e2e8f0; /* slate-200 */
+    --lm-pkg-install-bg: var(--surface-elevated);
+    --lm-pkg-install-bg-tabs: var(--surface-subtle);
+    --lm-pkg-install-border: var(--border-subtle);
     --lm-pkg-install-fg: var(--text-color);
-    --lm-pkg-install-fg-secondary: #475569; /* slate-600 */
-    --lm-pkg-install-fg-muted: #64748b; /* slate-500 */
-    --lm-pkg-install-accent: var(--theme-primary);
-    --lm-pkg-install-hover: rgb(0 0 0 / 4%);
-    --lm-pkg-install-code-bg: #f1f5f9;
+    --lm-pkg-install-fg-secondary: var(--text-secondary);
+    --lm-pkg-install-fg-muted: var(--color-muted);
+    --lm-pkg-install-accent: var(--text-color);
+    --lm-pkg-install-hover: var(--surface-hover);
+    --lm-pkg-install-code-bg: var(--surface-inset);
     --lm-pkg-install-mono: var(--font-ibm-plex-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
 
     border: 1px solid var(--lm-pkg-install-border);
-    border-radius: 0.375rem;
+    border-radius: var(--radius-md, 10px);
     background: var(--lm-pkg-install-bg);
     color: var(--lm-pkg-install-fg);
+    box-shadow: var(--shadow-sm);
     overflow: hidden;
     margin: 1rem 0;
     font-size: 0.95em;
   }
 
   html[data-theme-mode='dark'] .lm-pkg-install {
-    --lm-pkg-install-bg-tabs: #1e293b; /* slate-800 */
-    --lm-pkg-install-border: #1e293b;
-    --lm-pkg-install-fg-secondary: #94a3b8; /* slate-400 */
-    --lm-pkg-install-fg-muted: #94a3b8;
-    --lm-pkg-install-hover: rgb(255 255 255 / 6%);
-    --lm-pkg-install-code-bg: #1e293b;
+    --lm-pkg-install-bg-tabs: var(--surface-subtle);
+    --lm-pkg-install-border: var(--border-subtle);
+    --lm-pkg-install-fg-secondary: var(--text-secondary);
+    --lm-pkg-install-fg-muted: var(--color-muted);
+    --lm-pkg-install-accent: var(--text-color);
+    --lm-pkg-install-hover: var(--surface-hover);
+    --lm-pkg-install-code-bg: var(--surface-inset);
   }
 
   @media (prefers-color-scheme: dark) {
     html:not([data-theme-mode]):not([data-theme="light"]) .lm-pkg-install {
-      --lm-pkg-install-bg-tabs: #1e293b; /* slate-800 */
-      --lm-pkg-install-border: #1e293b;
-      --lm-pkg-install-fg-secondary: #94a3b8; /* slate-400 */
-      --lm-pkg-install-fg-muted: #94a3b8;
-      --lm-pkg-install-hover: rgb(255 255 255 / 6%);
-      --lm-pkg-install-code-bg: #1e293b;
+      --lm-pkg-install-bg-tabs: var(--surface-subtle);
+      --lm-pkg-install-border: var(--border-subtle);
+      --lm-pkg-install-fg-secondary: var(--text-secondary);
+      --lm-pkg-install-fg-muted: var(--color-muted);
+      --lm-pkg-install-accent: var(--text-color);
+      --lm-pkg-install-hover: var(--surface-hover);
+      --lm-pkg-install-code-bg: var(--surface-inset);
     }
   }
 
@@ -206,7 +209,7 @@
   }
 
   .lm-pkg-install__links a {
-    color: var(--lm-pkg-install-accent);
+    color: var(--color-link);
     text-decoration: underline;
     text-underline-offset: 2px;
   }

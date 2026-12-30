@@ -87,6 +87,11 @@ html[data-js] .ws-picker__bar {
   }
 }
 
+.ws-picker__bar .lm-reroll {
+  box-shadow: none;
+  border-radius: var(--radius-sm, 6px);
+}
+
 .ws-picker__label {
   font-size: 0.8rem;
   color: var(--color-muted);
@@ -142,7 +147,7 @@ html[data-js] .ws-picker__bar {
 
 .ws-picker__option:is(:hover, :focus-visible) .ws-picker__icon,
 .ws-picker__option[aria-current] .ws-picker__icon {
-  color: var(--color-link);
+  color: var(--text-color);
 }
 
 .ws-picker__text {
@@ -536,7 +541,7 @@ html[data-js] .ws-picker__panel {
 
 .ws-layout__tabs button[aria-selected='true'] {
   background: var(--ws-ground);
-  color: var(--theme-primary, inherit);
+  color: var(--text-color);
 }
 
 .ws-layout__tabs button:focus-visible {
@@ -606,7 +611,7 @@ html[data-js] .ws-picker__panel {
 
 .ws-layout__thumb:hover,
 .ws-layout__thumb:active {
-  background: var(--color-link);
+  background: var(--text-secondary);
 }
 
 .ws-layout__thumb:active {

@@ -12,16 +12,16 @@ const { entries, solutions } = Astro.props
 const initial = entries[0].port
 ---
 
-<nav class="home-launcher" aria-label="Choose language and solution" data-home-launcher data-default-port={initial}>
+<nav class="home-launcher" aria-label="Choose programming language and solution" data-home-launcher data-default-port={initial}>
   <div class="clearable-picker home-language-control" data-clear-replaces-caret>
     <PagePortSwitcher entries={entries} label="Choose a programming language" homeLanguageIcons reserveLabelWidth>
-      <button slot="title-actions" class="home-launcher-reset" type="button" data-home-reset hidden aria-label="Reset language selection">Reset</button>
+      <button slot="title-actions" class="home-launcher-reset" type="button" data-home-reset hidden aria-label="Reset programming language selection">Reset</button>
     </PagePortSwitcher>
-    <button class="picker-clear" type="button" data-home-reset hidden aria-label="Clear language selection" title="Clear language selection">
+    <button class="picker-clear" type="button" data-home-reset hidden aria-label="Clear programming language selection" title="Clear programming language selection">
       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" /></svg>
     </button>
   </div>
-  <span class="home-launcher-next" aria-hidden="true">→</span>
+  <span class="home-launcher-next" aria-hidden="true"><svg class="ui-arrow" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" /></svg></span>
   {solutions.map(({ port, version, surfaces }) => <div class="home-launcher-solution" data-home-language={port} hidden={port !== initial}>
     <SurfacePicker surfaces={surfaces} currentPath="/" port={port} version={version} solutionsOnly />
   </div>)}
@@ -30,7 +30,7 @@ const initial = entries[0].port
 
 <style>
   /* The bar breaks to a second row only when its items do not fit at their smallest. The launcher counts at its minimum content, language label included, then grows to its content, so it gives up label room before the bar wraps. */
-  .home-launcher { --home-launcher-icon-size: 1.5rem; display: flex; align-items: center; gap: .5rem; min-width: 0; flex: 1 1 min-content; max-width: max-content; }
+  .home-launcher { --home-launcher-icon-size: 1.25rem; display: flex; align-items: center; gap: .5rem; min-width: 0; flex: 1 1 min-content; max-width: max-content; }
   /* The launcher takes the spare room; the colour controls keep the end of the row through their auto margin. */
   :global(.site-header__bar:has(.home-launcher) .site-header__spacer) { flex: none; }
   .home-launcher [hidden] { display: none !important; }
@@ -40,15 +40,30 @@ const initial = entries[0].port
   /* While the bar can wrap, the label text is not clipped; only the room reserved for the longest language name gives way. */
   .home-launcher :global(.page-port-name),
   .home-launcher :global(.page-port-short-name) { min-width: max-content; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .home-launcher-reset { flex: none; padding: .2rem 0; color: var(--color-link); font-size: .75rem; font-weight: 400; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+  .home-launcher-reset { flex: none; display: inline-flex; align-items: center; min-height: 1.5rem; padding: 0 .35rem; border: 0; border-radius: var(--radius-xs, 4px); background: transparent; color: var(--text-secondary); font-size: .75rem; font-weight: 500; line-height: 1; text-decoration: underline; text-decoration-color: var(--control-border); text-underline-offset: .2em; cursor: pointer; transition: background-color 120ms ease, color 120ms ease, text-decoration-color 120ms ease; }
+  .home-launcher-reset:hover { background: var(--surface-hover); color: var(--text-color); text-decoration-color: currentColor; }
   .home-launcher-reset:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
+  @media (pointer: coarse) {
+    .home-launcher-reset { position: relative; }
+    .home-launcher-reset::after { content: ''; position: absolute; inset: calc((100% - var(--touch-target)) / 2) -.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-launcher-reset,
+    .home-launcher :global([data-page-port-switcher] > summary),
+    .home-launcher .home-launcher-solution :global(.surface-picker > summary) { transition: none; }
+  }
   /* Scope through .home-launcher-solution so this outranks SurfacePicker's own scoped rule regardless of CSS chunk order. */
   .home-launcher :global([data-page-port-switcher] > summary),
-  .home-launcher .home-launcher-solution :global(.surface-picker > summary) { min-height: 2.25rem; padding: .25rem .55rem; }
-  .home-launcher :global(.surface-current strong) { white-space: nowrap; font-size: .8125rem; font-weight: 400; }
-  .home-launcher :global(.surface-artwork) { width: var(--home-launcher-icon-size); height: var(--home-launcher-icon-size); }
+  .home-launcher .home-launcher-solution :global(.surface-picker > summary) { box-sizing: border-box; height: 2rem; min-height: 2rem; padding: 0 .55rem; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); background: var(--surface-subtle); color: var(--text-color); font-size: .8125rem; font-weight: 500; line-height: 1; transition: background-color 120ms ease, border-color 120ms ease; }
+  .home-launcher :global([data-page-port-switcher] > summary:hover),
+  .home-launcher :global([data-page-port-switcher][open] > summary),
+  .home-launcher .home-launcher-solution :global(.surface-picker > summary:hover),
+  .home-launcher .home-launcher-solution :global(.surface-picker[open] > summary) { background: var(--surface-hover); border-color: var(--text-secondary); }
+  .home-launcher :global(.surface-current strong) { white-space: nowrap; font-size: .8125rem; font-weight: 500; }
+  .home-launcher :global(.page-port-icon > img),
+  .home-launcher .home-launcher-solution :global(.surface-picker > summary > .surface-artwork) { width: var(--home-launcher-icon-size); height: var(--home-launcher-icon-size); }
   @media (max-width: 46rem) {
-    .home-launcher :global(.doc-picker:not([data-enhanced]) > .doc-picker-panel) { position: fixed; top: auto; left: .5rem; width: min(var(--picker-width), calc(100% - 1rem)); }
+    .home-launcher :global(.doc-picker:not([data-enhanced]) > .doc-picker-panel) { box-sizing: border-box; position: fixed; top: auto; left: .5rem; width: min(var(--picker-width), calc(100% - 1rem)); max-height: calc(100dvh - 7rem); overflow-y: auto; overscroll-behavior: contain; }
     .home-launcher :global(.page-port-name),
     .home-launcher :global(.page-port-sizer-default),
     .home-launcher :global(.home-solution-name-full) { display: none; }
@@ -151,7 +166,7 @@ const initial = entries[0].port
       for (const reset of root.querySelectorAll<HTMLButtonElement>('[data-home-reset]')) reset.hidden = !chosen
       root.querySelector('[data-home-selection-status]')!.textContent = chosen
         ? `${name} selected. Choose a solution to open its documentation.`
-        : 'Language selection cleared. Showing the default example.'
+        : 'Programming language selection cleared. Showing the default example.'
       if (moveFocus) {
         const target = chosen ? root.querySelector<HTMLElement>(`[data-home-language="${port}"] > details > summary`) : picker.querySelector('summary')
         target?.focus()

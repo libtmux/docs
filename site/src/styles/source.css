@@ -8,19 +8,19 @@
  */
 
 :root {
-  --lm-src-bg: var(--syntax-bg, #fff);
-  --lm-src-fg: var(--syntax-fg, #24292e);
-  --lm-src-muted: var(--syntax-comment, #616972);
+  --lm-src-bg: var(--syntax-bg, #f4f2ec);
+  --lm-src-fg: var(--syntax-fg, #161a20);
+  --lm-src-muted: var(--syntax-comment, #556072);
   --lm-pane-width: var(--pane-width, 34rem);
   --lm-z-pane: var(--z-pane, 55);
-  --lm-control-border: var(--control-border, #7f8d9b);
+  --lm-control-border: var(--control-border);
   --lm-row: var(--row-compact, 1.75rem);
 }
 html[data-theme-mode='dark'] {
-  --lm-src-bg: var(--syntax-bg, #24292e);
-  --lm-src-fg: var(--syntax-fg, #e1e4e8);
-  --lm-src-muted: var(--syntax-comment, #99a0a6);
-  --lm-control-border: var(--control-border, #718294);
+  --lm-src-bg: var(--syntax-bg, #05080c);
+  --lm-src-fg: var(--syntax-fg, #eef2f7);
+  --lm-src-muted: var(--syntax-comment, #8290a6);
+  --lm-control-border: var(--control-border);
 }
 
 /* ---- Numbered lines, shared by the page and the pane ---- */
@@ -184,51 +184,83 @@ html[data-theme-mode='dark'] .lm-src code > span { color: var(--shiki-dark); }
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
   min-height: 0;
-  background: var(--background-color);
-  border-left: 1px solid var(--color-background-border);
+  background: var(--lm-src-bg);
+  border-left: 1px solid var(--border-subtle);
 }
 .lm-pane[hidden] { display: none; }
-.lm-pane__head { display: flex; align-items: center; gap: .5rem; padding: .5rem .625rem; border-bottom: 1px solid var(--color-background-border); }
+.lm-pane__head { display: flex; align-items: center; gap: .5rem; padding: .55rem .75rem; border-bottom: 1px solid var(--border-subtle); background: var(--surface-elevated); }
 .lm-pane__head h2 { flex: 1; min-width: 0; margin: 0; display: flex; align-items: center; gap: .5rem; font: 600 0.875rem/1.25rem var(--font-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
 .lm-pane__head .lm-iconbtn { min-width: 1.75rem; justify-content: center; padding: 0; }
+@media (pointer: coarse) {
+  .lm-pane__head .lm-iconbtn { min-width: var(--touch-target); min-height: var(--touch-target); }
+  .lm-pane__head [data-pane-back] { min-height: var(--touch-target); }
+}
 .lm-pane__prov {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  padding: .5rem .75rem;
-  border-bottom: 1px solid var(--color-background-border);
+  padding: .45rem .75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
   font: 400 0.75rem/1rem var(--font-mono, ui-monospace, monospace);
   color: var(--color-foreground-muted);
 }
 .lm-pane__prov a { color: var(--color-link); font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif); }
-.lm-pane__body { position: relative; overflow: auto; overscroll-behavior: contain; min-height: 0; background: var(--background-color); }
+.lm-pane__body { position: relative; overflow: auto; overscroll-behavior: contain; min-height: 0; padding-bottom: 0.75rem; background: var(--lm-src-bg); }
 .lm-pane__body .lm-src { overflow: visible; }
 .lm-pane__body .lm-src > span { scroll-margin-top: .5rem; }
 .lm-pane__body[aria-busy='true'] { opacity: .6; }
 .lm-pane__state { margin: .75rem; font-size: 0.8125rem; line-height: 19.5px; color: var(--lm-src-fg); }
 .lm-pane__state p { margin: .25rem 0 0; color: var(--color-foreground-muted); }
-.lm-pane__foot { padding: .5rem .75rem; border-top: 1px solid var(--color-background-border); font-size: 0.75rem; line-height: 16px; color: var(--color-foreground-muted); }
+.lm-pane__foot { padding: .5rem max(.75rem, env(safe-area-inset-right)) max(.5rem, env(safe-area-inset-bottom)) max(.75rem, env(safe-area-inset-left)); border-top: 1px solid var(--border-subtle); background: var(--surface-subtle); font-size: 0.75rem; line-height: 16px; color: var(--color-foreground-muted); }
 .lm-pane__foot [data-pane-crumbs] { font-family: var(--font-mono, ui-monospace, monospace); }
 
-/* A right column from 72rem, in the place the page's outline leaves while the pane is open. */
+/* A right column from 72rem, in the place the page's outline leaves while the pane is open. On standard desktops (72rem..95.99rem), hide the left navigation column cleanly so docs and source keep full reading width without squashing labels. */
 @media (min-width: 72rem) {
-  .api-reference-layout[data-pane-state='open'] { grid-template-columns: 16rem minmax(0, 1fr) var(--lm-pane-width) !important; }
+  .api-reference-layout[data-pane-state='open'] { grid-template-columns: minmax(0, 1fr) var(--lm-pane-width) !important; }
+  .api-reference-layout[data-pane-state='open'] > .api-nav-column,
   .api-reference-layout[data-pane-state='open'] > .api-page-contents { display: none; }
   .api-reference-layout[data-pane-state='open'] > .lm-pane {
+    box-sizing: border-box;
     position: sticky;
     top: var(--api-header-height, 0px);
     align-self: start;
-    height: calc(100dvh - var(--api-header-height, 0px));
+    height: calc(100dvh - max(var(--api-header-height, 0px), var(--topnav-height, 3.25rem)));
   }
 }
-/* Below it, an overlay from the right, over an inert page. */
+@media (min-width: 96rem) {
+  .api-reference-layout[data-pane-state='open'] { grid-template-columns: 16rem minmax(0, 1fr) var(--lm-pane-width) !important; }
+  .api-reference-layout[data-pane-state='open'] > .api-nav-column { display: block; overflow-y: auto; opacity: 1; border-inline-end: 0; }
+}
+/* Below 72rem, an overlay from the right, over an inert page. */
 @media (max-width: 71.99rem) {
   .lm-pane {
     position: fixed;
     inset: 0 0 0 auto;
     z-index: var(--lm-z-pane);
     width: min(100%, var(--lm-pane-width));
-    box-shadow: -12px 0 32px rgb(0 0 0 / .16);
+    box-shadow: -12px 0 32px color-mix(in srgb, var(--text-color) 18%, transparent);
+  }
+}
+/* Duo dual-pane hinge-safe two-column split (1080px..1200px wide, short height). */
+@media (min-width: 1080px) and (max-width: 1200px) and (max-height: 780px) {
+  .api-reference-layout[data-pane-state='open'] {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    column-gap: var(--duo-hinge-gap, 32px);
+  }
+  .api-reference-layout[data-pane-state='open'] > .api-nav-column,
+  .api-reference-layout[data-pane-state='open'] > .api-page-contents { display: none; }
+  .api-reference-layout[data-pane-state='open'] > .lm-pane {
+    box-sizing: border-box;
+    position: sticky;
+    inset: auto;
+    top: var(--api-header-height, 0px);
+    align-self: start;
+    width: auto;
+    height: calc(100dvh - max(var(--api-header-height, 0px), var(--topnav-height, 3.25rem)));
+    box-shadow: none;
+    z-index: auto;
   }
 }
 @media (max-width: 40rem) {

@@ -69,7 +69,7 @@ describe('the front page without JavaScript', () => {
     const html = await renderAstroTemplate(page, { url: 'https://libtmux.org/' })
     const note = [...html.matchAll(/<noscript[^>]*>([\s\S]*?)<\/noscript>/g)].map((match) => match[1]!.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
       .find((text) => text.startsWith('Showing '))
-    expect(note, 'a noscript note').toBe(`Showing ${PORTS[0]!.name}. Pick another language in the header.`)
+    expect(note, 'a noscript note').toBe(`Showing ${PORTS[0]!.name}. Pick another programming language in the header.`)
     // The one block the page draws is that language's, and it is not hidden.
     const document = open(html)
     const shown = [...document.querySelectorAll('.home-landing > [data-home-language]')]
@@ -416,7 +416,21 @@ describe('the front page solution picker', () => {
   it.each(PORTS)('lists $name Home first, at the latest home of that language', async (port) => {
     const document = await frontPage()
     const [first, ...products] = rowsOf(panelOf(document, port.slug))
-    expect(text(first!.querySelector('span')), 'the first row is Home').toBe('Home')
+    expect(text(first!.querySelector('.surface-group-name strong')), 'the first row is Home').toBe('Home')
+    const productNames = products.map((product) => {
+      const label = text(product.querySelector('.surface-label'))
+      return label === 'Core Library for tmux' ? 'core library'
+        : label === 'MCP for tmux' ? 'MCP'
+          : label === 'Workspace Manager for tmux' ? 'workspace manager'
+            : label
+    })
+    const expectedHomeSummary = productNames.length <= 1
+      ? 'tmux core library overview'
+      : productNames.length === 2
+        ? `tmux ${productNames[0]} and ${productNames[1]}`
+        : `tmux ${productNames.slice(0, -1).join(', ')}, and ${productNames.at(-1)}`
+    expect(text(first!.querySelector('.surface-group-name small')), 'Home summarizes the available products').toBe(expectedHomeSummary)
+    expect(first!.getAttribute('data-match')).not.toMatch(/\b(core|mcp|workspace)\b/i)
     expect(first!.getAttribute('href')).toBe(portHomeUrl(port, linkedVersionFor(port.slug)))
     // The language page that the language's block already offers is the page the row opens.
     const explore = (await fragmentOf(port)).querySelector('.brand-action')!
@@ -464,7 +478,7 @@ describe('the front page solution picker', () => {
     expect(withLine).toBeLessThan(PORTS.length)
   })
 
-  it('draws the Home row with the icon the documentation picker uses', async () => {
+  it('draws the Home row with the port language logo and summary equal to the documentation picker', async () => {
     const document = await frontPage()
     const [port] = PORTS
     const home = rowsOf(panelOf(document, port!.slug))[0]!
@@ -475,9 +489,20 @@ describe('the front page solution picker', () => {
       props: { surfaces, currentPath: current, port: port!.slug, version: linkedVersionFor(port!.slug) },
     }))
     const reference = portPage.querySelector('[data-surface-home] a')!
-    expect(home.querySelector('svg')!.outerHTML).toBe(reference.querySelector('svg')!.outerHTML)
-    // The port page keeps its compact row: the current mark, no arrow.
-    expect(text(reference)).toBe('Home ✓')
+    expect(home.querySelector('img[data-language-icon]')?.getAttribute('data-language-icon')).toBe(port!.slug)
+    expect(reference.querySelector('img[data-language-icon]')?.getAttribute('data-language-icon')).toBe(port!.slug)
+    expect(home.querySelector('.surface-group-name strong')?.textContent).toBe('Home')
+    const expectedSummary = surfaces.filter((entry) => entry.id !== 'home').map((entry) =>
+      entry.id === 'core' ? 'core library' : entry.id === 'mcp' ? 'MCP' : entry.id === 'workspace' ? 'workspace manager' : entry.label,
+    )
+    const summaryText = expectedSummary.length <= 1
+      ? 'tmux core library overview'
+      : expectedSummary.length === 2
+        ? `tmux ${expectedSummary[0]} and ${expectedSummary[1]}`
+        : `tmux ${expectedSummary.slice(0, -1).join(', ')}, and ${expectedSummary.at(-1)}`
+    expect(home.querySelector('.surface-group-name small')?.textContent).toBe(summaryText)
+    // The port page keeps the current mark and no arrow.
+    expect(text(reference)).toBe(`Home ${summaryText} ✓`)
     expect(reference.classList.contains('surface-destination')).toBe(false)
     expect(reference.querySelector('.surface-destination-arrow')).toBeNull()
     // The launcher only offers a place to go: no current mark on any row.

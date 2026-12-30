@@ -84,8 +84,8 @@ const offered = apiColumnsOffered(port) && !glossary
 
       const start = () => {
         const host = document.querySelector<HTMLElement>('[data-api-columns]')
-        if (!host || host.dataset.mounted) return
-        host.dataset.mounted = ''
+        if (!host || host.dataset.mounted === '1') return
+        host.dataset.mounted = '1'
         mountApiColumns(host)
       }
       start()
