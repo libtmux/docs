@@ -104,6 +104,16 @@ describe('the context strip below bp-phone, before its script runs', () => {
     expect(strip).toContain('.context-settings-summary { display: grid;')
   })
 
+  // "Common Lisp / Workspace" beside two openers is the longest pair: 13px short at 360px and 7px short at 344px before these rules.
+  it('makes room for the product\'s name on a small phone without a smaller opener', () => {
+    const at = (css: string, query: string) => css.slice(css.indexOf(`@media (max-width: ${query})`)).split(/\n {0,2}\}/)[0]!
+    const header = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8')
+    expect(at(strip, '22.5rem')).toMatch(/:has\(:global\(\.toolbar-button ~ \.toolbar-button\)\) :global\(\.surface-picker > summary > \.surface-artwork\) \{ display: none; \}/)
+    expect(at(strip, '21.875rem')).toMatch(/:global\(\.surface-picker > summary\) \{ padding-inline: \.2rem; gap: \.2rem; \}/)
+    expect(at(strip, '21.875rem')).not.toContain('.toolbar-button')
+    expect(at(header, '21.875rem')).toMatch(/\.site-header-language \[data-page-port-switcher\] > summary \{ padding-inline: \.25rem; gap: \.2rem; \}/)
+  })
+
   it('leaves a page without script its two pickers: the trigger is hidden by its base rule, not by an attribute the script removes', () => {
     expect(strip).not.toMatch(/data-context-settings-toggle hidden/)
     expect(strip).toMatch(/\.context-settings-toggle, \.context-settings-back \{[^}]*display: none;/)

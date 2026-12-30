@@ -143,12 +143,17 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context[data-settings-open] .documentation-context-settings { display: flex; flex: 1; min-height: 2.5rem; }
     .documentation-context[data-settings-open] .context-settings-back { display: inline-flex; margin-right: auto; }
   }
+  /* Two openers and a long language leave no room for the product's mark; its name stays whole. */
+  @media (max-width: 22.5rem) {
+    .documentation-context:has(:global(.toolbar-button ~ .toolbar-button)) :global(.surface-picker > summary > .surface-artwork) { display: none; }
+  }
   /* Below 22rem the version button keeps its word readable while the surface icon hides. */
   @media (max-width: 21.875rem) {
     .documentation-context-inner { min-height: 2.5rem; }
     .context-settings-toggle { width: auto; min-width: var(--touch-target); padding-inline: 0.35rem; white-space: nowrap; }
     .context-settings-summary { display: grid; gap: var(--space-1); }
     .context-settings-summary span:first-child { overflow: hidden; text-overflow: ellipsis; }
+    .documentation-context :global(.surface-picker > summary) { padding-inline: .2rem; gap: .2rem; }
     .documentation-context :global(.surface-picker > summary > :is(.surface-artwork, .tmux-logo)) { display: none; }
   }
   @media (max-width: 20rem) {
@@ -156,7 +161,6 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context-selectors { min-width: 0; flex-shrink: 1; }
     .documentation-context :global([data-version-picker] > summary) { padding-inline: .25rem; gap: .15rem; }
     .documentation-context :global(.version-label) { max-width: 4rem; }
-    .documentation-context :global(.surface-picker > summary) { padding-inline: .2rem; gap: .2rem; }
     .documentation-context .context-settings-toggle { width: auto; min-width: 2rem; padding-inline: 0.3rem; }
     .documentation-context:not([data-settings-open]) .documentation-context-navigation { padding-right: 0; }
     .documentation-context-navigation :global(.toolbar-button) { min-width: 2rem; width: 2rem; }

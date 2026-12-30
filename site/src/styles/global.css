@@ -1586,6 +1586,9 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
   .site-header-language { flex-wrap: nowrap; min-width: 0; }
   .site-header-language [data-page-port-switcher] > summary { gap: .3rem; padding-inline: .35rem; }
 }
+@media (max-width: 21.875rem) {
+  .site-header-language [data-page-port-switcher] > summary { padding-inline: .25rem; gap: .2rem; }
+}
 /* Keep unenhanced header/launcher picker panels bounded and scrollable at all widths. */
 .site-header :is(.site-header-language, .home-launcher) .doc-picker:not([data-enhanced]) > .doc-picker-panel {
   box-sizing: border-box;
@@ -1990,7 +1993,6 @@ html[data-theme-mode='dark'] .site-header .header-picker > summary:is(:hover, :f
   .site-header__mark { font-size: 0.875rem; padding-inline: 2px 4px; }
   .site-header :is(.site-header__controls, .site-header__always) { gap: 4px; }
   .site-header__language, .site-header-language { gap: 2px; }
-  .site-header-language [data-page-port-switcher] > summary { padding-inline: .25rem; gap: .2rem; }
 }
 @media (pointer: coarse) and (max-width: 20rem) {
   .site-header :is(.topnav-chip, .site-header__search, .site-header__menu-button, .scheme-cycle, .site-header__mark)::before,
