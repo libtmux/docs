@@ -230,7 +230,7 @@ const lacking = (['mcp', 'workspace'] as const)
     font-weight: 600;
   }
   .home-lang-pill__icon { width: 14px; height: 14px; object-fit: contain; flex: 0 0 auto; }
-  :global(html[data-theme-mode='dark']) .home-lang-pill__icon:is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1); }
+  :global(html[data-theme-mode='dark']) .home-lang-pill__icon[data-language-icon="rs"] { filter: invert(1); }
   .home-no-package { margin: 0; font-size: .8125rem; color: var(--color-muted); }
 
   /* Right-column Quick Install Card matching prototype */

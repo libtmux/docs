@@ -43,18 +43,13 @@
 /* Shared optical adjustments and theme contrast for existing language logos across PagePortSwitcher and SurfacePicker. */
 /* The Python SVG reserves space below the snakes for a shadow. */
 :is(.page-port-icon > img, .port-artwork, .surface-artwork)[data-language-icon="py"] { transform: translateY(8.333%); }
-/* At picker sizes the official Lean wordmark has subpixel strokes; two coincident shadows thicken them without changing the source art. */
-:is(.page-port-icon > img, .port-artwork, .surface-artwork)[data-language-icon="lean"] {
-  --strokes: drop-shadow(0 0 0) drop-shadow(0 0 0);
-  filter: var(--strokes);
-}
-/* Both marks use dark ink. Let the page choose contrast for Light, Dark and System. */
-html[data-theme-mode='dark'] :is(.page-port-icon > img, .port-artwork, .surface-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1) var(--strokes,); }
+/* Rust's mark is black. Let the page choose contrast for Light, Dark and System. */
+html[data-theme-mode='dark'] :is(.page-port-icon > img, .port-artwork, .surface-artwork)[data-language-icon="rs"] { filter: invert(1); }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme-mode]):not([data-theme='light']):not([data-color-scheme='light']) :is(.page-port-icon > img, .port-artwork, .surface-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: invert(1) var(--strokes,); }
+  html:not([data-theme-mode]):not([data-theme='light']):not([data-color-scheme='light']) :is(.page-port-icon > img, .port-artwork, .surface-artwork)[data-language-icon="rs"] { filter: invert(1); }
 }
 @media (forced-colors: active) {
-  :is(.page-port-icon > img, .port-artwork, .surface-artwork):is([data-language-icon="rs"], [data-language-icon="lean"]) { filter: none !important; background-color: #fff; forced-color-adjust: none; }
+  :is(.page-port-icon > img, .port-artwork, .surface-artwork)[data-language-icon="rs"] { filter: none !important; background-color: #fff; forced-color-adjust: none; }
 }
 .clearable-picker { position: relative; min-width: 0; }
 .clearable-picker:not([data-clear-replaces-caret]):has(> .picker-clear:not([hidden])) > .doc-picker > summary .doc-picker-caret { margin-left: 1.8rem; }
