@@ -71,7 +71,7 @@ const initial = entries[0].port
   }
   /* On its own row the launcher cannot wrap further, so a long label gives way with an ellipsis before the row overflows. */
   @media (max-width: 35rem) {
-    .home-launcher { order: 5; flex-basis: 100%; padding-block: .25rem; }
+    .home-launcher { order: 5; flex-basis: 100%; min-height: 2.125rem; padding-block: 0; }
     .home-launcher :global(.page-port-name),
     .home-launcher :global(.page-port-short-name) { min-width: 0; }
   }

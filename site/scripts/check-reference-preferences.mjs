@@ -477,7 +477,7 @@ export async function checkScrollbarStability(browser, base) {
     } : {}),
   })
   try {
-    for (const width of [280, 628, 1280]) for (const colorScheme of ['light', 'dark']) for (const javaScriptEnabled of [true, false]) {
+    for (const width of [280, 390, 628, 1280]) for (const colorScheme of ['light', 'dark']) for (const javaScriptEnabled of [true, false]) {
       const context = await newCheckContext(classic, base, { viewport: { width, height: 900 }, colorScheme, javaScriptEnabled, reducedMotion: 'reduce' })
       const page = await context.newPage()
       const frame = () => page.evaluate(() => {
@@ -522,8 +522,8 @@ export async function checkScrollbarStability(browser, base) {
         if ((reference.controls.menu.width > 0) === (home.controls.menu.width > 0)) {
           assert.deepEqual(reference.controls, home.controls, `${label}: a classic scrollbar does not move the shared header`)
         }
-        // At 280px the homepage picker shares its row with the solution control.
-        if (width >= 628) assert.equal(reference.pickerWidth, home.pickerWidth, `${label}: the unconstrained language picker keeps its width`)
+        // Below 64rem a port page gives the room for the longest language to the product's name.
+        if (width >= 1024) assert.equal(reference.pickerWidth, home.pickerWidth, `${label}: the unconstrained language picker keeps its width`)
         await page.locator('.site-header__mark').click()
         await page.waitForURL(`${base}/`)
         await settle()

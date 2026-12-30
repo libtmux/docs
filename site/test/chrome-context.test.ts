@@ -118,6 +118,9 @@ describe('the context strip below bp-phone, before its script runs', () => {
     expect(strip).toMatch(/:global\(\.site-header-context-inline\) \.documentation-context-inner \{[^}]*min-height: 2\.125rem;/)
     expect(strip).toMatch(/:global\(\[data-version-picker\] > summary\) \{ height: 2rem; min-height: 2rem; padding-block: 0; \}/)
     expect(strip).not.toContain('min-height: 2.5rem')
+    // The front page draws its own row, so a reader who goes from it to a language keeps the header still.
+    const launcher = readFileSync(new URL('../src/components/HomeLauncher.astro', import.meta.url), 'utf8')
+    expect(launcher).toMatch(/@media \(max-width: 35rem\) \{\n    \.home-launcher \{ order: 5; flex-basis: 100%; min-height: 2\.125rem; padding-block: 0; \}/)
   })
 
   // The openers have `margin-left: auto`; it reaches the edge only when every box around them takes the row's width.
