@@ -3,10 +3,10 @@
  * A button that picks something at random, with a die that spins on click.
  *
  * Ported from social-embed's RerollButton, a React component that replayed its
- * animation by remounting. Here a class comes off and goes back on. A reader
- * who asks for reduced motion gets no hover motion and no roll on mount, but
- * the roll still answers their own click (`data-clicked`). The caller handles
- * what a click does; this only draws and animates the button.
+ * animation by remounting. Here a class comes off and goes back on. The 🎲
+ * emoji, the gradient and the roll are the button's signature and stay (see
+ * `.github/DESIGN.md`). A reader who asks for reduced motion gets no motion.
+ * The caller handles what a click does; this only draws and animates the button.
  */
 type Size = 'xxs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl'
 
@@ -38,14 +38,7 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
   aria-label={label ? undefined : title}
   {...attributes}
 >
-  <svg class="lm-reroll__die" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <rect x="2" y="2" width="12" height="12" rx="2.5" />
-    <circle cx="5.25" cy="5.25" r=".75" fill="currentColor" stroke="none" />
-    <circle cx="10.75" cy="5.25" r=".75" fill="currentColor" stroke="none" />
-    <circle cx="8" cy="8" r=".75" fill="currentColor" stroke="none" />
-    <circle cx="5.25" cy="10.75" r=".75" fill="currentColor" stroke="none" />
-    <circle cx="10.75" cy="10.75" r=".75" fill="currentColor" stroke="none" />
-  </svg>
+  <span class="lm-reroll__die" aria-hidden="true">🎲</span>
   {label}
 </button>
 
@@ -229,7 +222,7 @@ const { size = 'md', label, title = 'Reroll', animateOnMount = false, class: cla
   .lm-reroll--label.lm-reroll--xxl,
   .lm-reroll--label.lm-reroll--xxxl { padding: 0 1.25rem; }
 
-  /* A fingertip is wider than the drawn die: the hit area grows to the touch target and the drawing keeps its size (record 0071). */
+  /* A fingertip is wider than the button: the hit area grows to the touch target and the button keeps its size (record 0071). */
   @media (pointer: coarse) {
     .lm-reroll { position: relative; }
     .lm-reroll::after { content: ''; position: absolute; inset: min(0px, calc((100% - var(--touch-target)) / 2)); }

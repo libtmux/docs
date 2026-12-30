@@ -542,6 +542,9 @@ describe('redesign UI invariants', () => {
     expect(apiRel).not.toMatch(/\.api-call-network__side li a:hover\s*\{[^}]*--brand-border/)
     expect(reroll).toContain('var(--lm-reroll-from)')
     expect(reroll).toContain('var(--lm-reroll-to)')
+    // The owner's dice is the emoji, as in social-embed; a drawn outline has replaced it once.
+    expect(reroll).toContain('<span class="lm-reroll__die" aria-hidden="true">🎲</span>')
+    expect(reroll).not.toContain('<svg')
     expect(readFileSync(new URL('../../.github/DESIGN.md', import.meta.url), 'utf8')).toContain('## Reroll button')
   })
 

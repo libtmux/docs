@@ -125,10 +125,10 @@
   --tmux-usage-flag: #5b21b6;
   --tmux-usage-param: #92400e;
   --tmux-usage-bracket: #556072;
-  --lm-reroll-from: #4f46e5;
-  --lm-reroll-to: #7e22ce;
-  --lm-reroll-hover-from: #4338ca;
-  --lm-reroll-hover-to: #6b21a8;
+  --lm-reroll-from: #6366f1;
+  --lm-reroll-to: #a855f7;
+  --lm-reroll-hover-from: #4f46e5;
+  --lm-reroll-hover-to: #9333ea;
 
   /* The current row of every navigation list: neutral base ink on a subtle neutral tint, semibold, with no start-edge bar. */
   --current-row-bg: color-mix(in srgb, var(--text-color) 7%, transparent);

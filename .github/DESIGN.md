@@ -81,9 +81,14 @@ neutral pickers and inputs.
 - **Named tokens.** The gradient reads `--lm-reroll-from`, `--lm-reroll-to`,
   `--lm-reroll-hover-from` and `--lm-reroll-hover-to` from `tokens.css` in
   light and dark schemes, with no inline hex literals in the component.
-- **Icon and fallbacks.** The button keeps its monochrome SVG die on
-  `--text-inverse`, clears the touch target on coarse pointers, and falls back
-  to a flat `ButtonText` outline with no gradient in `forced-colors: active`.
+- **The dice is the 🎲 emoji.** It stays an emoji, as in social-embed,
+  whatever a rule against emoji in controls says. Never replace it with a
+  drawn icon.
+- **It rolls.** A click spins the dice and bounces the button, except for a
+  reader who asks for reduced motion.
+- **Fallbacks.** The button clears the touch target on coarse pointers, and
+  falls back to a flat `ButtonText` outline with no gradient in
+  `forced-colors: active`.
 
 | Part | Where |
 | ---- | ----- |
