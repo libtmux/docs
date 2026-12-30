@@ -1521,7 +1521,7 @@ main[tabindex='-1']:focus {
   height: 1.25rem;
 }
 .site-header-language [data-page-port-switcher] > summary > .doc-picker-caret { margin-inline: .40625rem; }
-@media (max-width: 29.999rem) {
+@media (max-width: 63.999rem) {
   .site-header-language [data-page-port-switcher] > summary > .doc-picker-caret { margin-inline: 0; }
 }
 
@@ -1571,7 +1571,7 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
 @media (width <= 35rem) {
   .site-header__bar { flex-wrap: wrap; padding-block: 4px; gap: 6px; }
   .site-header__ctx { order: 5; flex-basis: 100%; border-top: 1px solid var(--border-subtle); padding-top: 4px; min-width: 0; }
-  .site-header-language { flex: 0 1 auto; justify-content: flex-start; min-width: 0; max-width: 100%; }
+  .site-header-language { flex: 1 1 auto; justify-content: flex-start; min-width: 0; max-width: 100%; }
   .site-header-language > .site-header__sep:first-child { display: none; }
   .site-header-language [data-page-port-switcher] > summary { padding-inline: 0.15rem 0.45rem; }
   .site-header-context-inline { flex: 1 1 0; min-width: 0; }
@@ -1581,6 +1581,13 @@ body:has(.product-notice) .site-header .surface-current__badge { display: none; 
   .site-header__bar:has(.site-header-context-inline) .site-header-language { flex: 0 1 auto; min-width: 0; max-width: 100%; }
   .site-header__bar:has(.site-header-context-inline) .site-header-language > [data-page-port-switcher] { flex: 0 0 auto; }
   .site-header-context-inline { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+}
+/* A phone on its side: one row holds the names, both openers and the controls once the product's mark and the first slash give way. */
+@media (35rem < width < 42rem) {
+  .site-header-language > .site-header__sep:first-child,
+  .site-header-context-inline .surface-picker > summary > :is(.surface-artwork, .tmux-logo) { display: none; }
+  .site-header-language [data-page-port-switcher] > summary,
+  .site-header-context-inline .documentation-context .surface-picker > summary { padding-inline: .2rem; gap: .2rem; }
 }
 @media (max-width: 24rem) {
   .site-header-language { flex-wrap: nowrap; min-width: 0; }

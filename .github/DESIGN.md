@@ -71,6 +71,29 @@ the sidebar, the API tree, code, tables and panes.
 | Drawn slider of the workspace tabs | `.ws-layout__thumb` in [`workspace-picker.css`](../site/src/styles/workspace-picker.css) |
 | Checks | `scrollbars.outer.test.ts` and `design-tokens.test.ts` |
 
+## Header on small screens
+
+Up to 35rem the header has two rows: the site's name and controls, then the
+language, the product and the buttons that open the sidebar and the page's
+contents (record 0130).
+
+- **Buttons at the edge.** The second row's buttons end where the menu button
+  above them ends, on every page and in every language. The names stand at the
+  left, and each caret stays beside its name.
+- **Whole names.** The language and the product are never cut short. When room
+  runs out, the release badge goes first, then the word "Manager", the
+  product's mark and the first slash. The menus still state all of them.
+- **One height.** The row is as tall on every page, and stays so while the tmux
+  version is being chosen. Its controls are drawn 32px tall; on a touch screen
+  they answer a tap in the 44px around them.
+
+| Part | Where |
+| ---- | ----- |
+| Rows and widths | `.site-header__ctx` and `.site-header-language` in [`global.css`](../site/src/styles/global.css) |
+| Product, version and buttons | [`DocumentationContext.astro`](../site/src/components/docs/DocumentationContext.astro), [`SurfacePicker.astro`](../site/src/components/docs/SurfacePicker.astro) |
+| Language | [`PagePortSwitcher.astro`](../site/src/components/PagePortSwitcher.astro) |
+| Checks | `chrome-context.test.ts`, `redesign-invariants.test.ts` and `check-dev.mjs --documentation-navigation` |
+
 ## Reroll button
 
 The random-pick dice button (`RerollButton.astro`) is an explicit exception to
