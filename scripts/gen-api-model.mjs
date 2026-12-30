@@ -213,7 +213,7 @@ function remapLines(checkout, symbols, from, to) {
 
 /**
  * The Doxygen release whose XML the C++ and tmux models are tested against.
- * port-docs.yml installs the same release; another release changes what the
+ * libtmux-cxx's docs workflow installs the same release; another changes what the
  * XML declares, as 1.9.8 drops C++ using-declarations.
  */
 const DOXYGEN_VERSION = '1.18.0'

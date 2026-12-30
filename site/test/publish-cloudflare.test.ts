@@ -73,7 +73,7 @@ function tree(files: Record<string, string | Buffer>): string {
 function publish(url: string, args: string[], env: Record<string, string> = {}) {
   return new Promise<{ status: number | null, output: string }>((done) => {
     const child = spawn(process.execPath, [join(root, 'scripts/publish-cloudflare.mjs'), ...args], {
-      env: { PATH: process.env.PATH, CLOUDFLARE_API_BASE_URL: url, CLOUDFLARE_API_TOKEN: TOKEN, CLOUDFLARE_ACCOUNT_ID: 'account', SITE: 'https://dev.libtmux.org', ...env },
+      env: { PATH: process.env.PATH, CLOUDFLARE_API_BASE_URL: url, CLOUDFLARE_API_TOKEN: TOKEN, CLOUDFLARE_ACCOUNT_ID: 'account', SITE: 'https://docs.example', ...env },
     })
     let output = ''
     child.stdout.on('data', (data) => { output += data })

@@ -1,27 +1,26 @@
 #!/usr/bin/env node
 /**
- * How far each port's committed Core data trails the port itself.
+ * How far each port's Core data trails the port itself.
  *
- *   node .agents/skills/refresh-port-docs/scripts/staleness.mjs [--ref <docs-ref>] [--probe]
+ *   node .agents/skills/refresh-port-docs/scripts/staleness.mjs [--probe]
  *
  * Reads `site/src/data/home-examples.json` and `site/src/data/registry.json`
- * at <docs-ref>, or from the working tree when no ref is given. Pass the docs
- * commit the port callers pin to see what libtmux.org serves now. One row per
- * port: the revision its Core example records, the tag on that revision, its
- * date, how many commits the port's default branch has gained since, the
- * version the install command names, the version the package registry
- * carries, the port commit libtmux.org's tree was built from, and the docs
- * commit that built it. An example pinned to the release its install names
- * is current even when the branch has moved on; compare `tag`, `installs` and
- * `released`. A `serves` commit older than the newest release means the
- * publish that release starts never ran or failed.
+ * from the working tree, where `scripts/port-docs.mjs lay` puts what each port
+ * last published. One row per port: the revision its Core example records, the
+ * tag on that revision, its date, how many commits the port's default branch
+ * has gained since, the version the install command names, the version the
+ * package registry carries, the port commit libtmux.org's tree was built from,
+ * and the docs commit that built it. An example pinned to the release its
+ * install names is current even when the branch has moved on; compare `tag`,
+ * `installs` and `released`. A `serves` commit older than the newest release
+ * means the publish that release starts never ran or failed.
  *
  * The registry's version comes from https://libtmux.org/registry.json, which
  * the shell deploy refreshes on a schedule and can trail a release by hours.
  * `--probe` asks each package registry instead, through
  * `scripts/gen-registry.mjs`. The last two columns always come from each live
- * tree's `build-provenance.json`, whatever `--ref` names. Needs an
- * authenticated `gh`; it writes nothing in the repository.
+ * tree's `build-provenance.json`. Needs an authenticated `gh`; it writes nothing
+ * in the repository.
  */
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -29,18 +28,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PORTS } from '../../../../site/src/lib/ports.ts'
 
-const args = process.argv.slice(2)
-const probe = args.includes('--probe')
-const ref = args.includes('--ref') ? args[args.indexOf('--ref') + 1] : undefined
-if (args.includes('--ref') && !ref) throw new Error('--ref needs a docs commit or branch')
+const probe = process.argv.slice(2).includes('--probe')
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
 
-function readData(file) {
-  const text = ref
-    ? execFileSync('git', ['-C', root, 'show', `${ref}:${file}`], { encoding: 'utf8', maxBuffer: 64 << 20 })
-    : readFileSync(join(root, file), 'utf8')
-  return JSON.parse(text)
-}
+const readData = (file) => JSON.parse(readFileSync(join(root, file), 'utf8'))
 
 /** `gh api`, or undefined when the request fails, as for a revision the repository lacks. */
 function gh(path, jq) {

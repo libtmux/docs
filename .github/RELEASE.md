@@ -3,29 +3,29 @@
 A port's pages reach libtmux.org when the port's own `docs` workflow
 publishes them. This guide covers what that publish takes from this
 repository and how to bring a port's pages up to date after the port ships a
-release. [CI and deployment](../docs/ci.md) describes the workflows and the
-publisher's provenance checks, and [CONTRIBUTING.md](CONTRIBUTING.md) covers
+release. [CI and deployment](../docs/ci.md) describes the workflows and what the
+action checks before it publishes, and [CONTRIBUTING.md](CONTRIBUTING.md) covers
 setup and the checks themselves.
 
 ## What a port publish rebuilds
 
-Each port caller runs `port-docs.yml` and `reusable-deploy.yml` from this
-repository at one pinned commit. `scripts/build-site.sh` regenerates the
-port's API model, navigation, staged guides, API sources, behavior facts and
-tmux capabilities from the port's source. Everything else comes from the
-pinned commit as it was committed:
+Each port's workflow runs this repository's action at one pinned commit.
+`scripts/build-site.sh` regenerates the port's API model, navigation, staged
+guides, API sources, behavior facts, MCP tool data and tmux capabilities from the
+port's source, and asks the port's package registry which release its install
+commands name. Everything else comes from the `docs` folder in the port's own
+repository as it was committed:
 
-- The Core page: the home example in `site/src/data/home-examples.json`, its
-  recorded run in `site/src/data/core-recordings/<port>.json`, and the
-  capability examples in `site/src/data/example-sources.json`.
-- The tmux command evidence in `scripts/tmux-usage/`.
-- MCP tool data, product copy, the workspace showcase and the mention index.
-- For Ruby and Lua, the release registry `site/src/data/registry.json`, which
-  sets each version badge and the version an install command names. The other
-  ports resolve it when they build. A release tag starts that build, from the
-  port's default branch, so the tag's own publish names the new release. The
-  C# and F# commands name the version of the documented source instead, and the
-  Julia, Haskell, Lean and Erlang Git commands name its revision.
+- The Core page: the home example in `docs/data/home-examples.json` and its
+  recorded runs in `docs/data/core-recordings.json`.
+- The tmux command evidence in `docs/data/tmux-usage-rules/`.
+- The port's written pages in `docs/pages/`, its product copy and its workspace
+  showcase.
+
+A release tag publishes the port again, from its default branch, so the tag's own
+publish names the new release. The C# and F# commands name the version of the
+documented source instead, and the Julia, Haskell, Lean and Erlang Git commands
+name its revision.
 
 As a result, a port can publish every day while its Core page describes a
 revision from months ago. The weekly
@@ -33,29 +33,54 @@ revision from months ago. The weekly
 release's tagged commit is 14 days old and a port's home example or its
 recording is older.
 
-Bringing a port up to date takes five steps, in order: refresh its Core
-data, regenerate the cross-port data and the registry, merge, approve the
-merged commit as a publisher, and point every caller at it. The
-`refresh-port-docs` skill in `.agents/skills/` carries the helper scripts
-used below.
+Bringing a port up to date is a change to the port's repository: refresh the data
+in its `docs` folder, check the build, and merge it there. A change to the site
+itself is a pull request here, and reaches a port when that port's pin moves. The
+`refresh-port-docs` skill in `.agents/skills/` carries the helper scripts used
+below.
+
+### Where the generators read and write
+
+The generators work on this repository's tree, which commits no port's data. Lay
+the port's folder over the tree before running them, with what every other port
+last published:
+
+```console
+$ node scripts/fetch-published.mjs published --data
+```
+
+```console
+$ node scripts/port-docs.mjs lay \
+    --own <port> <port-checkout>/docs \
+    --bundles published
+```
+
+The paths below, such as `site/src/data/home-examples.json` and
+`site/src/content/docs/ports/<port>/`, are the laid copies. Write them back when
+the refresh is done, and commit them in the port's repository:
+
+```console
+$ node scripts/port-docs.mjs eject <port> <port-checkout>/docs
+```
+
+For a repository with several ports, name each one: `eject java,clojure,kotlin,scala`.
+`eject` writes `api-history.json` with other line breaks and the same content, so
+leave that file out of the commit unless the refresh changed it.
 
 ## Find what is behind
 
 The staleness report lists, for each port, the revision its Core example
 records, the tag on that revision, how far the port's default branch has
 moved since, the release the install command names, and the release the
-package registry carries. Give it the commit the callers pin to see what
-libtmux.org serves:
+package registry carries. It reads the laid data, so run the two commands above
+first; leave out `--own` to see what libtmux.org serves:
 
 ```console
-$ node .agents/skills/refresh-port-docs/scripts/staleness.mjs \
-    --ref <pinned-docs-sha> \
-    --probe
+$ node .agents/skills/refresh-port-docs/scripts/staleness.mjs --probe
 ```
 
-`installs` is the committed registry's version. The trees that resolve their own
-state carry it as `registry.json`, for example
-`https://libtmux.org/ts/registry.json`.
+`installs` is the version the port's last published pages name. Each tree carries
+it as `registry.json`, for example `https://libtmux.org/ts/registry.json`.
 
 `--probe` asks each package registry directly. Without it the report reads
 the published `registry.json`, which can trail a release by hours. A port
@@ -69,7 +94,7 @@ release needs the dispatch in
 [Publish a port again](#publish-a-port-again), whether or not its Core data is
 current.
 
-A port's last publish also matters. A caller whose `docs` run fails keeps
+A port's last publish also matters. A port whose `docs` run fails keeps
 serving its previous tree, reference included:
 
 ```console
@@ -129,8 +154,8 @@ does.
 For each port, in this order, which follows `scripts/build-site.sh`:
 
 1. Run the port's native exporter first if `scripts/gen-api-model.mjs` marks
-   it `nativeArtifact`. The port's export step in
-   `.github/workflows/port-docs.yml` gives the command.
+   it `nativeArtifact`. The action's `prepare` commands in the port's
+   `.github/workflows/docs.yml` give it.
 2. Regenerate the model with `node scripts/gen-api-model.mjs --port <port>`,
    then again with `--nav`.
 3. For a port with `site/src/data/port-guides/<port>.json`, restage its
@@ -178,27 +203,23 @@ For each port, in this order, which follows `scripts/build-site.sh`:
    test fixture only after checking that the file, line and quoted text
    exist at the new revision.
 
-Then move the port's owned pages to the release. This repository writes them,
-under `site/src/content/docs/ports/<port>/`, and writes the workspace pages
-that ports share, under `site/src/content/_workspace-shared/`. Move their
+Then move the port's written pages to the release. They are in the port's
+`docs/pages/`, laid at `site/src/content/docs/ports/<port>/`. This repository
+keeps the workspace pages that ports share, in
+`site/src/content/_workspace-shared/`. Move their
 install commands, build files, source links and the versions their prose
 names. Run each complete program again on the release, on the oldest and
 newest tmux the port supports, and record each run in its row in the
 `site/test/fixtures/*-examples.json` file that holds it.
 
-Each port's refresh is independent, so ports can be refreshed in parallel on
-separate branches. Keep each port's tmux evidence edits next to its existing
-entries so the branches merge cleanly.
+Each port's refresh is a pull request in its own repository, so ports can be
+refreshed in parallel.
 
-## Regenerate the cross-port data
+## Finish the port's data
 
-Merge every port's refresh onto one branch, then regenerate the data that
-spans ports. These generators read the port checkouts, so keep the same
-`LIBTMUX_DOCS_CHECKOUT_<PORT>` variables set:
-
-```console
-$ node scripts/gen-example-sources.mjs
-```
+Two generators read several ports' checkouts, so keep the same
+`LIBTMUX_DOCS_CHECKOUT_<PORT>` variables set. A port without a checkout keeps the
+entry it last published:
 
 ```console
 $ node scripts/gen-product-copy.mjs
@@ -208,31 +229,11 @@ $ node scripts/gen-product-copy.mjs
 $ node scripts/gen-workspace-showcase.mjs
 ```
 
-The mention index reads the staged guides. A `site/src/content/docs/_staged`
-left by an earlier local build holds old guides and produces an index that CI
-rejects, so stage the guides from the committed cache first:
+A build makes the example sources, the mention index and the release registry
+itself, so none of them is committed. Tests that compare a page with a release
+should read it from `registry.json` rather than repeat a version.
 
-```console
-$ node scripts/stage-port-docs.mjs --cached
-```
-
-```console
-$ node scripts/gen-mentions.mjs
-```
-
-Regenerate the release registry from the package registries:
-
-```console
-$ node scripts/gen-registry.mjs
-```
-
-Read its diff. A package that
-[`port-inventory.ts`](../site/src/lib/port-inventory.ts) still lists as
-unpublished keeps its previous entry until the inventory changes. Tests that
-compare a page with a release should read it from `registry.json` rather
-than repeat a version.
-
-Then list the owned and shared pages that still pin another release:
+Then list the pages that still pin another release:
 
 ```console
 $ pnpm --filter @libtmux/site exec vitest run test/owned-page-releases.test.ts
@@ -256,27 +257,31 @@ as well:
   Julia, Haskell, Lean, Common Lisp and OCaml.
 
 ```console
-$ git grep -nF -e <old-version> -e <old-commit> -- \
-    site/src/content/docs/ports/<port> \
-    site/src/content/_workspace-shared
+$ git -C <port-checkout> grep -nF \
+    -e <old-version> \
+    -e <old-commit> \
+    -- docs
 ```
+
+Write the laid data back with `eject`, as
+[Where the generators read and write](#where-the-generators-read-and-write) shows.
 
 ## Check and merge
 
-Run the source checks in `scripts/test-all.sh` locally before pushing. CI's
-`test` job runs them, then the unit tests, then the full build and the
-post-build checks, and a failure in an early step hides every later one.
-The build alone takes more than two hours in CI, so build locally with
-`scripts/build-site.sh` and run the post-build steps of `test-all.sh`
-against that build before the first push that can reach them.
+The port's pull request builds its pages as a publication does, without
+publishing.
 
-Run that local build without `--skip-shell` or `--ports`. Only the root
-shell builds check `maxDangling`, the ceiling on unresolved API mentions in
-`site/src/integrations/dangling-report.ts`, so a build with `--skip-shell`
-can pass where the `test` job's build fails. A `--ports` build skips the
-link check.
+This repository's tests read a saved copy of every port's data, which a port's
+publication does not move. To hold them to the refreshed data, save a new copy as
+[CONTRIBUTING.md](CONTRIBUTING.md) describes, run the source checks in
+`scripts/test-all.sh`, and send the copy with its fixes in a pull request here.
 
-A refresh changes what the checks see:
+Only the root shell builds check `maxDangling`, the ceiling on unresolved API
+mentions in `site/src/integrations/dangling-report.ts`. To measure it, build
+locally with `scripts/build-site.sh`, without `--skip-shell` or `--ports`. A
+`--ports` build also skips the link check.
+
+A new copy changes what the checks see:
 
 - Tests that list reviewed results, such as
   `site/test/fixtures/literal-links-dropped.json`, fail on each new row.
@@ -285,7 +290,8 @@ A refresh changes what the checks see:
   name the declarations those guides linked at the old revision. Update the
   names from the guide at the new revision, keeping what each test checks.
 - `scripts/check-type-links.mjs` holds each port's count of type names that
-  render as plain text under a ceiling in `scripts/type-links-ceiling.json`.
+  render as plain text under a ceiling in the port's
+  `docs/data/type-links-ceiling.json`.
   A larger API raises the count. Fix resolution for library types first,
   and add standard types to `packages/api-model/src/builtins.ts` with a
   checked URL. Then record the remainder with `--update --force`, and say in
@@ -293,44 +299,23 @@ A refresh changes what the checks see:
 - The build fails when unresolved API mentions exceed `maxDangling`.
 
 To find the new mentions, compare the per-port counts in the build's
-`dangling API references` warning with main's last passing `test` job. Then
-compare the mention index's unresolved list with main's. Lines that start
-with `>` are new:
-
-```console
-$ names() {
-    node -p 'JSON.parse(fs.readFileSync(0)).dangling
-      .map((d) => `${d.port} ${d.text}`).sort().join("\n")'
-  }
-```
-
-```console
-$ diff \
-    <(git show origin/main:site/src/data/mentions.json | names) \
-    <(names < site/src/data/mentions.json)
-```
-
-The index and the build count slightly different mentions. If this adds
-fewer for a port than its count rose by, read that port's lines in
-`site/.astro/dangling-refs.json`, which a failed local build leaves until
-the next Astro command. Start with the lines whose `source`, a path under
-`site/src/content/`, is a page the refresh changed. A staged guide's
-`source` starts with `docs/_staged/<port>/`, and its committed text is in
-`site/src/data/port-guides/<port>.json`.
+`dangling API references` warning with main's last passing `test` job. Then read
+that port's lines in `site/.astro/dangling-refs.json`, which a failed local build
+leaves until the next Astro command. Start with the lines whose `source`, a path
+under `site/src/content/`, is a page the refresh changed. A staged guide's
+`source` starts with `docs/_staged/<port>/`.
 
 To fix them:
 
-- Correct an owned page that names something the release renamed or removed.
-  A staged guide is corrected in its port.
+- Correct a page or guide that names something the release renamed or removed.
 - Link library and standard names as the `check-type-links.mjs` item above
   describes. After adding a URL to `builtins.ts`, record its evidence with
   `node scripts/verify-api-destinations.mjs --missing`.
 - Mark a non-API name, such as a test project, in `notApiReason` in
   `packages/api-model/src/prose.ts`.
 
-Then run `node scripts/stage-port-docs.mjs --cached` and
-`node scripts/gen-mentions.mjs`, and commit the index and any new evidence
-with the fix. Only another root shell build confirms the new count.
+Changes to `builtins.ts`, its evidence and `prose.ts` are made here, in a pull
+request of their own. Only another root shell build confirms the new count.
 
 Raise `maxDangling` only for API names that cannot link. Change its default
 and comment in `site/src/integrations/dangling-report.ts` and the ceiling
@@ -345,24 +330,14 @@ Merge with the subject and body that
 [AGENTS.md](../AGENTS.md#merging-pull-requests) requires, and note the merge
 commit's full SHA for the next steps.
 
-## Approve the publisher
+## Move each port to a new commit
 
-A port's publishing role accepts only reviewed publisher commits. Add the
-merge commit to `approved_publisher_revisions` in the site's Terraform, which
-is maintained outside this repository, and apply the role change before any
-caller moves. Keep the previous commit until every caller has moved and its
-publish has passed.
-
-## Point every caller at the new commit
-
-Every port repository has a `.github/workflows/docs.yml` that pins
-`port-docs.yml` and `reusable-deploy.yml` to the same full SHA. A port's
-`docsDispatch` in `site/src/lib/ports.ts` names its workflow and, when the
-caller does not live on the default branch, the branch it lives on. A change
-here is a change to the port repository, so follow
-[Repository boundaries](../AGENTS.md#repository-boundaries): prepare the
-branch, and open the pull request only when the port's maintainer has
-authorized it.
+Every port repository has a `.github/workflows/docs.yml` that pins this
+repository's action to a full commit SHA. The pull request that moves the pin is
+the review of what the port adopts; nothing outside the port has to approve the
+commit first. It is a change to the port repository, so follow
+[Repository boundaries](../AGENTS.md#repository-boundaries): prepare the branch,
+and open the pull request only when the port's maintainer has authorized it.
 
 `bump-pins.sh` makes one branch per clone, replaces every occurrence of the
 old SHA in `docs.yml`, refuses a clone where anything else changes, and
@@ -400,28 +375,8 @@ Describe and merge each one as the `feature-level-merges` skill requires:
 name the Core data and fixes the port adopts, and say when a shared fix does
 not change that port's API.
 
-A caller publishes when its pin change merges if its `docs.yml` publishes on
-push. Some callers build on push but publish only from a
-dispatch; their publish job's `if:` names `workflow_dispatch`:
-
-```console
-$ git -C <port-checkout> grep -n "if:.*workflow_dispatch" \
-    -- .github/workflows/docs.yml
-```
-
-Those callers, and Python's caller on `docs-site-deploy`, need a dispatch on
-their caller branch. A dispatch builds without publishing unless it sets
-`publish`:
-
-```console
-$ gh workflow run docs.yml \
-    -R <owner/repo> \
-    --ref <caller-branch> \
-    -f publish=true
-```
-
-A run that only built shows its `publish` job as skipped. Check that job,
-not the run's conclusion.
+A port publishes when its pin change merges. For Python that is a merge into
+`docs-site-deploy`: its `master` publishes the git-pull.com site.
 
 ## Publish a port again
 
@@ -432,18 +387,19 @@ A release does not reach the pages when:
 - its tag was pushed with a workflow's `GITHUB_TOKEN`, which starts no
   workflow. libtmux-rs's Release workflow pushes `libtmux@v<version>` that
   way, and since libtmux/libtmux-rs#473 dispatches `docs.yml` itself;
-- the caller publishes only from a dispatch, as Python's caller on
-  `docs-site-deploy` does, so a tag on `master` never reaches libtmux.org;
+- the port is Python, which publishes from `docs-site-deploy`, so a tag on
+  `master` does not reach libtmux.org until that branch moves;
 - the package registry did not list the release yet when the tag's build asked;
 - the publish failed, often against Core data recorded at another revision, and
   nobody re-ran it.
 
-Once the registry lists the release, dispatch the caller:
+Once the registry lists the release, dispatch the port's workflow. A dispatch
+builds without publishing unless it sets `publish`:
 
 ```console
 $ gh workflow run docs.yml \
     -R <owner/repo> \
-    --ref <caller-branch> \
+    --ref <publishing-branch> \
     -f publish=true
 ```
 
@@ -456,13 +412,12 @@ repository.
 
 ## Verify the live pages
 
-Run the staleness report against the new commit; every port it lists should
-be on its release, or have a recorded reason not to be:
+Fetch and lay what the ports published again, then run the staleness report. Every
+port it lists should be on its release, or have a recorded reason not to be, and
+its `docs` column should name the new commit:
 
 ```console
-$ node .agents/skills/refresh-port-docs/scripts/staleness.mjs \
-    --ref <new-docs-sha> \
-    --probe
+$ node .agents/skills/refresh-port-docs/scripts/staleness.mjs --probe
 ```
 
 A passed run is not proof of a publish. Each tree's `Last-Modified` header should be later than its pin change's merge:
@@ -476,6 +431,4 @@ CloudFront keeps a page for up to five minutes after a publish
 a tree stale.
 
 Then open each port's `/<port>/` landing and `core/` page and
-check the install command and the revision the example links to. Once every
-caller's publish has passed, remove the previous commit from
-`approved_publisher_revisions`.
+check the install command and the revision the example links to.

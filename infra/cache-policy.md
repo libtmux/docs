@@ -41,7 +41,7 @@ and under `tmux/` are the biggest such files, and a port's catalog can pass the
 limit as it grows.
 
 Both writers of the bucket, `scripts/publish-root.sh` and
-`reusable-deploy.yml`, therefore upload every `*.json` file over the limit
+`scripts/publish-tree.sh`, therefore upload every `*.json` file over the limit
 gzipped, with `Content-Encoding: gzip`, `Content-Type: application/json` and
 the `Cache-Control` of its path class. `scripts/large-json.sh` holds the limit
 and the upload. Inventories (`*.inv`) stay as built: Sphinx already compresses

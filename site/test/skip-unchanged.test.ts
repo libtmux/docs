@@ -52,15 +52,12 @@ describe('skip-unchanged', () => {
 
   it('gives every upload the same transfer settings', () => {
     const root = new URL('../..', import.meta.url).pathname
-    const files = ['.github/workflows/deploy-shell.yml', '.github/workflows/reusable-deploy.yml']
-    const uploads = files.flatMap((name) => {
-      const workflow = readFileSync(join(root, name), 'utf8')
-      expect(workflow).not.toContain('aws configure set')
-      return workflow.split(/\n(?= {2}[a-z][a-z-]*:\n)/).filter((job) => job.includes('AWS_CONFIG_FILE=')).map((job) => ({ workflow, job }))
-    })
-    expect(uploads).toHaveLength(3)
+    const workflow = readFileSync(join(root, '.github/workflows/deploy-shell.yml'), 'utf8')
+    expect(workflow).not.toContain('aws configure set')
+    const uploads = workflow.split(/\n(?= {2}[a-z][a-z-]*:\n)/).filter((job) => job.includes('AWS_CONFIG_FILE='))
+    expect(uploads).toHaveLength(2)
     // The AWS client says nothing about a settings file that is not there, and opens ten connections.
-    for (const { workflow, job } of uploads) {
+    for (const job of uploads) {
       const path = /AWS_CONFIG_FILE=\$PWD\/([^"]+)/.exec(job)![1]!
       const fromCheckout = job.includes('uses: actions/checkout') && /(?:^|\/)scripts\/aws-config$/.test(path)
       const fromArtifact = [...job.matchAll(/name: ([a-z-]+)\n/g)].some(([, artifact]) =>

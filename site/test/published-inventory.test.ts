@@ -143,7 +143,7 @@ describe('downloading what each tree published', { timeout: 30_000 }, () => {
     const out = temporary(), site = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
     try {
       const { stdout } = await promisify(execFile)(process.execPath, [join(root, 'scripts/fetch-published.mjs'), out, ...args],
-        { env: { ...process.env, LIBTMUX_DOCS_SITE: site, LIBTMUX_DOCS_TRIAL_SITE: `${site}/trial`, LIBTMUX_DOCS_RETRY_MS: '1' } })
+        { env: { ...process.env, LIBTMUX_DOCS_SITE: site, LIBTMUX_DOCS_RETRY_MS: '1' } })
       return { out, asked, stdout }
     } finally { server.close() }
   }
@@ -168,27 +168,12 @@ describe('downloading what each tree published', { timeout: 30_000 }, () => {
     expect(asked.every((path) => path.endsWith('/build-provenance.json'))).toBe(true)
   })
 
-  describe('while some ports still publish their data in the format before this one', () => {
-    const data = (schema: number, port = 'go') => gzipSync(JSON.stringify({ schema, port }))
-    const old = data(1), present = data(2)
-    const site = { ...files, '/go/port-data.json.gz': old, '/go/build-provenance.json': record({ 'port-data.json.gz': old }) }
-
-    it.each([['the shared pages', []], ['one port', ['--data']]])('reads such a port from the trial site, for %s', async (_, args) => {
-      const { out } = await fetchFrom({ ...site, '/trial/go/port-data.json.gz': present, '/trial/rs/port-data.json.gz': data(2, 'rs') }, { args })
-      expect(readFileSync(join(out, 'go/port-data.json.gz'))).toEqual(present)
-      // A port that has not published at all has no pages to link to.
-      expect(existsSync(join(out, 'rs'))).toBe(false)
-    })
-
-    it('asks the trial site for nothing once a port has moved', async () => {
-      const { out, asked } = await fetchFrom({ ...files, '/go/port-data.json.gz': present }, { args: ['--data'] })
-      expect(readFileSync(join(out, 'go/port-data.json.gz'))).toEqual(present)
-      expect(asked.filter((path) => path.startsWith('/trial/'))).toEqual([])
-    })
-
-    it.each([['has none', {}], ['has the same', { '/trial/go/port-data.json.gz': old }]])('stops when the trial site %s, instead of leaving the port out', async (_, trial) => {
-      await expect(fetchFrom({ ...site, ...trial }, { args: ['--data'] })).rejects.toThrow('go/port-data.json.gz')
-    })
+  it.each([['the shared pages', []], ['one port', ['--data']]])('stops at a port\'s data in a format it cannot read, for %s', async (_, args) => {
+    const data = (schema: number) => gzipSync(JSON.stringify({ schema, port: 'go' }))
+    const site = (bytes: Buffer) => ({ ...files, '/go/port-data.json.gz': bytes, '/go/build-provenance.json': record({ 'port-data.json.gz': bytes }) })
+    const { out } = await fetchFrom(site(data(2)), { args })
+    expect(readFileSync(join(out, 'go/port-data.json.gz'))).toEqual(data(2))
+    await expect(fetchFrom(site(data(1)), { args })).rejects.toThrow('go/port-data.json.gz is in a format this version does not read')
   })
 
   it.each([403, 500])('stops on HTTP %i, which is not an absent tree', async (status) => {

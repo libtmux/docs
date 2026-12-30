@@ -1,33 +1,24 @@
 # CI and deployment
 
 Each port repository builds its documentation tree and publishes it to its own
-prefix, `/<port>/`. This repository publishes the shared pages at `/` and
-tmux's own documents at `/tmux/`. Nobody writes another repository's tree. Java
-owns its Kotlin, Scala and Clojure prefixes; .NET owns C# and F#.
-`site/src/lib/ports.ts` defines the repositories and callers.
+prefix, `/<port>/`, with the action in this repository. This repository
+publishes the shared pages at `/` and tmux's own documents at `/tmux/`. Nobody
+writes another repository's tree. Java owns its Kotlin, Scala and Clojure
+prefixes; .NET owns C# and F#. `site/src/data/ports.json` names the repository
+that owns each address.
 
 The site has one tree per port, in English, built from the port's default
 branch. The versions it keeps are tmux's: `/tmux/3.2a/` and `/tmux/3.7c/` stay
 beside `/tmux/latest/`.
 
-Each caller pins the builder and publisher to the same full commit SHA. The
-builder resolves the source ref and assembles the tree. The publisher checks
-the artifact and its provenance before requesting AWS credentials. A port's IAM
-role independently limits its writable prefixes and accepted publisher
-revisions.
-
-Callers pass the role and bucket secrets explicitly. The optional distribution
-secret remains accepted for older callers; port publication does not use it.
+Each port's workflow pins the action to a full commit SHA. The action builds the
+port from its checkout, checks the finished tree, and only then signs in to AWS.
+The port's IAM role admits its own repository and `docs` environment, and can
+write only that port's prefixes.
 
 ## Prefix and cache policy
 
-`reusable-deploy.yml` writes one of two prefixes. The port and version select
-it, and any other combination fails before the job asks for credentials:
-
-| `version-kind` | `version` | `path-prefix` | What it is |
-|---|---|---|---|
-| `trunk` | `latest` | `py` | the port's one tree |
-| `pr` | `pr-42` | `pr-py-42` | a preview, for the ports that do not use the docs action yet |
+The action writes a port to `<port>/` and nowhere else.
 
 Every page carries `public, max-age=0, s-maxage=300`, so the edge picks up a
 republish within five minutes and a port publication issues no invalidation.
@@ -82,20 +73,6 @@ copy committed here, at the revision it was read from. So does an example that
 no longer holds the lines a page quotes, with a warning in the log. A
 link to a page the port does not have yet is a warning in the deploy log.
 
-The `docs-action` branch publishes the shared pages and tmux to the test sites,
-dev.libtmux.org and cf-dev.libtmux.org, with the same workflow. Pushing to it
-starts a run. The hourly schedule covers only `main`, so start another by hand
-once a port has published there:
-
-```console
-$ gh workflow run deploy-shell.yml \
-    --ref docs-action
-```
-
-On Cloudflare the shared files are too many for one Worker.
-`infra/cloudflare-workers.json` says which Worker holds which addresses. Keep it
-in step with the routes, which are not in this repository.
-
 A tree that has not been published yet is left out of the inventory and search,
 and the log names it. Trees can therefore be published in any order, and the
 next hourly run adds the new one.
@@ -106,36 +83,31 @@ still exists.
 
 ## Port build provenance
 
-The shared `port-docs.yml` builder writes `build-provenance.json` at the root of
-the port's tree. Every HTML page links to it with `rel="describedby"`. The record
-contains the actual source checkout HEAD, the docs checkout HEAD, each
-checkout's dirty state, and a sorted SHA-256 inventory of every regular file.
-Python also records the separate workspace and MCP source checkouts. Only the
-record itself is excluded from the inventory; symlinks are rejected.
+The build writes `build-provenance.json` at the root of the port's tree. Every
+HTML page links to it with `rel="describedby"`. The record contains the source
+checkout's commit, this repository's commit, each checkout's dirty state, and a
+sorted SHA-256 inventory of every regular file. Python also records the separate
+workspace and MCP source checkouts. Only the record itself is excluded from the
+inventory; symlinks are rejected.
 
-Ruby and Lua also record `nativeGenerator`: the native exporter's repository,
-commit, and dirty state. Their custom callers keep the source, exporter, and
-shared docs in separate checkouts and set `LIBTMUX_DOCS_GENERATOR_CHECKOUT`.
-The reusable `port-docs.yml` Lua job uses the same layout. A Lua caller can
-build an older revision with the exporter from its own workflow commit. To
-build a release that used a shell launcher, select a Lua tooling revision
-whose exporter accepts that release's manifest.
-Local native builds default to the exporter in the selected source checkout.
-The publisher requires a clean exporter from the port's owning repository.
+Ruby, Lua, PowerShell, Julia, Perl and Lean also record `nativeGenerator`: the
+native exporter's repository, commit and dirty state. The exporter is the one in
+the selected source checkout, except Lean's, which is the reviewed commit named
+here. A local build can take another with `LIBTMUX_DOCS_GENERATOR_CHECKOUT`.
 
-Fork pull requests can set `LIBTMUX_DOCS_SOURCE_REPOSITORY` to the selected
-fork's origin for build-only previews. The record retains that origin; the
-publisher still rejects source inputs from outside the catalogued owner.
+A local build from a fork's checkout sets `LIBTMUX_DOCS_SOURCE_REPOSITORY` to
+the fork. The record keeps that origin, and the action refuses to publish it.
 
 Version badges, and the versions that install commands name, come from the
-package registry state in `site/src/data/registry.json`. Outside a pull
-request, `port-docs.yml` asks the port's own registry
-through `scripts/resolve-registry.sh --port`. A registry that does not answer
-leaves the port's entry in the `/registry.json` the shell deploy last published.
+package registry state in `site/src/data/registry.json`. A build that publishes
+asks the port's own registry through `scripts/resolve-registry.sh --port`. A
+registry that does not answer leaves the port's entry in the `/registry.json`
+the shell deploy last published.
 `LIBTMUX_DOCS_REGISTRY` names the result, and `build-site.sh` puts it in place
 of the committed file after the snapshot, so every page, integration and script
 reads the same state. If the state cannot be resolved at all, the run warns and
-builds from the committed file.
+keeps the releases the port last published. A port that has published none stops
+instead.
 
 The build also renders the guides of every port as this revision commits them,
 and stops at a badge whose package the state does not have. So `--port` keeps
@@ -146,18 +118,16 @@ one, with a warning.
 No commit holds that state, so the tree carries it as `registry.json` and the
 inventory records its digest. To rebuild such a tree, check out the recorded
 revisions and set `LIBTMUX_DOCS_REGISTRY` to the published file. A pull request
-uses the committed file. Ruby and Lua publish through workflows
-of their own that call `build-site.sh` directly, so their trees also use the
-committed file until those workflows set the variable.
+depends on no other service, so it keeps the releases the port last published.
 
 Some install commands do not read the registry state in the port's own tree. C#
 and F# name the version of the documented source, and Julia, Haskell, Lean and
 the Erlang Git form name its revision.
 
-The shared builder snapshots inputs before native generators run and rechecks
-their Git HEADs when assembly starts. Source-bound local builds capture dirty
-state **before** generators update API models. They can be previewed, but the publisher rejects dirty inputs. Full
-local assemblies without a selected source checkout make no provenance claim.
+The build snapshots its inputs before native generators run and rechecks their
+Git HEADs when assembly starts, so files a generator writes do not count as
+edits. A build from a dirty checkout can be read locally, but the action does not
+publish it. Full local assemblies without a selected source checkout make no provenance claim.
 Run IDs and timestamps are excluded from the tree so an identical rerun can
 produce identical bytes.
 
@@ -170,119 +140,23 @@ that checkout at the model's revision. The build stops when a cited text file
 cannot be read there, and the site refuses a model paired with copies or a
 sidecar of another revision.
 
-Selected-source builds also capture MCP contracts from the selected product's
-runtime. The shared job installs its language tools before assembly: Rust and
-Swift use the checkout's exact toolchain version, Go its MCP module, Bun its
-package manifest, and .NET its `global.json`. Java uses the repository's JDK 25
-baseline and validates the Gradle wrapper. Python installs the separate MCP
-checkout's frozen lock into that checkout's virtual environment. Ruby installs
-its selected locked bundle. These installations follow the input snapshot;
-missing tools or contracts fail the build. Wrapper languages and Lua have no
-MCP runtime and are excluded through the product catalog.
+A selected-source build also captures MCP contracts from the selected product's
+runtime, so the port's workflow installs what its MCP server needs before the
+action runs. A missing tool or contract fails the build. Wrapper languages and
+Lua have no MCP runtime and are excluded through the product catalog. The
+capture requests advertised contracts only.
 
-The job runs on Ubuntu 24.04 with a 30-minute limit and no restored dependency
-caches. C++ uses that distribution's Clang 18/libc++ packages and the source's
-compiler checks. Locked dependencies and selected toolchains constrain the
-build, but the hosted image and system package updates are not byte-pinned.
-Runtime capture requests advertised contracts only; the builder has no AWS
-credentials or OIDC permission. Each port still needs a cold hosted build to
-establish its runtime cost and compatibility.
+Before it signs in to AWS, the action verifies the record against the finished
+tree: the port and the repository that owns it, clean inputs, the source commit,
+this repository's commit, and every file's bytes. Native shell URL normalization
+runs before hashing and again during verification, so a later change to any byte
+stops the run.
 
-After uploading the content artifact, the builder uploads a separate
-`<artifact>-publication` descriptor containing its artifact ID, archive digest,
-source SHA, repository, run ID, and attempt. The publisher uses the existing
-same-run artifact token; callers do not need `actions: read`. It downloads the
-exact ID, fails on GitHub digest mismatches, checks the downloaded ZIP against
-the descriptor digest, and rejects unsafe archive paths before extraction.
-The current run may reuse a completed earlier build attempt.
+The record is a build and publication trace, not an attestation of which
+workflow produced it. The port's IAM role is the separate control over who may
+publish.
 
-Before requesting AWS credentials, the publisher verifies repository ownership,
-port and version, clean inputs, source SHA, every content byte, and equality
-between the builder's docs SHA and the publisher's own workflow SHA. Native
-shell URL normalization runs before hashing and again during verification;
-any later byte change fails the inventory check.
-
-This contract requires **GitHub Cloud**. Its documented
-[`job.workflow_repository` and `job.workflow_sha` contexts](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#example-usage-of-job-context-workflow-identity)
-identify the called reusable workflow. Both workflows reject absent contexts or
-a non-full SHA before checkout; GitHub Enterprise Server is not supported by
-this contract. `github.workflow_sha` identifies the caller and is unsuitable.
-
-After a successful sync, the job summary records the build-record digest and
-URL, artifact ID, name and digest, builder run and attempt, publisher SHA, and
-site destination. The artifact may expire; the tree's own file inventory
-remains on the site.
-
-This is a build and publication trace, not an attestation of which workflow
-produced a caller-supplied artifact. IAM's reviewed-workflow boundary is a
-separate control. Ruby/Lua custom builders and shared-root artifacts still need
-their own caller migration and run evidence before claiming this contract.
-
-## Opting in a port repo
-
-### With `port-docs.yml`
-
-A port whose reference this repository can build from source calls two
-reusable workflows, pinned to one commit approved by its IAM trust policy.
-`port-docs.yml` decides what the event builds and builds it from the port's
-source, checking out this repository at its own commit (`job.workflow_sha`), so
-the caller never pins it twice. `reusable-deploy.yml` publishes the result:
-
-```yaml
-jobs:
-  build:
-    uses: libtmux/docs/.github/workflows/port-docs.yml@<sha>
-    with:
-      port: rs
-      source-ref: ${{ inputs.source-ref }}
-      publish: ${{ inputs.publish == true }}
-
-  publish:
-    needs: build
-    if: needs.build.outputs.should-publish == 'true'
-    concurrency: { group: 'docs-deploy-${{ github.repository }}', queue: max }
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.build.outputs.matrix) }}
-    permissions: { contents: read, id-token: write }
-    uses: libtmux/docs/.github/workflows/reusable-deploy.yml@<sha>
-    with:
-      path-prefix: ${{ matrix.tree }}
-      artifact: docs-rs-${{ matrix.version }}
-      version-kind: ${{ matrix.kind }}
-      port: rs
-      version: ${{ matrix.version }}
-      environment: docs
-    secrets:
-      role-arn: ${{ secrets.LIBTMUX_DOCS_ROLE_ARN }}
-      bucket: ${{ secrets.LIBTMUX_DOCS_BUCKET }}
-```
-
-The events it answers (`scripts/port-docs-identity.sh`):
-
-- A pull request builds the port's tree at its merge commit and publishes
-  nothing. A caller that sets `publish-previews: true` publishes a
-  same-repository pull request at `/pr-<port>-<n>/`; a fork's stays build-only.
-- A push to the default branch publishes.
-- A release tag publishes too, from the default branch and not from the tag.
-  The pages stay the same and their install commands name the new release.
-- A dispatch builds the ref it names, or the default branch, and publishes only
-  when it sets `publish`. From the port's checkout:
-
-  ```console
-  $ gh workflow run docs.yml \
-      --ref master \
-      -f publish=true
-  ```
-
-  Use the caller branch configured in `ports.ts`. Its `docs` environment must
-  admit that branch; the selected source ref is independent of the caller ref.
-
-A tag push can reach the build before the package registry lists the release.
-The tree then names the previous version until the next publish. Dispatch the
-workflow again once the registry answers.
-
-### With the docs action
+## With the docs action
 
 `action.yml` builds a port and publishes it from one job of the port's own
 workflow. The port sets up its own toolchain first, so this repository needs no
@@ -353,7 +227,7 @@ page and a source link. For Rust, the programs on the pages must equal their
 source files, install from GitHub and print what the page says, so its job
 needs Cargo and tmux.
 
-#### Pull requests
+### Pull requests
 
 A pull request runs the same job without publishing. It needs no secret, so a
 fork's pull request gets the same checks. Nothing it builds goes online or is
@@ -373,7 +247,7 @@ $ npx github:libtmux/docs dev
 [Work on a port's pages](port-folder.md#work-on-a-ports-pages) says what that
 shows and what it leaves out.
 
-#### Publish to Cloudflare
+### Publish to Cloudflare
 
 A port can go to a Cloudflare Worker instead of AWS, or to both. Name the
 Worker, and give the action a token that may deploy it:
@@ -403,100 +277,32 @@ then deploys them all at once. It differs from publishing to AWS in three ways:
 - A deploy removes the files of the one before it, so a page that was open
   during the deploy may ask for a script or style that is gone.
 
-A port on this path needs a different trust rule. An action runs inside the
-port's job, so its token does not name `reusable-deploy.yml`. The role must
-admit the port's repository, its `docs` environment and its default branch or
-release tags instead. No list of approved revisions is involved: the port's own
-pull request that moves the pin is the review.
+The shared pages and tmux have more files than one Worker holds.
+`publish-cloudflare.mjs --shared` splits them as `infra/cloudflare-workers.json`
+says. Keep that file in step with the routes, which are not in this repository.
+libtmux.org is served from AWS, and no workflow here publishes to Cloudflare.
 
-### Publishing several ports at once
+### What a port's repository needs
 
-`publish.yml` dispatches each selected port through the reviewed caller in
-`ports.ts` and waits for it. The catalog selects the workflow file and caller
-branch independently of the source ref. Python uses `docs.yml` on
-`docs-site-deploy`, which still builds the core repository's `master`.
-Other ports use their default branch unless the catalog names a caller branch.
-A caller branch must be allowed by the port's docs environment.
+- A `docs` environment that admits the default branch and release tags, or the
+  one branch the port publishes from.
+- An OIDC role that trusts the repository's `docs` environment. Object writes and
+  bucket listing stay inside the port's own prefixes, or its family's. The role
+  needs no CloudFront permission. No list of approved commits is involved: the
+  port's own pull request that moves the pin is the review.
+- The secrets `LIBTMUX_DOCS_ROLE_ARN` and `LIBTMUX_DOCS_BUCKET`.
+- A concurrency group that runs one publication at a time and does not cancel it.
 
-The dispatcher plans first and stops there by default:
-
-| `ports` | `ref` | Publishes |
-|---|---|---|
-| `all` or a list | `latest` | each port's tree, from its default branch |
-| one port | an exact ref | that port's tree, from that ref |
+A tag push can reach the build before the package registry lists the release.
+The tree then names the previous version until the next publish. Run the
+workflow again once the registry answers. Python's needs
+`--ref docs-site-deploy` as well:
 
 ```console
-$ gh workflow run publish.yml \
-    --repo libtmux/docs \
-    -f ports=all \
-    -f ref=latest \
-    -f dry-run=false
+$ gh workflow run docs.yml \
+    -R <owner/repo> \
+    -f publish=true
 ```
-
-Kotlin and Scala dispatch through the Java repository; F# dispatches through
-.NET. The dispatcher selects one language per leg, so `ports=kotlin` builds
-only Kotlin and `ports=all` publishes each family member once. Siblings
-share one repository lookup for their default branch.
-
-For all ports in one run, install the `libtmux-docs-publisher` GitHub App on
-the selected repositories in both `libtmux` and `tmux-python`. Set
-`LIBTMUX_DOCS_APP_ID` and `LIBTMUX_DOCS_APP_KEY` on this repository. Each leg
-requests an Actions-write installation token for its owner and one repository.
-The dispatcher has no AWS identity. A `LIBTMUX_DOCS_DISPATCH_TOKEN` fallback
-works for the repositories that token can access; a fine-grained token is
-limited to one resource owner.
-
-The workflow waits for each port's run and the final shell refresh, so success
-includes search and the shared pages. Its summary shows the caller, source and
-child run. A failed dispatch, port publication or shell refresh fails the
-initiating run and prints the failed steps. Each waiting job has a 45-minute
-limit.
-
-### With its own toolchain
-
-A custom builder must produce the same assembled tree and publication
-metadata as `port-docs.yml`. Its native exporter output alone is insufficient.
-Ruby and Lua still use their existing custom-builder contract; migrate their
-callers before selecting this publisher revision.
-
-The required sequence is:
-
-1. Check out the approved docs SHA and the selected port source. Snapshot
-   their identities before generators write files.
-2. Assemble `<port>/` with the selected source revision,
-   including `build-provenance.json` and its complete file inventory.
-3. Upload that directory with hidden files included and empty uploads
-   rejected. Create a separate publication descriptor from the upload's
-   artifact ID and digest, source SHA, run ID and attempt.
-4. Upload that descriptor as `<artifact>-publication`, then call
-   `reusable-deploy.yml` at the same approved docs SHA.
-
-The shared builder is the executable example for this sequence. Custom
-builders must verify their output through the publisher before migration.
-Python's native Sphinx reference must be included; other ports whose `api/`
-route redirects to the shared reference can use `--skip-refs`.
-
-### Caller configuration
-
-Each caller needs:
-
-- A concurrency group covering its repository's publications, with
-  `queue: max`. Keep family publications serialized where they share a
-  role. Do not combine queued publication with cancellation.
-- An OIDC role whose trust policy admits the repository, environment and
-  explicit reviewed publisher SHAs. Object writes and bucket listing must
-  stay inside its `<port>/` and `pr-<port>-*` prefixes, or its family's. Port
-  roles do not need CloudFront invalidation permission.
-- A `docs` environment whose deployment policy admits the intended caller
-  branches and tags. Pass its name through the reusable workflow's
-  `environment` input: the called publishing job obtains the OIDC token.
-- Repository- or organization-level role and bucket secrets. A calling
-  `uses:` job cannot declare `environment:`, so Environment-scoped secrets
-  are unavailable when that job passes them to the reusable workflow.
-
-Add a new publisher SHA to the IAM allowlist before updating caller pins.
-Retain the previous SHA until its callers have migrated and their runs pass.
-A branch or tag containing the publisher is insufficient for role assumption.
 
 ## This repo's own deploy (`deploy-shell.yml`)
 
@@ -523,7 +329,7 @@ and hands the result to the build; `publish-root` then publishes it. Install com
 no commit here. A pull request builds from the committed file, so its result
 depends only on the commit.
 
-`publish-root` cannot call `reusable-deploy.yml`: its output spans several
+`publish-root` cannot use a port's publisher: its output spans several
 top-level directories, and the bucket root is shared with every port. It lists
 the top-level entries of `dist/`, fails if one is a port's prefix, syncs each
 remaining directory with `--delete`, and copies the root-level files without it.
@@ -531,7 +337,7 @@ An IAM policy with `NotResource` backs the same rule, so a mistake here fails
 the run rather than depending on IAM alone. `scripts/publish-root.sh tmux`
 publishes the tmux tree by the same rules.
 
-Both this job and `reusable-deploy.yml` keep a JSON file over CloudFront's
+Both this job and the docs action keep a JSON file over CloudFront's
 10,000,000-byte compression limit out of their `cp` and `sync` calls and upload
 it last, gzip-encoded, through `scripts/large-json.sh`. The `publish-root`
 artifact carries that script beside `publish-root.sh`.
@@ -597,43 +403,11 @@ page in the browser is printed as unresolved and never counted as passing, and
 a run that leaves more than a twentieth of the destinations unresolved fails,
 because a run that asked almost nothing has checked almost nothing.
 
-## Port heads check (`port-heads.yml`)
-
-Runs weekly and on demand, never on a pull request. A port's own docs workflow
-regenerates its API model and guides from the port's head, so a new package or
-README badge service in the port can break that build while this repository's
-CI, which reads committed models and guides, stays green.
-
-The `build` job calls [`port-docs.yml`](../.github/workflows/port-docs.yml), the
-workflow every port publish calls, once per library family (a core port and its
-wrappers) with the port's repository, the head commit of its default branch
-and `publish: false`. Every port therefore runs its
-own exporters, toolchains and `build-site.sh` exactly as a release does, wrapper
-legs set only the wrapper's `LIBTMUX_DOCS_CHECKOUT_<PORT>`, and no
-`reusable-deploy.yml` job follows, so nothing is deployed. The matrix
-(`scripts/check-port-heads.mjs matrix`) resolves each head with `git ls-remote`.
-
-To allow this, `port-docs.yml` has one optional input, `source-repository`
-(string, default empty). Empty keeps today's behavior, building the calling
-repository. Set, it names the repository that is checked out, which the matrix
-checks against `ports.ts`.
-`port-docs-identity.sh` also accepts a `schedule` event, treated like a dispatch
-that names its inputs, and refuses it when `publish` is true.
-
-The `badges` job runs `scripts/check-port-badges.mjs` over each family's staged
-guides at the same head. It lists every unmapped badge with port, file and URL,
-where the build stops at the first.
-
-The `shared` job then builds the shared pages from those trees, the way
-`deploy-shell.yml` builds them from the published ones. A pull request builds
-the shared pages from committed models and guides, so only this job reads a
-port's newer ones before a deploy does.
-
 ## Core data freshness check (`core-freshness.yml`)
 
-Runs weekly and on demand. A port's Core page is committed here at one source
-revision, so a release does not move it. `scripts/check-core-freshness.mjs`
-takes the newest final release of each port whose tagged commit is 14 days old
+Runs weekly and on demand. A port records its Core page at one source revision,
+so a release does not move it. `scripts/check-core-freshness.mjs` reads what each
+port last published, takes the newest final release of each port whose tagged commit is 14 days old
 and fails when the home example, or a recording of it, is from an older commit.
 It names the port, the data, the revision and the release. The 14 days leave
 time for the refresh in [RELEASE.md](../.github/RELEASE.md); a newer release
@@ -645,8 +419,8 @@ data are not checked.
 
 ## Time limits
 
-A job that hangs holds everything queued behind it: `deploy-shell.yml` and most
-ports' publish jobs run one at a time and keep every waiting run. GitHub ends a
+A job that hangs holds everything queued behind it: `deploy-shell.yml` and each
+port's publication run one at a time. GitHub ends a
 job after six hours by default, so each job sets `timeout-minutes` at about
 twice its longest normal run, and at least 10. `site/test/workflow-limits.test.ts`
 fails for a job without one. `test` is the exception until its time on the
@@ -658,8 +432,8 @@ gets no answer in 30 seconds fails and is tried again, and the step ends after
 five minutes.
 
 A limit counts running time only. A job waiting for a runner is cancelled after
-24 hours. A job that calls a reusable workflow cannot set a limit, so a port's
-publish job takes the one in `reusable-deploy.yml` at the commit it pins.
+24 hours. An action cannot limit the job it runs in, so each port's workflow sets
+its own.
 
 A publish that reaches its limit leaves the pages it had uploaded beside the
 older ones. Run it again: the sync uploads what is missing. A port's
@@ -667,41 +441,12 @@ older ones. Run it again: the sync uploads what is missing. A port's
 
 ## Secrets this scheme expects
 
-| Secret | Used by | Scope | Storage level |
-|---|---|---|---|
-| `LIBTMUX_DOCS_BUCKET` | every workflow above | bucket name, not prefix-scoped | repo or org |
-| `LIBTMUX_DOCS_DISTRIBUTION` | shell publication; optional and unused by the port publisher | one CloudFront distribution | repo or org |
-| `LIBTMUX_DOCS_ROLE_ARN` | `deploy-shell.yml`'s `publish-root` (direct job, may be Environment-scoped); each port's own `docs.yml` (passed through a `uses:` job, must be repo/org) | production write role, scoped to that caller's own prefix(es) | see "Used by" |
-| `LIBTMUX_DOCS_PREVIEW_ROLE_ARN` | a port that still publishes previews through `reusable-deploy.yml` (passed through a `uses:` job, must be repo/org) | scoped to that port's `pr-<port>-*` | see "Used by" |
+| Secret | Used by | What it names |
+|---|---|---|
+| `LIBTMUX_DOCS_BUCKET` | `deploy-shell.yml` and each port's `docs.yml` | the bucket |
+| `LIBTMUX_DOCS_ROLE_ARN` | `deploy-shell.yml` and each port's `docs.yml` | the role that may write that repository's own prefixes |
+| `LIBTMUX_DOCS_DISTRIBUTION` | `deploy-shell.yml` | the CloudFront distribution, to refresh the front page |
 
-Any secret that flows through a `uses:`/`secrets:` pass-through — every
-secret named in the "Opting in" recipe above — must live at the repository or
-organization level, never on a GitHub
-Environment: the job doing the passing can't declare `environment:`, so an
-Environment-scoped secret resolves empty at that point (see "Opting in a
-port repo"). Only secrets read inside a normal job that itself declares
-`environment:` directly (`publish-root`) may safely live on that Environment.
-
-Per-port roles and bucket policies live wherever that port's own
-infrastructure lives; this repo's own role is `infra/`'s concern,
-not encoded here.
-
-## External publication gates
-
-Local workflow checks cannot establish the live GitHub and AWS policy. Before
-the Ruby or Lua caller may publish, a maintainer must verify all of these:
-
-- The selected site commit is public and both the docs checkout and reusable
-  workflow use that identical full SHA.
-- The port has repository- or organization-level bucket and role secrets. The
-  `docs` and `docs-preview` environments admit only their intended refs and
-  produce OIDC claims trusted by prefix-scoped roles.
-- The production role owns only `<port>/*`; the preview role owns only
-  `pr-<port>-*`. The cleanup role can delete only that preview space.
-- The Ruby and Lua trees publish successfully before the shell run that
-  refreshes Pagefind, the sitemap and the shared pages.
-- The real preview is closed and its exact prefix is absent afterward, while
-  the port's tree, other ports and shared search remain.
-
-Until those checks have live evidence, the integration is prepared but not
-production-complete.
+Every job that reads them declares `environment: docs`, so they can be kept on
+the repository or on that environment. The roles and bucket policies are
+maintained outside this repository.

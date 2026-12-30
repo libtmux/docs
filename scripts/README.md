@@ -151,11 +151,9 @@ each declaration's full name, import, signature, binder information and
 source range. The [operation checks](../packages/api-model/src/languages/lean-claims.ts)
 validate the compatibility table against those public names.
 
-On a Lean pull request, the [source selector](port-docs-identity.sh)
-uses the full head commit. Check that `sourceSha` in the artifact
-descriptor matches the PR head, the `rev` copied from the Lake install
-widget and the source links on the declaration pages. A rerun for a
-different commit needs a new artifact.
+Check that the source commit in the tree's `build-provenance.json` matches the
+`rev` copied from the Lake install widget and the source links on the
+declaration pages.
 
 After changing an integrated pin and running the exporter, regenerate
 the source data in this order. Keep both checkout variables exported.
@@ -186,8 +184,8 @@ signature at a Lean manual link. A Verso anchor such as `Bool___false`
 can name the block for a type and all its constructors.
 
 For an isolated local preview of that library, run the following from
-the repository root. The [reusable workflow](../.github/workflows/port-docs.yml)
-supplies the version and ref for CI.
+the repository root. In CI the [docs action](../docs/ci.md#with-the-docs-action)
+sets the same variables.
 
 ```sh
 (

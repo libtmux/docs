@@ -244,14 +244,6 @@ export interface Port {
   packageName: string
   /** Source repository, `owner/name`. */
   repo: string
-  /** Reviewed caller for the central documentation dispatcher. */
-  docsDispatch?: {
-    workflow: string
-    /** Fixed caller branch; absent selects the repository's default branch. */
-    ref?: string
-    /** Language selector accepted by a library family's caller. */
-    language?: string
-  }
   /** Library directory and default branch for browser links within a repository. */
   source?: PortPackage['source']
   /** Immutable Git dependency for a source-only project with a tested reference. */

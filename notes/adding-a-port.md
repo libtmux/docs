@@ -35,14 +35,6 @@ contracts apply. Choose `renderer` and optional `ecosystemHost` first:
   the Docs as an `ecosystemHost`; it is a generic hosting platform, not a
   canonical package index.
 
-Set `docsDispatch` when the port has a reviewed workflow that accepts the
-shared dispatch inputs. `workflow` names its YAML file; optional `ref` names
-an approved caller branch instead of the repository's default branch.
-The caller branch must be admitted by its docs environment. `source-ref`
-selects the source to build independently and never changes that branch.
-Family callers also declare a `language` selector; wrappers inherit the
-workflow and select their own language.
-
 `slug` becomes the URL segment (`/<slug>/...`). Pick it once, since changing it
 later breaks every published address.
 
@@ -154,8 +146,8 @@ In the new worktree, on `docs-site`:
   repository, as F#'s does: `packages/api-model/scripts/export-elixir.exs` runs in the
   checkout through its own Mix toolchain, reads the compiled application's
   documentation chunks and typespecs, and formats each declaration with the
-  language's formatter. `port-docs.yml` runs it in CI with the Erlang/OTP and
-  Elixir versions that the selected source pins in `priv/tmux/support.json`.
+  language's formatter. The port's workflow runs it in CI with the Erlang/OTP and
+  Elixir versions it pins in `priv/tmux/support.json`.
   Run it locally, then extract the model:
 
   ```console
@@ -213,8 +205,7 @@ profiles:
 
 Both accept only reviewed toolchains. `QUALIFIED_TOOLCHAINS` in the exporter
 pairs each GHC with the Haddock it ships, and the adapter holds the same pairs.
-CI runs [`read-haskell-toolchain.py`](../scripts/read-haskell-toolchain.py)
-first, so an unreviewed pin fails before a compiler is installed. When the port
+The exporter stops on any other pair. When the port
 pins a new GHC, export its default branch with that GHC and compare the artifact
 with the last one. If only the versions in links to bundled packages differ,
 add the pair to both tables and a rebuild to the usage profile below.
@@ -427,11 +418,10 @@ Use `LIBTMUX_DOCS_CHECKOUT_KOTLIN` to select a checkout other than the configure
 worktree. Scala and F# have corresponding checkout overrides. Keep the source
 examples and the guide cache on the same reviewed revision.
 
-Parent callers opt into `include-wrappers: true` in `port-docs.yml`. Use
-`matrix.port` in the publish job's port, path prefix, artifact name and
-concurrency group. A dispatch can select a wrapper directly to rebuild only that language. The
-workflow checks that the calling repository owns the selected library.
-Its publisher role must grant that family's prefixes.
+The parent repository's workflow builds each language in a job of its own, with
+`matrix.port` as the action's `port`. A dispatch can name one language to rebuild
+only that one. The action checks that the calling repository owns the port it
+builds, and the repository's role must grant every prefix of the family.
 
 ### Record when a name was added
 
@@ -488,8 +478,7 @@ $ jq -c '[["0.1.0", ([.symbols[] | .publicId // .id] | unique)]]' \
 
 ## 4. Publish the first tree
 
-A port has one tree and no list of versions. Until its caller has published
-once, the shared pages build without the port's data, and
+A port has one tree and no list of versions. Until it has published once, the shared pages build without the port's data, and
 `scripts/fetch-published.mjs` reports it as absent. After that,
 `build-provenance.json` in the tree says what it was built from.
 
@@ -499,35 +488,23 @@ its images is missing. Wait for `deploy-shell` to finish on the commit that
 adds the port, start the port's first publish, and then open one of its pages
 in a browser: a check that reads only the HTML does not see a hidden page.
 
-## 5. Add the CI caller
+## 5. Add the port's workflow
 
 The publish workflow lives in the **port's own repository**
-(`.github/workflows/docs.yml` there), calling a reusable workflow published
-by this repo. That repository is public — an agent working from this repo
-never pushes to it directly. Land the caller workflow as a commit on that
-port's `docs-site` worktree branch and hand it to the maintainer as a PR
-against the port repo; do not push it yourself, and never push anything to a
-port repo's remote from an agent session. See `AGENTS.md`'s push policy.
+(`.github/workflows/docs.yml` there) and runs this repository's action, as
+[With the docs action](../docs/ci.md#with-the-docs-action) shows. That repository
+is public, and an agent working from this one never pushes to it directly. Land
+the workflow as a commit on that port's `docs-site` worktree branch and hand it
+to the maintainer as a PR against the port repo. See `AGENTS.md`'s push policy.
 
-The caller passes `path-prefix: ${{ matrix.tree }}`, which `port-docs.yml` sets
-to `<slug>` for the port's tree or `pr-<slug>-<n>` for a preview. The called
-workflow runs `aws s3 sync --delete` scoped to exactly that prefix and refuses
-any other.
+Pin the action to a full commit SHA of this repository. A change here reaches the
+port when its own pull request moves that pin.
 
-Native HTML and CSS use the shell assets under `/_shell/`. Both
-`build-site.sh` and the reusable publish workflow normalize older
-`/_shell/` URLs before publication. Callers pin the reusable workflow to a
-commit; publishing this repository alone does not update those callers.
-The maintainer must update the workflow pin to a revision containing this
-normalization before republishing native documentation. Keep any docs
-checkout pin at the same revision as the reusable workflow.
-
-Every build must also pass the selected port, source ref, full source SHA and
-checkout override to `build-site.sh`. The script verifies that the ref, checkout
-HEAD, exported model, source guides, examples, links, canonicals and robots all
-name that same source. A build without this binding is rejected.
-
-A pull request's build has no credentials and publishes nothing.
+The action publishes to `<slug>/` alone, with `aws s3 sync --delete` scoped to
+that prefix. It checks that the port, the source commit and the finished tree
+name each other, and builds a pull request without credentials.
+[What a port's repository needs](../docs/ci.md#what-a-ports-repository-needs)
+lists the role, environment and secrets.
 
 ## Checklist summary
 
@@ -561,6 +538,5 @@ If the new count is positive, inspect it with `--list` before recording it;
 - [ ] Source-bound trunk and pull request builds are checked
 - [ ] Measured cross-reference floor added without lowering existing floors
 - [ ] Measured type-link ceiling added without changing other ports' ceilings
-- [ ] CI caller is committed on `docs-site`
-- [ ] Port and reusable-workflow pins use the same public full site SHA
+- [ ] `docs.yml` is committed on `docs-site` and pins the action to a full commit SHA
 - [ ] Maintainer opens the port PR and coordinates publication and shell search

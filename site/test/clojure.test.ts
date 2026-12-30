@@ -11,7 +11,6 @@ describe('Clojure JVM facade', () => {
     if (!port) return
     expect(port.language).toBe('Clojure')
     expect(port.parentLibrary).toEqual({ slug: 'java', runtime: 'JVM' })
-    expect(port.docsDispatch).toEqual({ ...PORT_BY_SLUG.java.docsDispatch, language: 'clojure' })
     expect(port.source).toEqual({ path: 'libtmux-clojure', ref: 'master' })
     expect(port.packageName).toBe('io.github.libtmux:libtmux-clojure')
     expect(port.registry?.url).toBe('https://central.sonatype.com/artifact/io.github.libtmux/libtmux-clojure')
