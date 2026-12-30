@@ -22,7 +22,8 @@ interface Props {
 const { entries, portSlug, label, tmux = false, tool, homeLanguageIcons = false, reserveLabelWidth = false } = Astro.props
 const current = entries.find((entry) => entry.port === portSlug)
 const name = tool?.name ?? (tmux ? 'tmux CLI' : current?.name ?? PORT_BY_SLUG[portSlug ?? '']?.name ?? 'In other ports')
-const shortName = tmux ? 'tmux' : PORT_BY_SLUG[portSlug ?? '']?.shortName ?? name
+/** A phone's name: only tmux has a shorter one. A language is never abbreviated. */
+const shortName = tmux ? 'tmux' : name
 const families = portFamilies(entries.map((entry) => entry.port))
 /** A row's accessible name when its label replaces the row's text; the differences stay in it. */
 const rowName = (name: string, link: PagePortLink['links'][number]) => link.label ?? link.api
@@ -77,7 +78,7 @@ const details = entries.some((entry) => {
             const overview = entry.links.find((link) => link.fallback === 'section')
             const home = overview ? { href: overview.href, label: `Go to ${entry.name} ${overview.label ?? 'overview'}` } : entry.home
             return links.length ? links.map((link) => <a class="doc-picker-option" href={link.href}
-            data-port={entry.port} data-port-name={entry.name} data-port-short-name={PORT_BY_SLUG[entry.port]?.shortName ?? entry.name}
+            data-port={entry.port} data-port-name={entry.name}
             data-home-href={entry.home?.href} data-home-label={entry.home?.label}
             data-preserve-fragment={link.preserveFragment || undefined}
             data-fragment-ids={link.fragmentIds?.join(' ')}

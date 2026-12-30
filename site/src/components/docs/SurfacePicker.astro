@@ -3,7 +3,7 @@ import DocumentationIcon from './DocumentationIcon.astro'
 import StatusBadge from '../StatusBadge.astro'
 import { currentDocumentation, type DocumentationSurface } from '../../lib/documentation-navigation'
 import { branding } from '../../lib/branding'
-import { PICKER_GROUP_SUMMARY, PORT_BY_SLUG, productStatusLine } from '../../lib/ports'
+import { DOC_PRODUCTS, PICKER_GROUP_SUMMARY, PORT_BY_SLUG, productStatusLine, type DocProduct } from '../../lib/ports'
 import { withRoot } from '../../lib/site-root'
 import { TOOLS, toolOf } from '../../lib/tools'
 import '../../styles/documentation-picker.css'
@@ -12,6 +12,8 @@ interface Props { surfaces: DocumentationSurface[]; currentPath: string; port?: 
 const { surfaces, currentPath, port, version, solutionsOnly = false } = Astro.props
 const { surface, section, alternative } = currentDocumentation(surfaces, currentPath)
 const currentLabel = alternative?.label ?? section.label
+/** The product's shorter name for a phone, where the language beside it is written in full. */
+const phoneLabel = surface.id === 'tmux' ? 'tmux' : DOC_PRODUCTS[surface.id as DocProduct]?.tabLabel ?? surface.label
 const homeProducts = surfaces.filter((entry) => entry.id !== 'home').map((entry) =>
   entry.id === 'core' ? 'core library' : entry.id === 'mcp' ? 'MCP' : entry.id === 'workspace' ? 'workspace manager' : entry.label,
 )
@@ -41,8 +43,8 @@ const artwork = (id: string) => {
   <summary aria-label={solutionsOnly ? 'Choose a solution' : `Choose documentation: ${surface.id === 'home' ? 'Overview' : surface.label}${currentLabel !== 'Home' ? `, ${currentLabel}` : ''}${surface.concept ? ', concept example' : surface.status ? `, ${surface.status}` : ''}`}
     aria-description={!solutionsOnly && surface.status ? productStatusLine(surface.status) : undefined}>
     {solutionsOnly || surface.id !== 'home' ? (port || tool ? <img class="surface-artwork" src={artwork(surface.id)} width="30" height="30" alt="" /> : <TmuxLogo />) : null}
-    <span class="surface-current"><strong><span class="surface-label">{!solutionsOnly && surface.id === 'tmux'
-      ? <><span class="surface-name-full">{surface.label}</span><span class="surface-name-short">tmux</span></>
+    <span class="surface-current"><strong><span class="surface-label">{!solutionsOnly && phoneLabel !== surface.label
+      ? <><span class="surface-name-full">{surface.label}</span><span class="surface-name-short">{phoneLabel}</span></>
       : solutionsOnly ? <><span class="home-solution-name-full">Choose a solution</span><span class="home-solution-name-short" aria-hidden="true">Solution</span></> : surface.id === 'home' ? 'Overview' : surface.label}</span>{!solutionsOnly && surface.status && <StatusBadge status={surface.status} class="surface-current__badge" />}</strong>{!solutionsOnly && currentLabel !== 'Home' && <small>{currentLabel}</small>}</span>
     <svg class="doc-picker-caret" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
   </summary>

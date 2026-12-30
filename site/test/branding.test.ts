@@ -124,10 +124,26 @@ describe('route branding', () => {
       }
     }
   })
+  it('shows Lean\'s square mark, which reads at picker sizes in its own colour on both pages', () => {
+    const icon = readFileSync(publicFile('/brand/languages/lean/icon.svg'), 'utf8')
+    const [, , width, height] = /viewBox="([^"]+)"/.exec(icon)![1]!.split(/\s+/).map(Number)
+    expect(width! / height!).toBeGreaterThan(.8)
+    expect(width! / height!).toBeLessThan(1.25)
+    const ink = /fill="(#[0-9a-f]{6})"/i.exec(icon)![1]!
+    for (const mode of ['light', 'dark'] as const) expect(contrast(ink, palettes.lean[mode].background), mode).toBeGreaterThanOrEqual(3)
+    // A colour of its own: no page may invert it, as the pages do for Rust's black mark.
+    for (const file of ['styles/documentation-picker.css', 'components/landing/HomePort.astro']) {
+      expect(readFileSync(fileURLToPath(new URL(`../src/${file}`, import.meta.url)), 'utf8')).not.toContain('data-language-icon="lean"')
+    }
+  })
   it('keeps text and links readable on light and dark surfaces', () => {
     for (const [language, palette] of Object.entries(palettes)) for (const mode of ['light', 'dark'] as const) {
       expect(palette[mode].onSolid).toBe('#ffffff')
       expect(contrast(palette[mode].solid, palette[mode].onSolid), `${language} ${mode} filled surface`).toBeGreaterThanOrEqual(4.5)
+      // The fill is the main button's only edge, so it has to stand out from the page and from a panel.
+      for (const background of ['background', 'surface'] as const) {
+        expect(contrast(palette[mode].solid, palette[mode][background]), `${language} ${mode} solid/${background}`).toBeGreaterThanOrEqual(3)
+      }
       for (const foreground of ['text', 'muted', 'link'] as const) for (const background of ['background', 'surface', 'hover'] as const) {
         expect(contrast(palette[mode][foreground], palette[mode][background]), `${language} ${mode} ${foreground}/${background}`).toBeGreaterThanOrEqual(4.5)
       }

@@ -126,9 +126,13 @@ async function checkRows(page, picker, slug, where, kind) {
     assert.equal(await current.getAttribute('data-status'), rows[0].status, `${where}: the trigger states ${rows[0].status}`)
     assert.equal(await current.evaluate((element) => element.tagName), 'SPAN', `${where}: the trigger's badge is a label`)
     assert.equal(await current.getAttribute('tabindex'), null, `${where}: the trigger's badge takes no focus`)
-    assert.equal(await current.isVisible(), true, `${where}: the trigger's badge is shown, as the only maturity on screen`)
+    // On a phone the language and the product are named in full, so the badge gives way; the menu and the description state it.
+    const phone = page.viewportSize().width < 480
+    assert.equal(await current.isVisible(), !phone, phone
+      ? `${where}: the trigger's badge gives way to the product's name`
+      : `${where}: the trigger's badge is shown, as the only maturity on screen`)
     // The trigger repeats the list's row, so its name and badge sit the same distance apart.
-    if (listGap !== undefined) {
+    if (listGap !== undefined && !phone) {
       const name = await picker.locator(':scope > summary .surface-label').boundingBox()
       const gap = (await current.boundingBox()).x - (name.x + name.width)
       assert(Math.abs(gap - listGap) <= 1, `${where}: the trigger's badge sits ${gap.toFixed(1)}px from its name, the list's ${listGap.toFixed(1)}px`)
@@ -327,6 +331,9 @@ export async function checkStatusBadgesFail(browser, base) {
     ['a hidden trigger badge', picker, {
       css: '.surface-current .surface-current__badge { display: none !important }',
     }, /the trigger's badge is shown, as the only maturity on screen/],
+    ['a trigger badge that stays on a phone', { ...picker, widths: [390] }, {
+      css: '.surface-current .surface-current__badge { display: inline-flex !important }',
+    }, /the trigger's badge gives way to the product's name/],
     ['the concept paragraph in the picker', picker, {
       script: () => document.querySelectorAll('.surface-entry .surface-group').forEach((group, index) => {
         if (index > 0) group.querySelector('.surface-options').before(Object.assign(document.createElement('p'), { className: 'surface-concept-description', textContent: 'Maintained as a working example of core library usage and deployment. Example APIs, tools and configuration may change without a compatibility or product support commitment.' }))

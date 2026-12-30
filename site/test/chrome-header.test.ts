@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { below } from '../src/lib/breakpoints'
+import { PORTS, productStatus, productStatusLine } from '../src/lib/ports'
+import { REGISTRY } from '../src/lib/registry'
 import { loadAstroTemplate, renderAstroTemplate } from './astro-templates'
 import { parseHtml } from './header-page'
 
@@ -48,6 +50,15 @@ function ruleIn(query: string, selector: string) {
   }
   return undefined
 }
+
+describe('the release stage on a port\'s start page', () => {
+  it.each(PORTS)('is the core library\'s own for $name', async (port) => {
+    const status = productStatus(port, 'core', REGISTRY)!
+    const pill = (await page(`/${port.slug}/`, {}, port.slug)).querySelector('.site-header__maturity')!
+    expect(pill.textContent!.trim().toLowerCase()).toBe(status)
+    if (status !== 'unreleased') expect(pill.getAttribute('title')).toBe(productStatusLine(status))
+  })
+})
 
 describe('header Menu button', () => {
   it('is marked as overflow under a ContextStrip, where its panel holds nothing the bar lacks from 48rem', async () => {

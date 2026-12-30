@@ -103,7 +103,6 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   .documentation-context :global(.doc-picker-caret) { flex: none; margin-inline-start: auto; }
   .documentation-context :global(.surface-current small) { display: inline; flex: 0 999 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.78rem; color: var(--color-muted); white-space: nowrap; }
   .documentation-context :global(.surface-current small::before) { content: '· '; opacity: 0.7; }
-  /* The name gives way before its badge: a long status such as "unreleased" stays readable beside a shortened name. */
   .documentation-context :global(.surface-current strong) { display: flex; flex: 0 1 auto; align-items: center; min-width: 0; white-space: nowrap; font-weight: 500; }
   .documentation-context :global(.surface-current .surface-label) { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-block: 1px; line-height: 1.25; }
   .documentation-context :global(.surface-current__badge) { flex: none; }
@@ -134,6 +133,8 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   }
   /* bp-phone (30rem): the version folds into one trigger, and open into the bar's settings view. */
   @media (max-width: 29.999rem) {
+    /* Beside a language written in full, the badge gives way to the product's name; the menu states it. */
+    .documentation-context :global(.surface-current__badge) { display: none; }
     :global([data-js]) .documentation-context .documentation-context-settings { display: none; }
     :global([data-js]) .documentation-context .context-settings-toggle { display: inline-flex; }
     .documentation-context[data-settings-open] .documentation-context-surface,
@@ -148,7 +149,6 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     .context-settings-toggle { width: auto; min-width: var(--touch-target); padding-inline: 0.35rem; white-space: nowrap; }
     .context-settings-summary { display: grid; gap: var(--space-1); }
     .context-settings-summary span:first-child { overflow: hidden; text-overflow: ellipsis; }
-    .documentation-context :global(.surface-current__badge) { display: none; }
     .documentation-context :global(.surface-picker > summary > :is(.surface-artwork, .tmux-logo)) { display: none; }
   }
   @media (max-width: 20rem) {

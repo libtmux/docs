@@ -157,14 +157,19 @@ describe('redesign UI invariants', () => {
   it('scopes the header maturity pill to port pages', () => {
     const header = read('src/components/SiteHeader.astro')
     const globalCss = read('src/styles/global.css')
-    expect(header).toContain('{port && !isTmux && (')
+    expect(header).toContain('{port && status && !isTmux && (')
     expect(globalCss).toMatch(/body:has\(\.product-notice\)\s+\.site-header\s+\.surface-current__badge\s*\{\s*display:\s*none;\s*\}/)
-    expect(header.replace('{port && !isTmux && (', '{!isTmux && (')).not.toContain('{port && !isTmux && (')
+    expect(header.replace('{port && status && !isTmux && (', '{status && !isTmux && (')).not.toContain('{port && status && !isTmux && (')
   })
 
   it('names the release stage once in the header: the pill gives way to the picker\'s own badge', () => {
     expect(read('src/styles/global.css')).toMatch(/\.site-header:has\(\.surface-current__badge\) \.site-header__maturity \{ display: none; \}/)
     expect(read('src/components/docs/SurfacePicker.astro')).toContain('surface-current__badge')
+  })
+
+  it('names the product in full on a phone: its release badge gives way', () => {
+    const context = read('src/components/docs/DocumentationContext.astro')
+    expect(context).toMatch(/@media \(max-width: 29\.999rem\) \{[^@]*\.surface-current__badge\) \{ display: none; \}/)
   })
 
   it('gives an API page its full width before its content arrives, so the column never moves', () => {
@@ -520,7 +525,7 @@ describe('redesign UI invariants', () => {
     expect(sourceCss).toContain('.lm-pane__head [data-pane-back] { min-height: var(--touch-target); }')
   })
 
-  it('keeps the header Alpha maturity badge quiet and hover borders neutral across cards and controls', () => {
+  it('keeps the header maturity pill quiet and hover borders neutral across cards and controls', () => {
     const header = read('src/components/SiteHeader.astro')
     const globalCss = read('src/styles/global.css')
     const apiRef = read('src/components/api/ApiReference.astro')
@@ -528,7 +533,6 @@ describe('redesign UI invariants', () => {
     const pageEnd = read('src/components/docs/PageEnd.astro')
     const apiRel = read('src/components/api/ApiRelationships.astro')
     const reroll = read('src/components/RerollButton.astro')
-    expect(header).toContain("const maturityLabel = unreleased ? 'Unreleased' : 'Alpha'")
     expect(header).not.toContain('site-header__maturity-dot')
     expect(globalCss).toMatch(/\.site-header__maturity\s*\{[^}]*border:\s*1px solid var\(--border-subtle\);[^}]*background:\s*var\(--surface-subtle\);[^}]*color:\s*var\(--color-foreground-muted\);/s)
     expect(globalCss).not.toMatch(/\.site-header__maturity\s*\{[^}]*--st-warn-/s)
