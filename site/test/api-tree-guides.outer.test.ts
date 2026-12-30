@@ -91,6 +91,27 @@ describe('sidebar rows and guide lines', () => {
     for (const row of rows.filter((entry) => entry.level === 3)) expect(Math.abs(row.lines[0] - row.ancestors[0]), row.text).toBeLessThan(1)
   })
 
+  // A folded run of members, and the row that folds it again, sit inside the same line as the members around them.
+  it.each([false, true])('draw one unbroken line past a folded run, touch: %s', async (hasTouch) => {
+    const run = (attribute: string, label: string) => `<li role="treeitem" class="api-nav__item" ${attribute} aria-level="3" aria-expanded="false"><div class="api-nav__row" style="--level:3"><span class="api-nav__chevron" aria-hidden="true"></span><span class="api-nav__label">${label}</span></div></li>`
+    const tree = branch(2, 'Server', leaf(3, 'show_buffer') + run('data-lazy="more:type:Server:8-33"', '25 more members') + leaf(3, 'get_hook') + run('data-more-collapse', 'Show fewer'))
+    const target = await browser.newPage({ viewport: { width: 800, height: 600 }, hasTouch })
+    try {
+      await target.setContent(page(`*, ::before, ::after { box-sizing: border-box; }\n${styles}`).replace('<body>', `<body><div class="api-nav" data-presentation="outline"><ul role="tree" class="api-nav__tree">${tree}</ul></div>`))
+      const lines = await target.locator('[aria-level="3"]').evaluateAll((items) => items.map((item) => {
+        const row = item.matches('a') ? item : item.querySelector('.api-nav__row')!
+        const box = row.getBoundingClientRect()
+        const line = getComputedStyle(row, '::after')
+        return { left: box.left + parseFloat(line.left), top: box.top + parseFloat(line.top), bottom: box.bottom - parseFloat(line.bottom) }
+      }))
+      expect(lines).toHaveLength(4)
+      expect(lines.slice(1).map((line, index) => line.top - lines[index].bottom), 'gaps in the line').toEqual([0, 0, 0])
+      expect(new Set(lines.map((line) => line.left)).size, 'places across').toBe(1)
+    } finally {
+      await target.close()
+    }
+  })
+
   it('give the current row its tint and weight and no bar, from a pseudo-element, a border or a shadow', async () => {
     const [current] = (await outlineRows(styles)).filter((row) => row.text === 'width')
     expect(current.before).not.toContain('"')

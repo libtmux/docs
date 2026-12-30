@@ -139,10 +139,14 @@ const details = entries.some((entry) => {
   /* The one rule for this icon's size: the launcher sets the property. Two rules of one weight are settled by the order of the built stylesheets, which differs from the local server's. */
   .page-port-icon > img { width: var(--home-launcher-icon-size, 1.5rem); height: var(--home-launcher-icon-size, 1.5rem); object-fit: contain; }
   .page-port-short-name { display: none; }
-  @media (max-width: 29.999rem) {
-    :global(.site-header-language) .page-port-name,
-    :global(.site-header-language) .page-port-label-sizer { display: none; }
+  /* Phones, upright and on their side; "tmux" is the one name with a shorter form. */
+  @media (max-width: 29.999rem), (35rem < width < 42rem) {
+    :global(.site-header-language) .page-port-name { display: none; }
     :global(.site-header-language) .page-port-short-name { display: inline; }
+  }
+  /* The room for the longest language keeps a wide bar still from port to port. A narrower bar needs it for the product's name. */
+  @media (max-width: 63.999rem) {
+    :global(.site-header-language) .page-port-label-sizer { display: none; }
   }
   .port-family + .port-family { margin-top: .45rem; }
   .port-family h3,

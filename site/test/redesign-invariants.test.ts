@@ -167,9 +167,15 @@ describe('redesign UI invariants', () => {
     expect(read('src/components/docs/SurfacePicker.astro')).toContain('surface-current__badge')
   })
 
-  it('names the product in full on a phone: its release badge gives way', () => {
-    const context = read('src/components/docs/DocumentationContext.astro')
-    expect(context).toMatch(/@media \(max-width: 29\.999rem\) \{[^@]*\.surface-current__badge\) \{ display: none; \}/)
+  it('names the product in full until the header has room for one line: badge, long name and spare room give way', () => {
+    const rule = (file: string, query: string) => read(file).split(`@media (${query}) {`).slice(1).map((part) => part.split('@media')[0]).join('')
+    const context = rule('src/components/docs/DocumentationContext.astro', 'max-width: 55.999rem')
+    expect(context).toMatch(/\.surface-current__badge\) \{ display: none; \}/)
+    expect(context).toMatch(/\.surface-current small\) \{ display: block;/)
+    const picker = rule('src/components/docs/SurfacePicker.astro', 'max-width: 55.999rem')
+    expect(picker).toMatch(/\.surface-name-full \{ display: none; \}\s*\.surface-name-short \{ display: inline; \}/)
+    expect(rule('src/components/PagePortSwitcher.astro', 'max-width: 63.999rem')).toContain(':global(.site-header-language) .page-port-label-sizer { display: none; }')
+    expect(rule('src/styles/global.css', '35rem < width < 42rem')).toMatch(/\.site-header-context-inline \.surface-picker > summary > :is\(\.surface-artwork, \.tmux-logo\) \{ display: none; \}/)
   })
 
   it('gives an API page its full width before its content arrives, so the column never moves', () => {

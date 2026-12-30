@@ -114,6 +114,27 @@ describe('the context strip below bp-phone, before its script runs', () => {
     expect(at(header, '21.875rem')).toMatch(/\.site-header-language \[data-page-port-switcher\] > summary \{ padding-inline: \.25rem; gap: \.2rem; \}/)
   })
 
+  it('keeps one row height on every page and in the version view, so nothing below it moves', () => {
+    expect(strip).toMatch(/:global\(\.site-header-context-inline\) \.documentation-context-inner \{[^}]*min-height: 2\.125rem;/)
+    expect(strip).toMatch(/:global\(\[data-version-picker\] > summary\) \{ height: 2rem; min-height: 2rem; padding-block: 0; \}/)
+    expect(strip).not.toContain('min-height: 2.5rem')
+    // The front page draws its own row, so a reader who goes from it to a language keeps the header still.
+    const launcher = readFileSync(new URL('../src/components/HomeLauncher.astro', import.meta.url), 'utf8')
+    expect(launcher).toMatch(/@media \(max-width: 35rem\) \{\n    \.home-launcher \{ order: 5; flex-basis: 100%; min-height: 2\.125rem; padding-block: 0; \}/)
+  })
+
+  // The openers have `margin-left: auto`; it reaches the edge only when every box around them takes the row's width.
+  it('keeps the openers at the row\'s right edge, under the menu button, whatever the names beside them', () => {
+    const header = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8')
+    const row = header.slice(header.indexOf('@media (width <= 35rem) {\n  .site-header__bar')).split('\n}')[0]!
+    expect(row).toMatch(/\.site-header-language \{ flex: 1 1 auto;/)
+    expect(row).toMatch(/\.site-header-context-inline \{ flex: 1 1 0;/)
+    expect(strip).toMatch(/\n  \.documentation-context \{ flex: 1 1 auto;/)
+    expect(strip).toMatch(/\.documentation-context-navigation \{[^}]*margin-left: auto;/)
+    // A picker as wide as the free room would carry its caret away from the name it opens.
+    expect(strip.match(/\.documentation-context-surface \{[^}]*flex: ([^;]+);/g)).toEqual([expect.stringContaining('flex: 0 1 auto;')])
+  })
+
   it('leaves a page without script its two pickers: the trigger is hidden by its base rule, not by an attribute the script removes', () => {
     expect(strip).not.toMatch(/data-context-settings-toggle hidden/)
     expect(strip).toMatch(/\.context-settings-toggle, \.context-settings-back \{[^}]*display: none;/)

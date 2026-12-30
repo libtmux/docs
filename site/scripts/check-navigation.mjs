@@ -89,24 +89,17 @@ export async function checkNavigationBeforeAnalytics(browser, base) {
 }
 
 async function checkNoticeAlignment(page, centered = false) {
-  const { noticeLeft, contentLeft, pickerLeft } = await page.evaluate((landing) => {
+  const { noticeLeft, contentLeft } = await page.evaluate((landing) => {
     const badge = [...document.querySelectorAll('.prerelease-notice__badge')].find((element) => element.checkVisibility())
-    if (!badge) return { noticeLeft: null, contentLeft: null, pickerLeft: undefined }
+    if (!badge) return { noticeLeft: null, contentLeft: null }
     const content = document.querySelector(landing ? 'main' : '.site-header__mark')
-    const summary = document.querySelector('[data-documentation-context] [data-surface-picker] > summary')
-    const artwork = summary?.querySelector('.surface-artwork')
-    const start = artwork?.getClientRects().length ? artwork : summary?.querySelector('.surface-current')
     return {
       noticeLeft: badge.getBoundingClientRect().left,
       contentLeft: content.getBoundingClientRect().left + (landing ? parseFloat(getComputedStyle(content).paddingLeft) : 0),
-      pickerLeft: start?.getBoundingClientRect().left,
     }
   }, centered)
   if (noticeLeft === null) return
   assert(Math.abs(noticeLeft - contentLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with ${centered ? 'landing content' : 'documentation header'} at ${contentLeft}px`)
-  if (pickerLeft !== undefined) {
-    assert(Math.abs(noticeLeft - pickerLeft) <= 1, `${page.url()}: notice at ${noticeLeft}px aligns with the documentation picker at ${pickerLeft}px`)
-  }
 }
 
 async function checkContextControls(page) {
@@ -124,11 +117,13 @@ async function checkContextControls(page) {
           selector: element.matches('.documentation-context-selectors .doc-picker > summary'),
           reachable: element.contains(hit), coveredBy: hit?.outerHTML.slice(0, 180) }
       }).filter(({ width, height }) => width > 0 && height > 0)
-    const pickerHeight = matchMedia('(width < 30rem), (pointer: coarse)').matches ? 44 : 36
-    return { height: bar.getBoundingClientRect().height, controls, pickerHeight }
+    const right = (element) => element?.getBoundingClientRect().right
+    const lastButton = [...bar.querySelectorAll('.documentation-context-navigation > button')].filter((element) => element.checkVisibility()).at(-1)
+    const edges = matchMedia('(width <= 35rem)').matches && lastButton ? { button: right(lastButton), menu: right(document.querySelector('.site-header__controls')) } : undefined
+    return { height: bar.getBoundingClientRect().height, controls, edges }
   })
   for (const [index, control] of layout.controls.entries()) {
-    if (control.selector) assert.equal(control.height, layout.pickerHeight, `${page.url()}: ${control.name} uses the picker height for this screen`)
+    if (control.selector) assert.equal(control.height, 32, `${page.url()}: ${control.name} is as tall as the buttons beside it`)
     assert(control.reachable, `${page.url()}: context control is reachable: ${JSON.stringify(control)}`)
     for (const other of layout.controls.slice(index + 1)) {
       const overlap = Math.min(control.x + control.width, other.x + other.width) - Math.max(control.x, other.x)
@@ -136,6 +131,8 @@ async function checkContextControls(page) {
     }
   }
   assert(layout.height <= 58, `${page.url()}: context remains a single compact row`)
+  // On its own row the bar's buttons stay in one place, whatever the names beside them.
+  if (layout.edges) assert(Math.abs(layout.edges.button - layout.edges.menu) <= 1, `${page.url()}: the bar's buttons end at ${layout.edges.button}px, under the menu button at ${layout.edges.menu}px`)
 }
 
 /** tmux's version, the only one there is to choose, uses the existing bar on a phone and preserves a keyboard return path. */
@@ -354,16 +351,16 @@ export async function checkDocumentationNavigation(browser, base, complete = fal
             const narrow = matchMedia('(width < 48rem)').matches
             if (narrow) buttons.push('.site-header__menu-button')
             return { bar: bounds('[data-documentation-context]'), surface: bounds('[data-surface-picker] > summary'),
-              context: bounds('.documentation-context-selectors .doc-picker > summary, [data-context-settings-toggle]'), header: buttons.map(bounds) }
+              header: buttons.map(bounds) }
           })
           assert(layout.bar.height <= 58, `${width}: context remains a single compact row`)
-          assert(Math.abs((layout.surface.top + layout.surface.bottom) - (layout.context.top + layout.context.bottom)) <= 1,
-            `${width}: surface and context controls are vertically centered`)
+          assert(Math.abs((layout.surface.top + layout.surface.bottom) - (layout.bar.top + layout.bar.bottom)) <= 1,
+            `${width}: the surface trigger is vertically centered in its row`)
           assert(layout.surface.width >= 60, `${width}: the surface trigger remains usable`)
           assert.equal(await reader.locator('.site-header__menu-button').isVisible(), width < 768, `${width}: Menu appears below the tablet breakpoint`)
           assert(layout.header.every((item) => Math.abs(item.height - layout.header[0].height) < .1
             && Math.abs(item.top - layout.header[0].top) < .1), `${width}: visible header controls have equal heights`)
-          assert.equal((await picker.locator('.surface-current .surface-label').innerText()).trim(), 'Workspace Manager')
+          assert.equal((await picker.locator('.surface-current .surface-label').innerText()).trim(), width < 896 ? 'Workspace' : 'Workspace Manager')
           assert.equal(await picker.locator('.surface-current small').count(), 0)
           assert.equal(await picker.locator('.surface-current .status-badge[data-status="concept"]').count(), 1)
           await openPicker(picker, javaScriptEnabled)
