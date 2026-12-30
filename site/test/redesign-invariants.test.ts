@@ -162,6 +162,11 @@ describe('redesign UI invariants', () => {
     expect(header.replace('{port && !isTmux && (', '{!isTmux && (')).not.toContain('{port && !isTmux && (')
   })
 
+  it('names the release stage once in the header: the pill gives way to the picker\'s own badge', () => {
+    expect(read('src/styles/global.css')).toMatch(/\.site-header:has\(\.surface-current__badge\) \.site-header__maturity \{ display: none; \}/)
+    expect(read('src/components/docs/SurfacePicker.astro')).toContain('surface-current__badge')
+  })
+
   it('gives an API page its full width before its content arrives, so the column never moves', () => {
     expect(read('src/styles/api.css')).toMatch(/\.api-reference-layout \{ width: 100%; max-width: [^;]+; margin-inline: auto; \}/)
   })
@@ -568,5 +573,19 @@ describe('redesign UI invariants', () => {
     expect(apiRel).toMatch(/\.api-call-network__edge\.is-lit\)\s*\{\s*stroke:\s*var\(--text-color\);/)
     expect(apiRel).toMatch(/\.api-call-network__marker\.is-lit\)\s*\{\s*fill:\s*var\(--text-color\);/)
     expect(docCard).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.doc-card\s*\{\s*transition:\s*none;\s*\}/s)
+  })
+
+  it('starts every left column at the same edges, under the header and in both drawers', () => {
+    const layout = read('src/layouts/DocsLayout.astro')
+    const tree = read('src/styles/api-tree.css')
+    const head = read('src/components/docs/SidebarHead.astro')
+    // A product's API pages share the guide shell: its gutter would push their column in from the header's edge.
+    expect(layout).toMatch(/@media \(min-width: 56rem\) \{[^{}]*\.docs-reference-navigation \{[^}]*padding-inline-start: 0;/)
+    // The guide column pins where it starts, .5rem under the header, as `.api-nav` does with its own padding.
+    expect(layout).toContain('class="sticky top-[calc(var(--topnav-height)+.5rem)]')
+    expect(tree).toMatch(/\.api-nav \{\s*position: sticky;[^}]*padding: 0\.5rem 0\.75rem 1\.5rem;/)
+    // Both drawers draw the row 2rem tall; a finger gets its room from the hit areas, not from a taller row.
+    expect(head).not.toContain('min-height: var(--touch-target)')
+    expect(tree).toMatch(/\.api-nav__head:has\(\+ \.sidebar-head\) \.api-nav__close \{ position: relative; width: 2rem; height: 2rem; \}/)
   })
 })

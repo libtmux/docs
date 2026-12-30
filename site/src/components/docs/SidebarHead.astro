@@ -33,11 +33,11 @@ const { up } = Astro.props
     color: var(--color-foreground-muted); font: 500 .8125rem/1.25 var(--font-sans); text-decoration: none;
   }
   .sidebar-head__up > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* In a drawer the row is shared with the close button, so it takes that button's height and leaves its width free. */
-  :global(#mobile-sidebar) .sidebar-head { min-height: 2rem; align-items: center; padding-inline-end: 2.5rem; }
+  /* In a drawer the row is shared with the close button, so it takes that button's height and leaves its width free. On touch both
+     keep their drawn size and take a taller hit area, so the row is the same everywhere. */
+  :global(#mobile-sidebar) .sidebar-head { min-height: 2rem; align-items: center; padding-inline-end: 2.75rem; }
   @media (width < 56rem) {
-    :global(html[data-api-nav] .api-nav) > .sidebar-head { min-height: 2rem; align-items: center; padding-inline-end: 2.5rem; }
-    @media (pointer: coarse) { :global(html[data-api-nav] .api-nav) > .sidebar-head { min-height: var(--touch-target); padding-inline-end: calc(var(--touch-target) + .5rem); } }
+    :global(html[data-api-nav] .api-nav) > .sidebar-head { min-height: 2rem; align-items: center; padding-inline-end: 2.75rem; }
   }
   .sidebar-head__up:hover { background: var(--color-surface-hover); color: var(--color-link); }
   .sidebar-head__up:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: -2px; }
