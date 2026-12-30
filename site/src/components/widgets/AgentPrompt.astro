@@ -464,7 +464,7 @@ const activePortRules = items
   .lm-agent-prompt__code .lm-ph-code { color: var(--lm-agent-prompt-inline); }
   .lm-agent-prompt__code .lm-ph-key { color: var(--lm-agent-prompt-key); }
   .lm-agent-prompt__code .lm-ph-heading { color: var(--lm-agent-prompt-code-fg); font-weight: 600; }
-  .lm-agent-prompt__code .lm-ph-marker { color: var(--lm-agent-prompt-marker); }
+  .lm-agent-prompt__code .lm-ph-marker { color: color-mix(in oklab, var(--lm-agent-prompt-marker) 80%, var(--text-color)); }
 
   /* In a gutter, level with the first line, with space on both sides so a
    * line cut off at the gutter's edge does not touch the button. */

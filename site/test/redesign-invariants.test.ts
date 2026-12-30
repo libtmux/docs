@@ -166,6 +166,15 @@ describe('redesign UI invariants', () => {
     expect(read('src/styles/api.css')).toMatch(/\.api-reference-layout \{ width: 100%; max-width: [^;]+; margin-inline: auto; \}/)
   })
 
+  it('lines the content up with the header and the footer on a wide screen', () => {
+    expect(read('src/styles/global.css')).toMatch(/\.site-header__bar \{[^}]*max-width: var\(--content-max/)
+    expect(read('src/components/SiteFooter.astro')).toContain(`max-w-[${read('src/styles/tokens.css').match(/--content-max: ([\d.]+rem);/)![1]}]`)
+    expect(read('src/layouts/DocsLayout.astro')).toContain('max-w-[var(--content-max)]')
+    for (const [file, page] of [['api', 'api-reference-layout'], ['source', 'lm-source']]) {
+      expect(read(`src/styles/${file}.css`), page).toMatch(new RegExp(`\\.${page} \\{[^}]*max-width: var\\(--content-max\\);`))
+    }
+  })
+
   it('keeps the way up on screen in every drawer, on the close button\'s row', () => {
     const css = read('src/styles/api-tree.css')
     expect(css).toMatch(/\.api-nav__head:has\(\+ \.sidebar-head\) \{\s*position: absolute;/)

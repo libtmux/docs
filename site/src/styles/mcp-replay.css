@@ -1191,6 +1191,7 @@ html:not([data-js]) .mcp-replay__controls {
  */
 .mcp-replay code {
   padding: 0;
+  border: 0;
   border-radius: 0;
   background: none;
   color: inherit;
