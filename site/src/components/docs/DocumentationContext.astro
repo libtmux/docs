@@ -66,7 +66,9 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
   .context-settings-toggle:focus-visible, .context-settings-back:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
   .documentation-context-navigation { display: flex; flex: none; align-items: center; gap: .3rem; margin-left: auto; padding: 0; }
   .documentation-context-navigation:empty { display: none; }
-  .documentation-context-navigation :global(.api-nav-toggle) { flex: none; justify-content: center; width: 2rem; height: 2rem; margin: 0; padding: 0; gap: 0; }
+  /* The guides and the API reference draw their own openers; both look like the menu button above them. */
+  .documentation-context-navigation :global(:is(.toolbar-button, .api-nav-toggle)) { flex: none; justify-content: center; width: 2rem; height: 2rem; margin: 0; padding: 0; gap: 0; border: 1px solid var(--control-border); border-radius: var(--radius-sm, 6px); background: var(--surface-subtle); color: var(--text-secondary); }
+  .documentation-context-navigation :global(:is(.toolbar-button, .api-nav-toggle):hover) { border-color: var(--text-secondary); background: var(--surface-hover); color: var(--text-color); }
   @media (min-width: 64rem) { .documentation-context:not(.documentation-context--contents) .documentation-context-navigation { display: none; } }
   @media (min-width: 80rem) { .documentation-context--contents .documentation-context-navigation { display: none; } }
   @media (min-width: 56rem) { .documentation-context--reference .documentation-context-navigation { display: none; } }
@@ -125,13 +127,13 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context-navigation { gap: .2rem; }
     .documentation-context :global([data-version-picker] > summary) { padding-inline: .35rem; gap: .2rem; }
     .documentation-context :global(.version-label) { max-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .documentation-context :global(.toolbar-button) { width: 2rem; height: 2rem; }
   }
   @media (max-width: 26rem) {
     .documentation-context :global(.surface-picker > summary) { gap: 0.25rem; }
   }
   @media (pointer: coarse) {
-    .documentation-context-navigation :global(.toolbar-button) { min-width: var(--touch-target); }
+    .documentation-context-navigation { gap: 10px; }
+    .documentation-context-navigation :global(:is(.toolbar-button, .api-nav-toggle)) { min-width: 2.25rem; }
   }
   /* bp-phone (30rem): the version folds into one trigger, and open into the bar's settings view. */
   @media (max-width: 29.999rem) {
@@ -161,8 +163,8 @@ const tmuxVersions = !port && !tool ? TMUX_VERSIONS.map((entry) => ({
     .documentation-context :global([data-version-picker] > summary) { padding-inline: .25rem; gap: .15rem; }
     .documentation-context :global(.version-label) { max-width: 4rem; }
     .documentation-context .context-settings-toggle { width: auto; min-width: 2rem; padding-inline: 0.3rem; }
-    .documentation-context:not([data-settings-open]) .documentation-context-navigation { padding-right: 0; }
-    .documentation-context-navigation :global(.toolbar-button) { min-width: 2rem; width: 2rem; }
+    .documentation-context:not([data-settings-open]) .documentation-context-navigation { gap: .2rem; padding-right: 0; }
+    .documentation-context-navigation :global(:is(.toolbar-button, .api-nav-toggle)) { min-width: 2rem; }
     .context-settings-back { width: 2.25rem; padding: 0; }
     .context-settings-back span { display: none; }
   }

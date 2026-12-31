@@ -282,9 +282,12 @@ export async function checkStatusBadges(browser, base, options = {}) {
     try {
       await page.goto(`${base}/go/core/`, { waitUntil: 'load' })
       await page.waitForSelector('[data-documentation-context] [data-surface-picker][data-enhanced]', { state: 'attached' })
-      const bar = page.locator('[data-documentation-context]')
-      assert(await bar.evaluate((element) => element.scrollWidth <= element.clientWidth),
-        'The picker and drawer touch targets fit the phone without widening the page')
+      // A touch area may reach past the bar, into the page's margin, but not past the phone. Mobile Chrome widens its own window to fit such an overhang, so innerWidth is measured too, against the width set here.
+      for (const width of [320, 344, 390]) {
+        await page.setViewportSize({ width, height: 844 })
+        const widest = await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(Math.max(innerWidth, document.documentElement.scrollWidth))))))
+        assert.equal(widest, width, `The picker and drawer touch targets fit a ${width}px phone without widening the page`)
+      }
       const picker = page.locator('[data-documentation-context] [data-surface-picker]')
       await picker.locator(':scope > summary').tap()
       await picker.locator('[data-picker-panel]').waitFor({ state: 'visible' })
