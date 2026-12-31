@@ -20,7 +20,18 @@ const capabilities = {
   'capture-line-flags': ['3.7', 'capture-pane -F'],
   'list-keys-format': ['3.7', 'list-keys -F'],
   'pane-border-style-per-pane': ['3.7', 'set-option -p'],
+  'program-argv': ['3.3a', 'respawn-pane -k'],
+  'program-owned': [
+    '3.3a', 'new-window -d', 'set-option -p', 'pipe-pane', 'respawn-pane -k', 'list-panes -f', 'capture-pane -S',
+    'kill-pane',
+  ],
 }
+
+/**
+ * IDs a manifest may leave out. The library's last publication predates them,
+ * and every build that lays that publication reads its manifest here.
+ */
+const optional = new Set(['program-argv', 'program-owned'])
 
 /** Isolated defects use an exact set, including patch letters. */
 const workarounds = {
@@ -96,7 +107,7 @@ export function leanRules(input: unknown, names: ReadonlySet<string>): LeanRule[
         ? i >= first ? 'allowed' : 'refused'
         : Array.isArray(row.releases) && row.releases.includes(value) ? 'refused' : 'unaffected') })
     }
-    for (const id of Object.keys(meanings)) if (!seen.has(id)) errors.push(`missing ${id}`)
+    for (const id of Object.keys(meanings)) if (!seen.has(id) && !optional.has(id)) errors.push(`missing ${id}`)
   }
   if (errors.length) throw new Error(`Invalid Lean claims\n${errors.join('\n')}`)
   return result

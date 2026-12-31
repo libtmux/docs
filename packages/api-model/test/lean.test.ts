@@ -143,6 +143,34 @@ describe('Lean capability tables', () => {
     expect(cells('layout-json').slice(-3)).toEqual(['refused', 'allowed', 'allowed'])
   })
 
+  it('reads the program rows from a manifest that has them and accepts one that predates them', () => {
+    const a = fixture()
+    const names = new Set([...a.symbols.map((s) => s.name), 'Tmux.Connection.startProgram', 'Tmux.OwnedProgram.wait'])
+    const program = (id: string, apis: string[], commands: { command: string; flags?: string[] }[]) => ({
+      id, name: id, summary: 'Run a program.', since: '3.3a', handling: 'refuse', error: 'Tmux.Error.unsupported',
+      apis, commands,
+    })
+    const rows = [
+      program('program-argv', ['Tmux.Connection.startProgram'], [{ command: 'respawn-pane', flags: ['-k'] }]),
+      program('program-owned', ['Tmux.Connection.startProgram', 'Tmux.OwnedProgram.wait'], [
+        { command: 'new-window', flags: ['-d'] }, { command: 'set-option', flags: ['-p'] }, { command: 'pipe-pane' },
+        { command: 'respawn-pane', flags: ['-k'] }, { command: 'list-panes', flags: ['-f'] },
+        { command: 'capture-pane', flags: ['-S'] }, { command: 'kill-pane' },
+      ]),
+    ]
+    // The laid manifest has the rows once the library has published them, so start from one without them.
+    const before = a.claims.capabilities.filter((rule: { id: string }) => !rule.id.startsWith('program-'))
+    const run = (capabilities: unknown[]) => leanRules({ ...a.claims, capabilities }, names)
+    expect(run(before)).toHaveLength(before.length + a.claims.workarounds.length)
+    const rules = run([...before, ...rows])
+    expect(rules).toHaveLength(before.length + 2 + a.claims.workarounds.length)
+    for (const id of ['program-argv', 'program-owned']) {
+      expect(rules.find((rule) => rule.id === id)!.cells.every((cell) => cell === 'allowed')).toBe(true)
+    }
+    rows[1]!.commands.pop()
+    expect(() => run([...before, ...rows])).toThrow('program-owned: different commands or flags')
+  })
+
   it('reports every bad claim, including missing or duplicate IDs and changed release boundaries', () => {
     const a = fixture()
     const { capabilities, workarounds } = a.claims
