@@ -80,6 +80,9 @@ contents (record 0130).
 - **Buttons at the edge.** The second row's buttons end where the menu button
   above them ends, on every page and in every language. The names stand at the
   left, and each caret stays beside its name.
+- **One button.** The buttons that open the sidebar and the contents look like
+  the menu button on every page: 32px wide, and 36px on a touch screen. At
+  20rem and below they stay 32px, so the names have room.
 - **Whole names.** The language and the product are never cut short. When room
   runs out, the release badge goes first, then the word "Manager", the
   product's mark and the first slash. The menus still state all of them.

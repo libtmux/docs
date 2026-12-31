@@ -40,8 +40,8 @@ const SidebarControl = api ? 'button' : Control
       )
     }
 <style>
-  .toolbar-button { display: flex; align-items: center; justify-content: center; flex: none; height: 2rem; width: 2rem; border-radius: var(--radius-sm, 6px); border: 1px solid var(--border-subtle, var(--control-border)); background: var(--surface-subtle); color: var(--text-secondary); }
-  .toolbar-button:hover { background: var(--color-surface-hover); border-color: var(--border-strong); color: var(--text-color); }
+  .toolbar-button { display: flex; align-items: center; justify-content: center; flex: none; height: 2rem; width: 2rem; border-radius: var(--radius-sm, 6px); border: 1px solid var(--control-border); background: var(--surface-subtle); color: var(--text-secondary); }
+  .toolbar-button:hover { background: var(--surface-hover); border-color: var(--text-secondary); color: var(--text-color); }
   .toolbar-button:focus-visible { outline: 2px solid var(--focus-ring-color); outline-offset: 2px; }
   @media (min-width: 64rem) { .documentation-sidebar-toggle { display: none; } }
   @media (min-width: 56rem) { .reference-sidebar-toggle { display: none; } }

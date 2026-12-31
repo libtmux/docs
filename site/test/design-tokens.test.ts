@@ -340,6 +340,7 @@ describe('control outlines', () => {
     ['styles/global.css', '.prerelease-notice__dismiss'],
     ['components/SearchPanel.astro', '.search-panel__more'],
     ['styles/api-tree.css', 'html[data-api-nav] .api-nav-toggle'],
+    ['components/docs/DocumentationNavigationButtons.astro', '.toolbar-button'],
     ['components/StatusBadge.astro', 'button.status-badge'],
   ]
 

@@ -120,7 +120,11 @@ async function checkContextControls(page) {
     const right = (element) => element?.getBoundingClientRect().right
     const lastButton = [...bar.querySelectorAll('.documentation-context-navigation > button')].filter((element) => element.checkVisibility()).at(-1)
     const edges = matchMedia('(width <= 35rem)').matches && lastButton ? { button: right(lastButton), menu: right(document.querySelector('.site-header__controls')) } : undefined
-    return { height: bar.getBoundingClientRect().height, controls, edges }
+    const look = (element) => { const { width, height } = element.getBoundingClientRect(), style = getComputedStyle(element); return [width, height, style.borderColor, style.backgroundColor, style.color, style.borderRadius].join(' ') }
+    const menu = document.querySelector('.site-header__menu-button')
+    // At 20rem and below the openers are 4px narrower on a touch screen, so the names stay whole.
+    const looks = lastButton && menu?.checkVisibility() && matchMedia('(width > 20rem)').matches ? { button: look(lastButton), menu: look(menu) } : undefined
+    return { height: bar.getBoundingClientRect().height, controls, edges, looks }
   })
   for (const [index, control] of layout.controls.entries()) {
     if (control.selector) assert.equal(control.height, 32, `${page.url()}: ${control.name} is as tall as the buttons beside it`)
@@ -133,6 +137,7 @@ async function checkContextControls(page) {
   assert(layout.height <= 58, `${page.url()}: context remains a single compact row`)
   // On its own row the bar's buttons stay in one place, whatever the names beside them.
   if (layout.edges) assert(Math.abs(layout.edges.button - layout.edges.menu) <= 1, `${page.url()}: the bar's buttons end at ${layout.edges.button}px, under the menu button at ${layout.edges.menu}px`)
+  if (layout.looks) assert.equal(layout.looks.button, layout.looks.menu, `${page.url()}: the bar's button is drawn like the menu button`)
 }
 
 /** tmux's version, the only one there is to choose, uses the existing bar on a phone and preserves a keyboard return path. */

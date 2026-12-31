@@ -114,6 +114,22 @@ describe('the context strip below bp-phone, before its script runs', () => {
     expect(at(header, '21.875rem')).toMatch(/\.site-header-language \[data-page-port-switcher\] > summary \{ padding-inline: \.25rem; gap: \.2rem; \}/)
   })
 
+  // The guides and the API reference each draw their own sidebar button; both look like the menu button above them.
+  it('draws every opener like the menu button, whichever page it is on', () => {
+    const openers = String.raw`:global\(:is\(\.toolbar-button, \.api-nav-toggle\)\)`
+    const look = new RegExp(String.raw`\n  \.documentation-context-navigation ${openers} \{([^}]*)\}`).exec(strip)?.[1] ?? ''
+    const menu = /\n\.site-header__menu-button \{([^}]*background[^}]*)\}/.exec(readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8'))![1]!
+    for (const property of ['border', 'border-radius', 'background', 'color']) {
+      const value = (css: string) => new RegExp(String.raw`(?:^|[\s;])${property}: ([^;]+);`).exec(css)?.[1]
+      expect(value(look), property).toBeDefined()
+      expect(value(look), property).toBe(value(menu))
+    }
+    expect(look).toContain('width: 2rem; height: 2rem;')
+    const touch = strip.slice(strip.indexOf('@media (pointer: coarse)')).split(/\n {2}\}/)[0]!
+    expect(touch).toMatch(new RegExp(String.raw`${openers} \{ min-width: 2\.25rem; \}`))
+    expect(strip, 'no opener keeps a width of its own').not.toMatch(/:global\(\.toolbar-button\) \{[^}]*width/)
+  })
+
   it('keeps one row height on every page and in the version view, so nothing below it moves', () => {
     expect(strip).toMatch(/:global\(\.site-header-context-inline\) \.documentation-context-inner \{[^}]*min-height: 2\.125rem;/)
     expect(strip).toMatch(/:global\(\[data-version-picker\] > summary\) \{ height: 2rem; min-height: 2rem; padding-block: 0; \}/)
