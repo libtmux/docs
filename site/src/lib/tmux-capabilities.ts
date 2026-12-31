@@ -46,11 +46,19 @@ const gatesOf = (port: string): Gate[] => [...DATA.ports[port].capabilities, ...
 const stateOf = (gate: Gate, release: string): CellState => (isCapability(gate) ? capabilityState(gate, release) : workaroundState(gate, release))
 /** A workaround's anchor keeps its own namespace, because ids are unique within one port and not across ports. */
 const anchorOf = (gate: Gate) => (isCapability(gate) ? gate.id : `workaround-${gate.id}`)
-const labelOf = (gate: Gate) => {
-  if (gate.id === 'owned-terminal-program') return 'Run a program in a library-managed terminal'
-  if (gate.id === 'control-mode') return 'Library-managed control clients'
-  return gate.name
-}
+/**
+ * Ids that take the site's label in place of a port's `name`. Each port names the program rows its own way, and a
+ * row that several ports share would otherwise carry the name of whichever port is listed first.
+ */
+const LABELS = new Map([
+  ['control-mode', 'Library-managed control clients'],
+  ['program-argv', 'Literal program arguments'],
+  ['program-owned', 'Library-managed programs'],
+  ['pane-exit-event', 'Pane exit events'],
+  // Ruby's id before `program-owned`, which a published manifest can still carry.
+  ['owned-terminal-program', 'Run a program in a library-managed terminal'],
+])
+const labelOf = (gate: Gate) => LABELS.get(gate.id) ?? gate.name
 
 /** Older Rust manifests inserted “Nested” where a sentence described a tmux bug. */
 function summaryOf(port: string, gate: Gate): string {

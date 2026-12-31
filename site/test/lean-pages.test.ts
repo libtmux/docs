@@ -75,9 +75,9 @@ describe.runIf(SITE_BUILT || (selected && !ASSEMBLY_RUNNING && process.env.LIBTM
         nextFence = fence + 1
       }
     }
-    // Eleven programs have expected output files. Three appear again in the README.
-    expect(seen.size).toBe(22)
-    expect(copies).toBe(28)
+    // Eleven programs have expected output files, and twelve once the library publishes its owned program.
+    // Three appear again in the README.
+    expect([[22, 28], [24, 30]]).toContainEqual([seen.size, copies])
   })
 
   it('links each guide to the declaration it uses, including similarly named report fields', () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { API_MODELS, referenceTarget } from '../src/lib/api-models'
 import { capabilityPorts, commandRows, mapRows, portColumns, portRows, recordingPorts, releaseGroups, unrecordedPorts, workaroundMapRows } from '../src/lib/tmux-capabilities'
 import { acrossPorts, requirement } from '../src/lib/tmux-capability-cells'
@@ -263,5 +263,57 @@ describe('the tables computed from the ports manifests', () => {
     expect(missing).not.toContain('scala')
     for (const slug of missing) expect(PORT_BY_SLUG[slug].parentLibrary, slug).toBeUndefined()
     expect(missing.filter((slug) => capabilityPorts().includes(slug))).toEqual([])
+  })
+})
+
+describe('a capability several ports claim under one id', () => {
+  afterEach(() => {
+    vi.doUnmock('../src/data/tmux-capabilities.json')
+    vi.resetModules()
+  })
+
+  it('is one row with one label, and each port keeps the release its own method needs', async () => {
+    const claim = (id: string, name: string, since: string, command: string) => ({
+      id, name, summary: `${name}.`, since, handling: 'refuse', error: 'Error', apis: [], commands: [{ command }],
+    })
+    const manifest = (...capabilities: ReturnType<typeof claim>[]) => ({
+      repo: 'libtmux/example', revision: '0'.repeat(40), floor: { minimum: '3.3a' }, capabilities, workarounds: [],
+    })
+    vi.resetModules()
+    vi.doMock('../src/data/tmux-capabilities.json', () => ({ default: {
+      tmux: { repo: 'tmux/tmux', releases: ['3.3a', '3.7', '3.8'] },
+      ports: {
+        // A published manifest can still carry the id Ruby used before the shared one.
+        ruby: manifest(claim('owned-terminal-program', 'Owned terminal program', '3.7', 'new-session')),
+        lua: manifest(claim('program-owned', 'Owned terminal programs', '3.3a', 'if-shell')),
+        ts: manifest(
+          claim('program-owned', 'Program runs', '3.8', 'wait-for'),
+          claim('pane-exit-event', 'Pane waits', '3.8', 'wait-for'),
+          claim('native-events', 'Native event waits', '3.8', 'wait-for'),
+        ),
+        go: manifest(claim('program-argv', 'Program argv', '3.3a', 'new-window'), claim('program-owned', 'Owned program lifetime', '3.8', 'wait-for')),
+      },
+    } }))
+    const shared = await import('../src/lib/tmux-capabilities')
+    expect(shared.mapRows().map((row) => [row.anchor, row.label, row.ports.join()])).toEqual([
+      ['owned-terminal-program', 'Run a program in a library-managed terminal', 'ruby'],
+      ['program-owned', 'Library-managed programs', 'lua,ts,go'],
+      ['pane-exit-event', 'Pane exit events', 'ts'],
+      ['native-events', 'Native event waits', 'ts'],
+      ['program-argv', 'Literal program arguments', 'go'],
+    ])
+    const owned = shared.mapRows().find((row) => row.anchor === 'program-owned')!
+    expect(shared.portColumns().map((column) => column.key)).toEqual(['ruby', 'lua', 'ts', 'go'])
+    expect(owned.cells.map((cell) => cell.text)).toEqual([undefined, 'Needs 3.3a+', 'Needs 3.8+', 'Needs 3.8+'])
+    expect(owned.requirement).toBe('3.3a and later (Lua); 3.8 and later (TypeScript, Go)')
+    // A command's page lists the ports whose method sends it, so Lua's `if-shell` method is not on `wait-for`'s.
+    expect(shared.commandRows('wait-for').map((row) => [row.label, row.requirement, row.ports.join()])).toEqual([
+      ['Library-managed programs', '3.8 and later', 'ts,go'],
+      ['Pane exit events', '3.8 and later', 'ts'],
+      ['Native event waits', '3.8 and later', 'ts'],
+    ])
+    for (const port of owned.ports) {
+      expect(shared.portRows(port).capabilities.find((row) => row.anchor === owned.anchor)?.label, port).toBe(owned.label)
+    }
   })
 })
